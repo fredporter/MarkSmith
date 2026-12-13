@@ -849,6 +849,33 @@ board operator's: Google Studio backend, catalogue promotions and
 live-account qualification are deferred). No board rows were moved
 by this amendment; the edges above are the record the board takes.
 
+Amendment 2026-12-13 (K13 qualification round): CP1 (`d8953711`)
+crosses the `GET /api/advanced-tools` gate onto the K09
+`canonical_role` matrix (K10 CP1 / K11 CP1 precedent) — human roles
+incl. the `sorceror` alias pass; guest residue, unknown strings and
+K14 device-profile strings are refused with the same 403. Semantic
+placement (no physical row move): Wave-5 K-cluster `a46e5` K09 →
+`8707b` K10 / `fb070` K11 → `3f392` K13 → `2c647` K14, `2bff7` K15 a
+soft follower. Edges restated (board operator creates; confirm
+current columns first): `3f392` **After `1683f` A06** (hard,
+satisfied-by-code since 2026-12-10); **After `a46e5` K09**
+(hard-for-closure, satisfied-by-code since 2026-12-11 — CP1 re-proves
+the gate; the Done-flip stays the operator's call); soft/satisfied
+**After `6efca` K04**, **`ac963`**, **`8707b` K10**. Followers (no
+hard edge either way): `2bff7` K15, `90aa6` K12 (already shipped
+consuming the frozen rows), `2c647` K14. Explicitly no edge to
+`40b08` A03 / `22c21` A02 (shipped without the executor; A02 records
+K13 as soft consumer only), `791b3` (no scheduled/unattended claim),
+`202a4`, `1d243`, `ec4f6`. Row text/status/destinations unchanged, so
+the K12 inventory/digest is untouched (`check_corpus_reconciliation.py`
+exit 0). Operator decisions adopted as recommended (D1–D5):
+qualify-by-code with the Done-flip reserved; mirror the K10/K11
+`canonical_role` refusal; Google Studio rows stay `unsupported`
+this pass; zero row/catalogue changes; edges only. Handover addendum
+in `docs/handovers/K13_ADVANCED_TOOLS_CATALOGUE_2026-12-11.md`.
+**K13 is not closed** by this pass. No board rows were moved by this
+amendment; the edges above are the record the board takes.
+
 Amendment 2026-12-11 (f919b re-verification): `f919b` (b229c terminal
 consolidation card) keeps its physical slot (Act 4 in the dispatch
 prompt, Act 5 per the amendments above — operator to confirm the live

@@ -121,3 +121,46 @@ pipeline + external IDE tooling, not here); live-account Google
 qualification (K09/K04 operator evidence); exporting recipes to an
 external IDE (the destinations already point at working surfaces;
 recipe source stays inspectable in-repo).
+
+## Qualification pass (2026-12-13) — K09 gate alignment
+
+The bounded first pass shipped before its hard-for-closure predecessor
+`a46e5` K09 landed; its gate still used the pre-K09 predicates
+(refusing only unauthenticated / empty-profile / `guest`). An
+authenticated profile with an unknown stored string (`wizard2`) or a
+K14 device-profile string (`crypt`/`drone`/`tomb`/`ghost`) therefore
+passed the gate at Knight-level capabilities — a consistency/
+qualification defect, not a privilege escalation (`capabilities_for`
+already resolved unknowns to knight).
+
+CP1 (`d8953711`) crosses the raw stored role through
+`human_roles.canonical_role` — the exact K10 CP1 / K11 CP1 predicate —
+and refuses (403, same `FORBIDDEN` text) guest residue, unknown strings
+and device-profile strings (needs-attention). Wizard is **not**
+required: labels stay visible to every human role (wizard/sorcerer/
+knight, incl. the `sorceror` alias and legacy WordPress strings), and
+per-row `available` flags still gate any action. No row text, status or
+destination changed, so the K12 corpus inventory/digest is untouched
+(`check_corpus_reconciliation.py` exit 0, no regeneration).
+
+Tests: `test_advanced_tools_catalogue.py` 17 → 19 (human-role passes +
+unknown/device refusals); neighbours `test_human_roles_matrix`,
+`test_role_enforcement`, `test_curation_api` unchanged-green (78
+passed combined); `AdvancedToolsPanel.test.ts` (4) +
+`DashboardSurface.test.ts` (6) green, verify-only — a 403 for a device
+profile degrades honestly via the panel's existing "Could not load…"
+path, no frontend change.
+
+Placement (no rows moved): Wave-5 K-cluster semantics
+`a46e5` K09 → `8707b` K10 / `fb070` K11 → `3f392` K13 → `2c647` K14,
+`2bff7` K15 soft follower. Hard-After `1683f` A06 and hard-for-closure
+After `a46e5` K09 now satisfied-by-code (this pass re-proves the
+second); soft-After `6efca` K04 / `ac963` / `8707b` K10 satisfied.
+No edge to `40b08` A03 / `22c21` A02, `791b3`, `202a4`, `1d243`,
+`ec4f6`. Flipping `3f392` to Done remains the board operator's call.
+
+Deferred (unchanged): Google Studio backend routes (rows stay
+`unsupported`); live-account Google qualification;
+`discovered-unqualified` promotion (A01/A02/A03); per-row run/install
+actions; recipe authoring/export; any canon/Wizard apply leg; restoring
+retired arbitrary development execution (410 stays retired).

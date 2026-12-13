@@ -218,6 +218,63 @@ def test_accept_and_publish_edition(temp_environment):
     assert bdata["metadata"]["state"] == "published"
 
 
+def _accepted_binder_with_links(binder_id="proj-links", markdown=None):
+    binder_engine.create_binder(
+        binder_id=binder_id,
+        title="Project Links",
+        outcome="Pin edition link preview statuses",
+    )
+    binder_engine.assemble_draft(binder_id)
+    bdata = binder_engine.get_binder(binder_id)
+    binder_engine.update_draft(
+        binder_id,
+        markdown or (
+            "# Project Links\n\n"
+            "See [[#Overview|Overview link]], [[#Missing Section|Missing link]], "
+            "[[#Duplicate|Duplicate link]], [[folder/private.md#Secret|Outside link]], "
+            "[[#Overview]], ![[image.png|Embedded image]] and "
+            "![[#Overview|Embedded heading]].\n\n"
+            "## Overview\n\nIncluded.\n\n"
+            "## Duplicate\n\nFirst.\n\n"
+            "## Duplicate\n\nSecond.\n"
+        ),
+        expected_base_hash=bdata["draft_sha256"],
+    )
+    return binder_engine.accept_edition(binder_id=binder_id, reviewer_notes="Link preview fixture.")
+
+
+def test_preview_edition_links_status_matrix_writes_nothing(temp_environment):
+    _accepted_binder_with_links()
+    bdir = temp_environment["vault"] / "proj-links"
+    binder_before = (bdir / "binder.json").read_text(encoding="utf-8")
+    files_before = sorted(str(p.relative_to(bdir)) for p in bdir.rglob("*") if p.is_file())
+
+    preview = binder_engine.preview_edition_links("proj-links", 1)
+
+    assert preview["edition"] == 1
+    by_target = {(link["target"], link.get("label")): link["status"] for link in preview["links"]}
+    assert by_target[("#Overview", "Overview link")] == "heading_found"
+    assert by_target[("#Missing Section", "Missing link")] == "missing_heading"
+    assert by_target[("#Duplicate", "Duplicate link")] == "ambiguous_heading"
+    assert by_target[("folder/private.md#Secret", "Outside link")] == "outside_edition"
+    assert by_target[("#Overview", None)] == "heading_found"
+    # Embeds are reported as ordinary wiki links in preview.
+    assert by_target[("image.png", "Embedded image")] == "outside_edition"
+    assert by_target[("#Overview", "Embedded heading")] == "heading_found"
+
+    assert (bdir / "binder.json").read_text(encoding="utf-8") == binder_before
+    assert sorted(str(p.relative_to(bdir)) for p in bdir.rglob("*") if p.is_file()) == files_before
+    assert not (temp_environment["public"] / "editions" / "proj-links").exists()
+
+
+def test_preview_edition_links_rejects_unaccepted_editions(temp_environment):
+    binder_engine.create_binder("proj-no-edition", "No Edition", "Nothing accepted yet")
+    with pytest.raises(ValueError):
+        binder_engine.preview_edition_links("proj-no-edition", 0)
+    with pytest.raises(FileNotFoundError):
+        binder_engine.preview_edition_links("proj-no-edition", 1)
+
+
 def test_document_projection_preserves_binder_and_excludes_external_symlinks(temp_environment, tmp_path):
     binder_engine.create_binder("garden", "Garden", "Plan planting")
     docs = binder_engine.get_binder_documents_dir("garden")

@@ -293,8 +293,16 @@ class BinderAPITest(AioHTTPTestCase):
 
         preview_response = await self.client.post(path, json={"edition": 1, "preview": True})
         assert preview_response.status == 200
-        assert (await preview_response.json())["preview"]["edition"] == 1
+        preview_payload = await preview_response.json()
+        assert preview_payload["preview"]["edition"] == 1
+        assert isinstance(preview_payload["preview"]["links"], list)
         assert not (self._temp_dir / "Public" / "editions" / "b-system-spec" / "receipt.json").exists()
+
+        # Preview is gated the same way as local publishing (publish_local).
+        _identity.return_value = {"publishing_capabilities": {"publish_local": False}}
+        assert (await self.client.post(path, json={"edition": 1, "preview": True})).status == 403
+        _identity.return_value = {"publishing_capabilities": {"publish_local": True}}
+        assert (await self.client.post(path, json={"edition": 99, "preview": True})).status == 400
 
         # 7. Publish edition
         resp = await self.client.post("/api/binder/b-system-spec/publish", json={

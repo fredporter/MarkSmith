@@ -86,3 +86,77 @@ only); additive `profile_id` column; honest "Connected (this server)" copy;
 `profile()` semantics for WS auth (no new token scheme). Guest handling
 follows the curation_api D4 precedent (authenticated non-guest), recorded
 here because the raw K09 guest row lists `bitchat_local: True` for reads.
+
+## Act-6 addendum (2026-12-13) — verification + WS-boundary hardening
+
+This addendum does not rewrite the 2026-12-11 record above; it closes the
+Act-6 pass scoped in the board plan (keep Act 6, move nothing). Operator
+decisions for this pass follow the plan's recommended defaults: **Q1
+profile-scoped WS fan-out** (matching the profile-scoped store), **Q2 peer
+relabel now**, **Q3 feed-boundary evidence pinned in this card** (no
+feed-store refactor), **Q4 scope = verification + residual hardening of the
+shipped local leg** (final closure stays the board operator's; the upstream
+leg remains open after `6d717` + `b1ecd`), **Q5 no retention/backfill change**
+(pre-K15 NULL-`profile_id` rows stay invisible).
+
+- **S0 pre-flight.** Pinned base `6139512…` clean; caller audit confirmed
+  beaconing is explicit-only (`MeshDiscoveryService.start()` creates no
+  tasks; `send_broadcast_beacon` is reached only from the announce button /
+  `POST /api/network/mesh/announce` / a WS `announce` frame). Baseline suites
+  green (80 passed) before any edit.
+- **S1 WS fan-out profile-scoped (the one code change).** Live fan-out was
+  the one unscoped boundary: `_active_websockets` was a plain `Set` and every
+  `chat_message` reached every socket, while REST history is
+  profile-scoped — profile B's socket saw Alice's live messages (ephemeral,
+  invisible in B's history). `_active_websockets` is now
+  `Dict[WebSocketResponse, str]` (socket → gated `profile_id`);
+  `broadcast_ws(event, profile_id)` filters to the sender's profile at both
+  call sites (REST send + WS `chat_message`). Red-before/green-after tests
+  (`test_bitchat_ws_fanout_is_profile_scoped`,
+  `test_bitchat_ws_send_is_profile_scoped_via_rest`, incl. timeout/no-frame
+  for Bob); the same-profile two-client exchange test still passes. No
+  frontend change — the server now enforces what the store already enforced.
+- **S2 feed-copy boundary pinned (evidence, no production fix needed).**
+  `send_message` ingests a feed copy (`source='bitchat'`) with `profile_id`
+  only inside metadata JSON; `feed_store` has no profile column. The
+  boundary is the per-profile feed pod file (`profile_feed_path`):
+  `_gate` guarantees the active identity *is* the sender profile at ingest
+  time, so the copy lands in the sender's pod. Pinned by
+  `test_bitchat_feed_copy_is_profile_scoped` through the real send → ingest
+  path: Alice's copy is readable in Alice's pod (metadata names `alice`),
+  absent from Bob's. Verdict: **scoped** (by pod file); owner if it ever
+  needs hardening is the feed owner, not this card. No `feed_store` /
+  `feed_api` refactor was made.
+- **S3 display-mode no-transmission pinned (frontend tests only).**
+  `advancedView` off keeps the BitChat card visible (existing Dashboard
+  test); the new toggle test pins that flipping `advancedView` both ways
+  fires no `/announce`, no `/bitchat/*` call and no cloud submission — the
+  only network sentence a toggle may cause is the debounced
+  `/api/user/preferences` save. BitChat mount still never announces
+  (existing test). Zero production diff for S3.
+- **S4 peer-panel honesty.** The registry can only ever hold the local node
+  (no listener exists), so "LAN MESH PEERS / Scanning local subnet…" /
+  "Scan" over-claimed. Relabelled "KNOWN PEERS (THIS SERVER)" + "Refresh",
+  empty state: "No other peers known to this server. There is no listener;
+  beacons are sent only when you announce on demand." Emoji toasts in the
+  same file replaced with plain text (UIcon doctrine; the file was already
+  touched). Copy only — no behaviour change; Dashboard "Nearby messaging"
+  description deliberately unchanged (kept in the card's recorded wording).
+- **Edges.** Unchanged from the 2026-12-11 amendment: After `a46e5` K09 and
+  After `202a4` F10/A07 hard (satisfied-by-code); soft After `2c647` K14 and
+  `a80a9` C04 satisfied; upstream leg After `6d717` Depot + `b1ecd` Phase 4
+  still open and correctly later. **No board rows moved.**
+
+## Verification (Act-6 pass)
+
+```
+cd backend && .venv/bin/python -m pytest tests/test_bitchat_store.py tests/test_mesh_transport.py tests/test_mission_objectives.py tests/test_human_roles_matrix.py tests/test_advanced_tools_catalogue.py -q   # 83 passed
+cd frontend-vue && npm run type-check && npm run test   # see note
+python3 scripts/check_home_path_policy.py && git diff --check
+```
+
+Note: `vue-tsc` exits 0 on the tracked tree. An unrelated untracked
+`frontend-vue/src/assistant-ui/` directory (another session's work, present
+before this pass) currently contributes 12 type errors inside itself; with
+that tree set aside, `npm run type-check` is clean (exit 0). It was left
+untouched and uncommitted.

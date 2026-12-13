@@ -601,6 +601,19 @@ own the upstream record; reuse `profile()` semantics for WS auth. No board
 rows were moved by this amendment; the edges above are the record the
 board takes.
 
+Amendment 2026-12-13 (K15 Act-6 pass): the local leg is verified and its one
+residual boundary hardened — WS fan-out is now profile-scoped (matching the
+profile-scoped store/history), the feed-copy boundary is pinned as scoped
+by per-profile pod file, display-mode toggling is pinned as
+transmission-free, and the peer panel names this server's registry only
+(handover addendum in
+`docs/handovers/K15_BITCHAT_NORMAL_MESSAGING_2026-12-11.md`). Edges
+unchanged: After `a46e5` K09 and After `202a4` F10/A07 (hard,
+satisfied-by-code); soft After `2c647` K14 and `a80a9` C04 (satisfied);
+upstream leg After `6d717` Depot + `b1ecd` Phase 4 still open. **No board
+rows were moved by this amendment**; `2bff7` keeps its Act-6 position and
+final closure remains the board operator's call.
+
 
 ## ac963 amendment (2026-12-11) — uFlow Inbox & recipe authoring edges
 

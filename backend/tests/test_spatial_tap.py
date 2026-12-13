@@ -151,6 +151,72 @@ def test_peer_handshake_revocation(test_spatial_svc: SpatialService):
     assert res["outcome"] == "denied"
     assert res["reason"] == "peer_revoked"
 
+    # Revocation is durable (plan S3): a restarted service still denies.
+    restarted = SpatialService(svc.fixture_path, svc.receipt_path)
+    res_after = restarted.verify_handshake_response(
+        peer_id="peer-alpha-test",
+        audience="ucore-spatial-service",
+        nonce="nonce-revoked-2",
+        expiry=time.time() + 60,
+        signature="fake",
+    )
+    assert res_after["outcome"] == "denied"
+    assert res_after["reason"] == "peer_revoked"
+
+
+def test_handshake_nonce_replay_denied_after_restart(test_spatial_svc: SpatialService):
+    """Consumed nonces are durable (plan S3): restart cannot replay them."""
+    svc = test_spatial_svc
+    challenge = svc.generate_handshake_challenge("peer-alpha-test", "ucore-spatial-service")
+    nonce, expiry = challenge["nonce"], challenge["expiry"]
+    sig = hmac.new(
+        b"test-secret-key-32-bytes",
+        f"1.0:peer-alpha-test:ucore-spatial-service:{nonce}:{int(expiry)}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+    attempt = dict(
+        peer_id="peer-alpha-test",
+        audience="ucore-spatial-service",
+        nonce=nonce,
+        expiry=expiry,
+        signature=sig,
+    )
+    assert svc.verify_handshake_response(**attempt)["outcome"] == "accepted"
+
+    restarted = SpatialService(svc.fixture_path, svc.receipt_path)
+    replay = restarted.verify_handshake_response(**attempt)
+    assert replay["outcome"] == "denied"
+    assert replay["reason"] == "nonce_replayed"
+
+
+def test_tap_writes_one_spool_receipt(test_spatial_svc: SpatialService, tmp_path, monkeypatch):
+    """Accepted taps spool exactly once (plan S3/Q6); replays/denials don't."""
+    from app.services.spool_reader import read_spool
+
+    monkeypatch.setattr("app.services.spool_writer.LOG_DIR", tmp_path / "logs")
+    svc = test_spatial_svc
+    envelope = {"version": "1.0", "marker_id": "marker-oakhaven-nfc-01"}
+
+    first = svc.resolve_tap("profile-user-1", "evt-spool-1", envelope)
+    assert first["outcome"] == "success"
+    receipt = first["spool_receipt"]
+    entries = read_spool(tmp_path / "logs", search=receipt)
+    assert any(entry.source == "spool.log" for entry in entries)
+
+    replay = SpatialService(svc.fixture_path, svc.receipt_path).resolve_tap(
+        "profile-user-1", "evt-spool-1", envelope
+    )
+    assert replay["replayed"] is True
+    assert "spool_receipt" not in replay
+    assert len(read_spool(tmp_path / "logs", search=receipt)) == len(entries)
+
+    denied = svc.resolve_tap(
+        "profile-user-1", "evt-spool-2", {"version": "1.0", "marker_id": "nope"}
+    )
+    assert denied["outcome"] == "unauthorised"
+    denied_token = "tap-receipt-" + hashlib.sha256(b"profile-user-1:evt-spool-2").hexdigest()[:16]
+    assert read_spool(tmp_path / "logs", search=denied_token) == []
+
 
 @pytest.mark.asyncio
 async def test_tap_endpoint_requires_profile_and_valid_envelope():

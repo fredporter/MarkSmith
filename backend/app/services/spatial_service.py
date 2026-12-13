@@ -28,14 +28,22 @@ log = logging.getLogger("ucore.spatial_service")
 class SpatialService:
     """Fixture-backed spatial lookup and durable tap receipts."""
 
-    def __init__(self, fixture_path: Path | None = None, receipt_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        fixture_path: Path | None = None,
+        receipt_path: Path | None = None,
+        *,
+        catalogue_db_path: Path | None = None,
+    ) -> None:
         self.fixture_path = fixture_path or settings.shared_vault_root / "fixtures" / "fixture.json"
         self.receipt_path = receipt_path or settings.udos_home / "data" / "spatial_taps.sqlite3"
+        # Reference catalogue used for the tap → library join (plan S3).
+        # None means the settings-resolved default catalogue.
+        self.catalogue_db_path = catalogue_db_path
+        # Issued challenges stay in-memory (60 s TTL, single service) — the
+        # plan accepts this; consumed nonces and revocations are durable
+        # in the receipts SQLite below so a restart cannot replay them.
         self._issued_challenges: dict[str, tuple[str, str, float]] = {}
-        # Nonce cache for peer handshakes: nonce -> consumed_timestamp
-        self._consumed_nonces: dict[str, float] = {}
-        # Revoked peers set
-        self._revoked_peers: set[str] = set()
 
     def load_fixture(self) -> dict[str, Any]:
         if not self.fixture_path.is_file():
@@ -76,15 +84,18 @@ class SpatialService:
         ):
             return denied
 
-        # This simulator resolves only fixture-owned resources with a known schema.
-        # Arbitrary references cannot be resolved through this fixture.
+        # Authorised resources (plan S3): prefer the reference catalogue —
+        # entries linked to this waypoint within the caller's entitlement —
+        # and fall back to the fixture-declared Binder URN so the
+        # fixture-only simulator keeps working without a catalogue.
         binder_id = binder.get("binder_id")
         binder_ref = f"urn:uds:fixture:generic:{binder_id}" if isinstance(binder_id, str) and binder_id else None
         declared_refs = tap.get("authorised_resources")
-        resources = (
+        fixture_resources = (
             [binder_ref] if binder_ref and isinstance(declared_refs, list) and binder_ref in declared_refs
             and self._visible(binder, profile_id, inherit=fixture) else []
         )
+        resources = self._catalogue_resources(tap["waypoint_ref"], profile_id) or fixture_resources
 
         processed_at = datetime.now(UTC).isoformat()
         self.receipt_path.parent.mkdir(parents=True, exist_ok=True)
@@ -109,7 +120,30 @@ class SpatialService:
                 if prior_marker != marker:
                     return denied
 
-        return {
+        # Spool evidence (plan S3/Q6): exactly one entry per first-accepted
+        # tap; denied taps and replays are never spooled. The receipt token
+        # is deterministic so ``read_spool(search=...)`` finds the tap.
+        receipt_token: str | None = None
+        if not replayed:
+            receipt_token = "tap-receipt-" + hashlib.sha256(
+                f"{profile_id}:{event_id}".encode("utf-8")
+            ).hexdigest()[:16]
+            try:
+                from app.services.spool_writer import write_spool
+
+                write_spool(
+                    level="INFO",
+                    module="spatial",
+                    message=(
+                        f"Accepted simulated tap for waypoint {tap['waypoint_ref']} "
+                        f"({receipt_token})"
+                    ),
+                    tags=["spatial", "tap", receipt_token],
+                )
+            except Exception as exc:  # noqa: BLE001 - Spool is evidence, not the decision
+                log.warning("Could not spool spatial tap %s: %s", event_id, exc)
+
+        result = {
             "event_id": event_id,
             "outcome": "success",
             "waypoint_ref": tap["waypoint_ref"],
@@ -119,6 +153,30 @@ class SpatialService:
             "processed_at": processed_at,
             "replayed": replayed,
         }
+        if receipt_token:
+            result["spool_receipt"] = receipt_token
+        return result
+
+    def _catalogue_resources(self, waypoint_ref: str, profile_id: str) -> list[str]:
+        """Catalogue references linked to a waypoint, within entitlement.
+
+        Fail-closed (plan S3): any catalogue error yields no resources —
+        the caller then falls back to fixture visibility, never wider.
+        """
+        try:
+            from app.services import reference_catalogue
+
+            rows = reference_catalogue.search_references(
+                "",
+                db_path=self.catalogue_db_path,
+                scopes=(f"profile:{profile_id}", "public", "user"),
+                waypoint=waypoint_ref,
+                limit=50,
+            )
+            return sorted({row["reference_id"] for row in rows if row.get("reference_id")})
+        except Exception as exc:  # noqa: BLE001 - catalogue absence must not widen access
+            log.debug("Spatial catalogue join unavailable: %s", exc)
+            return []
 
     @staticmethod
     def _visible(record: dict[str, Any], profile_id: str, *, inherit: dict | None = None) -> bool:
@@ -129,14 +187,56 @@ class SpatialService:
 
     # ── Peer Handshake ──────────────────────────────────────────────────
 
+    # ── durable handshake state (plan S3) ─────────────────────────────
+    # Consumed nonces and revoked peers live in the receipts SQLite next to
+    # the tap receipts, so a restart cannot replay a nonce or resurrect a
+    # revoked peer. Issued challenges stay in-memory (60 s TTL).
+
+    def _handshake_db(self) -> sqlite3.Connection:
+        self.receipt_path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(self.receipt_path)
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS consumed_nonces "
+            "(nonce TEXT PRIMARY KEY, expiry REAL NOT NULL)"
+        )
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS revoked_peers (peer_id TEXT PRIMARY KEY)"
+        )
+        return db
+
+    def _is_revoked(self, peer_id: str) -> bool:
+        with closing(self._handshake_db()) as db:
+            row = db.execute(
+                "SELECT 1 FROM revoked_peers WHERE peer_id = ?", (peer_id,)
+            ).fetchone()
+        return row is not None
+
+    def _is_consumed(self, nonce: str) -> bool:
+        with closing(self._handshake_db()) as db:
+            row = db.execute(
+                "SELECT expiry FROM consumed_nonces WHERE nonce = ?", (nonce,)
+            ).fetchone()
+            if row is None:
+                return False
+            if row[0] < time.time():
+                # Expired consumed nonces are pruned lazily; an expired
+                # response is denied on expiry grounds before this check.
+                db.execute("DELETE FROM consumed_nonces WHERE nonce = ?", (nonce,))
+                db.commit()
+                return False
+        return True
+
+    def _consume_nonce(self, nonce: str, expiry: float) -> None:
+        with closing(self._handshake_db()) as db, db:
+            db.execute(
+                "INSERT OR IGNORE INTO consumed_nonces VALUES (?, ?)", (nonce, expiry)
+            )
+
     def generate_handshake_challenge(self, peer_id: str, audience: str = "ucore-spatial-service") -> dict[str, Any]:
         """Generate a fresh nonced challenge with 60s TTL."""
         now = time.time()
         self._issued_challenges = {
             token: issued for token, issued in self._issued_challenges.items() if issued[2] >= now
-        }
-        self._consumed_nonces = {
-            token: until for token, until in self._consumed_nonces.items() if until >= now
         }
         nonce = secrets.token_hex(16)
         expiry = now + 60.0
@@ -159,13 +259,13 @@ class SpatialService:
         protocol_version: str = "1.0",
     ) -> dict[str, Any]:
         """Verify peer response challenge, single-use nonce, audience, expiry, and revocation."""
-        if peer_id in self._revoked_peers:
+        if self._is_revoked(peer_id):
             return {"outcome": "denied", "reason": "peer_revoked"}
 
         if time.time() > expiry:
             return {"outcome": "denied", "reason": "expired"}
 
-        if nonce in self._consumed_nonces:
+        if self._is_consumed(nonce):
             return {"outcome": "denied", "reason": "nonce_replayed"}
 
         fixture = self.load_fixture()
@@ -192,9 +292,9 @@ class SpatialService:
         if not hmac.compare_digest(signature, expected_sig):
             return {"outcome": "denied", "reason": "invalid_signature"}
 
-        # Consume nonce
+        # Consume nonce durably so replay after restart is still denied.
         del self._issued_challenges[nonce]
-        self._consumed_nonces[nonce] = expiry
+        self._consume_nonce(nonce, expiry)
 
         return {
             "outcome": "accepted",
@@ -204,7 +304,8 @@ class SpatialService:
         }
 
     def revoke_peer(self, peer_id: str) -> None:
-        self._revoked_peers.add(peer_id)
+        with closing(self._handshake_db()) as db, db:
+            db.execute("INSERT OR IGNORE INTO revoked_peers VALUES (?)", (peer_id,))
 
 
 _spatial_service: SpatialService | None = None

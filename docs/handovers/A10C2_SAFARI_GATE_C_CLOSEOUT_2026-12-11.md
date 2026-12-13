@@ -86,3 +86,69 @@ Gate C (`7029f`) **remains queued** per `docs/plans/GATE_C_MATTER_PILOT.md`. Mis
 ## Deferred (explicit non-goals)
 
 Per-profile schedule authorization (schedules remain global; owner recorded from creator), per-schedule "run now", timing heartbeat for a stalled cycle; production HTTPS origin/backend beyond the dev same-origin proxy; Gate C execution, HomeNook gateway work, uFlow Gate-B-M1 binding verification beyond the delivered schedule side; full visual pass beyond the captured routes; real-device Safari (WebKit emulation + prior operator hand-check stand as recorded); dead `VITE_UCORE_SAME_ORIGIN` define cleanup absent approval. `src/surfaces/ucode/UCodeSurface.vue` was not touched.
+
+## Addendum 2026-12-13 (resumed round at pinned `6496232a`)
+
+Resumed at pinned revision `6496232a` on `main` (in sync with `origin/main`, clean tree,
+single worktree). This entry re-verifies the landed state on current `main`; it does not
+re-implement anything. No code path changed this round.
+
+### Landed-state audit
+
+| Item | Evidence on `main` @ `6496232a` | State |
+|---|---|---|
+| Tab strip fix | `SurfaceTabNav.vue` inner scroller, `aria-current`, `:focus-visible` ring, arrow/Home/End, coarse-pointer target; `SurfaceTabNav.test.ts` (7 cases) | Landed (PR #75 squash `82d99373`); re-verified below |
+| Narrow e2e pin | `frontend-vue/e2e/surface-tab-strip.spec.ts` (`bc4872bc`) | Landed; re-run below (Chromium + WebKit) |
+| Schedule read + admin | `TimingStore.list_schedules/list_occurrences`, `remove_schedule` delete-disarm, CRUD in `observation_api.py`, Queue "Scheduled runs" UI + store, `test_schedule_admin.py` | Landed (PR #75); re-verified below |
+| PWA / icons | `devOptions` env-gated `UCORE_PWA_DEV === "1"` (`vite.config.ts:58–62`); four diamond icons (180/192/512/1024) declared in manifest | Landed; kept as-is (D3/D4 carry forward) |
+| HTTPS standalone tooling | `scripts/enable-engineering-https.sh`, `vite.https.config.mjs`; cert trusted, listener :5176, `~/Applications/uCore.app` installed | Landed; `status` re-run below |
+| Gate C (`7029f`) | Queued; no HA/Matter/HomeNook-gateway code in this repo | Correctly queued; re-probed below |
+
+### Re-verification (2026-12-13, live host)
+
+| Check | Result |
+|---|---|
+| `npm run type-check` (vue-tsc) | exit 0 |
+| `npx vitest run SurfaceTabNav.test.ts workflow.test.ts` | 28 passed (7 + 21) |
+| `npm run test` (full frontend suite) | 472 passed / 107 files |
+| `backend/.venv/bin/python -m pytest test_timing.py test_schedule_admin.py test_observation_intake.py` | 53 passed |
+| `npx playwright test e2e/surface-tab-strip.spec.ts` (Chromium) | 4 passed |
+| Same spec under WebKit (temporary config swapping `browserName`, removed after run) | 4 passed |
+| `GET http://127.0.0.1:8484/api/health` | 200 (uCore 4.13.1) |
+| `GET https://localhost:5176/manifest.webmanifest` | 200, `display: standalone`, icons 180/192/512/1024 |
+| `GET http://127.0.0.1:5175/manifest.webmanifest` (documented dev server) | SPA HTML fallback — `devOptions` is off there by design; the HTTPS instance on :5176 is the installable origin (D4) |
+| `enable-engineering-https.sh status` | cert trusted (expires 2029-02-28), listener :5176 PID 839, `~/Applications/uCore.app` installed |
+
+No landed code failed; no code change was needed.
+
+### Vault schedule — new live finding (read-only)
+
+`GET /api/host/schedules?limit=10` on the live backend: `sched-vault-discovery-daily`
+(enabled, revision 1, `20:00 Australia/Perth`, `planned: true`). Since the 2026-12-11
+closeout, occurrences due 2026-12-11 and 2026-12-12 were **skipped with reason
+`workflow-not-found`**, as were 7–9 Dec; the pending 13/14 Dec occurrences will skip the
+same way unless the workflow definition `wf-sprint-checkpoint-4b4cb322-d9c08689` is
+restored (or its owner reconciled with the schedule's owner) in the runtime data under
+`UDOS_HOME`. This is a live-data condition, not a code defect (`timing.py:555–558` confines
+admission to the owning profile, by design): the schedule side works exactly as shipped,
+and this round changed no runtime data. Recorded here so the next Vault-discovery pass
+starts from the cause, not the symptom.
+
+### Gate C readiness re-probe (2026-12-13)
+
+Bounded probes, read-only: `127.0.0.1:8123` unreachable (000), `homeassistant.local:8123`
+unreachable (000), HomeNook `127.0.0.1:7890` not running (000), `HOMENOOK_ENABLE_HA`
+unset. Unchanged from S5. Missing prerequisites remain: a reachable Home Assistant
+instance, one explicitly approved Matter light, `HOMENOOK_ENABLE_HA=1` in the HomeNook
+deployment, a uFlow binding containing the light action, credentials in the owning secret
+store, and an agreed test window. Card `7029f` stays queued; no mock substituted, no
+device action taken.
+
+### Decisions
+
+D1–D6 above carry forward unchanged. The `f919b` / `202a4` ordering questions in the
+original brief are board-state matters outside this checkout; nothing in `main` @
+`6496232a` depends on them, and no board rows were moved. Deferred items are unchanged
+(per-profile schedule authorization, per-schedule "run now", timing heartbeat, production
+HTTPS origin/backend, real icon artwork beyond the landed diamond mark pending design
+sign-off, Gate C execution, dead `VITE_UCORE_SAME_ORIGIN` define cleanup).

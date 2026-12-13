@@ -9,7 +9,7 @@ There are three different things on this page, and they behave differently:
 | Thing | Who owns the bytes | Status |
 | --- | --- | --- |
 | Ollama and its models | The host — Ollama installed on your machine | **Installed / provided by host** |
-| Applications (in the catalogue) | uCore stages a verified copy under `UDOS_HOME/apps/<id>` | **Installed** as a catalogue (53 entries); execution **Supported** for reviewed apps that declare it (A02, Docker) |
+| Applications (in the catalogue) | uCore stages a verified copy under `UDOS_HOME/apps/<id>` | **Installed** as a catalogue (54 entries); execution **Supported** for reviewed apps that declare it (A02, Docker); Offline Reading Pack shipped (A03) |
 | Skills (43 in the catalogue) | Host-provided builtin skills | **Installed / provided by host**, enable/disable gated |
 
 ## Local models: Ollama is host-provided
@@ -44,8 +44,9 @@ There are three different things on this page, and they behave differently:
 ## Applications: a reviewed catalogue, most of it not installable
 
 The catalogue (`config/app-catalogue.json`, checked by
-`scripts/check_app_catalogue.py`) holds **53 entries**: 1 reviewed
-application (Ollama, host-provided as above), **9 `discovered-unqualified`
+`scripts/check_app_catalogue.py`) holds **54 entries**: 2 reviewed
+applications (Ollama, host-provided as above, and Offline Reading Pack,
+staged from the Depot with a runnable execution contract), **9 `discovered-unqualified`
 applications** (uCode Studio, uCore Publish, HomeNook, uCode+ Studio,
 Groovebox, Sonic Screwdriver, uCoreGoo Bridge, SnackMachine, uCode2), and 43 reviewed
 skills (below).
@@ -72,13 +73,25 @@ skills (below).
   list. Runs need Docker running; without it, runs are refused with a clear
   message and nothing else in uCore is affected. Installing alone does not
   make an app runnable — only a reviewed entry with an execution contract
-  gets a Run button. No reviewed app declares one yet, so today there is
-  nothing to run until a Wizard reviews and adds one (A03 brings the first).
-- **Removal is Unavailable (A03).** `DELETE /api/catalogue/{id}` answers
-  **501** (`not-implemented`) with the reason: data-preserving removal is a
-  later card; the payload, active pointer and retained previous version are
-  left exactly as they are. Do not delete `UDOS_HOME/apps/<id>` by hand to
-  simulate an uninstall — nothing here promises that is safe.
+  gets a Run button. **Preview** (`GET /api/catalogue/{id}/preview`) first:
+  a read-only report naming the release artifact, whether its digest matches
+  the catalogue, the install/staging roots, what an install or run would
+  write, and the execution contract — nothing is written. The first runnable
+  reviewed application is **Offline Reading Pack** (A03): it packages Vault
+  Markdown notes into an index + manifest inside the container, and a
+  completed run's output can be **Adopt into Binder** from the panel, copying
+  the verified files into that Binder's documents with provenance recorded;
+  repeating the adoption reports `already_adopted` instead of duplicating
+  bytes.
+- **Removal preserves your output (A03).** `DELETE /api/catalogue/{id}` on a
+  staged depot application moves the install tree aside to a visible
+  `<id>.uninstalled-<stamp>` folder with an `uninstall-receipt.json` — it is
+  never deleted outright, and repeating it reports `already_removed`. Run
+  outputs adopted into a Binder, the run store and the Depot artifact live
+  outside the install tree and are **never touched**, so user output survives
+  an uninstall byte for byte. Host-provided entries (Ollama, skills) stage no
+  copy here and keep the honest **501** refusal. Do not delete
+  `UDOS_HOME/apps/<id>` by hand to simulate an uninstall.
 
 ## Skills: host-provided, enable/disable gated
 
@@ -95,7 +108,7 @@ skills (below).
   `draft` is shown as “Draft only (validation: not-run)” (uCode drafts) —
   produced, but not validated. Treat a draft as a starting point to review,
   never as finished work.
-- **Proposed:** the reading-pack demonstration and data-preserving uninstall
-  wait on A03 (`40b08`) — outputs stay in the run folder until then, and
-  `DELETE` keeps its 501. Externally packaged skill bundles stay refused even
-  though reviewed applications can run (A02).
+- **Supported (A03):** the reading-pack demonstration shipped — preview,
+  install, run, inspect output, adopt into a Binder, repeat safely, and
+  data-preserving uninstall (§ Applications above). Externally packaged skill
+  bundles stay refused even though reviewed applications can run (A02).

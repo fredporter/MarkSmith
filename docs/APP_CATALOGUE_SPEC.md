@@ -266,19 +266,22 @@ keeps both payload trees, so a second rollback returns.
 - A conflict with a present host tool.
 - A digest that does not match, before any write.
 - A destination inside the repository, the Vault or canon.
-- `DELETE /api/catalogue/{id}` answers `501` with a reason: data-preserving removal is
-  A03/C06's acceptance, not this card's.
+- `DELETE /api/catalogue/{id}` on a host-provided or skill entry answers `501` with a
+  reason (nothing staged to remove). On a staged depot application it performs the
+  data-preserving uninstall (A03/C06, below): the install tree moves aside with a
+  receipt; user output is never deleted.
 - `POST /api/extensions/{id}/install` and `/repair` refuse in the body (`success: false`,
   HTTP 200 so an older client keeps its route) and spawn no `git`, `pip`, `npm` or `rm`.
 
 ## Non-goals
 
 There is no second package store, scheduler, downloader or environment manager here. This
-card reads the Depot or a host tool; durable downloads are A04, the reading-pack payload
-is A03/C06, uninstall with data preservation is A03/C06, and model or skill entries arrive
+card reads the Depot or a host tool; durable downloads are A04, and model or skill entries arrive
 with their owners. (Execution landed as A02/C05 above: a server-owned container executor
 under the reviewed `execution` block -- no second scheduler, no image pulling, no host
-shell fallback.)
+shell fallback. The reading-pack demonstration landed as A03/C06: packaged application
+under `packaging/offline-reading-pack`, a read-only `GET /{id}/preview`, Binder adoption
+of completed run output, and data-preserving uninstall.)
 
 ## Evidence
 

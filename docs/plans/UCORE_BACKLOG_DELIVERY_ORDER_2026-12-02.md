@@ -1614,3 +1614,39 @@ clean-install certification → `05a9a` F08. Fallback if an Act row must be
 retained: after `60bc8`, closeout-audit only — not recommended. No board rows
 were moved by this amendment; the edges above are the record the board takes,
 and the handover edge list is ≡ this amendment.
+Amendment 2026-12-13 (`fdf6b` K01/C13 gap-closure pass CP1–CP4): **no rows
+moved** (edges-only precedent). `fdf6b` keeps its physical Act-9 row; the
+recorded anomaly (`ec4f6` K03 physically before `fdf6b`, while line 115
+records "`fdf6b` K01 supplies the interest/profile selection K03 consumes")
+blocked nothing — both bounded passes shipped — so no renumbering is
+proposed; the operator confirms live columns before creating edges (D7).
+Edges (board operator creates; `a22c6` K02 → `fdf6b` hard for the run path,
+satisfied-by-code — digest runs enqueue into `ResearchQueue`, K02 owns
+dedupe/citations/layers, no new intake lane; `791b3` → `fdf6b` hard-before
+any unattended-cadence claim, satisfied-by-code via the shipped maintenance
+tick pass below — board flip owed; `202a4` F10/A07 → `fdf6b` hard only if a
+mission field is added, deferred D3, no edge now; `a46e5` K09 → `fdf6b` soft,
+only if unattended fetch later takes a role/Drone policy; `fdf6b` → `ec4f6`
+K03 hard-evidence (recorded, line 115); `fdf6b` → `fb070` K11 and `90aa6` K12
+soft consumers; `fdf6b` → `4a28b` umbrella hard-evidence for closure (per
+`KNOWLEDGE_COMPLETION_SPRINT.md`: closes only after `98110` + `7e8b4` +
+`ec4f6` + `fdf6b` carry evidence; `fdf6b` evidence now carried by the
+2026-12-11 handover + this closing pass). Explicit non-edges: not After
+`40b08` A03 / `22c21` A02, not After `55528`/`a7e78`, not a predecessor of
+`791b3` or `a22c6`, no edge to `3f392` K13 (adjacent row only). Evidence
+(handover `docs/handovers/K01_INTEREST_DIGEST_CLOSING_2026-12-13.md`):
+CP1 budget honesty (plans/limits label network/storage estimates at
+64 KiB/item; `research_fetch_cap_bytes` pinned by test to
+`ResearchQueue.MAX_FETCH_BYTES` 2,000,000); CP2 `max_time_seconds_per_run`
+enforced as enqueue deadline with named skips; CP3 unattended cadence via
+the maintenance minute tick (`run_due_interest_digests`, pure rolling
+`digest_due` daily/weekly from `last_run_at`, manual never unattended,
+per-profile isolation, catch-up once on wake). Operator decisions D1–D7
+recorded as recommendations taken in-round (D1 execute via tick, D2 rolling
+period, D3 mission defer, D4 estimate standard, D5 Binder UI defer, D6 close
+on evidence subject to operator board flip, D7 live-board confirmation
+before edge creation). Deferred remains: hard per-byte enforcement
+(K02-owned), conditional fetching/feeds (K02), mission field (D3),
+Binder-projection UI (D5). No board rows were moved by this amendment; the
+edges above are the record the board takes, and the handover edge list is
+≡ this amendment.

@@ -468,3 +468,66 @@ async def test_bitchat_two_ws_clients_exchange_and_disconnect_keeps_store(bitcha
 
     listed = await (await bitchat_api_client.get("/api/network/bitchat/messages?channel=%23ws-test")).json()
     assert [m["content"] for m in listed["messages"]] == ["peer A says hi"]
+
+
+@pytest.mark.asyncio
+async def test_bitchat_feed_copy_is_profile_scoped(
+    bitchat_api_client, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """Act 6 K15 S2: the Activity Pod feed copy must not cross profiles.
+
+    ``send_message`` ingests a feed copy (``source='bitchat'``) carrying
+    ``profile_id`` only inside metadata JSON; ``feed_store`` has no profile
+    column. The boundary is instead the per-profile feed pod file
+    (``profile_feed_path``): ``_gate`` guarantees the active identity *is*
+    the sender profile at ingest time, so the copy lands in the sender's
+    pod. This pins exactly that: Alice's copy is readable through Alice's
+    feed pod, absent from Bob's, and the stored metadata names Alice.
+    """
+    import hashlib
+    import json as _json
+
+    from app.services import feed_store as feed_store_mod
+    from app.services.feed_store import FeedServer
+
+    # Redirect every profile pod under this test's tmp tree so the real
+    # per-profile pods in $UDOS_HOME are never touched.
+    pods_dir = tmp_path / "pods"
+    pods_dir.mkdir(parents=True, exist_ok=True)
+
+    def _pod_for(profile: str) -> Path:
+        if profile == "default":
+            return pods_dir / "activity.db"
+        digest = hashlib.sha256(profile.encode()).hexdigest()[:16]
+        return pods_dir / f"activity-{digest}.db"
+
+    monkeypatch.setattr(
+        feed_store_mod, "profile_feed_path", lambda profile=None: _pod_for(profile or "alice")
+    )
+    monkeypatch.setattr(feed_store_mod, "DEFAULT_POD_PATH", pods_dir / "activity.db")
+
+    sent = await bitchat_api_client.post(
+        "/api/network/bitchat/send",
+        json={"content": "feed boundary pin", "channel": "#lab"},
+    )
+    assert sent.status == 200
+    msg_id = (await sent.json())["message"]["msg_id"]
+
+    # Alice's feed pod holds the copy, tagged with her profile in metadata.
+    alice_feed = FeedServer(str(_pod_for("alice")))
+    try:
+        alice_rows = await alice_feed.query_feed(source="bitchat")
+    finally:
+        alice_feed.close()
+    mine = [r for r in alice_rows if r.get("external_id") == msg_id]
+    assert len(mine) == 1
+    assert mine[0]["content"] == "feed boundary pin"
+    assert _json.loads(mine[0]["metadata"]).get("profile_id") == "alice"
+
+    # Bob's feed pod does not contain Alice's copy.
+    bob_feed = FeedServer(str(_pod_for("bob")))
+    try:
+        bob_rows = await bob_feed.query_feed(source="bitchat")
+    finally:
+        bob_feed.close()
+    assert [r for r in bob_rows if r.get("external_id") == msg_id] == []

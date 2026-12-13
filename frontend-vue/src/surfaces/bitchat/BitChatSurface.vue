@@ -57,16 +57,19 @@
           </div>
         </div>
 
-        <!-- Discovered Mesh Peers -->
+        <!-- Known peers from this server's registry (K15 S4 honesty:
+             there is no listener, so nothing is ever scanned for; the
+             registry holds only entries learned from explicit beacons). -->
         <div class="bitchat-section bitchat-section--peers">
           <div class="bitchat-section__header">
-            <span class="bitchat-section__title">LAN MESH PEERS ({{ peers.length }})</span>
-            <button class="usx-btn usx-btn--sm" @click="loadPeers" title="Refresh LAN peers"><UIcon name="radar" /> Scan</button>
+            <span class="bitchat-section__title">KNOWN PEERS (THIS SERVER) ({{ peers.length }})</span>
+            <button class="usx-btn usx-btn--sm" @click="loadPeers" title="Refresh known peers"><UIcon name="radar" /> Refresh</button>
           </div>
 
           <div class="bitchat-peer-list">
             <div v-if="peers.length === 0" class="bitchat-empty-peers">
-              Scanning local subnet...
+              No other peers known to this server. There is no listener;
+              beacons are sent only when you announce on demand.
             </div>
             <div
               v-for="peer in peers"
@@ -430,7 +433,7 @@ async function triggerBeacon() {
     const res = await fetch('/api/network/mesh/announce', { method: 'POST' })
     if (res.ok) {
       const data = await res.json()
-      showToast(`📡 Subnet beacon broadcast sent (${data.node_name})`)
+      showToast(`Subnet beacon announcement sent (${data.node_name})`)
       await loadPeers()
     }
   } catch (err) {
@@ -588,7 +591,7 @@ async function executeSaveToBinder() {
 
     const data = await res.json()
     if (res.ok && data.ok) {
-      showToast(`📁 Evidence saved to ${data.filename} (${data.binder})`)
+      showToast(`Evidence saved to ${data.filename} (${data.binder})`)
       showSaveBinderModal.value = false
       selectedMsgIds.value = []
       // Refresh messages to show EVIDENCE badge
@@ -641,7 +644,7 @@ async function executeConvertToTask() {
 
     const data = await res.json()
     if (res.ok && data.ok) {
-      showToast(`⚡ Task ${data.task_id} created in ${taskBoard.value}!`)
+      showToast(`Task ${data.task_id} created in ${taskBoard.value}!`)
       showConvertTaskModal.value = false
       activeTaskMsg.value = null
       await loadMessages()

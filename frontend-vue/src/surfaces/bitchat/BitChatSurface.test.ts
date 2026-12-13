@@ -88,6 +88,11 @@ describe("BitChatSurface", () => {
     // K15 S5: honest ceiling — no "Live mesh" / broadcast-across-the-mesh copy.
     expect(wrapper.text()).not.toContain("Live mesh");
     expect(wrapper.text()).not.toContain("Broadcast a message across your local mesh");
+    // K15 S4 (Act 6): the peer panel names this server's registry only —
+    // there is no listener, so nothing is ever "scanned" for.
+    expect(wrapper.text()).toContain("KNOWN PEERS (THIS SERVER)");
+    expect(wrapper.text()).not.toContain("LAN MESH PEERS");
+    expect(wrapper.text()).not.toContain("Scanning local subnet");
 
     // Verify discovered peers
     expect(wrapper.text()).toContain("uDos Studio Host");
@@ -192,6 +197,11 @@ describe("BitChatSurface", () => {
     const sender = wrapper.find("#bitchat-sender");
     expect((sender.element as HTMLInputElement).value).toBe("Alice");
     expect((sender.element as HTMLInputElement).readOnly).toBe(true);
+
+    // K15 S4 (Act 6): an empty registry says so plainly — no scanning copy.
+    expect(wrapper.text()).toContain("No other peers known to this server");
+    expect(wrapper.text()).toContain("There is no listener");
+    expect(wrapper.text()).not.toContain("Scanning local subnet");
   });
 
   it("offers an optional Mission picker in the Convert modal (K15 S3)", async () => {

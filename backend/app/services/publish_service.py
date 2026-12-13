@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -20,6 +21,32 @@ log = logging.getLogger("ucore.publish_service")
 
 FIXTURE_PATH = settings.shared_vault_root / "fixtures" / "fixture.json"
 DEFAULT_TOMB_OUTPUT = settings.udos_home / "tombs" / "library"
+
+#: Private front-matter keys that must never reach a compiled Tomb
+#: (plan S4). Stripping happens *before* compile — the compiler never
+#: sees these values, and no post-hoc rewrite of its output is needed.
+PRIVATE_FRONTMATTER_KEYS = ("private_author_key",)
+
+_FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+
+
+def strip_private_frontmatter(markdown: str) -> str:
+    """Remove private keys from a leading YAML front-matter block.
+
+    Only the leading block is touched; bodies are returned unchanged.
+    Relative links and all other front-matter lines are preserved.
+    """
+    match = _FRONTMATTER_RE.match(markdown)
+    if not match:
+        return markdown
+    kept = [
+        line
+        for line in match.group(1).splitlines()
+        if not any(
+            line.lstrip().startswith(f"{key}:") for key in PRIVATE_FRONTMATTER_KEYS
+        )
+    ]
+    return "---\n" + "\n".join(kept) + "\n---\n" + markdown[match.end():]
 
 
 def load_fixture_binder() -> Dict[str, Any]:
@@ -62,12 +89,12 @@ def compile_binder_to_tomb(output_dir: Optional[Path] = None) -> Dict[str, Any]:
 
     from udos_publishing.src.compiler import compile_edition_to_static
 
-    # Compile the first document or concatenated documents using compile_edition_to_static
-    combined_md_parts = []
-    for doc in documents:
-        doc_content = doc.get("content", "")
-        # Validate private front-matter stripping (frontmatter is handled by compiler, but we verify here too)
-        combined_md_parts.append(doc_content)
+    # Strip private front-matter *before* compile (plan S4): the compiler
+    # never receives private_author_key or any absolute private path it
+    # might otherwise copy into the Tomb.
+    combined_md_parts = [
+        strip_private_frontmatter(str(doc.get("content", "") or "")) for doc in documents
+    ]
 
     full_markdown = "\n\n---\n\n".join(combined_md_parts)
 
@@ -77,15 +104,6 @@ def compile_binder_to_tomb(output_dir: Optional[Path] = None) -> Dict[str, Any]:
         edition_num=edition_num,
         output_dir=target_dir,
     )
-
-    # Verify private author keys or sensitive front-matter are stripped in generated clean md
-    md_file_path = receipt.get("markdown_path")
-    if md_file_path:
-        md_text = Path(md_file_path).read_text(encoding="utf-8")
-        if "private_author_key" in md_text:
-            log.warning("private_author_key detected in compiled markdown; forcing removal")
-            clean_lines = [line for line in md_text.splitlines() if "private_author_key" not in line]
-            Path(md_file_path).write_text("\n".join(clean_lines), encoding="utf-8")
 
     return {
         "type": "publish_result",

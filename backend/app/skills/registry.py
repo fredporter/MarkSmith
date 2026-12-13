@@ -20,6 +20,67 @@ BUILTIN_SKILL_PATH = Path(__file__).parent / "builtin"
 CATALOGUE_PATH = Path(__file__).parent / "catalogue.json"
 SERVER_RUN_FIELDS = frozenset({"execution_authorized", "context"})
 
+#: Extra caller spellings of the same server-owned grants. Matching is
+#: case-insensitive and separator-folded, so ``Execution_Authorized`` or
+#: ``execution-authorized`` cannot smuggle authority past the exact set.
+_SERVER_FIELD_ALIASES = frozenset({"executionauthorized", "context"})
+
+
+def _fold_field_name(name: Any) -> str:
+    return "".join(ch for ch in str(name).casefold() if ch.isalnum())
+
+
+def declared_param_names(target: Any) -> frozenset[str]:
+    """Folded names *target* (a skill or its meta) declares as parameters.
+
+    Context-taking skills also legitimately receive the server ``context``;
+    ``execution_authorized`` still only ever arrives through its own
+    server-set argument, never as caller data.
+    """
+    meta = getattr(target, "meta", target)
+    names = {
+        _fold_field_name(param.name)
+        for param in getattr(meta, "params", []) or []
+    }
+    if getattr(target, "uses_execution_context", False):
+        names.add("context")
+    return frozenset(names)
+
+
+def contains_server_run_field(
+    value: Any,
+    *,
+    allowed: frozenset[str] = frozenset(),
+    _structural: bool = False,
+) -> bool:
+    """True when *value* carries a server-owned run field at any nesting depth.
+
+    Authority must come from the server alone, so a caller-supplied
+    ``context``/``execution_authorized`` is refused wherever it hides:
+    top-level body, a ``params`` object, a saved workflow step (including
+    inside a ``$ref``-shaped object), or nested inside any other mapping
+    or sequence. ``$ref``/``into``/``title`` bookkeeping keys are not grants
+    and stay inert. Names in *allowed* — a skill's declared params — are
+    data, not grants: ``episodic_log`` declares its own ``context`` string
+    param, and that must keep working. A *scope* context still only ever
+    arrives through the server-built ``context`` argument.
+    If *allowed* is given it exempts only the immediate keys of the
+    top-level mapping (the params being checked); anything nested deeper —
+    inside a param value, a list, or a ``params`` envelope — is refused
+    outright, so an exemption can never be tunnelled through a wrapper.
+    """
+    if isinstance(value, dict):
+        for key, item in value.items():
+            folded = _fold_field_name(key)
+            if folded in _SERVER_FIELD_ALIASES and (_structural or folded not in allowed):
+                return True
+            if contains_server_run_field(item, _structural=True):
+                return True
+        return False
+    if isinstance(value, (list, tuple)):
+        return any(contains_server_run_field(item, _structural=True) for item in value)
+    return False
+
 
 def _catalogue_modules() -> list[dict]:
     data = json.loads(CATALOGUE_PATH.read_text(encoding="utf-8"))
@@ -199,6 +260,42 @@ async def run_skill_by_id(
     skill = get_skill(skill_id)
     if not skill:
         return {"success": False, "error": f"Skill '{skill_id}' not found"}
+
+    # Defense in depth: the HTTP layers refuse server-owned fields, but a
+    # direct caller must not slip one through the kwarg bag either — the
+    # registry owns the boundary, and a context-taking skill is never run
+    # without the server-derived context other entry points build. A skill
+    # that declares its own ``context`` param (episodic_log) takes it as data.
+    _declared = declared_param_names(skill)
+    _caller_kwargs = {
+        k: v for k, v in kwargs.items() if _fold_field_name(k) not in _declared
+    }
+    if contains_server_run_field(_caller_kwargs):
+        return {
+            "success": False,
+            "error": "Skill parameters include a server-owned field",
+            "skill_id": skill_id,
+        }
+    if context is not None and not getattr(skill, "uses_execution_context", False):
+        # A declared data param named ``context`` (episodic_log) arrives via
+        # this argument; fold a plain string into kwargs as data. It is never
+        # treated as a scope grant, and the lane check below still sees the
+        # server context (so user scope keeps denying the developer lane).
+        if "context" in _declared and isinstance(context, str):
+            kwargs.setdefault("context", context)
+        elif isinstance(context, dict):
+            # Caller-shaped data, not a server ExecutionContext: refuse.
+            return {
+                "success": False,
+                "error": "Skill parameters include a server-owned field",
+                "skill_id": skill_id,
+            }
+    if getattr(skill, "uses_execution_context", False) and context is None:
+        return {
+            "success": False,
+            "error": f"Skill '{skill_id}' requires a server-derived execution context",
+            "skill_id": skill_id,
+        }
 
     catalogue_entry = getattr(skill, "_catalogue_entry", {}) or {}
     lane = catalogue_entry.get("lane")

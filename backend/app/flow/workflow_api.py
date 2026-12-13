@@ -622,6 +622,14 @@ async def handle_create_workflow(request: web.Request) -> web.Response:
             status=400,
         )
 
+    from app.skills.registry import contains_server_run_field
+
+    if contains_server_run_field(body):
+        return web.json_response(
+            {"error": "Workflow definition includes a server-owned execution field"},
+            status=400,
+        )
+
     steps: list[dict[str, Any]] = []
     for step in raw_steps or []:
         normalized = _normalize_step(step)
@@ -704,7 +712,7 @@ async def _execute_steps(
     ``(rows, status, cancel_reason)``.
     """
     from app.services import run_control
-    from app.skills.registry import SERVER_RUN_FIELDS, run_skill_by_id
+    from app.skills.registry import contains_server_run_field, run_skill_by_id
 
     # ac963 $ env: recipes encode variable references as {"$ref": "NAME"};
     # the env is seeded from run input (FILE) and fed by earlier INTO outputs.
@@ -740,9 +748,16 @@ async def _execute_steps(
         if isinstance(params, dict) and any(isinstance(v, dict) and set(v) == {"$ref"} for v in params.values()):
             result = {"success": False, "error": "Unresolved $ref in workflow parameters", "reason": "unresolved_ref"}
             params = {}  # fall through to the invalid-params branch below
+        elif isinstance(params, dict) and contains_server_run_field(params):
+            result = {
+                "success": False,
+                "error": "Workflow step parameters include a server-owned field",
+                "reason": "server_owned_field",
+            }
+            params = {}  # fall through to the invalid-params branch below
         step_started = datetime.now(UTC).isoformat()
         try:
-            if not isinstance(params, dict) or SERVER_RUN_FIELDS.intersection(params):
+            if not isinstance(params, dict) or contains_server_run_field(params):
                 result = {"success": False, "error": "Invalid workflow skill parameters"}
             elif skill_id == "engineering_reconcile":
                 # Maintained only by the daily scheduler's standing grant (or an

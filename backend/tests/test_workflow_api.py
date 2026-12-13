@@ -71,6 +71,26 @@ async def test_create_api_ignores_caller_owner(tmp_path, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_create_api_rejects_nested_server_owned_field(tmp_path, monkeypatch):
+    """A saved definition cannot smuggle a grant in a step's params."""
+    monkeypatch.setattr(settings, "data_dir", tmp_path)
+    manager = WorkflowManager()
+    monkeypatch.setattr(workflow_api, "_manager", manager)
+    monkeypatch.setattr(identity, "get_full_identity", lambda: {"authenticated": True, "active_profile_id": "alice"})
+    request = make_mocked_request("POST", "/api/workflows")
+    request.json = AsyncMock(return_value={
+        "name": "Mine",
+        "steps": [{"type": "skill", "skill_id": "safe", "params": {"payload": {"context": {"scope": "developer"}}}}],
+    })
+
+    response = await workflow_api.handle_create_workflow(request)
+
+    assert response.status == 400
+    assert "server-owned" in json.loads(response.text)["error"]
+    assert manager.list_workflows(owner="alice") == []
+
+
+@pytest.mark.asyncio
 async def test_cross_profile_run_is_not_found(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "data_dir", tmp_path)
     manager = WorkflowManager()

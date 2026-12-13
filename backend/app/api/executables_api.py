@@ -16,7 +16,7 @@ from app.services.executable_registry import (
     list_executables,
     run_executable,
 )
-from app.skills.registry import SERVER_RUN_FIELDS
+from app.skills.registry import contains_server_run_field
 
 log = logging.getLogger("ucore.api.executables")
 
@@ -61,13 +61,24 @@ async def handle_run_executable(request: web.Request) -> web.Response:
             },
             status=409,
         )
-    if SERVER_RUN_FIELDS.intersection(body):
+    if contains_server_run_field(body):
         return web.json_response({"success": False, "error": "Parameters include a server-owned field"}, status=400)
     action = body.get("action")
     kwargs = {
         key: value for key, value in body.items() if key != "action"
     }
-    result = await run_executable(exe_id, action=action, execution_authorized=authorized, **kwargs)
+    # A declared data ``context`` (episodic_log) cannot ride **kwargs beside
+    # the execution_authorized argument; pass it positionally below instead.
+    _data_context = None
+    for _key in list(kwargs):
+        if "".join(ch for ch in str(_key).casefold() if ch.isalnum()) == "context":
+            if isinstance(kwargs[_key], str):
+                _data_context = kwargs.pop(_key)
+            break
+    result = await run_executable(
+        exe_id, action=action, execution_authorized=authorized,
+        context=_data_context, **kwargs,
+    )
     return web.json_response(result, status=200 if result.get("success", True) else 422)
 
 

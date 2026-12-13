@@ -88,7 +88,7 @@ def compile_recipe(recipe_text: str, *, skill_lookup) -> dict[str, Any]:
     diagnostics}``. ``ok`` is False when any diagnostic was raised; steps
     are still returned for review display.
     """
-    from app.skills.registry import SERVER_RUN_FIELDS
+    from app.skills.registry import declared_param_names
 
     diagnostics: list[dict[str, Any]] = []
     lines = recipe_text.splitlines()
@@ -185,10 +185,13 @@ def compile_recipe(recipe_text: str, *, skill_lookup) -> dict[str, Any]:
             if not PARAM_NAME.match(param):
                 _diag(lineno, "invalid_param", f"Parameter name '{param}' is invalid")
                 continue
-            if param in SERVER_RUN_FIELDS:
-                _diag(lineno, "forbidden_param", f"Parameter '{param}' is server-owned and cannot be set by a recipe")
-                continue
             meta = current.get("_meta")
+            if meta is not None and param not in declared_param_names(meta):
+                from app.skills.registry import contains_server_run_field
+
+                if contains_server_run_field({param: True}):
+                    _diag(lineno, "forbidden_param", f"Parameter '{param}' is server-owned and cannot be set by a recipe")
+                    continue
             declared_params = {p.name: p for p in getattr(meta, "params", []) or []} if meta is not None else {}
             value = _literal(token, lineno, diagnostics)
             if isinstance(value, dict) and "$ref" in value:

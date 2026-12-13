@@ -14,12 +14,14 @@ from app.skills import registry
 
 
 class _LaneSkill:
-    def __init__(self, lane: str, category: str = "general", confirm: bool = False) -> None:
+    def __init__(self, lane: str, category: str = "general", confirm: bool = False,
+                 params: list | None = None) -> None:
         self.meta = SimpleNamespace(
             id="demo",
             requires_confirmation=confirm,
             category=category,
             timeout=5,
+            params=params or [],
         )
         self._catalogue_entry = {"lane": lane, "allowed_roots": []}
 
@@ -120,3 +122,54 @@ async def test_unauthenticated_caller_is_rejected(monkeypatch):
 def test_caller_supplied_server_fields_are_rejected(monkeypatch):
     """A body cannot set execution_authorized or context directly."""
     assert registry.SERVER_RUN_FIELDS == {"execution_authorized", "context"}
+
+
+def test_nested_and_alias_server_fields_are_detected():
+    """Grants hide at any depth, spelling, or inside a $ref-shaped object."""
+    cases = [
+        {"execution_authorized": True},
+        {"context": {"scope": "developer"}},
+        {"Execution_Authorized": True},
+        {"execution-authorized": True},
+        {"params": {"context": {}}},
+        {"params": {"payload": [{"CONTEXT": {}}]}},
+        {"params": {"item": {"$ref": "FILE", "context": {"scope": "developer"}}}},
+        {"steps": [{"skill_id": "x", "params": {"nested": {"execution_authorized": True}}}]},
+    ]
+    for case in cases:
+        assert registry.contains_server_run_field(case), case
+    assert not registry.contains_server_run_field({"item": {"$ref": "FILE"}})
+    assert not registry.contains_server_run_field({"$ref": "FILE", "into": "OUT", "title": "t"})
+
+
+@pytest.mark.asyncio
+async def test_nested_server_field_refused_at_skills_api(monkeypatch):
+    """The HTTP layer refuses a grant nested inside a param value."""
+    _patch_skill(monkeypatch, _LaneSkill("everyday"))
+    monkeypatch.setattr(identity, "get_full_identity", lambda: _identity("wizard"))
+    body = {"params": {"payload": {"context": {"scope": "developer"}}}}
+    response = await skills_api._run_skill_by_id("demo", _request(body), body)
+    assert response.status == 400
+    assert "server-owned" in json.loads(response.text)["error"]
+
+
+@pytest.mark.asyncio
+async def test_declared_context_param_is_data_not_grant(monkeypatch):
+    """episodic_log declares its own string ``context`` param; it must run."""
+    skill = _LaneSkill("everyday", params=[SimpleNamespace(name="context", type="string", required=False, default="")])
+    _patch_skill(monkeypatch, skill)
+    monkeypatch.setattr(identity, "get_full_identity", lambda: _identity("wizard"))
+
+    seen = {}
+
+    async def fake_run(skill_id, *, context=None, **kwargs):
+        # Mirror the registry fold: a plain string arrives as data, an
+        # ExecutionContext object would arrive as the server grant.
+        seen["context"] = context
+        seen.update(kwargs)
+        return {"success": True}
+
+    monkeypatch.setattr(skills_api, "run_skill_by_id", fake_run)
+    response = await skills_api._run_skill_by_id("demo", _request(), {"context": "Testing pattern"})
+    assert response.status == 200
+    assert seen["context"] == "Testing pattern"

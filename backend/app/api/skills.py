@@ -18,7 +18,7 @@ from app.services.execution_authority import (
     is_guest_role,
 )
 from app.services.health import get_health_summary
-from app.skills.registry import SERVER_RUN_FIELDS, get_skill, run_skill_by_id
+from app.skills.registry import contains_server_run_field, get_skill, run_skill_by_id
 from app.skills.state import read_state
 
 log = logging.getLogger("ucore.skills")
@@ -90,7 +90,10 @@ async def _run_skill_by_id(
                     kwargs.setdefault(k, v)
         else:
             kwargs = body
-        if SERVER_RUN_FIELDS.intersection(kwargs):
+        from app.skills.registry import _fold_field_name, declared_param_names
+
+        _declared = declared_param_names(skill)
+        if contains_server_run_field(kwargs, allowed=_declared):
             return web.json_response({"error": "Skill parameters include a server-owned field"}, status=400)
         # Enforce confirmation for skills that require explicit user approval
         requires_confirm = getattr(skill.meta, "requires_confirmation", False) or skill.meta.category in ("mutating", "destructive", "write")
@@ -116,10 +119,22 @@ async def _run_skill_by_id(
                 "requires_confirmation": True,
             }, status=403)
 
+        # A skill that declares its own ``context`` data param (episodic_log)
+        # cannot receive it via ``**kwargs`` alongside the server context
+        # argument. Pass a plain string through the named argument instead;
+        # the registry folds it back as data. A non-string is never data.
+        _run_context = context
+        if "context" in _declared and not getattr(skill, "uses_execution_context", False):
+            for _key in list(kwargs):
+                if _fold_field_name(_key) == "context":
+                    _value = kwargs.pop(_key)
+                    if isinstance(_value, str):
+                        _run_context = _value
+                    break
         result = await run_skill_by_id(
             skill_id,
             execution_authorized=confirmed,
-            context=context,
+            context=_run_context,
             **kwargs,
         )
         # Broadcast completion to SSE subscribers

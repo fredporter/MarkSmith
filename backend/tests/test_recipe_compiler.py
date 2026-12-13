@@ -47,6 +47,12 @@ def test_forbidden_server_param_diagnostic():
     assert any(d["code"] == "forbidden_param" for d in result["diagnostics"])
 
 
+def test_declared_context_param_compiles():
+    text = 'RECIPE "X"\nVERSION 1\nINPUT $NOTE AS string\nSTEP "s"\n  USE episodic_log\n  WITH type = "lesson"\n  WITH description = "d"\n  WITH context = $NOTE\n'
+    result = compile_recipe(text, skill_lookup=_lookup)
+    assert not any(d["code"] == "forbidden_param" for d in result["diagnostics"])
+
+
 def test_literal_type_mismatch_diagnostic():
     text = '''RECIPE "X"\nVERSION 2\nSTEP "s"\n  USE ollama_health\n  WITH deep = "not-a-bool"\n'''
     result = compile_recipe(text, skill_lookup=_lookup)

@@ -65,6 +65,8 @@ def get_executable(exe_id: str) -> dict[str, Any] | None:
 async def run_executable(
     exe_id: str,
     action: str | None = None,
+    *,
+    context: Any = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Run an executable by id, dispatching to skill.run or snack.execute."""
@@ -80,7 +82,7 @@ async def run_executable(
                 "skill_id": exe_id,
                 "enabled": False,
             }
-        return await run_skill_by_id(exe_id, **kwargs)
+        return await run_skill_by_id(exe_id, context, **kwargs)
 
     # Snack plugins are synchronous; run in a thread to avoid blocking the loop.
     import asyncio

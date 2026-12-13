@@ -206,3 +206,30 @@ record edges only. Deferred follow-ons are unchanged (owner-repo
 manifests, in-tree/vendor retirement, `/api/vector` registrar move,
 promotions, archival gate, live qualification, branch protection);
 none is claimed by this pass.
+
+## Addendum, 13 December 2026 (N06 `6d43c` closeout re-verification)
+
+Bounded verification + hermetic-pin repair only; the C04/C06/C07
+shipped records above stand unchanged. Evidence:
+`docs/handovers/N06_CONSOLIDATION_CLOSEOUT_2026-12-13.md` (CP1
+`652ea23d`).
+
+- S0: CI run `47355761589` is on pre-fix head `acb9065d` (cancelled, no
+  retained jobs); the `a15cab96` CI-stable fix is an ancestor of pinned
+  `7cbed95f`, whose CI run `49090958368` is green (all three jobs).
+- S1a: `test_checked_in_register_is_current` pinned hermetically
+  (empty `UDOS_ROOT`/`UDOS_HOME`, explicit `repo_root`/`discovered`);
+  isolated + CI-simulated 16/16, CLI checker + manifest gate + guides
+  checker exit 0. Full local `backend/tests` shows 5 pre-existing
+  failures that reproduce identically without CP1.
+- S2: guides checker exit 0; 3 redirect rows match the `superseded-by`
+  banners; C07 Sonic/HomeNest claims match the register rows.
+- S3: garbled duplicated clause at `docs/EXTENSION_REGISTER.md:58-60`
+  removed (prose only, outside register markers).
+
+Placement/edges unchanged and reaffirmed: Wave 3 chain
+`a80a9 → c68be → 1a80a → 6d43c → f1185` (+ `2ecec → 6d43c`), no rows
+moved; `6d43c` stays at its Act-18 physical row. Deferred follow-ons
+unchanged (owner-repo manifests, in-tree/vendor retirement, promotions,
+archival gate, live qualification, branch protection); none is claimed
+by this pass.

@@ -1194,3 +1194,36 @@ of `8707b`/`ec4f6`/`7e8b4` and on a wizard-approved canon release. No
 board rows were moved by this amendment; the edges above are the record
 the board takes.
 
+
+Amendment 2026-12-13 (N06 `6d43c` closeout re-verification round):
+`6d43c` N06 closes consolidation C04/C06/C07 as a bounded verification
+pass at its current Act-18 physical row (edges only, no rows moved —
+the precedent of every 2026-12-11/12 amendment): semantic home remains
+**Wave 3 — consolidation closeout** (`a80a9` C04 → `c68be` C05 →
+`1a80a` C06 → `6d43c` N06 → `f1185` C08, `a80a9` → `2ecec` C07 →
+`6d43c`), not sequential Act work after Act 17 or before Act 19.
+Evidence at pinned `7cbed95f`: C04 register + checker (re-verified
+`a80a9`), C06 guides/redirects (`110743f`), C07 `0ea555b`, N06 shipped
+at `acb9065d` + CI-stable `a15cab96`. S0 root cause for CI run
+`47355761589`: pre-`a15cab96` head `acb9065d` (cancelled, no retained
+jobs); pinned `7cbed95f` CI run `49090958368` is green (all three
+jobs). CP1 `652ea23d` pins `test_checked_in_register_is_current`
+hermetically (empty `UDOS_ROOT`/`UDOS_HOME`, explicit
+`repo_root`/`discovered={}`); S3 removes the garbled clause at
+`docs/EXTENSION_REGISTER.md:58-60`. Full local `backend/tests` shows 5
+pre-existing failures reproducing identically without CP1. Handover:
+`docs/handovers/N06_CONSOLIDATION_CLOSEOUT_2026-12-13.md`, with a dated
+addendum in `docs/plans/CONSOLIDATION_SPRINT_2026-11-10.md`. Edges
+recorded (board operator creates; confirm `c68be`/`1a80a`/`2ecec` still
+name C05/C06/C07 on the live board first): `6d43c` **After `a80a9`**
+(hard), **After `1a80a`**, **After `2ecec`**; transitively After
+`98110`/`7e8b4`/`2a4bc`; `f1185` **After `6d43c`** (hard, final
+predecessor); `38478` Done/Reference After `f1185`, not a predecessor
+of anything; `dff49` N07 converges at `f1185` with no direct C04 edge;
+`60bc8` consumes the C04/C06 register, not blocked by N06. Operator
+decisions adopted as recommended defaults (Q1-Q5): close on this
+repo's evidence + green CI rerun; hermetic pin over data correction
+(S0 showed no drift); edges only, no Act-18 move; S3 fix included;
+per-SHA CI green accepted given no branch protection (K07 gap). No
+board rows were moved by this amendment; the edges above are the
+record the board takes.

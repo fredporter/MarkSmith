@@ -56,9 +56,8 @@ oversight. Declaring a manifest moves the package into the table above with real
 
 No package is archived because of its name, an empty repository or a period of idleness. That
 follows [the repository assessment](plans/REPOSITORY_ASSESSMENT_2026-11-10.md), which records that
-a package is not legacy merely because it is idle. A product name, an unpopulated directory
-product was renamed). A disposition to archive requires all of the following, recorded in the
-row's Evidence cell:
+a package is not legacy merely because it is idle. A disposition to archive requires all of the
+following, recorded in the row's Evidence cell:
 
 1. A dependency search across uCore, uCode, uFlow, uKnowledge and the schedules that consume the package.
 2. A qualified replacement for every capability the package currently provides.

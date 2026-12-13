@@ -42,6 +42,14 @@ class CollectionStore:
                 expires REAL NOT NULL, revoked REAL, last_used REAL,
                 FOREIGN KEY(connection) REFERENCES connections(id));
             CREATE TABLE IF NOT EXISTS setup(profile TEXT PRIMARY KEY, data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS sync_runs(id TEXT PRIMARY KEY, profile TEXT NOT NULL,
+                connection TEXT NOT NULL, provider TEXT NOT NULL, state TEXT NOT NULL,
+                mission_id TEXT, error TEXT, attempts INTEGER NOT NULL DEFAULT 0,
+                manual INTEGER NOT NULL, result TEXT, created TEXT NOT NULL,
+                started TEXT, updated TEXT NOT NULL, completed TEXT);
+            CREATE INDEX IF NOT EXISTS idx_sync_runs_profile ON sync_runs(profile);
+            CREATE INDEX IF NOT EXISTS idx_sync_runs_mission ON sync_runs(mission_id);
+            CREATE INDEX IF NOT EXISTS idx_sync_runs_connection ON sync_runs(connection);
             """)
         self.path.chmod(0o600)
 
@@ -175,6 +183,79 @@ class CollectionStore:
             data = json.loads(row[0]) if row else {}
             data.update(values)
             db.execute("UPDATE connections SET health=? WHERE id=?", (json.dumps(data), cid))
+
+    # --- Per-run sync identity (F10/A07) -----------------------------------
+    # Before this, a connection had only a health snapshot: one row per
+    # connection, overwritten by every run, so no run could carry its own
+    # Mission ID. `sync_runs` is the durable per-run record the Queue reads;
+    # the health snapshot above stays the connection's current state and is
+    # never mission-tagged (a shared connection is not a Mission result).
+
+    def begin_sync_run(self, profile, cid, provider, *, mission_id=None, manual=False):
+        run_id = uuid.uuid4().hex
+        stamp = now()
+        with self.db() as db:
+            db.execute(
+                "INSERT INTO sync_runs(id,profile,connection,provider,state,mission_id,"
+                "attempts,manual,created,started,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (run_id, profile, cid, provider, "running", mission_id, 1,
+                 1 if manual else 0, stamp, stamp, stamp),
+            )
+        return run_id
+
+    def finish_sync_run(self, run_id, state, *, error=None, result=None):
+        if not run_id:
+            return
+        stamp = now()
+        with self.db() as db:
+            db.execute(
+                "UPDATE sync_runs SET state=?, error=?, result=?, updated=?, completed=?"
+                " WHERE id=?",
+                (state, error, json.dumps(result) if result is not None else None,
+                 stamp, stamp if state not in {"running", "queued"} else None, run_id),
+            )
+
+    def fail_stale_sync_runs_by_profile(self, profile, *, stale_before):
+        """Reap one profile's runs left `running` by a dead process.
+
+        A stop is not a failure: only rows still in `running` are touched,
+        and the caller passes a cutoff older than the longest sync budget.
+        """
+        with self.db() as db:
+            cursor = db.execute(
+                "UPDATE sync_runs SET state='failed',"
+                " error=COALESCE(error,'Interrupted by service restart'),"
+                " updated=?, completed=? WHERE profile=? AND state='running' AND created < ?",
+                (now(), now(), profile, stale_before),
+            )
+        return cursor.rowcount
+
+    def sync_run(self, run_id):
+        if not run_id:
+            return None
+        with self.db() as db:
+            row = db.execute("SELECT * FROM sync_runs WHERE id=?", (run_id,)).fetchone()
+        return _sync_run_dict(row) if row else None
+
+    def sync_runs(self, profile=None, *, connection=None, mission_id=None, limit=50):
+        query = "SELECT * FROM sync_runs"
+        clauses, params = [], []
+        if profile:
+            clauses.append("profile=?")
+            params.append(profile)
+        if connection:
+            clauses.append("connection=?")
+            params.append(connection)
+        if mission_id:
+            clauses.append("mission_id=?")
+            params.append(mission_id)
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        query += " ORDER BY updated DESC, created DESC LIMIT ?"
+        params.append(max(1, min(int(limit or 50), 500)))
+        with self.db() as db:
+            rows = db.execute(query, params).fetchall()
+        return [_sync_run_dict(row) for row in rows]
 
     def records(self, profile, kind=None):
         with self.db() as db:
@@ -315,3 +396,14 @@ class CollectionStore:
                 db.execute("INSERT OR REPLACE INTO setup VALUES(?,?)", (profile, json.dumps(clean)))
             row = db.execute("SELECT data FROM setup WHERE profile=?", (profile,)).fetchone()
         return json.loads(row[0]) if row else {"completed": False, "display_name": ""}
+
+
+def _sync_run_dict(row):
+    data = dict(row)
+    if data.get("result"):
+        try:
+            data["result"] = json.loads(data["result"])
+        except (TypeError, ValueError):
+            data["result"] = None
+    data["manual"] = bool(data.get("manual"))
+    return data

@@ -6,6 +6,8 @@ import asyncio
 import json
 import platform
 
+import uuid
+
 from aiohttp import web
 
 from app.services.connections import drone
@@ -346,8 +348,22 @@ async def action(request):
         if command == "sync":
             from app.services.snackbar_sync import sync_connection
 
+            # F10/A07: an explicit Mission may tag *this run only*; omitted
+            # means mission-free. Never inferred from the connection.
+            mission_id = body.get("mission_id")
+            if mission_id is not None:
+                if not isinstance(mission_id, str) or not mission_id.strip():
+                    raise web.HTTPBadRequest(text="Invalid mission ID")
+                mission_id = mission_id.strip()
+                try:
+                    uuid.UUID(mission_id)
+                except ValueError:
+                    raise web.HTTPBadRequest(text="Invalid mission ID") from None
             return web.json_response(
-                await sync_connection(owner, connection["id"], manual=True, store=store)
+                await sync_connection(
+                    owner, connection["id"], manual=True, store=store,
+                    mission_id=mission_id,
+                )
             )
         if command == "authorize" and connection["provider"] == "google":
             # Fixed loopback destination: never derive OAuth redirects from Host input.

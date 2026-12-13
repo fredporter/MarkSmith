@@ -420,3 +420,16 @@ async def test_disconnect_drops_access_and_keeps_records_links_and_exports(store
     assert store.record("alice", kept["id"])["data"]["title"] == "Kept"
     assert store.replica(cid, "contacts:remote-1")["record"] == kept["id"]
     assert [row["record"] for row in store.pending_exports("alice")] == [pending["id"]]
+
+
+@pytest.mark.asyncio
+async def test_sync_action_rejects_invalid_mission_id(store):
+    """F10/A07: the connections sync route UUID-validates an explicit mission."""
+    connection = store.configure("alice", "apple", {
+        "enabled": True, "interval": 300,
+        "collections": {"contacts": {"lists": ["group-1"], "direction": "pull"}},
+    })
+    req = request("POST", {"mission_id": "not-a-uuid"}, connection=connection["id"])
+    with pytest.raises(web.HTTPBadRequest):
+        await api.action(req)
+    assert store.sync_runs("alice") == []

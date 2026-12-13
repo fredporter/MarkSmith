@@ -322,6 +322,73 @@ def sync(pilot, **kwargs):
     return asyncio.run(engine.sync("default", connection["id"], **kwargs))
 
 
+MISSION_ID = "b03bbc72-3588-413c-a398-4d2da1efaa2c"
+
+
+def test_explicit_mission_tags_only_that_run(pilot):
+    """F10/A07: a manual run may carry an explicit Mission; the next does not inherit it."""
+    store, _, _, connection, _ = pilot
+    first = sync(pilot, manual=True, mission_id=MISSION_ID)
+    assert first["state"] == "connected" and first["run_id"]
+    runs = store.sync_runs("default")
+    assert len(runs) == 1 and runs[0]["mission_id"] == MISSION_ID
+    assert runs[0]["id"] == first["run_id"] and runs[0]["manual"] is True
+    assert runs[0]["state"] == "connected" and runs[0]["result"]["pulled"] == 2
+    # Scheduled intake never inherits the previous manual run's mission.
+    second = sync(pilot)
+    assert second["state"] == "connected"
+    runs = store.sync_runs("default")
+    assert len(runs) == 2 and runs[0]["mission_id"] is None and runs[0]["manual"] is False
+    # The health snapshot is untouched by mission identity.
+    health = store.connection("default", connection["id"])["health"]
+    assert health["state"] == "connected" and "mission_id" not in health
+
+
+def test_cancelled_run_keeps_explicit_mission_without_failure(pilot, monkeypatch):
+    """F10/A07: a stopped run keeps its Mission link and is not a failure."""
+    store, _, adapter, connection, _ = pilot
+    sync(pilot, manual=True)
+    cid = connection["id"]
+    original_pull = adapter.pull
+
+    def cancel_during_pull(_connection, _kind, _scope):
+        from app.services import run_control
+
+        run_control.request_cancel(cancel_key(cid))
+        return original_pull(_connection, _kind, _scope)
+
+    monkeypatch.setattr(adapter, "pull", cancel_during_pull)
+    result = sync(pilot, manual=True, mission_id=MISSION_ID)
+    # Exact-return pin: the stopped shape is unchanged for existing callers.
+    assert result == {"state": "cancelled"}
+    run = store.sync_runs("default", mission_id=MISSION_ID)[0]
+    assert run["state"] == "cancelled" and run["error"] is None
+    assert store.connection("default", cid)["health"]["state"] == "cancelled"
+
+
+def test_invalid_mission_id_is_refused_before_any_run(pilot):
+    store, _, _, _, _ = pilot
+    with pytest.raises(ValueError, match="Invalid mission ID"):
+        sync(pilot, manual=True, mission_id="not-a-uuid")
+    assert store.sync_runs("default") == []
+
+
+def test_stale_running_run_is_reaped_only_past_the_cutoff(pilot):
+    """F10/A07 recovery: a dead process's `running` row becomes failed, once."""
+    store, _, _, connection, _ = pilot
+    run_id = store.begin_sync_run(
+        "default", connection["id"], "apple", mission_id=MISSION_ID, manual=True
+    )
+    # Rows older than the cutoff are reaped (`created < stale_before`): a
+    # 1970 cutoff leaves the just-started run alone; a 2999 cutoff reaps it.
+    assert store.fail_stale_sync_runs_by_profile("default", stale_before="1970-01-01T00:00:00+00:00") == 0
+    assert store.sync_run(run_id)["state"] == "running"
+    assert store.fail_stale_sync_runs_by_profile("default", stale_before="2999-01-01T00:00:00+00:00") == 1
+    reaped = store.sync_run(run_id)
+    assert reaped["state"] == "failed" and reaped["mission_id"] == MISSION_ID
+    assert "restart" in reaped["error"]
+
+
 def test_selected_scope_isolation_and_idempotent_pull(pilot):
     store, native, _, connection, _ = pilot
     result = sync(pilot)

@@ -70,9 +70,14 @@ async def sync_run(request):
         raise web.HTTPBadRequest(text="Expected an object")
     from app.services.snackbar_sync import sync_connection
 
+    # F10/A07: an explicit Mission may tag *this run only*; omitted means
+    # mission-free. The engine UUID-validates and raises ValueError.
     try:
         return web.json_response(
-            await sync_connection(profile, body.get("connection", ""), manual=True)
+            await sync_connection(
+                profile, body.get("connection", ""), manual=True,
+                mission_id=body.get("mission_id"),
+            )
         )
     except ValueError as exc:
         raise web.HTTPBadRequest(text=str(exc)) from None

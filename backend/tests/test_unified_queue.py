@@ -129,6 +129,54 @@ def test_app_attempt_and_sync_projections():
     assert uq.normalize_maintenance_job({"skill_id": "backup"}) is None
 
 
+def test_sync_run_projection_and_snapshot_suppression():
+    """F10/A07: one run row is the receipt; the health snapshot steps aside."""
+    run = uq.normalize_sync_run({
+        "id": "run-1", "connection": "conn-1", "provider": "apple",
+        "state": "connected", "mission_id": M1, "manual": True, "attempts": 1,
+        "created": "2026-01-01T00:00:00+00:00", "started": "2026-01-01T00:00:01+00:00",
+        "updated": "2026-01-01T00:01:00+00:00", "completed": "2026-01-01T00:01:00+00:00",
+        "result": {"pulled": 3, "updated": 1, "pushed": 2, "conflicts": 0},
+    })
+    assert run["kind"] == "sync" and run["source_id"] == "run-1"
+    assert run["mission_id"] == M1 and run["bucket"] == "completed"
+    assert run["result_ref"]["connection_id"] == "conn-1"
+    assert run["result_ref"]["pulled"] == 3 and run["auto_retry"] is False
+    # A connection a run row already covers emits no second snapshot receipt.
+    assert uq.normalize_connection({
+        "id": "conn-1", "provider": "apple", "_latest_run": "run-1",
+        "health": {"state": "connected"},
+    }) is None
+    # Without a run row the historical snapshot projection is unchanged.
+    bare = uq.normalize_connection({
+        "id": "conn-1", "provider": "apple",
+        "health": {"state": "error", "error": "offline", "failures": 2,
+                   "next_attempt": "2026-01-01T02:00:00+00:00"},
+    })
+    assert bare["mission_id"] is None and bare["auto_retry"] is True
+
+
+@pytest.mark.asyncio
+async def test_sync_run_mission_filter_is_explicit_only():
+    queue = uq.UnifiedQueue(providers={
+        "sync:run": lambda limit: [
+            {"id": "run-mine", "connection": "conn-1", "provider": "apple",
+             "state": "running", "attempts": 1, "mission_id": M1, "manual": True},
+            {"id": "run-other", "connection": "conn-1", "provider": "apple",
+             "state": "connected", "attempts": 1, "mission_id": None, "manual": False},
+        ],
+        "sync:connection": lambda limit: [
+            {"id": "conn-1", "provider": "apple", "_latest_run": "run-mine",
+             "health": {"state": "running"}},
+        ],
+    })
+    mine = await queue.collect(mission_id=M1)
+    assert [r["source_id"] for r in mine] == ["run-mine"]
+    everything = await queue.collect(kind="sync")
+    # The covered connection's snapshot is suppressed: two runs, no third receipt.
+    assert {r["source_id"] for r in everything} == {"run-mine", "run-other"}
+
+
 @pytest.mark.asyncio
 async def test_collect_mission_filter_is_explicit_only():
     queue = uq.UnifiedQueue(providers={

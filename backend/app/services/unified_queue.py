@@ -79,9 +79,10 @@ APP_RUN_BUCKETS = {
 }
 
 CONNECTION_BUCKETS = {
-    "running": "executing",
-    "connected": "completed",
-    "error": "needs_attention", "conflict": "needs_attention",
+    "running": "executing", "queued": "queued", "pending": "queued",
+    "connected": "completed", "completed": "completed",
+    "error": "needs_attention", "failed": "needs_attention",
+    "conflict": "needs_attention",
     "review_required": "needs_attention", "scope_required": "needs_attention",
     "permission_required": "needs_attention",
     "cancelled": "cancelled",
@@ -368,13 +369,61 @@ def normalize_app_run(job: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-def normalize_connection(connection: dict[str, Any]) -> dict[str, Any]:
+def normalize_sync_run(run: dict[str, Any]) -> dict[str, Any]:
+    """Project one ``CollectionStore.sync_runs`` row (F10/A07).
+
+    The run row is the per-run identity: ``source_id`` is the run ID, the
+    connection stays in ``result_ref``, and ``mission_id`` is copied verbatim
+    from the run — a connection is shared, so a mission is never inferred
+    from it or from the profile. ``retry_safe`` mirrors the connection-health
+    retry bound (failures carry ``next_attempt``); ``auto_retry`` stays False
+    because a sync is mutating (pull/push/reconcile) and is re-run only by an
+    explicit Sync now / scheduled intake, never silently by the adapter.
+    """
+    state = str(run.get("state") or "")
+    bucket = _bucket(CONNECTION_BUCKETS, state)
+    result = run.get("result") if isinstance(run.get("result"), dict) else {}
+    result_ref: dict[str, Any] = {
+        "connection_id": run.get("connection"),
+        "provider": run.get("provider"),
+        "manual": bool(run.get("manual")),
+    }
+    for key in ("pulled", "updated", "pushed", "unchanged", "conflicts", "automated_tasks"):
+        if result.get(key) is not None:
+            result_ref[key] = result[key]
+    created = _clean_timestamp(run.get("created"))
+    started = _clean_timestamp(run.get("started")) or created
+    updated = _clean_timestamp(run.get("updated")) or started
+    return _receipt(
+        kind="sync",
+        source_id=str(run.get("id") or run.get("source_id") or ""),
+        mission_id=run.get("mission_id") or None,
+        title=f"Sync run {run.get('provider') or ''}".strip(),
+        raw_state=state, bucket=bucket,
+        progress_pct=100 if bucket == "completed" else None,
+        error=run.get("error") or result.get("error") or None,
+        attempts=_attempts(run.get("attempts")),
+        retry_safe=state in ("error", "failed", "conflict") and (run.get("attempts") or 0) < 3,
+        auto_retry=False, next_retry_at=None,
+        result_ref=result_ref,
+        created_at=created, started_at=started, updated_at=updated,
+        completed_at=_clean_timestamp(run.get("completed")) or (updated if bucket == "completed" else None),
+        detail_url=None,
+    )
+
+
+def normalize_connection(connection: dict[str, Any]) -> dict[str, Any] | None:
     """Project one ``CollectionStore.connections`` row (sync health snapshot).
 
-    No per-run job ID exists for sync, so the connection ID is the source ID
-    and ``mission_id`` stays ``None`` — a mission is never inferred from the
-    owning profile.
+    The snapshot carries the connection's *current* health. It is emitted
+    only when no per-run receipt covers the connection this collection
+    fetched (``_latest_run`` absent): once ``sync_runs`` exists the run row
+    is the source of truth, and the snapshot must not re-appear as a second,
+    mission-free receipt for the same execution. ``mission_id`` stays
+    ``None`` — a mission is never inferred from the owning profile.
     """
+    if connection.get("_latest_run"):
+        return None
     health = connection.get("health") or {}
     if not isinstance(health, dict):
         health = {}
@@ -452,6 +501,7 @@ _NORMALIZERS: dict[str, Callable[[dict[str, Any]], dict[str, Any] | None]] = {
     "roundtable": normalize_roundtable,
     "curation": normalize_curation,
     "app-run": normalize_app_run,
+    "sync:run": normalize_sync_run,
 }
 
 Provider = Callable[[int], Iterable[dict[str, Any]] | Awaitable[Iterable[dict[str, Any]]]]
@@ -476,6 +526,7 @@ class UnifiedQueue:
                  maintenance_provider: Provider | None = None,
                  roundtable_provider: Provider | None = None,
                  curation_provider: Provider | None = None,
+                 sync_run_provider: Provider | None = None,
                  app_run_provider: Provider | None = None) -> None:
         self._providers: dict[str, Provider] = dict(providers or {})
         for key, provider in (
@@ -483,6 +534,7 @@ class UnifiedQueue:
             ("model-download", model_provider), ("app", app_provider),
             ("app-run", app_run_provider),
             ("sync:connection", connection_provider),
+            ("sync:run", sync_run_provider),
             ("sync:maintenance", maintenance_provider),
             ("roundtable", roundtable_provider),
             ("curation", curation_provider),
@@ -602,7 +654,33 @@ def default_providers(*, owner: str, profile: str, model_queue: Any = None,
     def connection_provider(limit: int) -> list[dict[str, Any]]:
         from app.services.connections.store import CollectionStore
 
-        return CollectionStore().connections(profile=profile)[:limit]
+        store = CollectionStore()
+        # Read-only reaping of runs a dead process left `running` (F10/A07):
+        # the row update is the only write the Queue ever makes to this
+        # store, and it only touches rows older than the longest sync
+        # budget (600 s contacts / 90 s otherwise), so a live run is never
+        # reaped. Covered connections suppress their health snapshot in
+        # `normalize_connection`; uncovered ones still project as before.
+        from datetime import UTC, datetime, timedelta
+
+        store.fail_stale_sync_runs_by_profile(
+            profile, stale_before=(datetime.now(UTC) - timedelta(seconds=900)).isoformat()
+        )
+        runs = store.sync_runs(profile=profile, limit=limit)
+        latest_by_connection: dict[str, str] = {}
+        for run in runs:
+            latest_by_connection.setdefault(run["connection"], run["id"])
+        return [
+            {**connection, "_latest_run": latest_by_connection.get(connection["id"])}
+            for connection in store.connections(profile=profile)[:limit]
+        ]
+
+    def sync_run_provider(limit: int) -> list[dict[str, Any]]:
+        from app.services.connections.store import CollectionStore
+
+        # Reaping already happened in `connection_provider` (same collection
+        # call); providers stay independent so either may be injected alone.
+        return CollectionStore().sync_runs(profile=profile, limit=limit)
 
     def maintenance_provider(limit: int) -> list[dict[str, Any]]:
         from app.services.maintenance_scheduler import DEFAULT_JOBS, get_maintenance_scheduler
@@ -647,6 +725,7 @@ def default_providers(*, owner: str, profile: str, model_queue: Any = None,
         "app": app_provider,
         "app-run": app_run_provider,
         "sync:connection": connection_provider,
+        "sync:run": sync_run_provider,
         "sync:maintenance": maintenance_provider,
         "roundtable": roundtable_provider,
         "curation": curation_provider,

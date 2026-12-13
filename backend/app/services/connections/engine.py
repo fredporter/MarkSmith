@@ -6,6 +6,7 @@ import json
 import platform
 import re
 import time
+import uuid
 from datetime import UTC, datetime, timedelta
 
 from app.services import run_control
@@ -68,7 +69,20 @@ class SyncEngine:
             adapters = {"apple": AppleAdapter(), "google": GoogleAdapter()}
         self.adapters = adapters
 
-    async def sync(self, profile, cid, *, manual=False):
+    async def sync(self, profile, cid, *, manual=False, mission_id=None):
+        # F10/A07: mission identity is explicit-only. The caller may name a
+        # Mission (UUID-validated at the API boundary); it is never inferred
+        # from the connection, the profile, or the active Mission. Scheduled
+        # (non-manual) intake passes none and stays mission-free.
+        if mission_id is not None:
+            mission_id = str(mission_id).strip()
+            if mission_id:
+                try:
+                    uuid.UUID(mission_id)
+                except ValueError:
+                    raise ValueError("Invalid mission ID") from None
+            else:
+                mission_id = None
         connection = self.store.connection(profile, cid)
         if not connection:
             raise ValueError("Connection not found")
@@ -98,6 +112,14 @@ class SyncEngine:
             key = cancel_key(cid)
             # A stop requested between runs belongs to the run that just ended.
             run_control.clear(key)
+            # The per-run record is created inside the lock, immediately before
+            # execution, so a refused/skipped call never leaves a phantom run.
+            # The run ID survives the stop/retry paths below; health stays the
+            # untouched connection snapshot.
+            run_id = self.store.begin_sync_run(
+                profile, cid, connection["provider"],
+                mission_id=mission_id, manual=manual,
+            )
             self.store.health(cid, state="running", last_attempt=now())
             try:
                 # A single bounded native/network worker owns each connection.
@@ -115,13 +137,18 @@ class SyncEngine:
                 if stopped == "cancelled":
                     self.interrupted(cid)
                 if stopped:
+                    # A stop/scope change ends this run without a failure;
+                    # the run record keeps the outcome the caller saw.
+                    self.store.finish_sync_run(run_id, stopped, result={"state": stopped})
                     return {"state": stopped}
                 if result["state"] in {"disabled", "disconnected", "scope_changed", "cancelled"}:
                     if result["state"] == "cancelled":
                         self.interrupted(cid)
+                    self.store.finish_sync_run(run_id, result["state"], result=result)
                     return result
                 self.store.health(cid, **result, last_success=now(), failures=0, next_attempt=None)
-                return result
+                self.store.finish_sync_run(run_id, result["state"], result=result)
+                return {**result, "run_id": run_id}
             except Exception as exc:
                 stopped = self._interruption(connection)
                 if stopped == "scope_changed":
@@ -129,6 +156,7 @@ class SyncEngine:
                 if stopped == "cancelled":
                     self.interrupted(cid)
                 if stopped:
+                    self.store.finish_sync_run(run_id, stopped, result={"state": stopped})
                     return {"state": stopped}
                 attempts = int(connection["health"].get("failures", 0)) + 1
                 retry = datetime.now(UTC) + timedelta(seconds=min(3600, 60 * 2 ** min(attempts, 6)))
@@ -140,7 +168,11 @@ class SyncEngine:
                     failures=attempts,
                     next_attempt=retry.isoformat(),
                 )
-                return {"state": "error", "error": str(exc)[:250]}
+                self.store.finish_sync_run(
+                    run_id, "error", error=str(exc)[:250],
+                    result={"state": "error", "error": str(exc)[:250]},
+                )
+                return {"state": "error", "error": str(exc)[:250], "run_id": run_id}
             finally:
                 # No stale stop survives this run, so the next one starts clean.
                 run_control.clear(key)

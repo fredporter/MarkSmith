@@ -682,7 +682,15 @@ async def handle_feed_source_sync(request: web.Request) -> web.Response:
         matches = [c for c in engine.store.connections(owner) if (source in {'mail', 'calendar'} or c['provider'] == 'apple') and kind in c['config']['collections']]
         if not matches:
             return web.json_response({'ok':False, 'error':'Choose sources and lists in System → Connections first.'}, status=409)
-        results = [await engine.sync(owner, c['id'], manual=True) for c in matches]
+        import uuid as _uuid
+
+        mission_id = (request.query.get("mission_id") or "").strip() or None
+        if mission_id is not None:
+            try:
+                _uuid.UUID(mission_id)
+            except ValueError:
+                return web.json_response({'ok': False, 'error': 'Invalid mission ID'}, status=400)
+        results = [await engine.sync(owner, c['id'], manual=True, mission_id=mission_id) for c in matches]
         return web.json_response({'ok':all(r['state'] == 'connected' for r in results), 'results':results})
 
     try:

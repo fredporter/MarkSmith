@@ -22,13 +22,19 @@ class ConnectionsSync(BaseSkill):
                 name="connection_id",
                 required=True,
                 description="A connection owned by the current profile",
-            )
+            ),
+            SkillParam(
+                name="mission_id",
+                description="Explicit Mission to tag this run only; omit for mission-free sync",
+            ),
         ],
     )
 
-    async def run(self, connection_id="", **kwargs):
+    async def run(self, connection_id="", mission_id=None, **kwargs):
         identity = get_full_identity()
         if not identity.get("authenticated") or not identity.get("active_profile_id"):
             return {"success": False, "error": "Choose a user profile"}
-        result = await sync_connection(identity["active_profile_id"], connection_id)
+        result = await sync_connection(
+            identity["active_profile_id"], connection_id, mission_id=mission_id
+        )
         return {"success": result["state"] == "connected", **result}

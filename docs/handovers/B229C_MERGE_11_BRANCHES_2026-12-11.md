@@ -225,3 +225,62 @@ tree gained 258 files of intervening work, including new tests):
 
 Final main SHA: the commit carrying this addendum (recorded in the
 `f919b` marker). Nothing pushed; `origin/main` unchanged.
+
+## Addendum 2026-12-13 (re-verification at `1508c8a`)
+
+Bounded disposition pass per the f919b plan (S0–S6). Rollback point:
+`1508c8a647dad5b7cace280f72d61d1c7dd8c54f` — the pinned revision for
+this round, verified live in the primary checkout `main` (clean tree,
+one worktree, `git pull --rebase --autostash` = "Already up to date.",
+`HEAD` == pinned SHA before anything was touched). Phase 5 hold:
+`b7a3f51` is an ancestor of `main` and
+`UNIVERSAL_COMPATIBILITY_EVIDENCE_MATRIX_2026-12-03.md` exists; still
+no `63899.json` marker under `$UDOS_HOME/runtime/rounds/b229c/`
+(markers: `2081d, 25e5e, 2a4bc, 531d8, efbce, f2565, f919b`), and the
+`63899 ↔ f919b` board cycle at `UCORE_BACKLOG_DELIVERY_ORDER_2026-12-02.md:389`
+remains a board-operator fix — no marker was fabricated and no row was
+moved. Substantive Phase 5 closeout is met; D1/D2 operator decisions
+carry over from the 2026-12-11 addendum unchanged.
+
+| Branch (2026-12-02 archive tag) | Ahead | Cherry +/− | Merge-base | Conflicts vs main | Disposition |
+| --- | --- | --- | --- | --- | --- |
+| `consolidation/train0-2026-11-26` (`ac15435fe`) | 73 | 56/0 | `a2ee81561` | 57 | SKIP — tip tree byte-identical to squash `e1811ed` (re-verified `git diff --quiet ac15435fe e1811ed`); a favour-main merge would re-add 7 files main deliberately retired after `e1811ed` (`scripts/kanban_supervisor.py`, `config/engineering-commands.json`, `frontend-vue/e2e/sprint-verification.spec.ts`) or revert evolved vault-paths/maintenance code |
+| `preserve/workspace-closeout-merges-2026-11-17` (`98173fed8`) | 46 | 44/0 | `55e7da77a` | 34 | INVESTIGATE — 64/64 changed blobs in main history; merge-tree vs HEAD is conflicts-only (0 non-conflicting diffs) |
+| `recovery-branch` (`03c1be610`) | 18 | 17/0 | `bb8f4cb35` | 8 | INVESTIGATE — 22/22 blobs in main history; sole non-conflicting diff is `backend/app/api/github_ci_trigger.py`, explicitly deleted on `main` by `94bfa588` ("remove dead github_ci_trigger helper (zero callers)") |
+| `sprint/ok-assistant-openrouter-integration` (`fffce5e45`) | 12 | 12/0 | `c873b1fed` | 66 | SKIP — ancestor of train0 |
+| `sprint/ok-assistant-format-smith-1d` (`6395d5c1e`) | 7 | 7/0 | `c873b1fed` | 48 | SKIP — ancestor of train0 |
+| `backup/dev-clean-pre-rebase` (`6acb8e8eb`) | 5 | 5/0 | `c873b1fed` | 46 | SKIP — ancestor of train0 |
+| `sprint/ok-assistant-format-smith` (`de884c20a`) | 5 | 5/0 | `144e1facd` | 7 | INVESTIGATE — 13/13 blobs in main history; conflicts-only |
+| `feat/gate-b-admission` (`52a211d19`) | 2 | 2/0 | `0d4c8dbc2` | 7 | INVESTIGATE — 9/9 blobs in main history; conflicts-only (incl. `backend/uv.lock`, version downgrade) |
+| `sprint/ok-assistant-format-smith-1b` (`e88bc6b18`) | 3 | 2/0 | `0a9db9931` | 1 | INVESTIGATE — 2/2 blobs in main history; conflicts-only; also an ancestor of train0 |
+| `ui/reading-preferences-and-workflow-stories` (`302ffe5e6`) | 1 | 1/0 | `31c5909c2` | 5 | INVESTIGATE — ancestor of train0; its 5 blobs absent from main's squash-era path index are the pre-train0 versions superseded inside the train0 tip/`e1811ed` blobs (verified path-by-path); conflicts-only vs HEAD |
+| `work/snackbar-settings-and-vault` (`917c20872`) | 0 | 0/0 | `917c20872` | 0 | SKIP — already ancestor of main |
+
+Still **0 MERGE / 5 SKIP / 6 INVESTIGATE**; no `UCodeSurface.vue`
+candidate change is MERGE-classed (train0-lineage branches touch it
+only inside their already-squash-delivered trees). No merge was
+attempted on the working tree; no rollback was needed. Archive tags
+(66 under `archive/branches/*`, 42 dated 2026-12-02) retained
+untouched; no live branch refs exist for the 11.
+
+Suite baseline at `1508c8a` (delta acceptance, per D4 carry-over):
+
+| Check | Result at `1508c8a` | Delta vs `c59487f` |
+| --- | --- | --- |
+| Backend pytest | 5 failed, 2485 passed, 2 skipped | +144 passed; failures = the 4 named pre-existing (`test_maintenance_shadow_api`, `test_snackbar_standalone_contract`, `test_software_library`, `test_ucode_runtime_adapter`) + `test_knowledge_lint::test_the_real_corpus_passes` (corpus/host data, host `global-knowledge` corpus drift since `c59487f`) |
+| Lint ruff | 80 errors | +1 vs 79 (`backend` tree; root `pnpm lint` still points at the absent `./.venv` — suites run via `backend/.venv`, recorded D5-style note) |
+| Frontend vitest | 112 files, 526 passed | +9 files / +99 tests |
+| Frontend build | `pnpm build` exit 0 | Unchanged (vue-tsc + vite) |
+| Home path policy | OK | Unchanged |
+
+Concurrency note: during the baseline run another session wrote to
+this shared checkout (import-order/test tweaks + `@assistant-ui/*`
+deps in `frontend-vue/package.json`/`pnpm-lock.yaml`). Those 5 files
+were preserved verbatim as `stash@{0}` ("concurrent-session WIP
+preserved during f919b b229c S6 2026-12-13") — not discarded, not
+committed here — and the tree was re-verified clean at the rollback
+SHA before this evidence commit. Final suites were re-run on the
+docs-only tree (see marker `commands`).
+
+Final main SHA: the commit carrying this addendum (recorded in the
+`f919b` marker). Nothing pushed; `origin/main` unchanged.

@@ -1746,3 +1746,32 @@ reaffirmed; no catalogue promotion/A04 seeding landed before act — S0
 re-derived counts from the JSON). No board rows were moved by this
 amendment; the edges above are the record the board takes, and the handover
 edge list is ≡ this amendment.
+
+Amendment 2026-12-13 (`f919b` b229c third re-verification at `1508c8a`):
+**no rows moved** (edges-only precedent). At rollback
+`1508c8a647dad5b7cace280f72d61d1c7dd8c54f` (pinned revision, clean tree,
+one worktree, pull up to date) the 11 archived branches are again
+re-inventoried (handover addendum 2026-12-13 in
+`docs/handovers/B229C_MERGE_11_BRANCHES_2026-12-11.md`) and again
+classify **0 MERGE / 5 SKIP / 6 INVESTIGATE** — train0 tip tree remains
+byte-identical to squash `e1811ed`; the five non-train0 INVESTIGATE
+branches hold 0 changed blobs outside main history and merge-tree vs
+HEAD is conflicts-only; `reading`'s 5 out-of-index blobs are the
+pre-train0 versions superseded inside the train0 tip. Edges unchanged
+from the 2026-12-11 amendment: `f919b` **After `1506c7d`** (hard,
+satisfied-by-evidence), **After `791b3`** (disposition-only),
+**After `63899`** (substantive Phase 5 closeout only — `b7a3f51` on
+`main`, but still no `63899.json` marker and the `63899 ↔ f919b`
+cycle at line 389 must be broken by the board operator, not by this
+repo). Followers After `f919b` (disposition-only, unchanged): `9a836`,
+`a10c2`, `15754` (soft, via `9a836`), `a46e5` K09. Explicit no-edge
+unchanged: `b1ecd` Phase 4 / Mint hardware, `202a4`, `98110`/`7e8b4`/
+`94e2c`/`b8c39`. **f919b is not closed** by this pass: the marker stays
+`blocked` pending operator decision D1 (accept the squash history as
+delivered, or name specific newer hunks to cherry-pick) and D2 (break
+the `63899 ↔ f919b` cycle / create `63899.json`). Suites at `1508c8a`:
+pytest 5 failed/2485 passed (4 named pre-existing + host-corpus
+`test_knowledge_lint`), ruff 80, vitest 112 files/526 passed, build
+exit 0, home-path OK. No merges executed, nothing pushed, no
+branches/tags deleted, no board rows moved; this amendment and the
+handover addendum are the record the board takes.

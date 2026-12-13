@@ -11,6 +11,12 @@ export interface ScrapedContent {
   url: string;
   html?: string;
   text?: string;
+  /** Canonical URL declared by the page (`<link rel="canonical">`), if any. */
+  canonical?: string | null;
+  /** Favicon URL extracted by the backend, if any. */
+  favicon?: string | null;
+  /** Site label (hostname without `www.`) reported by the backend. */
+  site?: string | null;
 }
 
 export interface ResearchDocument {
@@ -73,13 +79,17 @@ export function buildResearchDocument(
   const description = scraped?.description || card.description;
   const tags = card.tags ?? [];
   const today = new Date().toISOString().slice(0, 10);
-  const source = sourceLabel(card.url);
+  const source = scraped?.site || sourceLabel(card.url);
+  const canonical = scraped?.canonical || card.url;
+  const favicon = scraped?.favicon || null;
 
   const frontmatter = [
     `---`,
     `title: "${title.replace(/"/g, '\\"')}"`,
     `source: "${card.url}"`,
     `site: "${source}"`,
+    favicon ? `favicon: "${favicon.replace(/"/g, '\\"')}"` : null,
+    `canonical: "${canonical.replace(/"/g, '\\"')}"`,
     `date: "${today}"`,
     `type: research`,
     `status: draft`,

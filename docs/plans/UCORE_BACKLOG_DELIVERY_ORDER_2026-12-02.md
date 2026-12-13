@@ -1301,3 +1301,84 @@ extracts `place_ref`/`lat`/`lon` for export, publish path ignores it); Row 6
 cross-layer Vault inventory → operator-run aggregate follow-up. No board
 rows were moved by this amendment; the edges above are the record the board
 takes.
+
+Amendment 2026-12-13 (`c843c` workspace cleanup disposition): `c843c` does
+not belong at Act 16 as dispatchable work. It is reclassified to
+**Backlog/Reference** (`autoReviewEnabled: false`; board operator creates
+that state — this repo records the edges only and moves no rows, the
+`c66c3` precedent). It is already listed under "References, not work"
+above (line 356, broad umbrella plans) and remains there as source
+evidence; this round does not dispatch it as fresh Act-16 implementation.
+Why Act 16 is wrong: its constituents already occupy Acts/Waves before and
+after it (`ae2f0` K05, `a05d6` K08, `ec4f6` K03, `40b08` A03, `fdf6b` K01,
+`3f392` K13, `2bff7` K15, `38478`, `4f52c` F06, `9a836` N01 — the
+reverse-order defect the Bangle amendment corrected for `67f9a`); its
+evidence sits in Review, physically after it (`202a4`, `2c647`, `90aa6`,
+`791b3`, `22c21`, `1d243`, `6d43c`, `8707b`, `fb070`); its closeout sits in
+Plan, physically before it (`dff49` N07, `f1185` C08, `15a98` F07,
+`05a9a` F08). Semantically the programme spans Waves 2–5 (N chain → C
+chain as the A-series entry condition → A series → K series); no single
+Act slot can represent that. Fallback if an Act umbrella must be retained:
+after `60bc8`, as a closeout audit only — not recommended. S1 mapped every
+F/A/K/W ticket in `CURATED_APPLICATIONS_CLEANUP_SPRINT_2026-11-09.md` at
+pinned `e7fa831…` to shipped-bounded / satisfied-by-code / open /
+superseded-prose (handover evidence table); no current source gap names
+`c843c` as dispatchable work, so it remains Reference (lines 346–350).
+S2 re-ran the Slice-1 demonstration suites on disposable fixtures only
+(`MissionControlPanel`/`NotebookBinderPanel`/`WorkflowQueuePanel` 13
+passed; `test_unified_queue.py` 61 passed) — no defect, so S4 (gap pinning)
+did not fire. Dated addendum in
+`CURATED_APPLICATIONS_CLEANUP_SPRINT_2026-11-09.md` reconciles the stale
+prose ("Slice 1 in progress" / roles-curation "remain open" / "container
+execution unqualified" / consolidation "uncommitted");
+`EXTENSION_REGISTER.md` untouched as sole C04 authority. Edges recorded
+(board operator creates; confirm `688d3`/`1683f`/`dc595`/`60784`/`3290c`/
+`c68be`/`1a80a`/`2ecec`/`2a4bc`/`6579c`/`6efca` still name their tickets on
+the live board first): `c843c` **After `791b3`** Round 1 durable uFlow runs
+(Deep: hard — hard-before any unattended/scheduled claim across the
+programme, `c66c3` precedent); **After `688d3` A01 → `22c21` A02** (hard,
+transitive — A02 shipped bounded/manual-only 2026-12-11; A03 `40b08` is
+hard After both); **After `8707b` K10 + `90aa6` K12** (hard —
+layer/archive reconciliation truth; `90aa6` hard-After
+`8707b`+`ec4f6`+`7e8b4`, all satisfied-by-code, board flip owed);
+**After `ec4f6` K03** (hard for canon closure — the edition contract
+K12/K14/`60bc8` Row 4 key off; approval still open, blocks *canon
+closure*, not this disposition pass); **After `f1185` C08** (hard, final —
+consolidation convergence point `a80a9→c68be→1a80a→6d43c→f1185`; `38478`
+precedent is Done/Reference after `f1185`); **After `98110` C01 Track
+uCorePub** (hard for closure — publish/canon transport rows, `60bc8`
+closure precedent; physically after Act 16, record the edge, do not move
+rows); soft/evidence **After `c66c3`** (its amendment names `c843c` a
+follower; `c66c3` itself is Reference, fallback "after `60bc8`, closeout
+audit only"), **After `79cd1`** GridCore migration, **`60bc8`** (Review —
+edition evidence), and **`202a4`** F10 (stays Reference, After
+`dc595`+`1683f`). Followers: **none** — no supplied card gains a hard
+After on `c843c` (line 1288: disjoint-file parallel work); `233d0` (Act 17)
+and `5bf4a` (Act 21) are parallel umbrellas listed at line 356, not
+downstream. Explicit non-edges: not After `38478` (parallel narrative,
+Done/Reference after `f1185`); not After `55528` AV-03 / `a7e78` AV-04
+(live-pilot evidence owed to K04/K05, not to this pass); not After `4f52c`
+F06 (soft coordinate only); not hard-After `9a836` N01 / `1d243` K06 /
+`2bff7` K15-upstream (soft or deferred legs); `c843c` is **not** a
+predecessor of `ec4f6` / `90aa6` / `2c647` / `fb070` / `22c21` / `40b08` /
+`791b3` (the `38478` non-edge list applied by analogy). Operator decisions
+recorded as recommendations (D1–D8, none taken on the board here): D1 keep
+Backlog/Reference pending constituent board flips (`f1185`/`fb070`/`90aa6`
+satisfied-by-code, not board-closed) vs Done/Reference now on the same
+evidence; D2 confirm live labels/columns/flags for the IDs above before
+creating any edge; D3 edges-only reclassification (adopted); D4 `f919b`
+disposition (`blocked` marker) still owed; D5 satisfied-by-code governs
+closure evidence for `a46e5` K09 (board flip owed); D6 digest-only stands
+for K14 until an Ed25519 trust root is chosen; D7 `main` branch protection
+still owed to `05a9a` (F08 gate); D8 docs disposition + S2 fixture re-run
+(scope done this round). Deferred to owners: A03 reading-pack payload +
+uninstall (`40b08`); A04 packs/hardware (`3290c`); F07 reader parity
+(`15a98`); F08 certification/clean-install/protection (`05a9a`); K03 canon
+approval + K5 record (`ec4f6`/`98110`); K13 promotions/Google Studio
+backend; K14 signing + Sonic hardware leg; K01 unattended cadence;
+legacy list/board + historical-document migration; Vault/workflow bridges
+(`registered_bridges=[]`); W03–W06 live round-trips (`55528`/`a7e78`);
+Linux adapters. Handover:
+`docs/handovers/C843C_WORKSPACE_CLEANUP_DISPOSITION_2026-12-13.md`. No
+board rows were moved by this amendment; the edges above are the record
+the board takes.

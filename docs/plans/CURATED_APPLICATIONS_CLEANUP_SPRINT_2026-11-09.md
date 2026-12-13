@@ -393,4 +393,36 @@ Checkpoint 2026-12-11 (F10/A07 audit round): the bounded verification-and-gap-cl
 
 Checkpoint 2026-12-13 (F10/A07 continuation at `868dfbcf`): the deferred sync leg is closed — `sync_runs` per-run identity in the existing connections store carries an explicit `mission_id` per manual run only; the unified Queue projects run receipts (`kind="sync"`, `source_id` = run ID) and suppresses the covered health snapshot; scheduled intake stays mission-free; stale `running` rows are reaped past the longest sync budget. Manual producers (SnackbarSyncPanel, ConnectionsPanel, FeedsPanel, TasksPanel) forward `mission_id` only when named. Evidence: `docs/handovers/F10_MISSION_ID_QUEUE_AUDIT_2026-12-11.md` addendum 2026-12-13.
 
+Addendum 2026-12-13 (`c843c` disposition round, at pinned `e7fa831…`): this
+document is the umbrella narrative for card `c843c`. The disposition
+reclassifies it to **Backlog/Reference** (`autoReviewEnabled: false`; board
+operator creates that state, edges only, no rows moved — `c66c3`/`38478`
+precedent) and records closure-evidence edges in
+`UCORE_BACKLOG_DELIVERY_ORDER_2026-12-02.md`. Stale prose superseded by this
+addendum (history below is not rewritten): the header status "Slice 1 in
+progress; not release-certified" — the certification half still holds (F08
+`05a9a` open; `main` has no branch protection per K07) while the Slice-1
+foundation work shipped bounded; "roles, curation skills and the richer
+recipe catalogue are specifications, not implemented" — K09/K10/K13/K14
+bounded passes shipped 2026-12-11 and are unclosed pending board disposition
+(K09 satisfied-by-code; K10 qualified-by-code 2026-12-13); "Container
+execution remains unqualified" — A02 (`22c21`) shipped a bounded manual-only
+executor with live Docker proof 2026-12-11, unattended/scheduled claims
+still gated on `791b3`; consolidation kickoff "Changes are local and
+uncommitted" — the C chain merged and N06 (`6d43c`) was re-verified
+2026-12-13. S1 mapped every F/A/K/W ticket to shipped-bounded /
+satisfied-by-code / open / superseded-prose (handover evidence table); no
+current source gap names `c843c` as dispatchable work. S2 re-ran the
+Slice-1 demonstration suites on disposable fixtures only
+(`MissionControlPanel`/`NotebookBinderPanel`/`WorkflowQueuePanel` 13 passed;
+`test_unified_queue.py` 61 passed) — no defect, so S4 (gap pinning) did not
+fire and no `UCodeSurface.vue` edit was attempted. Deferred remainders stay
+with their owning cards: A03 `40b08`, A04 `3290c`, F07 `15a98`, F08 `05a9a`,
+K03 `ec4f6`/`98110`, K13 Google Studio backend, K14 Ed25519 root + Sonic
+hardware leg, K01 unattended cadence, Vault/workflow bridges
+(`registered_bridges=[]`), W03–W06 live round-trips (`55528`/`a7e78`).
+Handover: `docs/handovers/C843C_WORKSPACE_CLEANUP_DISPOSITION_2026-12-13.md`.
+`docs/EXTENSION_REGISTER.md` remains the sole C04 disposition authority and
+is untouched by this addendum.
+
   - Evidence (K10 bounded first pass shipped 2026-12-11, card `8707b`): deterministic dry-run curation core `ucore.curation/1` in `backend/app/services/curation_pipeline.py` (inventory/normalize/classify/reconcile/validate over explicit server-resolved user/shared refs; traversal/symlink/public-canon refused; unknown licence -> `needs-attention`, never guessed; content digest excludes timestamps/job envelope/AI block), durable single-flight `CurationQueue` at `$UDOS_HOME/runtime/curation/curation.db` (per-stage persistence, resume-at-first-missing-stage, cooperative cancel, attempts 3 / depth 20, `auto_retry=false`), API `/api/curation` (202 + job_id, list/status/diff, cancel/retry; authenticated non-guest per D4; `dry_run:false` refused) with Unified Queue `kind="curation"`, optional-AI seam (default off/`not-run`, fake in tests, `applied:false` forced, excluded from digest), and five stage skills (`curate_inventory`/`curate_normalize`/`curate_classify`/`curate_reconcile`/`curate_validate`) published through the A06 catalogue/drift gates (43 `skill-*` entries). Tests: `test_curation_pipeline.py`, `test_curation_jobs.py`, `test_curation_api.py`, `test_curation_skills.py`, extended `test_unified_queue.py`. Handover: `docs/handovers/K10_CURATION_PIPELINE_2026-12-11.md`. Placement: keeps the physical Act-16 row; edges only (hard-After `1683f` A06 satisfied-by-code; hard-After `a46e5` K09 for closure, unsatisfied). This pass does not close K10 and claims no Vault/Shared/seed/canon writes.

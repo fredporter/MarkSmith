@@ -416,6 +416,17 @@ class MaintenanceScheduler:
             await sync_due_connections()
         except Exception as exc:
             log.warning("Connection sync failed: %s", exc)
+        try:
+            # K01/C13 CP3: unattended interest-digest cadence (rolling
+            # daily/weekly from last_run_at) shares this proven tick
+            # pattern — standing-grant execution, no new scheduler.
+            from app.api.interest_api import run_due_interest_digests
+
+            digest_results = await run_due_interest_digests()
+            if digest_results:
+                log.info("Interest digest cadence: %s", digest_results)
+        except Exception as exc:
+            log.warning("Interest digest cadence failed: %s", exc)
         await admit_timed_occurrences()
         await self._prune_gate_b_state()
         return ran

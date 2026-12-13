@@ -134,6 +134,33 @@ def test_plan_labels_network_storage_as_estimates():
         assert labelled["estimated"] is True
         assert labelled["research_fetch_cap_bytes"] == MAX_FETCH_BYTES
 
+def test_digest_due_matrix():
+    from datetime import UTC, datetime, timedelta
+    now = datetime(2026, 12, 13, 12, 0, tzinfo=UTC)
+    def prefs(**over):
+        return ip.validate_preferences(_prefs(**over))
+    # manual never runs unattended, even never-run
+    assert ip.digest_due(prefs(cadence="manual"), now) is False
+    # disabled / paused never due
+    assert ip.digest_due(prefs(enabled=False, sources=[], cadence="daily"), now) is False
+    assert ip.digest_due(prefs(paused=True, cadence="daily"), now) is False
+    # never-run daily/weekly are due
+    assert ip.digest_due(prefs(cadence="daily"), now) is True
+    assert ip.digest_due(prefs(cadence="weekly"), now) is True
+    # rolling periods from last_run_at (D2)
+    daily = prefs(cadence="daily", last_run_at=(now - timedelta(hours=23)).isoformat())
+    assert ip.digest_due(daily, now) is False
+    daily["last_run_at"] = (now - timedelta(hours=25)).isoformat()
+    assert ip.digest_due(daily, now) is True
+    weekly = prefs(cadence="weekly", last_run_at=(now - timedelta(days=6)).isoformat())
+    assert ip.digest_due(weekly, now) is False
+    weekly["last_run_at"] = (now - timedelta(days=7, seconds=1)).isoformat()
+    assert ip.digest_due(weekly, now) is True
+    # malformed watermark fails closed
+    bogus = prefs(cadence="daily")
+    bogus["last_run_at"] = "not-a-timestamp"
+    assert ip.digest_due(bogus, now) is False
+
 def test_pause_resume_preserves_sources(tmp_path):
     factory = _factory_for(tmp_path, "alice")
     ip.save_preferences("alice", _prefs(), store_factory=factory)

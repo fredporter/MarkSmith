@@ -17,7 +17,7 @@ schedules in the background; cadence is stored intent only.
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Callable
 from urllib.parse import urlparse
 
@@ -212,7 +212,11 @@ def _coerce_stored(raw: Any) -> dict[str, Any]:
         return _defaults()
 
 def _store(owner: str, store_factory: Callable[[], Any] | None = None) -> Any:
-    return (store_factory or (lambda: IdentityStoryStore(profile_id=owner)))()
+    factory = store_factory or (lambda: IdentityStoryStore(profile_id=owner))
+    try:
+        return factory(owner)  # owner-aware factories serve every profile
+    except TypeError:
+        return factory()
 
 def load_preferences(owner: str, *, store_factory: Callable[[], Any] | None = None) -> dict[str, Any]:
     return _coerce_stored(_store(owner, store_factory).get_variables().get(PREFERENCE_KEY))
@@ -282,9 +286,38 @@ def plan_digest(prefs: dict[str, Any]) -> dict[str, Any]:
     reason = "" if items else "No enabled sources meet the relevance threshold"
     return {"state": state, "reason": reason, "items": items, "skipped": skipped, "budgets": budgets, "estimated": True, "estimated_bytes_per_item": ESTIMATED_BYTES_PER_ITEM, "research_fetch_cap_bytes": RESEARCH_FETCH_CAP_BYTES, "estimated_network_bytes": network_used, "estimated_storage_bytes": storage_used}
 
-def record_run(owner: str, job_ids: list[str], *, store_factory: Callable[[], Any] | None = None) -> dict[str, Any]:
+CADENCE_PERIODS = {"daily": timedelta(days=1), "weekly": timedelta(days=7)}
+
+def digest_due(prefs: dict[str, Any], now: datetime) -> bool:
+    """Pure due-check for unattended cadence (CP3, rolling period).
+
+    Manual cadence never runs unattended. A daily/weekly digest is due
+    when it is enabled, not paused, and either never ran or its period
+    since ``last_run_at`` has elapsed (weekly = rolling 7 days, D2). A
+    malformed stored watermark fails closed. Missed runs catch up once
+    on wake: only whether a full period has elapsed is consulted, and
+    the successful run advances the watermark.
+    """
+    if not prefs.get("enabled") or prefs.get("paused"):
+        return False
+    period = CADENCE_PERIODS.get(prefs.get("cadence", "manual"))
+    if period is None:
+        return False
+    last = prefs.get("last_run_at")
+    if last is None:
+        return True
+    try:
+        moment = datetime.fromisoformat(str(last))
+    except ValueError:
+        return False
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    current = now if now.tzinfo else now.replace(tzinfo=UTC)
+    return current - moment >= period
+
+def record_run(owner: str, job_ids: list[str], *, store_factory: Callable[[], Any] | None = None, now: datetime | None = None) -> dict[str, Any]:
     """Record last run timestamp + job IDs on stored prefs."""
     current = load_preferences(owner, store_factory=store_factory)
-    current["last_run_at"] = datetime.now(UTC).isoformat()
+    current["last_run_at"] = (now or datetime.now(UTC)).isoformat()
     current["last_run_job_ids"] = list(job_ids)[:MAX_ITEMS_PER_RUN]
     return save_preferences(owner, current, store_factory=store_factory)

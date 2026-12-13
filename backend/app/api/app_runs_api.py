@@ -15,6 +15,7 @@ from typing import Any
 from aiohttp import web
 
 from app.api.catalogue_api import CAPABILITY, FORBIDDEN, _entry, _has_capability, _unknown
+from app.services.app_catalogue.adoption import AdoptionRefused, adopt_run_output
 from app.services.app_catalogue.runs import AppRunRefused, get_app_run_queue
 
 log = logging.getLogger("ucore.api.app_runs")
@@ -169,6 +170,39 @@ async def handle_retry_run(request: web.Request) -> web.Response:
     return web.json_response(job)
 
 
+async def handle_adopt_run(request: web.Request) -> web.Response:
+    """POST /api/catalogue/{id}/runs/{run_id}/adopt — link output to a Binder.
+
+    Body: ``{"binder_id": "<id>"}``. Copies the completed run's verified
+    outputs into the Binder's documents dir and records provenance; repeating
+    the same adoption reports ``already_adopted`` per file instead of
+    duplicating bytes.
+    """
+    if not _has_capability():
+        return _forbidden()
+    app_id = request.match_info.get("id", "").strip()
+    run_id = request.match_info.get("run_id", "").strip()
+    if _entry(app_id) is None:
+        return _unknown(app_id)
+    body = await _json_body(request)
+    binder_id = str(body.get("binder_id") or "").strip()
+    if not binder_id:
+        return web.json_response({"error": "binder_id is required"}, status=400)
+    try:
+        result = adopt_run_output(
+            _queue(request), app_id=app_id, run_id=run_id, binder_id=binder_id
+        )
+    except AdoptionRefused as exc:
+        message = str(exc)
+        status = 404 if "was not found" in message else 409
+        return web.json_response({"error": message}, status=status)
+    except FileNotFoundError as exc:
+        return web.json_response({"error": str(exc)}, status=404)
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=409)
+    return web.json_response(result, status=201)
+
+
 def register_app_run_routes(app: web.Application) -> None:
     """Register the isolated app executor endpoints (A02/C05)."""
     app.router.add_post("/api/catalogue/{id}/runs", handle_create_run)
@@ -177,4 +211,5 @@ def register_app_run_routes(app: web.Application) -> None:
     app.router.add_get("/api/catalogue/{id}/runs/{run_id}/logs", handle_run_logs)
     app.router.add_post("/api/catalogue/{id}/runs/{run_id}/cancel", handle_cancel_run)
     app.router.add_post("/api/catalogue/{id}/runs/{run_id}/retry", handle_retry_run)
+    app.router.add_post("/api/catalogue/{id}/runs/{run_id}/adopt", handle_adopt_run)
     log.info("Registered app run API routes")

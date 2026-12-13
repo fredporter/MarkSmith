@@ -1,0 +1,677 @@
+{
+  "canon_approval": {
+    "approved": false,
+    "note": "Canon installation is a separate approved K03 release; no item is installed by this inventory."
+  },
+  "digest": "f93cb9cc7a739e47af7bc6f3168fc25619bd3ce5e1dcad337b084f4a32739d12",
+  "dry_run": true,
+  "items": [
+    {
+      "blockers": [],
+      "bytes": 224,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:alerts-suite",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/workflow?tab=queue"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "3192be6371b512fddd66f702048fca85b1672e2fbade2bcbc75a87b0d5e2a533",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 222,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (preview): Opens the owning working surface; no sample records are injected. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:authoring-workbench",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/workflow?tab=editor"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "8b8b2ad851f9390a7b3d28c23d467884666d15c88524bb47629257e9fc552bff",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 195,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (preview): Opens the owning working surface; no sample records are injected. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:card-matrix",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "3276901475f20b3b88bcc33d503914092e58fbf6b46ea7ed330bea29e82aa191",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 230,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:prose-document",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/documentation?tab=wiki"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "927034132a1fc950246b0f282e71eaf3f8d51c7d446a25a028dc43fc15526549",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 229,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:settings-form",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/system?tab=preferences"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "6d99d231785c526db75fbaf02da399993d6bcc58f4e5df8e83c13ae9d365a020",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 209,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:story-form",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/setup"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "070005ff02f273ba180c62f9d7b55386b5beb32e1ecddd79f0c3156898e1da93",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 201,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (preview): Opens the owning working surface; no sample records are injected. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:system-page",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/server"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "c3d5a85e11a7d1ab8d1e49bf7c46bc2a2363c82723ba9c3db9042bbe3de7ba7d",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 211,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (preview): Opens the owning working surface; no sample records are injected. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:task-list",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/workflow?tab=tasks"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "af13ce3e1bd7998dc11c6c07c92707defce37ed80b624e7aa55e781ac28a9769",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 226,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:teletext-mode7",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/ucode?tab=teletext"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "eeae5d48b0b8f4cf3f23cfe7da031b1b4c67fd65a376e85aa8340dcc0523525f",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 225,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
+      "duplicate": false,
+      "id": "recipe:terminal-ansi",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/ucode?tab=terminal"
+        ]
+      },
+      "material_kind": "advanced-recipe",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "7294efca2adf00f059cc468a664b8ad157ad5a711fc301a53913cd7e7c82a602",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 287,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (reference): Ordinary user surface: visible in normal mode, never advanced-gated. Messages become tasks or Binder evidence only through explicit user actions. Provenance: Normal user surface (K15).",
+      "duplicate": false,
+      "id": "workflow:bitchat",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/bitchat"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "516ac4116f77bf5b8003b3f58b6a2d27565fc45abf4871f79ff4145b4f4c96a5",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 287,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (reference): Dry-run writes nothing; stage skills curate_* are runnable through the registry. Canon/seed writes stay with their K03/K09 owners. Provenance: K10 ucore.curation/1.",
+      "duplicate": false,
+      "id": "workflow:curation-pipeline",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/system?tab=skills"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "3bae88d49ba5a2232b3aa08535419eb0552da9977aca70ca47e5c9cf20a8557c",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 269,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (reference): Inspection only: external IDEs do the modifying. Read routes stay available; every mutation route is retired (see above). Provenance: F04 read-only inspection.",
+      "duplicate": false,
+      "id": "workflow:developer-inspection",
+      "licence": "unknown",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "fe39502617b22f519b8e30ba84c5cd49a277acc2c1ef1f3d83bb91cf7ce2b267",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 230,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (reference): Read-only; nothing is written. Runs as the governed device_research skill. Provenance: skill:device_research.",
+      "duplicate": false,
+      "id": "workflow:device-research",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/system?tab=skills"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "825f12d1a5a977a1f42179de6ad527db91d6f082904abd61b132d7a2d855b3c9",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 334,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (reference): Runs as the governed engineering_reconcile skill (explicit confirmation); hosts without uEngineering report installed:false. The skill row carries the runnable label. Provenance: skill:engineering_reconcile.",
+      "duplicate": false,
+      "id": "workflow:engineering-reconcile",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/system?tab=skills"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "b341c4ccea1eb1c89523b16e68b0f263404d91f04e225633446cc4ad068186d6",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [
+        "catalogue_unsupported"
+      ],
+      "bytes": 367,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (unsupported): The surface calls POST /api/google/code/execute, which has no backend route in this build. Arbitrary code execution requires its own provider/capability/scope qualification and is not offered here. Provenance: GoogleStudioSurface (frontend).",
+      "duplicate": false,
+      "id": "workflow:google-studio-code",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/google?tab=studio"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "fa69fc68bee6d0c259a02ec4587931359f39d6d24d11043fafdfc6183358e9ba",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "needs-attention",
+      "uid": null
+    },
+    {
+      "blockers": [
+        "catalogue_unsupported"
+      ],
+      "bytes": 292,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (unsupported): The surface calls POST /api/google/grounded-search, which has no backend route in this build; no run is offered here. Provenance: GoogleStudioSurface (frontend).",
+      "duplicate": false,
+      "id": "workflow:google-studio-grounding",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/google?tab=studio"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "e1e712d398a52b759e670393b6a780b530886492e56eb968baefe51e94436bcf",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "needs-attention",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 317,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (reference): Direct-cloud access requires the direct_google capability (Sorcerer/Wizard); account data stays provider-owned until explicitly imported into a chosen Binder/Vault scope. Provenance: K04/K05 sync contracts.",
+      "duplicate": false,
+      "id": "workflow:google-workspace",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/google"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "393c8d08495fb28533aaa910e6a22ceb0c004eada3303e03e418fe63e9009b16",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 359,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (retired): Retired: POST /api/exec answers 410 (generic_execution_retired) and developer mutations answer retired without starting managers. External IDEs own host shell and repository commands; this catalogue never re-offers them. Provenance: F04 retirement (410).",
+      "duplicate": false,
+      "id": "workflow:retired-execution",
+      "licence": "unknown",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "90b4982cd4c9e3c30388f2b0b76882bdba774a2349d409d5f74c3efd4d81751a",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 327,
+      "candidate_layer": "archived-reference",
+      "content_duplicate_of": null,
+      "detail": "K13 workflow row (reference): Ordinary user surface: visible in normal mode, never advanced-gated. Destructive media operations keep their own confirmations; Apple Silicon uses native macOS, never a Linux install. Provenance: Normal user surface.",
+      "duplicate": false,
+      "id": "workflow:sonic-screwdriver",
+      "licence": "unknown",
+      "links": {
+        "count": 1,
+        "targets": [
+          "/sonic"
+        ]
+      },
+      "material_kind": "advanced-workflow",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "7105faa27f157751f78245407ca58c8bd646cd55ec718206f03e9d60c7c7decd",
+      "source_path": "backend/app/services/advanced_tools_catalogue.py",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [
+        "licence_unknown"
+      ],
+      "bytes": 473,
+      "candidate_layer": "needs-attention",
+      "content_duplicate_of": null,
+      "detail": "Plate vault.global_knowledge_seed v1.0.0 seed file; global layer.",
+      "duplicate": false,
+      "id": "vault.global_knowledge_seed:KNOWLEDGE-SYSTEM.md",
+      "licence": "unknown",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "plate-seed-file",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "c66b8485ed02f7783224dc46d880e7a9a46905131d2873d82c4a041e635c720c",
+      "source_path": "plates/vault/global_knowledge_seed.yaml",
+      "status": "needs-attention",
+      "uid": null
+    },
+    {
+      "blockers": [
+        "licence_unknown"
+      ],
+      "bytes": 212,
+      "candidate_layer": "needs-attention",
+      "content_duplicate_of": null,
+      "detail": "Plate vault.global_knowledge_seed v1.0.0 seed file; global layer.",
+      "duplicate": false,
+      "id": "vault.global_knowledge_seed:README.md",
+      "licence": "unknown",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "plate-seed-file",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "c69ced0613cf7074679cc12641aebab71b49aec71f62ad341fcdbfd934a09a77",
+      "source_path": "plates/vault/global_knowledge_seed.yaml",
+      "status": "needs-attention",
+      "uid": null
+    },
+    {
+      "blockers": [
+        "licence_not_release_allowed"
+      ],
+      "bytes": 365,
+      "candidate_layer": "shared",
+      "content_duplicate_of": null,
+      "detail": "Plate vault.shared_workspace_seed v2.0.0 seed file; shared layer.",
+      "duplicate": false,
+      "id": "vault.shared_workspace_seed:{workspace_name}/README.md",
+      "licence": "unknown",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "plate-seed-file",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "9ab8e673082833ffd3410ed4bad76dd1117aeb7001cac2e97fa08f3a4370b81e",
+      "source_path": "plates/vault/shared_workspace_seed.yaml",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [
+        "licence_unknown"
+      ],
+      "bytes": 1109,
+      "candidate_layer": "needs-attention",
+      "content_duplicate_of": null,
+      "detail": "Plate vault.transport_pipeline v1.0.0 seed file; public layer.",
+      "duplicate": false,
+      "id": "vault.transport_pipeline:README.md",
+      "licence": "unknown",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "plate-seed-file",
+      "promotion_ready": false,
+      "redistribution": "unknown",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "e11c136cb94b0fc27c69d0fa4edda2621ad753ee233859873c0f1bb6f7b76b43",
+      "source_path": "plates/vault/transport_pipeline.yaml",
+      "status": "needs-attention",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 255,
+      "candidate_layer": "seed",
+      "content_duplicate_of": null,
+      "detail": "Plate vault.user_vault_seed v3.1.0 seed file; user layer.",
+      "duplicate": false,
+      "id": "vault.user_vault_seed:Memory/README.md",
+      "licence": "CC0-1.0",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "plate-seed-file",
+      "promotion_ready": true,
+      "redistribution": "allowed",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "0a59c057fe5e0d6f90e950312e262e049abcab6b2ac6b1cd982cc58cf55da875",
+      "source_path": "plates/vault/user_vault_seed.yaml",
+      "status": "ok",
+      "uid": null
+    },
+    {
+      "blockers": [],
+      "bytes": 1621,
+      "candidate_layer": "seed",
+      "content_duplicate_of": null,
+      "detail": "Plate vault.user_vault_seed v3.1.0 seed file; user layer.",
+      "duplicate": false,
+      "id": "vault.user_vault_seed:Sandbox/README.md",
+      "licence": "CC0-1.0",
+      "links": {
+        "count": 0,
+        "targets": []
+      },
+      "material_kind": "plate-seed-file",
+      "promotion_ready": true,
+      "redistribution": "allowed",
+      "retention": "retained",
+      "review_status": "proposed",
+      "sha256": "59ad11833ad8e8103cfaad89c0358fd220b53cf9dc43a01d96a36fc22cba5c18",
+      "source_path": "plates/vault/user_vault_seed.yaml",
+      "status": "ok",
+      "uid": null
+    }
+  ],
+  "schema": "ucore.archive-reconciliation/1",
+  "summary": {
+    "by_layer": {
+      "archived-reference": 20,
+      "canon-candidate": 0,
+      "needs-attention": 3,
+      "personal": 0,
+      "seed": 2,
+      "shared": 1
+    },
+    "by_retention": {
+      "explicitly-archived": 0,
+      "retained": 26
+    },
+    "duplicates": 0,
+    "error": 0,
+    "items": 26,
+    "needs_attention": 5,
+    "ok": 21,
+    "promotion_ready": 2
+  }
+}

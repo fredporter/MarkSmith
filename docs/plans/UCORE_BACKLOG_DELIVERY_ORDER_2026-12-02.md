@@ -1335,7 +1335,7 @@ execution unqualified" / consolidation "uncommitted");
 (board operator creates; confirm `688d3`/`1683f`/`dc595`/`60784`/`3290c`/
 `c68be`/`1a80a`/`2ecec`/`2a4bc`/`6579c`/`6efca` still name their tickets on
 the live board first): `c843c` **After `791b3`** Round 1 durable uFlow runs
-(Deep: hard — hard-before any unattended/scheduled claim across the
+(hard — hard-before any unattended/scheduled claim across the
 programme, `c66c3` precedent); **After `688d3` A01 → `22c21` A02** (hard,
 transitive — A02 shipped bounded/manual-only 2026-12-11; A03 `40b08` is
 hard After both); **After `8707b` K10 + `90aa6` K12** (hard —

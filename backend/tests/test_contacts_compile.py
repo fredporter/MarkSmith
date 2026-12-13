@@ -96,7 +96,7 @@ def test_channel_validity_mirrors_dedupe_thresholds():
     assert compile_service.channel_kind(_record(phones=["1234567"])) == "phone-only"
 
 
-# --- Renderer + path planner --------------------------------------------------- 
+# --- Renderer + path planner ---------------------------------------------------
 
 
 def test_render_is_deterministic_and_round_trips_through_frontmatter_parser():

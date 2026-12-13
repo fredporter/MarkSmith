@@ -6,6 +6,77 @@
   "description": "The one catalogue uCore offers an application from. Every entry records who owns it, where its bytes come from, what licence they carry and which host tools must already be present. A 'reviewed' entry has been checked; a 'discovered-unqualified' entry exists so its owner is visible and is never installable. A host-provided tool is reported as provided-by-host: uCore does not stage a second copy beside it.",
   "entries": [
     {
+      "id": "offline-reading-pack",
+      "name": "Offline Reading Pack",
+      "type": "application",
+      "owner": "uCore Engineering",
+      "review_status": "reviewed",
+      "reviewed_at": "2026-12-13",
+      "licence": "MIT",
+      "description": "Packages Vault Markdown notes into an offline reading pack (index and manifest) in an isolated container; results can be adopted into a Binder.",
+      "provenance": {
+        "source": "uCore checkout packaging/offline-reading-pack (A03/C06)",
+        "attribution": "uCore Engineering; stdlib-only Python application, packaged from existing working code.",
+        "retrieved_at": "2026-12-13T00:00:00+00:00"
+      },
+      "release": {
+        "source": "depot",
+        "version": "1.0.0",
+        "artifact": "offline-reading-pack-1.0.0",
+        "sha256": "8b7556786007566c5b10ca9683ce088bc75e505aab6cba7fcd4b5afef621c32b",
+        "bytes": 2306,
+        "signature": null
+      },
+      "platform": {
+        "os": [
+          "macos",
+          "linux"
+        ],
+        "cpu": [
+          "arm64",
+          "x86_64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [],
+        "runtime": "native-binary",
+        "disk_bytes": 2306
+      },
+      "execution": {
+        "kind": "container",
+        "image": "ucore-offline-reading-pack@sha256:3e50cab280f8b2d740f583c5fcaaf6188cf81c545daf6e20d4cef29290a7b5b7",
+        "entrypoint": [
+          "/usr/local/bin/offline-reading-pack"
+        ],
+        "mounts": [
+          {
+            "name": "input",
+            "kind": "input",
+            "target": "/data/in",
+            "access": "ro"
+          },
+          {
+            "name": "output",
+            "kind": "output",
+            "target": "/data/out",
+            "access": "rw"
+          }
+        ],
+        "network": "none",
+        "credentials": [],
+        "limits": {
+          "cpus": 1,
+          "memory_bytes": 268435456,
+          "pids": 64,
+          "timeout_seconds": 300,
+          "output_bytes": 268435456,
+          "log_bytes": 1048576
+        }
+      },
+      "conflicts_with": [],
+      "note": "First runnable reviewed application (A03/C06). Depot release is the reviewed source tarball; the pinned image is built from the same packaging/ sources by the maintainer (docker build, never pulled by the executor). Uninstall removes only the staged payload and active pointer, never run outputs adopted into a Binder. Docker is host-provided (see config/host-tools.json) and is not declared as a requirement here because the catalogue gate refuses a depot entry that requires a host-provided tool; the executor still refuses fail-closed when no daemon is reachable."
+    },
+    {
       "id": "ollama",
       "name": "Ollama",
       "type": "application",

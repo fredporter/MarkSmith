@@ -23,16 +23,39 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-DEFAULT_DEPOT = Path("~/Code/Depot").expanduser()
+DEFAULT_DEPOT = Path(os.environ.get("SONIC_DEPOT_ROOT", "~/Code/Depot")).expanduser()
 DEFAULT_CATALOGUE = Path(
     "~/Code/global-knowledge/datasets/distribution_catalogue.json"
 ).expanduser()
-RECEIPTS = Path("~/Code/.udos/receipts").expanduser()
+RECEIPTS = Path(os.path.expandvars("$UDOS_HOME/receipts")) if os.environ.get("UDOS_HOME") else Path("~/Code/.udos/receipts").expanduser()
+
+
+def atomic_write_json(path: Path, data: Any, *, indent: int = 2) -> None:
+    """Write JSON through a temp file plus ``os.replace`` (artifact_store pattern).
+
+    Readers never see a partial manifest: an interrupted adoption leaves the
+    previous manifest intact instead of a truncated one.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=indent, sort_keys=True)
+            handle.write("\n")
+        os.replace(temp_name, path)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
 
 
 def sha256_of(path: Path) -> str:
@@ -113,9 +136,7 @@ def adopt(
             else f"adopted from an untracked file at {relative_path}"
         ),
     }
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    atomic_write_json(manifest_path, manifest)
 
     # The artifact id is the honest title id: trimming its last segment produced
     # titles called "retro" and "sonic-font" for two font collections.
@@ -191,7 +212,7 @@ def main() -> int:
         provenance=args.provenance,
         bundle=args.bundle,
     )
-    args.catalogue.write_text(json.dumps(catalogue, indent=2) + "\n", encoding="utf-8")
+    atomic_write_json(args.catalogue, catalogue)
 
     RECEIPTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")

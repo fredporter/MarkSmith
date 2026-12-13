@@ -166,6 +166,17 @@ def test_host_tools_load_from_the_repository_config():
     assert tools["ollama"]["installed_version"] == "0.40.19"
 
 
+def test_nanocoder_host_tool_pin_is_complete():
+    """The pilot artifact carries version/installed_version, matching the pin."""
+    tools = coverage_mod.load_host_tools(coverage_mod.DEFAULT_TOOLS)
+    nanocoder = tools["nanocoder"]
+
+    assert nanocoder["provider"] == "depot:nanocoder"
+    assert nanocoder["version"] == "1.30.0"
+    assert nanocoder["installed_version"] == "1.30.0"
+    assert "install_nanocoder.sh" in nanocoder["note"]
+
+
 def test_pinned_and_installed_versions_that_disagree_warn():
     """A rebuild would change behaviour; it must be visible, not recorded wrongly."""
     tools = {"ollama": {"provider": "os", "version": "0.40.19", "installed_version": "0.24.0"}}

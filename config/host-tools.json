@@ -73,9 +73,12 @@
     },
     "nanocoder": {
       "provider": "depot:nanocoder",
+      "version": "1.30.0",
+      "installed_version": "1.30.0",
       "used_by": [
         "Developer surface ACP runtime"
-      ]
+      ],
+      "note": "Tarball pinned in scripts/install_nanocoder.sh (EXPECTED_SHA256) and consumed Depot-first with the legacy UDOS_HOME cache as fallback. Reviewed patches live in vendor/patches/ in uCore Git; installed tree under UDOS_HOME/tools/nanocoder/1.30.0 is separate from the retained artifact."
     },
     "cline": {
       "provider": "depot:cline-3.0.76",

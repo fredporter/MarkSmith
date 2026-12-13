@@ -118,3 +118,63 @@ def test_the_title_is_the_artifact_id(tmp_path):
 
     assert data["titles"][0]["id"] == "basic-runtime"
     assert data["titles"][0]["title"] == "Basic"
+
+
+def test_manifest_write_is_atomic_and_leaves_no_temp_files(tmp_path):
+    """Manifest writes go through temp + os.replace; no debris remains."""
+    root = depot(tmp_path)
+    data = catalogue()
+
+    adopt_mod.adopt(root, data, relative_path="artifacts/asset/thing.zip",
+                    artifact_id="thing-runtime", kind="package", version="1",
+                    title="Thing", licence="")
+
+    leftovers = [path.name for path in root.iterdir() if path.name.endswith(".tmp")]
+    assert leftovers == []
+    manifest = json.loads((root / "depot_manifest.json").read_text(encoding="utf-8"))
+    assert "thing-runtime" in manifest
+
+
+def test_an_interrupted_write_keeps_the_previous_manifest(tmp_path, monkeypatch):
+    """A failure mid-dump must not truncate the existing manifest."""
+    root = depot(tmp_path)
+    data = catalogue()
+    kwargs = dict(relative_path="artifacts/asset/thing.zip", artifact_id="thing-runtime",
+                  kind="package", version="1", title="Thing", licence="")
+    adopt_mod.adopt(root, data, **kwargs)
+    before = (root / "depot_manifest.json").read_text(encoding="utf-8")
+
+    real_dump = adopt_mod.json.dump
+
+    def exploding_dump(obj, fp, **kwargs):
+        fp.write('{"partial": truncated')
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(adopt_mod.json, "dump", exploding_dump)
+    try:
+        adopt_mod.adopt(root, catalogue(), **kwargs)
+    except RuntimeError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("interrupted write must surface")
+    finally:
+        monkeypatch.setattr(adopt_mod.json, "dump", real_dump)
+
+    assert (root / "depot_manifest.json").read_text(encoding="utf-8") == before
+    assert [p.name for p in root.iterdir() if p.name.endswith(".tmp")] == []
+
+
+def test_default_roots_honour_environment(monkeypatch):
+    """SONIC_DEPOT_ROOT and UDOS_HOME steer the defaults (reload to re-read env)."""
+    import importlib
+
+    monkeypatch.setenv("SONIC_DEPOT_ROOT", "/tmp/somewhere-depot")
+    monkeypatch.setenv("UDOS_HOME", "/tmp/somewhere-udos")
+    sys.modules.setdefault("depot_adopt", adopt_mod)
+    reloaded = importlib.reload(adopt_mod)
+    try:
+        assert str(reloaded.DEFAULT_DEPOT) == "/tmp/somewhere-depot"
+        assert str(reloaded.RECEIPTS) == "/tmp/somewhere-udos/receipts"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(adopt_mod)

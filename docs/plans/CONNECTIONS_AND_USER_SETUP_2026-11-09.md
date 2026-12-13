@@ -45,3 +45,39 @@ The environment blocker is resolved: backend/.venv is now a real product-owned P
 The old shared environment, empty pnpm store, outdated workspace configuration and recovery build directories were retired into Code/ARCHIVED/cleanup-2026-11-09 with a manifest. Active product repositories, Vendor, UDOS_HOME and user documents remain in place. An obsolete uServer scheduled launcher was disabled and archived.
 
 The offline banner now distinguishes internet connectivity from local backend reachability. Local backend recovery triggers queued save retries even without a browser online event. Full backend suite: 710 passed; full frontend suite including connectivity checks: 129 passed. Production build/type-check, action inventory, whitespace and home-path policy checks passed. The local backend reports encrypted_storage=true. Live Google account authorization and Apple source permissions are still intentionally pending the user's setup choices.
+
+## Truth addendum (`233d0` audit, 2026-12-13, at `7a0042c`)
+
+Append-only. The clauses above are the Nov-09 record; where they diverge from
+shipped code, this addendum is the truth. Full disposition table + recount:
+`docs/handovers/233D0_CONNECTIONS_SETUP_AUDIT_2026-12-13.md`.
+
+- **System tab label:** the `connections` tab renders as **Feeds**
+  (`SystemSurface.vue` `SYSTEM_TABS`: `{ id: "connections", label: "Feeds" }`).
+  User-visible strings corrected in S5 to "Settings → Feeds" where they named
+  a destination; in-panel references to the Connections panel itself stay.
+- **Google Notes:** unsupported by the Google adapter (`capabilities.py`,
+  `providers.py` push raises "Use Snackbar file handoff for Drive notes").
+  Notes move via Snackbar file handoff, not app-owned Drive Markdown files.
+  A Drive Notes adapter remains a possible new card, not shipped truth.
+- **Gmail body:** `format=metadata` with headers + **snippet** body, capped
+  at 200 per label (`providers.py`). Not full-body import. Sending remains
+  out of scope.
+- **Scheduler:** Apple-only scheduled polling (`maintenance_scheduler` →
+  `engine.sync_due_connections()`, enabled-only, backoff). Google sync is
+  manual by the later K04/K09 decision. "Polls enabled connections"
+  above needs this addendum's qualification.
+- **Setup step 5:** the local Ollama assistant, not accounts (accounts live
+  in Settings → Feeds). **Location** is seeded from the host timezone and
+  **required** to advance (`canContinue`), not optional. Wording changes for
+  the evolved flow belong to `15a98` F07; behaviour is unchanged here.
+- **Qualification:** `qualified: False` everywhere
+  (`capabilities.py`). No live Google authorization, Apple permissions or
+  remote writes were performed in the `233d0` audit; live Mac pilot + live
+  Google round-trip remain operator-pending (AV-03 coordination). Bounded
+  polling still scans selected data; incremental cursors unimplemented.
+- **Recount:** the "51 passed / 7 passed / 26 passed" figures above are
+  superseded — the focused backend set is 133 passed at `7a0042c`
+  (see handover). One confirmed gap fixed: `google_auth.client()` env
+  secret resolution now tries the primary `GOOGLE_OAUTH_CLIENT_SECRET`
+  before the `GOOGLE_CLIENT_SECRET` alias, symmetric with the client id.

@@ -1382,3 +1382,63 @@ Linux adapters. Handover:
 `docs/handovers/C843C_WORKSPACE_CLEANUP_DISPOSITION_2026-12-13.md`. No
 board rows were moved by this amendment; the edges above are the record
 the board takes.
+
+Amendment 2026-12-13 (233d0 Connections/User Setup audit): `233d0` shipped
+as a bounded verification-and-gap-closure audit over the Nov-09 plan
+already largely executed on `main` (handover:
+`docs/handovers/233D0_CONNECTIONS_SETUP_AUDIT_2026-12-13.md` at pinned
+`7a0042c`; dated truth addendum in
+`docs/plans/CONNECTIONS_AND_USER_SETUP_2026-11-09.md`). Placement: `233d0`
+is reclassified from its physical Act-16 slot to
+**Backlog/Reference** (`autoReviewEnabled: false`; board operator creates
+that state — this repo records the edges only and moves no rows, the
+`c66c3`/`c843c` precedent). It is already listed under "References, not
+work" above (line 356, broad umbrella plans) and remains there as source
+evidence; this round does not dispatch it as fresh Act-16 implementation.
+Why Act 16 is wrong: its constituent cards already implemented and
+re-verified its contents before it (`ae2f0` K05 Act 1, `a05d6` K08 Act 2,
+`6efca` K04, `202a4` F10) — the same reverse-order defect corrected for
+`c843c`; its closeout cards sit in Plan after it (`dff49`, `f1185`, `15a98`,
+`05a9a`). Physical adjacency is queue truth, not dependency truth.
+Fallback if an Act umbrella must be retained: after `60bc8`, as a closeout
+audit only — not recommended. Edges recorded (board operator creates;
+confirm live labels first; no rows moved): `233d0` **After `ae2f0` K05**
+(hard-evidence, satisfied-by-code — K05 consumed this engine's stable-ID/
+conflict semantics), **After `a05d6` K08** (hard-evidence,
+satisfied-by-code — quickstarts already describe `/setup` and Google
+credential setup), **After `6efca` K04** (hard-evidence; confirm its live
+board state, absent from the supplied lanes, i.e. presumably closed);
+soft/evidence **After `c66c3`** (per the existing follower record above; must
+not be hard — `c66c3` is itself Reference), **After `791b3`** (only for any
+scheduled/unattended claim), **After `202a4` F10** (`sync_runs` mission
+identity already in `store.py`), **After `79cd1`** (only because
+`UserSetupSurface.vue` imports `@udos/gridcore/seeds/layer-map`).
+`f919b` disposition: its merge evidence (`16b6980e`) is an ancestor of
+`main` — satisfied-by-code, no action. Followers — soft/evidence only; no
+card gains a hard After on `233d0` (line 1288: `233d0`, `d37f8`/`e62b9` are
+disjoint-file parallel work): `d37f8` E1 and `e62b9` E2 **consume** the
+collection/contacts this card defines (current Act 17→18 adjacency is
+correct as consumer order; keep it, record soft edges only); Plan-lane
+`15a98`/`05a9a` are soft evidence consumers of this audit's outcome;
+`dff49`/`f1185` read its closeout handover (soft). Explicit non-edges: not
+hard-After `55528` AV-03 (soft coordinate for live-pilot evidence), `a7e78`
+AV-04, `98110`, `38478`, `80696`, `5bf4a`, `9d9fe`, `94e2c`; not a
+predecessor of `ec4f6`/`90aa6`/`2c647`/`fb070`/`22c21`/`40b08`/`791b3`.
+Operator decisions recorded as recommendations (D1–D8, none taken on the
+board here): D1 Reference/closeout-audit vs retain Act-16 dispatch; D2
+fixture-only, `qualified: False` unchanged, no live pilot this round; D3
+Google Notes unsupported + Snackbar handoff accepted; D4 Gmail
+metadata+snippet/200-cap accepted; D5 Ollama step 5 + required seeded
+location accepted; D6 Apple-only scheduled / Google manual accepted; D7
+"Settings → Feeds" string fixes taken in S5 (bounded); D8 live-pilot inputs
+follow-on only under AV-03. Gaps closed this round: `google_auth.client()`
+env secret now tries the primary `GOOGLE_OAUTH_CLIENT_SECRET` before the
+alias (failing-test-first); six destination strings name the rendered
+Feeds tab. Verification: focused backend set 133 passed;
+capability-matrix/home-path/documentation-guides/backend-environment
+checks exit 0; frontend `vue-tsc` exit 0, full suite 524 passed; no live
+authorization, Apple permissions or remote writes. Deferred to owners:
+live pilot + `qualified` flip (`55528` AV-03); Drive Notes adapter; Gmail
+full-body import; incremental cursors; Google scheduled polling (`791b3` +
+K09); E1/E2 on real data; K05 follow-ons. No board rows were moved by this
+amendment; the edges above are the record the board takes.

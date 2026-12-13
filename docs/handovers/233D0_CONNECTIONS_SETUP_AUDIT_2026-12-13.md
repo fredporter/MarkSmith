@@ -112,3 +112,59 @@ Apple-only scheduler all already pinned. No schema change. No product change.
 `git merge-base --is-ancestor 16b6980e HEAD` → true (f919b merge-evidence
 commit `16b6980e` is an ancestor of `main` at `7a0042c`). Satisfied-by-code;
 no action.
+
+## S4 — Doc truth reconciliation
+
+Dated append-only addendum in
+`docs/plans/CONNECTIONS_AND_USER_SETUP_2026-11-09.md` (commit `98d8a869`):
+Feeds label, Google Notes unsupported→Snackbar handoff, Gmail
+snippet/200 cap, Apple-only scheduling, Ollama step 5, seeded+required
+location, `qualified: False` unchanged, recount 133 superseding the Nov-09
+51/7/26 figures. Grep sweep: no qualified/sending/full-body claims remain
+(the one "Not full-body import" line is the negation). Documentation-guides
+check exit 0.
+
+## S5 — Confirmed small fixes (commit `faf84957`)
+
+Destination strings corrected from the retired "Connections" label to the
+rendered **Feeds** tab (`SystemSurface.vue:535`), failing-test-first:
+
+- `TasksPanel.vue` — "Choose Apple or Google lists in Settings → Feeds."
+  (the K08-flagged ownerless string; D7 transfer from F07 taken here).
+- `FeedsPanel.vue` — "Manage feeds" button; empty-state now names
+  "Settings → Feeds".
+- `SnackbarSyncPanel.vue` — "Manage feeds" button.
+- `OAuthSettingsPanel.vue` — saved message now names "Settings → Feeds".
+- `connections_api.py` — Google-connected return text names Feeds.
+- `feed_api.py` — 409 error names "Settings → Feeds" (was the only
+  "System → Connections" string).
+
+In-panel `ConnectionsPanel.vue` references ("Add one in Connections",
+"choose source lists in Connections") intentionally unchanged: they name
+the panel the user is already in, not a destination. Pins added to
+`FeedsPanel.test.ts` and `SnackbarSyncPanel.test.ts` (verified red before
+the fix, green after). The S2 env-alias fix is in the S0–S3 checkpoint
+(`481e916c`), kept separate per "one concern per commit".
+
+## S6 — Closeout verification (at `faf84957` + this amendment)
+
+- Backend focused set (plan §6): **133 passed**
+  (`test_connection_collection`, `test_connection_providers`,
+  `test_connections_api`, `test_connection_feed_projection`,
+  `test_k04_snackbar_sync_proof`, `test_k05_reconciliation`,
+  `test_setup_location`, `test_secret_store`, `test_api_secrets`).
+- `check_connection_capability_matrix.py --check` exit 0;
+  `check_home_path_policy.py` OK; `check_documentation_guides.py` exit 0;
+  `check_backend_environment.py` (owned venv) OK.
+- Frontend: `vue-tsc` exit 0; full suite **524 passed / 112 files**
+  (incl. the new S5 pins).
+- `git diff --check` clean; working tree clean except this closeout.
+- No live Google authorization, Apple permissions or remote writes.
+  `encrypted_storage` checked only via existing unit tests.
+
+Deferred (recorded, not smuggled in): live Mac pilot + live Google
+round-trip and any `qualified` flip → operator-assisted with `55528`
+AV-03; Google Drive Notes adapter; Gmail full-body import; incremental
+sync cursors; Google scheduled polling (needs `791b3` + K09 role
+qualification); E1/E2 execution on real inbox/contacts; bulk-delete
+reviewed acceptance and cross-provider fan-out (K05 follow-ons).

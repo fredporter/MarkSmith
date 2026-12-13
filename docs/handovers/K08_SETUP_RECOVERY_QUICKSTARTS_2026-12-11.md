@@ -159,3 +159,53 @@ script fixes, A03 reading-pack/uninstall wording, live sync pilot and
 clean-machine smoke (operator evidence), Linux live adapter, and branch
 protection/signing policy.
 
+
+## Second-pass addendum (`75b8d1f8`, at `314e1dfe`)
+
+Docs-only verification-and-gap-closure pass (K04/K05 precedent): no new
+guides, no runtime/UI/installer-script/catalogue changes. The shipped set
+was re-verified against A02/A03/K05-era code; three stale spots were the
+only drift.
+
+### S0 claim → source re-verification (this pass)
+
+| Claim | Source |
+| --- | --- |
+| Catalogue **54 entries = 2 reviewed apps + 9 `discovered-unqualified` + 43 skills, 0 model entries, 1 with `execution` block** | `config/app-catalogue.json` counted this round; `check_app_catalogue.py` exit 0 |
+| Reviewed apps = Ollama (host-provided) + Offline Reading Pack (depot, `execution` block) | same JSON; `OFFLINE_MODELS_APPS_AND_SKILLS.md` § Applications |
+| Staged depot-app removal is data-preserving, moves install tree to `<id>.uninstalled-<stamp>` with receipt, repeat reports `already_removed`; host-provided/skill entries keep honest 501 | `backend/app/services/app_catalogue/installer.py:569` `uninstall()`, `:545` `refuse_removal()`; `backend/app/api/catalogue_api.py:211` `handle_catalogue_delete` (501 only on `AppUninstallRefused`) |
+| Sync fixture-proven only; global `qualified: False` | `backend/app/services/connections/capabilities.py:267,279` |
+| System tab `connections` renders as **Feeds**; no Apps tab in Settings | `frontend-vue/src/surfaces/system/SystemSurface.vue:535` (`SYSTEM_TABS`) |
+| Vault is a top-level route `/vault`, not Settings → Apps → Vault | `frontend-vue/src/router/index.ts` (`vault-records`, title "Vault") |
+| "Show GitHub Actions" lives in the Secret Store panel under **GitHub integration token**, host-`gh` wording alongside | `SystemSurface.vue:227` (Secret Store), `:232` (GitHub integration token), `:238` (`gh auth status`), `:246` (toggle) — `QUICKSTART.md:43` wording confirmed correct, unchanged |
+| `scripts/setup.sh` installs launchd agents and `--uninstall` removes them (keeps `.venv`/`node_modules`, prints manual `rm -rf`) | `scripts/setup.sh:73,234`; `INSTALL_MACOS.md` removal paragraph |
+
+Classifications: fix-here = the three stale guide spots below. Deferred
+elsewhere (recorded, not edited): in-app review copy "Settings → Apps"
+(`UserSetupSurface.vue:13`) belongs to F07 `15a98`; stale `installer.py`
+docstring belongs to its code owner.
+
+### What changed (S1–S3, CP1 `75b8d1f8`)
+
+- `RECOVERY.md` edition/app row split: depot app → data-preserving uninstall
+  + `already_removed`; host-provided/skill → honest 501; edition-rollback
+  half kept.
+- `UDOS_DOCUMENTATION.md`: same removal split; "Settings → Apps → Vault"
+  corrected to top-level **Vault** (S0-confirmed).
+- `QUICKSTART.md:64` → "Return to **Settings → Feeds**"; `GOOGLE_OAUTH_SETUP.md`
+  → Feeds + steps renumbered 1–4; `#connect-a-small-collection-first` anchor
+  preserved.
+- `test_documentation_guides.py`: Feeds-label tuple now includes
+  `GOOGLE_OAUTH_SETUP.md`, pins bare "Return to Connections" / "Open
+  Connections" / "through Connections" and the canonical-index Apps path,
+  and pins the removal split. Negative check run in-round: reverting a
+  Feeds label to Connections turns the test red; restored green (16 passed).
+
+### Not claimed
+
+No live pilot, clean-machine smoke or installer-script fix is claimed.
+Sync stays fixture-proven `qualified: False`; edition contract stays
+shipped with the partial K5 rehearsal (feed re-import owed by `98110`,
+K1–K5 gate open); `main` has no branch protection. Deferred unchanged:
+installer-script repairs, `55528`/`a7e78` live pilot/Linux adapter, A04
+pack wording, F07 in-app string, `installer.py` docstring.

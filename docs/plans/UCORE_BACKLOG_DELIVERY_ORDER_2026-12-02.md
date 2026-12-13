@@ -1718,3 +1718,31 @@ sufficient, live desktop pass still owed; Q8 broken root
 `tests/test_library_index.py` converted to skip-with-rationale. No board
 rows were moved by this amendment; the edges above are the record the board
 takes, and the handover edge list is \u2261 this amendment.
+Amendment 2026-12-13 (`a05d6` K08/C10 second pass, docs-only): **no rows
+moved** (edges-only precedent). `a05d6` keeps its physical Act-2 slot.
+Edges (operator creates; confirm live columns first): hard-for-wording
+`40b08` A03 (Review) → `a05d6` and soft→hard `22c21` A02 → `a05d6`, both
+satisfied-by-code on `main` at `314e1dfe` (A02 execution contract + A03
+reading-pack/data-preserving removal shipped 2026-12-13; offline guide
+already updated) — `40b08` live column to be confirmed by the operator
+before the edge is created. Original hard predecessors `ec4f6` K03,
+`6579c` K07, `6efca` K04 and physical predecessor `ae2f0` K05 remain
+satisfied-by-code; board disposition owed: `6579c` K07 leaving Review when
+K08 closes. Followers: `a46e5` K09 After `a05d6` (recorded, satisfied);
+`233d0` reference audit After `a05d6` (recorded, satisfied); soft consumers
+`15a98` F07 and `05a9a` F08; `f1185` C08 reads the handover. Explicit
+non-edges: `55528` AV-03 / `a7e78` AV-04 (live pilot / Linux adapter stay
+deferred — K08 never claims qualified live sync), `791b3` (binds only
+unattended-scheduling claims; none made), `9a836` N01 and the Act 3+ queue
+(physical adjacency is queue truth, not dependency). Evidence (handover
+`docs/handovers/K08_SETUP_RECOVERY_QUICKSTARTS_2026-12-11.md` second-pass
+addendum, commit `75b8d1f8`): removal split depot-supported / host-provided
+501 in `RECOVERY.md` + canonical index, Feeds-label fixes, drift test
+extended (16 passed). Operator decisions D1–D6 recorded as
+recommendations taken in-round (docs-only closure on this evidence;
+claim ceiling as shipped truth; `UserSetupSurface.vue:13` string left to
+F07 `15a98`; edges-only board placement; clone + `scripts/setup.sh`
+reaffirmed; no catalogue promotion/A04 seeding landed before act — S0
+re-derived counts from the JSON). No board rows were moved by this
+amendment; the edges above are the record the board takes, and the handover
+edge list is ≡ this amendment.

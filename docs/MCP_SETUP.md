@@ -12,8 +12,9 @@ clients may connect to it, but their configuration is not part of uCore.
 - Command: node backend/app/mcp/udos_mcp/build/index.js
 - Env: UCORE_URL=http://127.0.0.1:8484
 
-The gateway advertises six bounded read-only tools: system health, repository
-list/status, workflow task list, knowledge search, and GridSmith tool list.
+The gateway advertises bounded read-only tools for system health, Developer
+repositories and operations, workflow tasks, knowledge search, GridSmith, and
+uSocial inventory.
 
 ## Start Sequence
 
@@ -29,6 +30,21 @@ cd /Users/fredbook/Code/uCore/backend/app/mcp/udos_mcp && npm ci
 cd /Users/fredbook/Code/uCore/backend/app/mcp/udos_mcp
 npm test
 ```
+
+Copilot CLI uses the same gateway through its user-owned MCP configuration.
+uEngineering owns the installer and preflight:
+
+```bash
+cd /Users/fredbook/Code/uEngineering
+python3 engineering.py copilot-mcp-status
+python3 engineering.py copilot-mcp-install --pin
+```
+
+The installer replaces the retired `~/.continue/mcp-udos.py` entry while
+preserving unrelated MCP servers. Pinning remains Plan-only: Copilot receives
+read-only tools and an unchanged write/shell denial, and cannot become an Act
+writer. A missing gateway, stale config, incomplete catalogue or unavailable
+uCore backend fails admission before a session is inserted.
 
 Expected checks:
 

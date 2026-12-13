@@ -289,7 +289,9 @@ async function syncSelected() {
   syncing.value = true;
   error.value = "";
   try {
-    const response = await fetch(`${UCORE_BASE}/api/feed/sources/${encodeURIComponent(selectedSource.value.id)}/sync`, {
+    const missionId = typeof route.query.mission === "string" && route.query.mission.trim() ? route.query.mission.trim() : "";
+    const syncUrl = `${UCORE_BASE}/api/feed/sources/${encodeURIComponent(selectedSource.value.id)}/sync${missionId ? `?mission_id=${encodeURIComponent(missionId)}` : ""}`;
+    const response = await fetch(syncUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ limit: 50 }),
@@ -361,7 +363,7 @@ async function loadPromotedTask() {
     refreshingTask.value = false;
   }
 }
-async function syncConnection(connection:any){syncing.value=true;try{const response=await fetch(`${UCORE_BASE}/api/connections/${connection.id}/sync`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const result=await response.json();if(!response.ok||result.state==='error')throw new Error(result.error||'Connection sync failed');await load();}catch(exc){error.value=exc instanceof Error?exc.message:'Sync unavailable';}finally{syncing.value=false;}}
+async function syncConnection(connection:any){syncing.value=true;try{const missionId=typeof route.query.mission==='string'&&route.query.mission.trim()?route.query.mission.trim():'';const response=await fetch(`${UCORE_BASE}/api/connections/${connection.id}/sync`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(missionId?{mission_id:missionId}:{})});const result=await response.json();if(!response.ok||result.state==='error')throw new Error(result.error||'Connection sync failed');await load();}catch(exc){error.value=exc instanceof Error?exc.message:'Sync unavailable';}finally{syncing.value=false;}}
 
 function libraryListingURL(item: Activity) {
   return item.source === "ollama-library" && /^https:\/\/ollama\.com\/library\/[a-z0-9][a-z0-9._-]{0,79}$/.test(item.url ?? "") ? item.url : undefined;

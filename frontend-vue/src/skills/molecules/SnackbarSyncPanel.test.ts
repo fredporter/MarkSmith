@@ -3,7 +3,14 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SnackbarSyncPanel from './SnackbarSyncPanel.vue';
 
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const routeQuery: { query: Record<string, string> } = { query: {} };
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useRoute: () => routeQuery,
+}));
+
+const MISSION = 'b03bbc72-3588-413c-a398-4d2da1efaa2c';
 
 const STATUS = {
   coordinator: 'snackbar',
@@ -44,7 +51,7 @@ const STATUS = {
   pending_exports: [{ connection: 'apple-1', record: 'rec-1', kind: 'tasks', started: '2026-12-10T08:00:00Z' }],
 };
 
-beforeEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { vi.unstubAllGlobals(); routeQuery.query = {}; });
 
 describe('SnackbarSyncPanel', () => {
   it('shows plan, cadence, last-sync, conflict and qualification truthfully', async () => {
@@ -81,6 +88,23 @@ describe('SnackbarSyncPanel', () => {
     expect(post).toBeTruthy();
     expect(JSON.parse(post[1].body)).toEqual({ connection: 'apple-1' });
     expect(wrapper.text()).toContain('Sync: connected');
+    wrapper.unmount();
+  });
+
+  it('tags the run with mission_id only when the route names a mission (F10/A07)', async () => {
+    routeQuery.query = { mission: MISSION };
+    const fetchMock = vi.fn(async (url: string, options?: any) => ({
+      ok: true,
+      json: async () => (options?.method === 'POST' ? { state: 'connected' } : STATUS),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const wrapper = mount(SnackbarSyncPanel);
+    await flushPromises();
+    const syncButton = wrapper.findAll('button').find(b => b.text().includes('Sync now'))!;
+    await syncButton.trigger('click');
+    await flushPromises();
+    const post = fetchMock.mock.calls.find(([, o]: any) => o?.method === 'POST')!;
+    expect(JSON.parse(post[1].body)).toEqual({ connection: 'apple-1', mission_id: MISSION });
     wrapper.unmount();
   });
 

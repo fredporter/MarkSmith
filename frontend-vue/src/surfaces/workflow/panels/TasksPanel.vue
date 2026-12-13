@@ -398,8 +398,12 @@ async function triggerRemindersSync() {
     const connections = state.connections.filter((item: any) => item.config.collections.tasks);
     if (!connections.length) { syncFeedback.value = 'Choose Apple or Google lists in Settings → Connections.'; return; }
     const results = [];
+    // F10/A07: the Tasks panel is mission-scoped (Mission line above), so the
+    // selected Mission tags these runs; with no Mission selected they stay
+    // mission-free. Never inferred from a Binder or connection.
+    const missionId = wf.activeMissionId?.trim() || "";
     for (const item of connections) {
-      const response = await fetch(`/api/connections/${item.id}/sync`, { method: 'POST', headers: { 'Content-Type':'application/json' }, body: '{}' });
+      const response = await fetch(`/api/connections/${item.id}/sync`, { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify(missionId ? { mission_id: missionId } : {}) });
       if (!response.ok) throw new Error('Connection sync failed');
       const result = await response.json();
       results.push(`${item.provider}: ${result.state}${result.error ? ' · ' + result.error : ''}`);

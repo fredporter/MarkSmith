@@ -104,7 +104,67 @@
                 </li>
               </ul>
               <pre v-if="runLogs[row.id]?.length" class="run-logs">{{ runLogs[row.id].join('\n') }}</pre>
+              <div v-if="runState[row.id]?.state === 'completed'" class="actions">
+                <input
+                  v-model="adoptBinder[row.id]"
+                  type="text"
+                  placeholder="Binder ID"
+                  :aria-label="`Adopt ${row.name} run into Binder`"
+                />
+                <button
+                  type="button"
+                  class="usx-btn"
+                  :disabled="!adoptBinder[row.id]?.trim() || adoptBusy === row.id"
+                  :aria-label="`Adopt ${row.name} run output into Binder`"
+                  @click="adoptRun(row.id)"
+                >
+                  {{ adoptBusy === row.id ? 'Adopting…' : 'Adopt into Binder' }}
+                </button>
+              </div>
+              <p v-if="adoptError[row.id]" class="install-error" role="alert">{{ adoptError[row.id] }}</p>
+              <p v-if="adoptReceipt[row.id]" class="meta" role="status">
+                adopted {{ adoptReceipt[row.id]!.totals.files }} file(s) into
+                {{ adoptReceipt[row.id]!.binder_id }} · {{ adoptReceipt[row.id]!.destination }}
+              </p>
             </template>
+            <div class="actions">
+              <button
+                type="button"
+                class="usx-btn"
+                :disabled="previewBusy === row.id"
+                :aria-label="`Preview ${row.name}`"
+                @click="previewApp(row.id)"
+              >
+                {{ previewBusy === row.id ? 'Reading preview…' : 'Preview' }}
+              </button>
+              <button
+                v-if="row.state === 'ready' && row.release_source === 'depot'"
+                type="button"
+                class="usx-btn"
+                :disabled="uninstallBusy === row.id"
+                :aria-label="`Uninstall ${row.name}`"
+                @click="uninstallApp(row.id)"
+              >
+                {{ uninstallBusy === row.id ? 'Uninstalling…' : 'Uninstall' }}
+              </button>
+            </div>
+            <p v-if="previewError[row.id]" class="install-error" role="alert">{{ previewError[row.id] }}</p>
+            <div v-if="previews[row.id]" class="preview-block" role="status">
+              <p class="meta">
+                preview · {{ previews[row.id]!.release_source }} ·
+                {{ previews[row.id]!.artifactDetail }} ·
+                image {{ previews[row.id]!.executionSummary }}
+              </p>
+              <ul class="steps">
+                <li v-for="line in previews[row.id]!.writes" :key="line">
+                  <small>writes</small> {{ line }}
+                </li>
+              </ul>
+            </div>
+            <p v-if="uninstallReceipt[row.id]" class="meta" role="status">
+              uninstalled · install tree moved to {{ uninstallReceipt[row.id] }} · outputs preserved
+            </p>
+            <p v-if="uninstallError[row.id]" class="install-error" role="alert">{{ uninstallError[row.id] }}</p>
           </div>
 
           <ol v-if="receipts[row.id]" class="steps">
@@ -195,6 +255,20 @@ interface AppRow {
   platform: { os: string[]; cpu: string[] }
   requirements: { host_tools: string[]; runtime: string; disk_bytes: number }
   execution?: ExecutionBlock
+  release_source?: string
+}
+
+interface PreviewState {
+  release_source: string
+  artifactDetail: string
+  executionSummary: string
+  writes: string[]
+}
+
+interface AdoptReceipt {
+  binder_id: string
+  destination: string
+  totals: { files: number; bytes: number }
 }
 
 interface Step {
@@ -307,8 +381,20 @@ function normalize(row: Partial<AppRow>): AppRow {
       disk_bytes: Number(requirements.disk_bytes ?? 0),
     },
     execution: normalizeExecution((row as AppRow).execution),
+    release_source: String((row as { release?: { source?: string } }).release?.source ?? ''),
   }
 }
+
+const adoptBinder = ref<Record<string, string>>({})
+const adoptBusy = ref('')
+const adoptError = ref<Record<string, string>>({})
+const adoptReceipt = ref<Record<string, AdoptReceipt>>({})
+const previewBusy = ref('')
+const previews = ref<Record<string, PreviewState>>({})
+const previewError = ref<Record<string, string>>({})
+const uninstallBusy = ref('')
+const uninstallReceipt = ref<Record<string, string>>({})
+const uninstallError = ref<Record<string, string>>({})
 
 
 async function load() {
@@ -460,6 +546,101 @@ async function stopRun(id: string) {
     await pollRun(id, run.id)
   } catch {
     runError.value = { ...runError.value, [id]: 'Could not stop the run.' }
+  }
+}
+
+async function adoptRun(id: string) {
+  const run = runState.value[id]
+  const binderId = adoptBinder.value[id]?.trim() ?? ''
+  if (!run || !binderId) return
+  adoptBusy.value = id
+  adoptError.value = { ...adoptError.value, [id]: '' }
+  try {
+    const response = await fetch(`${UCORE_BASE}/api/catalogue/${id}/runs/${run.id}/adopt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ binder_id: binderId }),
+      signal: AbortSignal.timeout(30000),
+    })
+    const data = await response.json()
+    if (!response.ok) {
+      adoptError.value = { ...adoptError.value, [id]: String(data?.error ?? 'Adoption was refused.') }
+      return
+    }
+    adoptReceipt.value = {
+      ...adoptReceipt.value,
+      [id]: {
+        binder_id: String(data.binder_id ?? binderId),
+        destination: String(data.destination ?? ''),
+        totals: { files: Number(data.totals?.files ?? 0), bytes: Number(data.totals?.bytes ?? 0) },
+      },
+    }
+  } catch {
+    adoptError.value = { ...adoptError.value, [id]: 'Could not reach uCore to adopt the run output.' }
+  } finally {
+    adoptBusy.value = ''
+  }
+}
+
+async function previewApp(id: string) {
+  previewBusy.value = id
+  previewError.value = { ...previewError.value, [id]: '' }
+  try {
+    const response = await fetch(`${UCORE_BASE}/api/catalogue/${id}/preview`, { cache: 'no-store' })
+    const data = await response.json()
+    if (!response.ok) {
+      previewError.value = { ...previewError.value, [id]: String(data?.error ?? 'Preview was refused.') }
+      return
+    }
+    const artifact = (data.artifact ?? {}) as Record<string, unknown>
+    const artifactDetail = artifact.matches_catalogue === true
+      ? 'artifact verified'
+      : artifact.detail
+        ? String(artifact.detail)
+        : artifact.present === false
+          ? 'artifact absent'
+          : 'artifact unverified'
+    previews.value = {
+      ...previews.value,
+      [id]: {
+        release_source: String(data.release_source ?? ''),
+        artifactDetail,
+        executionSummary: data.execution?.image ? String(data.execution.image) : 'none declared',
+        writes: Array.isArray(data.writes) ? data.writes.map(String) : [],
+      },
+    }
+  } catch {
+    previewError.value = { ...previewError.value, [id]: 'Could not reach uCore to preview.' }
+  } finally {
+    previewBusy.value = ''
+  }
+}
+
+async function uninstallApp(id: string) {
+  uninstallBusy.value = id
+  uninstallError.value = { ...uninstallError.value, [id]: '' }
+  try {
+    const response = await fetch(`${UCORE_BASE}/api/catalogue/${id}`, {
+      method: 'DELETE',
+      signal: AbortSignal.timeout(30000),
+    })
+    const data = await response.json()
+    if (!response.ok || data?.success !== true) {
+      uninstallError.value = {
+        ...uninstallError.value,
+        [id]: String(data?.error ?? data?.reason ?? 'Uninstall was refused.'),
+      }
+      return
+    }
+    uninstallReceipt.value = {
+      ...uninstallReceipt.value,
+      [id]: String(data.moved_to ?? data.install_root ?? id),
+    }
+    await load()
+  } catch {
+    uninstallError.value = { ...uninstallError.value, [id]: 'Could not reach uCore to uninstall.' }
+  } finally {
+    uninstallBusy.value = ''
   }
 }
 

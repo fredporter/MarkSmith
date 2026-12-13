@@ -272,6 +272,77 @@ it('starts a run with entered inputs, forwards mission_id, polls and shows logs/
   wrapper.unmount()
 })
 
+it('adopts a completed run into a Binder and shows the receipt', async () => {
+  const calls: Array<{ url: string; body?: string; method?: string }> = []
+  const fetchMock = vi.fn(async (url: string, options?: any) => {
+    const target = String(url)
+    calls.push({ url: target, body: options?.body, method: options?.method })
+    if (target.includes('/adopt')) {
+      return new Response(JSON.stringify({
+        binder_id: 'reading', destination: '/vault/reading/docs/offline-reading-pack/run-1',
+        totals: { files: 1, bytes: 12 },
+      }), { status: 201 })
+    }
+    if (target.includes('/runs') && options?.method === 'POST') {
+      return new Response(JSON.stringify({ run_id: 'run-1', id: 'run-1', state: 'queued', outputs: [] }), { status: 202 })
+    }
+    if (target.includes('/logs')) {
+      return new Response(JSON.stringify({ lines: ['done'], total_lines: 1 }), { status: 200 })
+    }
+    if (target.includes('/runs/run-1')) {
+      return new Response(JSON.stringify({ id: 'run-1', state: 'completed', outputs: [{ path: 'index.md', bytes: 12 }] }), { status: 200 })
+    }
+    return new Response(JSON.stringify({ schema: 'ucore-app-catalogue/1', reviewed: '2026-12-10', owner: 'uCore Engineering', entries: [executionRow()], count: 1 }), { status: 200 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const wrapper = mount(SnackbarAppsPanel)
+  await flushPromises()
+  await wrapper.find('input').setValue('/vault/note.md')
+  await wrapper.find('[aria-label="Run Demo App"]').trigger('click')
+  await flushPromises()
+  await wrapper.find('[aria-label="Adopt Demo App run into Binder"]').setValue('reading')
+  await wrapper.find('[aria-label="Adopt Demo App run output into Binder"]').trigger('click')
+  await flushPromises()
+  const adopt = calls.find((call) => call.url.includes('/adopt'))
+  expect(JSON.parse(adopt!.body!)).toEqual({ binder_id: 'reading' })
+  expect(wrapper.text()).toContain('adopted 1 file(s) into reading')
+  wrapper.unmount()
+})
+
+it('previews without writing and uninstalls a ready depot app', async () => {
+  const calls: string[] = []
+  const fetchMock = vi.fn(async (url: string, options?: any) => {
+    const target = String(url)
+    calls.push(`${options?.method ?? 'GET'} ${target}`)
+    if (target.includes('/preview')) {
+      return new Response(JSON.stringify({
+        release_source: 'depot', artifact: { matches_catalogue: true },
+        execution: { image: 'example.test/demo@sha256:' + 'a'.repeat(64) },
+        writes: ['stage then verify'],
+      }), { status: 200 })
+    }
+    if (options?.method === 'DELETE') {
+      return new Response(JSON.stringify({ success: true, moved_to: '/udos/apps/demo-app.uninstalled-x' }), { status: 200 })
+    }
+    return new Response(JSON.stringify({
+      schema: 'ucore-app-catalogue/1', reviewed: '2026-12-10', owner: 'uCore Engineering',
+      entries: [executionRow({ release: { source: 'depot' } })], count: 1,
+    }), { status: 200 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const wrapper = mount(SnackbarAppsPanel)
+  await flushPromises()
+  await wrapper.find('[aria-label="Preview Demo App"]').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('artifact verified')
+  expect(wrapper.text()).toContain('stage then verify')
+  await wrapper.find('[aria-label="Uninstall Demo App"]').trigger('click')
+  await flushPromises()
+  expect(calls.some((call) => call.startsWith('DELETE'))).toBe(true)
+  expect(wrapper.text()).toContain('outputs preserved')
+  wrapper.unmount()
+})
+
 it('shows a verbatim run refusal from the API', async () => {
   const fetchMock = vi.fn(async (url: string, options?: any) => {
     const target = String(url)

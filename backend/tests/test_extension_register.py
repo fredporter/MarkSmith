@@ -302,7 +302,35 @@ def test_catalogue_matching_register_is_current(tmp_path):
     assert findings == []
 
 
-def test_checked_in_register_is_current():
+def test_checked_in_register_is_current(tmp_path, monkeypatch):
+    """Gate the checked-in register in every environment, hermetically.
+
+    CI run 47355761589 (head ``acb9065d``) failed this test before the
+    ``a15cab96`` CI-stability fix; current ``main`` is green (run
+    49090958368). This pin keeps it that way regardless of host state:
+    ``repo_root``/``discovered`` are passed explicitly (mirroring the
+    ``findings_for(..., discovered={})`` fixture pattern above) and the
+    discovery env is pinned to empty roots, so sibling checkouts, installed
+    extensions under ``$UDOS_HOME/extensions``, or an earlier test's
+    ``Settings`` rebuild cannot leak in. The CLI entry point keeps full
+    discovery strictness (``check_all.sh`` / ``validate_all.sh``).
+    """
+    monkeypatch.setenv("UDOS_ROOT", str(tmp_path / "code"))
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos-home"))
+    monkeypatch.delenv("UCORE_EXTENSION_MANIFEST_PATHS", raising=False)
+    monkeypatch.delenv("UDOS_CODE", raising=False)
+    monkeypatch.delenv("ROOT", raising=False)
+
     check = load_check("check_extension_register")
-    assert check.check() == []
+    assert (
+        check.check(
+            register_path=ROOT / "docs" / "EXTENSION_REGISTER.md",
+            spec_path=ROOT / "docs" / "EXTENSION_REGISTRY_SPEC.md",
+            requirements_path=ROOT / "config" / "capability_requirements.json",
+            catalogue_path=ROOT / "config" / "app-catalogue.json",
+            repo_root=tmp_path / "code",
+            discovered={},
+        )
+        == []
+    )
 

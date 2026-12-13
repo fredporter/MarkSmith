@@ -128,9 +128,11 @@
           <p>Fixed placements for this workspace. Assign media from the library or replace a slot here; the previous file moves to history.</p>
         </div>
       </div>
-      <div class="social-dashboard__slots">
-        <article v-for="slot in slots" :key="slot.id" class="social-dashboard__slot">
-          <div class="social-dashboard__preview">
+      <div v-for="group in groupedSlots" :key="group.family" class="social-dashboard__slot-group">
+        <h3 class="social-dashboard__feed-group-title">{{ group.family }}</h3>
+        <div class="social-dashboard__slots">
+        <article v-for="slot in group.slots" :key="slot.id" class="social-dashboard__slot">
+          <div class="social-dashboard__preview" :style="{ aspectRatio: slotAspectCss(slot) }">
             <img v-if="slot.current?.preview_url && slot.current.mime.startsWith('image/')"
               :src="`${apiBase}${slot.current.preview_url}`" :alt="slot.current.title" loading="lazy" />
             <video v-else-if="slot.current?.preview_url && slot.current.mime.startsWith('video/')"
@@ -139,7 +141,7 @@
           </div>
           <div class="social-dashboard__media-copy">
             <strong>{{ slot.label }}</strong>
-            <span>{{ slot.id }} · {{ slot.kind }}</span>
+            <span>{{ slot.id }} · {{ slot.kind }} · {{ slot.aspect }} · {{ slot.recipe }}</span>
             <span v-if="slot.current">{{ slot.current.title }} · {{ slot.current.mime }}</span>
             <span v-else>Empty slot</span>
             <span v-if="slot.updated_at">Updated {{ formatDate(slot.updated_at) }}</span>
@@ -163,10 +165,11 @@
             </button>
           </div>
         </article>
-        <p v-if="!slots.length" class="social-dashboard__empty">
-          No slots defined. Add <code>slots.json</code> to this workspace vault to create placements.
-        </p>
+        </div>
       </div>
+      <p v-if="!slots.length" class="social-dashboard__empty">
+        No slots defined. Add <code>slots.json</code> to this workspace vault to create placements.
+      </p>
     </template>
 
     <template v-else-if="selected">
@@ -277,6 +280,8 @@ import {
   listSocialWorkspaces,
   queueCogsendSchedule,
   slotAccepts,
+  slotAspectCss,
+  slotFamily,
   slotMediaRef,
   socialAction,
   socialReadiness,
@@ -324,6 +329,14 @@ const connections = ref<SocialConnection[]>([]);
 const scheduleRunAt = reactive<Record<string, string>>({});
 const scheduleAccounts = reactive<Record<string, string[]>>({});
 const filledSlots = computed(() => slots.value.filter((slot) => slot.current && slotMediaRef(slot)));
+const groupedSlots = computed(() => {
+  const groups = new Map<string, SocialSlot[]>();
+  for (const slot of slots.value) {
+    const family = slotFamily(slot);
+    groups.set(family, [...(groups.get(family) || []), slot]);
+  }
+  return [...groups.entries()].map(([family, familySlots]) => ({ family, slots: familySlots }));
+});
 const groupedFeedItems = computed(() => {
   const status = feedStatusFilter.value;
   const tag = feedTagFilter.value.toLowerCase();
@@ -600,11 +613,18 @@ onMounted(refresh);
 .social-dashboard__media--list .social-dashboard__preview { width: 5rem; min-width: 5rem; aspect-ratio: 1; }
 .social-dashboard__preview img, .social-dashboard__preview video { width: 100%; height: 100%; object-fit: cover; }
 .social-dashboard__assign { display: grid; gap: 0.25rem; font-size: var(--usx-font-size-sm); }
-.social-dashboard__slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--usx-spacing-sm); }
-.social-dashboard__slot {
-  display: grid; gap: var(--usx-spacing-sm); padding: var(--usx-spacing-sm);
-  border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md); background: var(--usx-color-surface);
+.social-dashboard__slot-group { display: grid; gap: var(--usx-spacing-sm); }
+.social-dashboard__slots {
+  display: grid; gap: var(--usx-grid-gap-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--usx-grid-min-col-width), 100%), 1fr));
 }
+.social-dashboard__slot {
+  display: flex; flex-direction: column; gap: var(--usx-grid-gap-sm);
+  padding: var(--usx-card-padding); background: var(--usx-color-surface-variant);
+  border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md);
+  transition: all var(--usx-transition-base);
+}
+.social-dashboard__slot:hover { border-color: var(--usx-color-primary); background: var(--usx-color-surface-hover); }
 .social-dashboard__feed-filters { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
 .social-dashboard__feed-filters label { display: grid; gap: 0.25rem; }
 .social-dashboard__feed-group { display: grid; gap: var(--usx-spacing-sm); }

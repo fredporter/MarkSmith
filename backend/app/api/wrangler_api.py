@@ -317,8 +317,10 @@ def _media_tags(item: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(tag for tag in tags if tag))
 
 
-SLOT_ID = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*")
+SLOT_ID = re.compile(r"[a-z][a-z0-9]*(?:[_-][a-z0-9]+)*")
 SLOT_KINDS = {"image", "video", "audio", "any"}
+SLOT_ASPECTS = {"variable", "1:1", "9:16", "16:9", "4:3", "3:4", "2:3"}
+SLOT_RECIPES = {"card-matrix", "task-list", "prose-document", "settings-form"}
 
 
 def _slot_definitions(vault: Path) -> list[dict[str, Any]]:
@@ -342,10 +344,14 @@ def _slot_definitions(vault: Path) -> list[dict[str, Any]]:
         ):
             continue
         seen.add(slot_id)
+        aspect = str(row.get("aspect") or "variable").strip().lower()
+        recipe = str(row.get("recipe") or "card-matrix").strip().lower()
         definitions.append({
             "id": slot_id,
-            "label": str(row.get("label") or slot_id.replace("_", " ").title())[:80],
+            "label": str(row.get("label") or slot_id.replace("_", " ").replace("-", " ").title())[:80],
             "kind": kind,
+            "aspect": aspect if aspect in SLOT_ASPECTS else "variable",
+            "recipe": recipe if recipe in SLOT_RECIPES else "card-matrix",
             "sort": row.get("sort") if isinstance(row.get("sort"), int) else 0,
         })
     return sorted(definitions, key=lambda item: (item["sort"], item["id"]))
@@ -404,6 +410,8 @@ def _write_slots(vault: Path, workspace_name: str) -> list[dict[str, Any]]:
             "id": slot["id"],
             "label": slot["label"],
             "kind": slot["kind"],
+            "aspect": slot["aspect"],
+            "recipe": slot["recipe"],
             "current": slot["current"],
             "updated_at": slot["updated_at"],
             "history": (state.get(slot["id"], {}).get("history") or [])
@@ -439,6 +447,8 @@ def _slot_feed_entries(vault: Path, workspace: dict) -> list[dict[str, Any]]:
                 "status": "ready",
                 "kind": "slot",
                 "slot_id": slot["id"],
+                "aspect": slot["aspect"],
+                "recipe": slot["recipe"],
                 "media": [ref] if ref else [],
                 "mime": current.get("mime", ""),
                 "sha256": current.get("sha256", ""),

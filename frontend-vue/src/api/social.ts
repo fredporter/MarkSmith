@@ -104,14 +104,30 @@ export interface SocialSlotPointer {
   preview_url: string;
 }
 
+export type SocialSlotAspect = "variable" | "1:1" | "9:16" | "16:9" | "4:3" | "3:4" | "2:3";
+
 export interface SocialSlot {
   id: string;
   label: string;
   kind: SocialSlotKind;
+  aspect: SocialSlotAspect;
+  recipe: string;
   sort: number;
   current: SocialSlotPointer | null;
   updated_at: string | null;
   history_count: number;
+}
+
+export function slotFamily(slot: SocialSlot): string {
+  if (slot.id.startsWith("social-photo")) return "Social photos";
+  if (slot.id.startsWith("social-tile")) return "Social tiles";
+  if (slot.id.startsWith("video-vox")) return "Video vox";
+  if (slot.id.startsWith("video-trailer")) return "Video trailers";
+  return "Other slots";
+}
+
+export function slotAspectCss(slot: SocialSlot): string {
+  return slot.aspect === "variable" ? "16 / 9" : slot.aspect.replace(":", " / ");
 }
 
 export function slotAccepts(slot: SocialSlot, mime: string): boolean {

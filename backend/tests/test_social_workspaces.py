@@ -311,10 +311,11 @@ async def test_slots_assign_replace_clear_and_feed(workspace_app):
     await api.create_workspace(request(app, {"name": "studio", "account_id": ACCOUNT}))
     vault = api.settings.shared_vault_root / "studio-social"
     (vault / "slots.json").write_text(json.dumps({"slots": [
-        {"id": "hero_image", "label": "Hero image", "kind": "image", "sort": 1},
-        {"id": "brand_a_video", "label": "Brand A video", "kind": "video", "sort": 2},
+        {"id": "hero_image", "label": "Hero image", "kind": "image", "aspect": "variable", "recipe": "card-matrix", "sort": 1},
+        {"id": "brand-a-video", "label": "Brand A video", "kind": "video", "aspect": "16:9", "recipe": "card-matrix", "sort": 2},
         {"id": "Bad ID", "label": "Invalid", "kind": "image"},
         {"id": "hero_image", "label": "Duplicate", "kind": "any"},
+        {"id": "bad-aspect", "label": "Bad aspect", "kind": "image", "aspect": "21:9", "recipe": "nope", "sort": 3},
     ]}))
     (vault / "library").mkdir(parents=True, exist_ok=True)
     (vault / "library" / "hero.jpg").write_bytes(b"hero-one")
@@ -327,8 +328,15 @@ async def test_slots_assign_replace_clear_and_feed(workspace_app):
     ))
 
     report = json.loads((await api.workspace_feed(request(app))).text)
-    assert [slot["id"] for slot in report["slots"]] == ["hero_image", "brand_a_video"]
-    assert report["index"]["slots"] == 2
+    assert [slot["id"] for slot in report["slots"]] == [
+        "hero_image", "brand-a-video", "bad-aspect",
+    ]
+    assert report["slots"][0]["aspect"] == "variable"
+    assert report["slots"][0]["recipe"] == "card-matrix"
+    assert report["slots"][1]["aspect"] == "16:9"
+    assert report["slots"][2]["aspect"] == "variable"
+    assert report["slots"][2]["recipe"] == "card-matrix"
+    assert report["index"]["slots"] == 3
     assert report["index"]["slots_filled"] == 0
     generated = json.loads((vault / "index" / "feed.json").read_text())
     assert all(entry["_usocial"]["kind"] != "slot" for entry in generated["items"])
@@ -374,6 +382,8 @@ async def test_slots_assign_replace_clear_and_feed(workspace_app):
     assert len(slot_entries) == 1
     assert slot_entries[0]["id"] == "slot:hero_image"
     assert slot_entries[0]["date_published"] == hero_state["updated_at"]
+    assert slot_entries[0]["_usocial"]["aspect"] == "variable"
+    assert slot_entries[0]["_usocial"]["recipe"] == "card-matrix"
 
     await api.manage_workspace(request(
         app, {"slot_id": "hero_image"}, action="slot-clear",

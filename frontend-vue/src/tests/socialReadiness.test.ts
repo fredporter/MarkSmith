@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   slotAccepts,
+  slotAspectCss,
+  slotFamily,
   slotMediaRef,
   socialReadiness,
   type SocialSlot,
@@ -77,6 +79,8 @@ describe("socialReadiness", () => {
       id: "hero_image",
       label: "Hero image",
       kind: "image",
+      aspect: "variable",
+      recipe: "card-matrix",
       sort: 1,
       current: {
         source: "local",
@@ -96,6 +100,12 @@ describe("socialReadiness", () => {
     expect(slotAccepts({ ...slot, kind: "any" }, "video/mp4")).toBe(true);
     expect(slotMediaRef(slot)).toBe("social/studio/abc/hero.jpg");
     expect(slotMediaRef({ ...slot, current: null })).toBe("");
+    expect(slotAspectCss(slot)).toBe("16 / 9");
+    expect(slotAspectCss({ ...slot, aspect: "9:16" })).toBe("9 / 16");
+    expect(slotFamily({ ...slot, id: "social-photo-3" })).toBe("Social photos");
+    expect(slotFamily({ ...slot, id: "social-tile-2" })).toBe("Social tiles");
+    expect(slotFamily({ ...slot, id: "video-vox-1" })).toBe("Video vox");
+    expect(slotFamily({ ...slot, id: "video-trailer-1" })).toBe("Video trailers");
   });
 
   it("media story requires the API key, vault and URL only", () => {

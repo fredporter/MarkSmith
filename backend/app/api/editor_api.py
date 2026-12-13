@@ -85,7 +85,8 @@ async def handle_scrape_web(request: web.Request) -> web.Response:
     """POST /api/editor/scrape-web — fetch and extract article content from a URL.
 
     Body: { "url": "https://..." }
-    Returns: { "title": "...", "description": "...", "text": "...", "url": "..." }
+    Returns: { "title": "...", "description": "...", "text": "...", "url": "...",
+               "canonical": "..."|null, "favicon": "..."|null, "site": "..."|null }
     """
     try:
         body = await request.json()
@@ -113,11 +114,15 @@ async def handle_scrape_web(request: web.Request) -> web.Response:
         return web.json_response({"error": str(e), "url": url}, status=502)
 
     title, description, text = _extract_article(html, url)
+    canonical, favicon, site = _extract_metadata(html, url)
     return web.json_response({
         "url": url,
         "title": title,
         "description": description,
         "text": text,
+        "canonical": canonical,
+        "favicon": favicon,
+        "site": site,
         # Bounded raw HTML so the client can convert it to formatted
         # markdown (htmlToMarkdown); the old 4k truncation cut most pages
         # before the article body. Convert-and-discard: the raw HTML is
@@ -226,3 +231,81 @@ def _extract_article(html: str, url: str) -> tuple[str, str, str]:
     text = re.sub(r"\s{3,}", "\n\n", text).strip()
 
     return title, description, text[:6000]
+
+
+def _tag_attrs(tag: str) -> dict[str, str]:
+    """Parse attributes out of one HTML tag string (order-independent)."""
+    import html as _html
+    import re as _re
+
+    attrs: dict[str, str] = {}
+    for name, double, single, bare in _re.findall(
+        r"""([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'/>]+))""", tag
+    ):
+        attrs[name.lower()] = _html.unescape(double or single or bare).strip()
+    return attrs
+
+
+def _resolve_url(base: str, href: str) -> str | None:
+    """Resolve a possibly-relative href against the page URL."""
+    from urllib.parse import urljoin, urlparse
+
+    href = href.strip()
+    if not href or href.startswith(("data:", "javascript:")):
+        return None
+    joined = urljoin(base, href)
+    if urlparse(joined).scheme not in ("http", "https"):
+        return None
+    return joined
+
+
+def _site_label(url: str) -> str | None:
+    """Hostname without a leading ``www.`` — mirrors frontend sourceLabel."""
+    from urllib.parse import urlparse
+
+    host = urlparse(url).hostname or ""
+    if host.startswith("www."):
+        host = host[4:]
+    return host or None
+
+
+def _extract_metadata(html: str, url: str) -> tuple[str | None, str | None, str | None]:
+    """Extract canonical URL, favicon and site label from raw HTML.
+
+    Returns ``(canonical, favicon, site)``; each is ``None`` when absent so
+    the JSON carries explicit nulls and clients can tell "missing" apart
+    from "empty".
+    """
+    import re
+
+    canonical: str | None = None
+    for tag in re.findall(r"<link\b[^>]*>", html, re.I):
+        attrs = _tag_attrs(tag)
+        if "canonical" in attrs.get("rel", "").lower().split():
+            canonical = _resolve_url(url, attrs.get("href", ""))
+            if canonical:
+                break
+
+    favicon: str | None = None
+    # Prefer explicit icon links (shortcut icon / apple-touch-icon are the
+    # highest-quality artwork); fall back to the conventional /favicon.ico.
+    icon_priority = ("shortcut icon", "icon", "apple-touch-icon", "apple-touch-icon-precomposed")
+    candidates: dict[str, str] = {}
+    for tag in re.findall(r"<link\b[^>]*>", html, re.I):
+        attrs = _tag_attrs(tag)
+        rel = " ".join(attrs.get("rel", "").lower().split())
+        if not rel or rel == "canonical":
+            continue
+        if "icon" in rel:
+            href = attrs.get("href", "")
+            if href:
+                candidates.setdefault(rel, href)
+    for rel in icon_priority:
+        if rel in candidates:
+            favicon = _resolve_url(url, candidates[rel])
+            if favicon:
+                break
+    if favicon is None:
+        favicon = _resolve_url(url, "/favicon.ico")
+
+    return canonical, favicon, _site_label(url)

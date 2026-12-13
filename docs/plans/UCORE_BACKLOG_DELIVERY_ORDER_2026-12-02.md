@@ -1817,3 +1817,36 @@ edges); soft-After candidates `fb070`, `90aa6`, `a7e78` unchanged. No
 board rows were moved by this amendment; the edges above are the record
 the board takes. Handover:
 `docs/handovers/9A836_N01_VAULT_REMAP_VERIFICATION_2026-12-13.md`.
+
+Amendment 2026-12-14 (N07 `dff49` source review/publication closeout):
+**no rows moved** (edges-only precedent). `dff49` N07 stays at its Act-17
+physical row; semantic class **Wave-2 tail / convergence input to `f1185`**.
+Edges recorded (board operator creates; confirm live full IDs/columns for
+`e3da7`/`d903f`/`13473`/`efaca`, `6d43c`, `dff49`, `f1185` first — D2):
+`dff49` **After `efaca`** (hard for closure; transitively After
+`9a836`/`e3da7`/`d903f`/`13473`, all satisfied-by-code); soft-After `6d43c`
+N06 (shipped 2026-12-13, board flip owed — N07 does not work-block on the
+flip; no direct `a80a9` C04 edge); **new proposed hard edge** `f1185`
+**After `dff49`** (hard-for-closure; in addition to its existing After
+`6d43c` + `2a4bc` — `f1185` may start planning but must not close until
+N07's remote-SHA/CI record exists; Round 3/4 claims additionally wait on
+`55528`/`a7e78`); `55528`/`a7e78`/`7e8b4`/`ec4f6`/`98110` hard only for
+live/canon claims (none claimed); `38478`/`5bf4a`/`c843c` unchanged
+Done/Reference After `f1185`; explicit non-edges `15a98`, `05a9a` (owns
+branch protection — recorded absent, 404/`[]`), and Act 1–16 physical
+adjacency. Evidence at pinned `77a675ce…`: governance/path checks and
+`validate_all.sh` exit 0; split backend 2491 passed / 5 failed (N06's
+named pre-existing local set; CI run `49123192526` green at the same SHA),
+`ucode_plus` 10 passed; `vue-tsc` exit 0 (snapshot known-red superseded);
+Vitest 113/532; build exit 0; `audit:actions` 1339/0; Chromium 20/20.
+S1 inventory vs K07: all checkouts `main`-only; HomeNook local/remote
+drift + dirty tree (owner session, classify only); Groovebox detached
+worktree exception stands; GK recovery tags present local+remote, proposal
+`1b19557` ancestor of tag tip `5ef7c6b`, not merged to `main` (K07 "no
+common ancestor" corrected: merge-base `c69c46c`). **Deviation:** this
+round forbids pushing — CP2 is committed locally on `main` only, remote
+`main` remains at the pinned SHA, and the push + remote-SHA/CI receipt is
+owed outside the round; `dff49` board closure waits on that receipt.
+`qualified: False` unchanged; Rounds 3–4 stay open-owned by
+`55528`/`a7e78`. Handover:
+`docs/handovers/N07_SOURCE_PUBLICATION_CLOSEOUT_2026-12-14.md`.

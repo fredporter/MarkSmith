@@ -197,3 +197,37 @@ light/dark (N02), provider parity (N03/N04), governed sync (N05), seed
 distribution (`fb070` K11), content migration (`90aa6` K12), installed
 canon update (`7e8b4`/`ec4f6`), live Google/Apple/WordPress rounds
 (`55528`/`a7e78`).
+
+## Addendum — N07 (`dff49`) source review/publication closeout, 14 December 2026
+
+Bounded pass at pinned `77a675ce…` (handover:
+`docs/handovers/N07_SOURCE_PUBLICATION_CLOSEOUT_2026-12-14.md`). N07 closes
+bounded on Round 1 only, with Rounds 3–4 still open-owned by
+`55528`/`a7e78` and `qualified: False` unchanged (D1). Gate re-run (S2):
+governance/path checks and `validate_all.sh` exit 0; CI-faithful split
+backend invocation 2491 passed / 5 failed / 2 skipped with the 5 being
+N06's named pre-existing host-sensitivity set (green CI run `49123192526`
+at the same pinned SHA proves the set, not a regression); `ucode_plus`
+10 passed; publishing set green; `vue-tsc` exit 0 (the snapshot's
+assistant-ui known-red baseline is superseded at this SHA by
+`74de0c3f`/`77a675ce`); Vitest 113 files / 532 passed; production build
+exit 0; `audit:actions` 1339 controls / 0 missing; Chromium
+`workflow-cleanup` + `vault-n01` 20/20. S3 did not fire — no in-scope new
+failure; CP1 skipped, no production/test/CI file changed (the combined
+two-directory pytest invocation trap is recorded in the handover, not
+fixed here). S1 inventory: all sibling checkouts `main`-only and matching
+remote except HomeNook local/remote drift with a dirty tree (owner
+session, classified only); Groovebox detached worktree = known K07
+exception; global-knowledge recovery tags present local+remote, proposal
+`1b19557` an ancestor of tag tip `5ef7c6b` and not merged to `main`, with
+K07's "no common ancestor" corrected (measured merge-base `c69c46c`);
+branch protection still absent (404 / `[]`, owed to `05a9a`).
+**Publication deviation:** this round forbids pushing, so the CP2 docs
+commit is local-only on `main`; remote `main` remains at the pinned SHA and
+the push + remote-SHA/CI receipt is owed outside the round — board closure
+of `dff49` waits on that receipt. Placement (edges only, no rows moved):
+`dff49` stays at Act 17 as Wave-2 tail converging at `f1185` (After
+`efaca` hard-for-closure; soft-After `6d43c`; new proposed hard edge
+`f1185` After `dff49`). Still deferred, unchanged: live Google/Apple/
+WordPress rounds, Linux adapters, remote Drone enrollment, Apple Mail
+key migration, catalogue promotions, installed-canon update.

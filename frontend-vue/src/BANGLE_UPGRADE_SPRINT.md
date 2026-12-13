@@ -201,22 +201,37 @@ Editors: Click pill → inline edit or modal
 
 ## Phase 4: BrowserUI Integration (2-3 hours)
 
+Status (card `1c160`, commits C1 `3a9cccfe` + C2 `e30020a1`): implemented as
+an **additive** "Open in Bangle" action (disposition Q5) reusing the existing
+scraper, modal and workspace store — no `create-research-doc` endpoint, the
+card click and side editor stay. The chat context link is deferred: neither
+`ChatBubblePanel` nor any `DevChatPanel` exposes a context-attachment API
+today (only the read-only `contextLabel` prop), so there is nothing to wire
+into without inventing a surface. Evidence updates live in
+`docs/handovers/BANGLE_DISPOSITION_2026-12-11.md` ("Phase 4 gap closure").
+
 **Goal:** Cards on BrowserUI surface open in Bangle with auto-scraped content
 
 ### Components to Create
 
 - `WebScraperModal.vue` — URL input + preview
 - `ResearchDocTemplate.ts` — Generate frontmatter + markdown
+  (realised as `utils/webScraper.ts:buildResearchDocument` +
+  `utils/researchToBangle.ts`, which orchestrates scrape → build → create →
+  save → select → route)
 
 ### Changes to Existing Components
 
 - BrowserUISurface.vue — Card click handler
+  ("Open in Bangle" buttons on the card and in the side-editor header open
+  the confirm modal; default card click unchanged)
 - DevChatPanel.vue or ChatBubblePanel.vue — Add link to context
+  (**deferred** — no context-attachment API exists; see status above)
 
 ### Flow
 
 ```
-1. User clicks research card on BrowserUI
+1. User clicks "Open in Bangle" on a BrowserUI research card
 2. Modal opens: "Open in Bangle?"
 3. Scraper fetches URL content
 4. Create new document with:
@@ -230,15 +245,18 @@ Editors: Click pill → inline edit or modal
 
 - `POST /api/editor/scrape-web` → HTML content
 - `POST /api/editor/create-research-doc` → New document ID
+  (**not created** — the existing `POST /api/editor/files` via the workspace
+  store covers document creation)
 
 ### Success Criteria
 
-- [ ] Cards route to Bangle instead of external links
-- [ ] Content scrapes without errors
-- [ ] Frontmatter auto-populates correctly
-- [ ] Document opens in editor immediately
-- [ ] Fallback for failed scrapes (plain link saved)
-- [ ] Can still open original URL if needed
+- [x] Cards route to Bangle instead of external links
+  (additive action; card click/side editor kept per Q5)
+- [x] Content scrapes without errors
+- [x] Frontmatter auto-populates correctly
+- [x] Document opens in editor immediately
+- [x] Fallback for failed scrapes (plain link saved)
+- [x] Can still open original URL if needed
 
 ---
 

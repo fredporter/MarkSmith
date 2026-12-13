@@ -39,7 +39,7 @@ recommendation and is recorded here so dissent is easy):
 | P1 Workspace Tree (`15754`) | `WorkspaceTree.vue`, `WorkspaceTreeNode.vue`, `stores/workspace.ts`, backend `editor_api.py` + `workspace_files`, routes registered, `backend/tests/test_workspace_files.py` | No — orphaned; live sidebar is `FilepickerSidebar.vue` in `AppShell.vue` | Deferred to `15754` (Q3). Verified present; workspace store is the live save path |
 | P2 Frontmatter pills (`6d418`) | `utils/frontmatterParser.ts`, `FrontmatterEditor.vue`, `FrontmatterPills.vue` | Editor modal yes; `FrontmatterPills.vue` orphaned (header showed read-only spans) | **S3**: editable pills wired into `EditorPanel` header |
 | P3 Toolbar (`3bb0c`) | `EnhancedBangleToolbar.vue` + `ToolbarButton/Section`, used by `MarkdownEditor.vue` (Bangle prose, CodeMirror fallback) | Mostly; `copy-binder` and `archive` fell through to a generic toast | **S1**: `copy-binder` posts to `/api/editor/save-to-binder`; `archive` moves file to `/Archive`. "Outline" toggles ResearchPanel (kept; recorded) |
-| P4 BrowserUI (`1c160`) | `WebScraperModal.vue`, `utils/webScraper.ts:buildResearchDocument`, `BrowserUISurface.vue` (2,084 lines, own side editor) | No — orphaned | Deferred to `1c160` (Q5); touches the large surface, needs its own pass |
+| P4 BrowserUI (`1c160`) | `WebScraperModal.vue`, `utils/webScraper.ts:buildResearchDocument`, `BrowserUISurface.vue` (2,084 lines, own side editor) | No — orphaned | **Closed** (see "Phase 4 gap closure" below): additive "Open in Bangle" actions wired; large surface touched minimally |
 | P5 Web import (`9a806`) | `utils/htmlToMarkdown.ts` (DOMParser; tables/images/links; strips nav/ads) | No — zero callers; backend `_extract_article` stripped tags to plain text, HTML truncated at 4,000 chars | **S2**: backend returns bounded full HTML (200,000 chars); insert/create paths convert via `htmlToMarkdown` with plain-text fallback |
 | P6 Research tools (`b4a80`) | `ResearchPanel.vue`, `SummarizeModal` → `POST /api/editor/summarize`, `CombineResearchModal` + `researchSynthesis.ts`, `CitationModal` + `citationGenerator.ts`, variants via `documentVariant.ts` | Yes, with rough edges | **S4**: recursive `researchFiles` flatten; single synthesis destination (selected-file folder) from both entry points. No new store |
 
@@ -130,3 +130,55 @@ Verification for the gap closure (run in the resumed session):
 `pytest backend/tests/test_editor_api.py backend/tests/test_workspace_files.py`
 green in the final-check run recorded with the closeout. The live-site
 hand-check (scrape a real page in `/workflow`) remains operator-owned.
+
+## Phase 4 gap closure (card `1c160`, resumed round)
+
+Resumed from pinned `cc335acb` in the primary checkout, no branch. BrowserUI
+cards now offer an additive **"Open in Bangle"** action (Q5 above) on the
+card and in the side-editor header; the default card click and the side
+editor are unchanged, and no new backend endpoint was created.
+
+- **Subtask 1 (helper, C1 `3a9cccfe`):** new `utils/researchToBangle.ts` —
+  scrapes via `fetchScrape`, builds via `buildResearchDocument`, creates the
+  file under `/research` through the workspace store (`/api/editor/files`)
+  with a unique filename (tree-aware suffix walk plus a bounded retry on
+  the backend's "already exists" error), saves, selects in the workflow
+  store and routes to `/workflow?tab=editor&file=…` (the `ConnectionsPanel`
+  pattern). A failed scrape saves the plain-link fallback document and is
+  reported via `scrapeFailed`. Unit tests cover success, scrape-failure
+  fallback, tree collision, backend collision retry, and non-collision
+  create errors.
+- **Subtask 2 (modal, C1 `3a9cccfe`):** `WebScraperModal.vue` now asks
+  "Open in Bangle?", delegates creation to the helper instead of its own
+  inline flow, shows a fallback notice when the scrape failed and an
+  error alert when creation fails, and keeps the original-URL link
+  ("Open original: …"). Component tests cover confirm, fallback, and
+  create-error paths; `ToolbarScrapeModal` is untouched.
+- **Subtask 3 (surface, C2 `e30020a1`):** "Open in Bangle" buttons added to
+  `.browserui-card__actions` (disabled without a URL) and to the
+  side-editor header area; `WebScraperModal` is mounted by
+  `BrowserUISurface` and closes on cancel/opened (opened also sets the
+  research notice). `git status`/`git log -3` on the surface were checked
+  before editing; no other session's change was in flight and
+  `UCodeSurface.vue` was not touched. New `BrowserUISurface.test.ts`
+  cases cover open/cancel/opened; existing cases stay green.
+- **Subtask 4 (chat context link): deferred.** Neither `ChatBubblePanel`
+  nor any `DevChatPanel` exposes a context-attachment API — the only
+  context surface is the read-only `contextLabel` prop — so there is
+  nothing existing to wire into. Revisit if a context store lands; the
+  helper's result (`{ node, filename, content, scrapeFailed }`) is the
+  natural payload for such an attachment.
+- **Subtask 5 (docs, C3 this commit):** the P4 row above and the Phase 4
+  checklist in `frontend-vue/src/BANGLE_UPGRADE_SPRINT.md` updated to
+  match reality (additive action, no `create-research-doc`, chat link
+  deferred).
+
+`/research` remains the target folder (shared with `ToolbarScrapeModal`
+and the synthesis fallback in `editorActions.ts`); research documents
+therefore appear in `ResearchPanel` via their `type: research`
+frontmatter. Deferred per plan: the `create-research-doc` endpoint,
+replacing the default card click or removing the side editor, SSRF
+hardening of `handle_scrape_web`, `_html_source` storage, and
+`useResearchStore`. Verification for the closure is recorded with the
+final-check run in this round (`type-check`, targeted vitest suites,
+full `npm run test`, `npm run audit:actions`).

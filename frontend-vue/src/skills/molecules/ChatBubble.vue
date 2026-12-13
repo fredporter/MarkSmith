@@ -62,7 +62,7 @@
  * - Overlay dimmer for focus
  * - Responsive: bottom-right on desktop, bottom sheet on mobile
  *
- * Slot: Content rendered inside chat panel (typically ChatBubblePanel)
+ * Slot: Content rendered inside chat panel (assistant-ui AssistantSurface)
  */
 import { computed, onMounted, onBeforeUnmount } from "vue";
 import { useShellStore } from "../../stores/shell";

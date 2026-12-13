@@ -1129,3 +1129,34 @@ scheduled intake stays mission-free (handover addendum:
 `202a4` stays After `dc595` + `1683f`, in "References, not work" as source
 evidence; nothing in Act 10-13 depends on it. No board rows were moved by
 this amendment; the edges above are the record the board takes.
+
+Amendment 2026-12-13 (K14 re-verification at `22a65c42`): the bounded
+first pass above (S1–S6, 2026-12-11) stands; no re-implementation. Edges
+unchanged and re-confirmed on record: `2c647` hard-After `ec4f6` K03,
+`fb070` K11 and (for closure) `a46e5` K09; soft-After `a80a9` satisfied;
+followers unchanged (`90aa6` K12 not blocked; `3f392` K13 / `2bff7` K15
+soft consumers). K09's bounded pass shipped the separation this card
+handed over: `ROLE_OPTIONS` is now `{Wizard, Sorcerer, Knight}` only
+(`frontend-vue/src/stores/identity.ts` — the comment names Crypt/Drone/
+Tomb as K14 device profiles), pinned by `identity.test.ts`; the K14
+handover's "still lists profile names" line is superseded by addendum.
+Sonic evidence now named: SonicScrewdriver `main` at
+`9a3845058fdcbf5c636d0fd355572be5a87284da` (2026-12-09), whose recorded
+target matrix (`docs/REVIVAL-PLAN-2026-09.md`: first target one minimal
+Linux base + x86_64 UEFI; BIOS/ARM/Secure Boot/Apple Silicon each need
+independent validation lanes) maps onto `profiles.py` `HARDWARE_TIERS`:
+`pc-x86_64` = Sonic's first lane (interactive menu still gated on x86_64
+hardware/KVM); `apple-silicon-macos` = native uCore host, never a Sonic
+boot claim; `intel-mac`/`arm-sbc` = descriptor-legal, no Sonic boot
+evidence yet. No Sonic card ID is invented — `b1ecd` Phase 4 remains the
+candidate carrier, operator to confirm. Re-run at this pin: distribution/
+drone/mesh/device suites 36 passed; editions manifest/install/K5 +
+publish-binder + identity/K09 suites 99 passed, 1 skipped; ruff clean;
+home-path policy OK; vue-tsc exit 0; frontend tests 472 passed. Signing
+stays digest-only (no Ed25519 trust root chosen; D2 stands). **K14 is
+not closed** by this pass: closure waits on the board operator's
+disposition of `ec4f6`/`fb070`/`a46e5` (bounded passes only) and on named
+Sonic hardware evidence for the hardware leg. Handover addendum:
+`docs/handovers/K14_DISTRIBUTION_PROFILES_2026-12-11.md`. No board rows
+were moved; the edges above are the record the board takes.
+

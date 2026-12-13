@@ -73,3 +73,33 @@ editions manifest/install/k5 rehearsal, `test_publish_binder`,
 touched files; `scripts/check_home_path_policy.py`; `vue-tsc` exit 0
 for the Sonic surface copy change. All runtime proof used disposable
 tmproots/`UDOS_HOME`; no live account, canon or Sonic media effects.
+
+## Addendum 2026-12-13 (re-verification at `22a65c42`)
+
+Re-verification only; the bounded first pass above stands and K14 is
+**not closed**. Edges re-confirmed on record (`2c647` hard-After `ec4f6`
+K03, `fb070` K11, and for closure `a46e5` K09; soft-After `a80a9`
+satisfied). The handed-over `ROLE_OPTIONS` item is resolved by K09:
+`frontend-vue/src/stores/identity.ts` now exports only
+`{Wizard, Sorcerer, Knight}` and its comment names Crypt/Drone/Tomb as
+K14 device profiles; `identity.test.ts` pins the list, so the "still
+lists profile names" line above is superseded. Sonic evidence: sibling
+SonicScrewdriver `main` observed read-only at
+`9a3845058fdcbf5c636d0fd355572be5a87284da` (2026-12-09). Its target
+matrix (`REVIVAL-PLAN-2026-09.md`: first target minimal Linux base +
+x86_64 UEFI; BIOS/ARM/Secure Boot/Apple Silicon need independent lanes)
+maps to `HARDWARE_TIERS`: `pc-x86_64` = first lane (interactive Ventoy
+menu still gated on x86_64 hardware/KVM); `apple-silicon-macos` =
+native uCore host only, never a Sonic boot claim; `intel-mac` and
+`arm-sbc` descriptor-legal with no Sonic boot evidence yet. No Sonic
+card ID invented; `b1ecd` Phase 4 remains the candidate carrier.
+Signing stays digest-only — no Ed25519 trust root has been chosen (D2).
+Re-run evidence at this pin: `test_distribution_profiles` +
+`test_drone_grants` + `test_mesh_transport` +
+`test_runtime_device_delivery` 36 passed; editions manifest/install/K5
+rehearsal + `test_publish_binder` + identity/K09 suites 99 passed,
+1 skipped; ruff clean on `profiles.py`; `check_home_path_policy.py` OK;
+`vue-tsc` exit 0; frontend `npm run test` 472 passed. Closure remains
+gated on the board operator's disposition of `ec4f6`/`fb070`/`a46e5`
+(bounded passes only) plus named Sonic hardware evidence.
+

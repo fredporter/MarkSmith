@@ -495,6 +495,7 @@ async function refreshContent() {
 
 async function assignToSlot(item: SocialMediaItem, slotId: string) {
   if (!selected.value || !slotId || busy.value) return;
+  assignSlot[item.id] = slotId;
   busy.value = true;
   error.value = "";
   notice.value = "Assigning media to slot…";
@@ -504,9 +505,9 @@ async function assignToSlot(item: SocialMediaItem, slotId: string) {
     else body.r2_key = item.r2_key || item.storage_key || item.id;
     const result = await socialAction<{ slots: SocialSlot[] }>(selected.value.name, "slot-assign", body);
     slots.value = result.slots;
-    delete assignSlot[item.id];
     notice.value = "Slot updated.";
   } catch (failure) {
+    delete assignSlot[item.id];
     notice.value = "";
     error.value = message(failure);
   } finally {
@@ -516,12 +517,26 @@ async function assignToSlot(item: SocialMediaItem, slotId: string) {
 
 async function assignToSlotById(slotId: string, ref: string) {
   if (!selected.value || !ref || busy.value) return;
+  slotPick[slotId] = ref;
   const item = media.value.find((candidate) =>
     candidate.sha256 === ref || candidate.r2_key === ref || candidate.storage_key === ref || candidate.id === ref,
   );
   if (!item) return;
   await assignToSlot(item, slotId);
-  delete slotPick[slotId];
+}
+
+function assignedSlotsForMedia(item: SocialMediaItem): SocialSlot[] {
+  return slots.value.filter((slot) => {
+    const current = slot.current;
+    if (!current) return false;
+    if (item.source === "local" && item.sha256) return current.sha256 === item.sha256;
+    const remoteRef = item.r2_key || item.storage_key || item.id;
+    return Boolean(remoteRef) && current.r2_key === remoteRef;
+  });
+}
+
+function selectedSlotForMedia(item: SocialMediaItem): string {
+  return assignSlot[item.id] || assignedSlotsForMedia(item)[0]?.id || "";
 }
 
 function editSlot(slot: SocialSlot) {
@@ -619,6 +634,7 @@ async function clearSlot(slot: SocialSlot) {
       slot_id: slot.id,
     });
     slots.value = result.slots;
+    delete slotPick[slot.id];
     notice.value = "Slot cleared; previous media moved to history.";
   } catch (failure) {
     notice.value = "";
@@ -849,6 +865,10 @@ onMounted(refresh);
 .social-dashboard__media--list .social-dashboard__preview { width: 5rem; min-width: 5rem; aspect-ratio: 1; }
 .social-dashboard__preview img, .social-dashboard__preview video { width: 100%; height: 100%; object-fit: cover; }
 .social-dashboard__assign { display: grid; gap: 0.25rem; font-size: var(--usx-font-size-sm); }
+.social-dashboard__assigned-slots {
+  color: var(--usx-color-primary);
+  font-size: var(--usx-font-size-xs);
+}
 .social-dashboard__draft-badge {
   display: inline-flex; align-self: start; width: fit-content;
   padding: 0.1rem 0.45rem; border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-full);

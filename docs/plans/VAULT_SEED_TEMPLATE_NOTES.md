@@ -96,6 +96,23 @@ distribution-ready package (`ucore-seed-vault/1`), not just a plate:
   waits on `8707b` K10 closing, which waits on `a46e5` K09. See
   `docs/handovers/K11_SEED_USER_VAULT_2026-12-11.md`.
 
+### Addendum 2026-12-13 (K11 closure pass)
+
+- The seed endpoint gate now mirrors the K10 gate on the K09 canonical
+  role matrix: the raw stored role string is crossed through
+  `human_roles.canonical_role`, so guest residue, unknown strings and
+  device-profile strings (`crypt`, `drone`, ...) are refused (403, same
+  text) while any human role — `wizard`/`sorcerer`/`knight`, the
+  `sorceror` alias, and legacy `user` via the legacy-knight crosswalk —
+  passes. No Wizard authority is required to seed one's own vault.
+- `scripts/check_seed_vault.py` is wired as step 6d of
+  `scripts/validate_all.sh` (after K12's 6c) and as a CI backend-tests
+  step, so a plate/manifest digest drift fails validation.
+- `8707b` K10 (qualified 2026-12-13) and `a46e5` K09 (shipped
+  2026-12-11) are satisfied-by-code for K11 closure; the board operator
+  flips `fb070` Done. See
+  `docs/handovers/K11_SEED_USER_VAULT_CLOSURE_2026-12-13.md`.
+
 ## Scheduled workflow seed demo
 
 From the uCore checkout, run the optional demo with local Ollama and the

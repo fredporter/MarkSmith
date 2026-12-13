@@ -744,6 +744,34 @@ Note: the delivery-order "References, not work" list still names `fb070`
 the bounded-pass precedent). No board rows were moved by this amendment;
 the edges above are the record the board takes.
 
+Amendment 2026-12-13 (K11 closure round): `fb070` K11 closure pass
+shipped on top of pinned `3a580738` — CP1 (`601d9da3`) crosses the seed
+endpoint gate onto the K09 `canonical_role` matrix (unknown/device
+strings 403, legacy `user`/`sorceror` pinned passing), CP2 (`f9bf28b8`)
+wires `check_seed_vault.py` as `validate_all.sh` step 6d and a CI
+backend-tests step, S3 re-run 86 passed / 1 skipped in disposable roots
+(seed 9+9+11, legacy lane, K10 13+13+11+5). No rows moved — edges only,
+extending the 2026-12-11 K11 amendment above: `fb070` hard-After `8707b`
+K10 (**hard for closure; satisfied-by-code** and qualified 2026-12-13);
+hard-for-closure After `a46e5` K09 (**satisfied-by-code** since
+2026-12-11 — the 2026-12-11 amendment's "pending `8707b` ⇔ `a46e5`"
+tail is superseded); soft After `ec4f6` K03, `7e8b4` C02, `9a836` N01
+(all satisfied-by-code; seed installs into the user vault only, never
+canon). Explicitly no edge to `40b08` A03 (Act-18 adjacency); `90aa6`
+K12 is a content follower (may run parallel; later supplies corpus
+candidates *into* K11's package shape); no new edge to `3f392` K13.
+Follower: `2c647` K14 hard-After `fb070` for its own closure. Operator
+decisions D1–D7 adopted as recommended: satisfied-by-code closure
+standard (board operator flips `fb070` Done — this pass records
+evidence and does not self-close); seed gate mirrors `canonical_role`;
+both validation wirings (6d + CI backend-tests); content frozen at
+2 files v3.1.0 `CC0-1.0` builtin; frontend untouched; stay digest-only
+(no Ed25519 trust root — K14 D2 inherited); receipt stays at
+`$UDOS_HOME/data/seed_install.json`. Handover:
+`docs/handovers/K11_SEED_USER_VAULT_CLOSURE_2026-12-13.md`. No board
+rows were moved by this amendment; the edges above are the record the
+board takes.
+
 Amendment 2026-12-11 (4a28b S5 verification closure): the bounded
 uCore pass above (S1–S4) was re-verified on the pinned revision
 `cc5e9d42` (backend suites 124 passed / 2 skipped at base; home-path

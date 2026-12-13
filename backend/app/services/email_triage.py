@@ -21,9 +21,10 @@ import email
 import hashlib
 import json
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from email import policy
 from email.message import Message
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -82,6 +83,46 @@ MONTHS = {
         ["january", "february", "march", "april", "may", "june", "july", "august",
          "september", "october", "november", "december"], start=1)
 }
+AGE_BUCKET_KEYS = ("<30d", "30-90d", "90-365d", ">365d", "undated")
+
+
+def parse_received(value: str | None) -> datetime | None:
+    """Parse an RFC 5322 ``Date`` header; naive values are read as UTC."""
+    if not value or not str(value).strip():
+        return None
+    try:
+        parsed = parsedate_to_datetime(str(value))
+    except (TypeError, ValueError):
+        try:
+            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if parsed is None:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed
+
+
+def received_iso(value: str | None) -> str:
+    """ISO-8601 form of a ``Date`` header, or ``""`` when it cannot be parsed."""
+    parsed = parse_received(value)
+    return parsed.isoformat() if parsed is not None else ""
+
+
+def age_bucket(received: datetime | None, *, today: date | None = None) -> str:
+    """Age bucket for a parsed ``Date`` relative to ``today`` (UTC date)."""
+    if received is None:
+        return "undated"
+    now = today or datetime.now(tz=UTC).date()
+    age_days = (now - received.date()).days
+    if age_days < 30:
+        return "<30d"
+    if age_days < 90:
+        return "30-90d"
+    if age_days < 365:
+        return "90-365d"
+    return ">365d"
 
 
 def uid_for(message_id: str | None, fallback: str) -> str:
@@ -224,6 +265,7 @@ def triage_message(message: Message, *, raw_size: int = 0, today: date | None = 
         "sender": sender,
         "subject": subject,
         "received": str(received or ""),
+        "received_iso": received_iso(str(received or "")),
         "message_id": message_id or "",
         "attachments": attachments,
         "attachment_count": len(attachments),
@@ -237,31 +279,105 @@ def triage_file(path: Path, *, today: date | None = None) -> dict[str, Any]:
     return triage_message(message, raw_size=len(raw), today=today)
 
 
+def _empty_bucket() -> dict[str, int]:
+    return {"count": 0, "bytes": 0}
+
+
+def _add_to(bucket: dict[str, int], record: dict[str, Any]) -> None:
+    bucket["count"] += 1
+    bucket["bytes"] += record["size_bytes"]
+
+
 def census(paths: Iterable[Path], *, today: date | None = None) -> dict[str, Any]:
-    """Class totals, redundant candidates and the record list — read-only."""
+    """Census totals — read-only.
+
+    Aggregates: per-class count+bytes; redundant list with reasons; full
+    ``by_sender`` (count+bytes, sorted by bytes desc then sender asc);
+    ``by_age`` buckets from the ``Date`` header; per-class bytes by sender
+    and by age; ``reports_by_period_scope`` for the ``report`` class
+    (key ``"<period>/<scope>"`` with ``None`` rendered ``"unknown"``);
+    and ``recoverable`` as two separate numbers (``redundant_bytes`` and
+    ``noise_bytes`` — never summed into one figure).
+    """
     records = [triage_file(path, today=today) for path in paths]
     by_class: dict[str, dict[str, int]] = {}
+    by_sender: dict[str, dict[str, int]] = {}
+    by_age: dict[str, dict[str, int]] = {key: _empty_bucket() for key in AGE_BUCKET_KEYS}
+    by_class_sender: dict[str, dict[str, dict[str, int]]] = {}
+    by_class_age: dict[str, dict[str, dict[str, int]]] = {}
+    reports_by_period_scope: dict[str, dict[str, Any]] = {}
     for record in records:
-        bucket = by_class.setdefault(record["class"], {"count": 0, "bytes": 0})
-        bucket["count"] += 1
-        bucket["bytes"] += record["size_bytes"]
+        klass = record["class"]
+        _add_to(by_class.setdefault(klass, _empty_bucket()), record)
+        sender = record["sender"] or "unknown"
+        _add_to(by_sender.setdefault(sender, _empty_bucket()), record)
+        bucket = age_bucket(
+            parse_received(record.get("received") or record.get("received_iso") or ""),
+            today=today,
+        )
+        _add_to(by_age[bucket], record)
+        _add_to(by_class_sender.setdefault(klass, {}).setdefault(sender, _empty_bucket()), record)
+        klass_age = by_class_age.setdefault(klass, {key: _empty_bucket() for key in AGE_BUCKET_KEYS})
+        _add_to(klass_age[bucket], record)
+        if klass == "report":
+            period = record.get("period") or "unknown"
+            scope = record.get("scope") or "unknown"
+            key = f"{period}/{scope}"
+            entry = reports_by_period_scope.setdefault(key, {
+                "period": record.get("period"),
+                "scope": record.get("scope"),
+                "count": 0,
+                "bytes": 0,
+            })
+            entry["count"] += 1
+            entry["bytes"] += record["size_bytes"]
     redundant = [record for record in records if record["redundant"]]
-    senders: dict[str, int] = {}
-    for record in records:
-        key = record["sender"] or "unknown"
-        senders[key] = senders.get(key, 0) + record["size_bytes"]
+    redundant_list = [
+        {
+            "uid": record["uid"],
+            "sender": record["sender"],
+            "subject": record["subject"],
+            "received": record["received"],
+            "received_iso": record["received_iso"],
+            "size_bytes": record["size_bytes"],
+            "redundant_reason": record["redundant_reason"],
+        }
+        for record in redundant
+    ]
+    sorted_senders = sorted(by_sender.items(), key=lambda item: (-item[1]["bytes"], item[0]))
+    noise_bytes = by_class.get("noise", _empty_bucket())["bytes"]
+    redundant_bytes = sum(record["size_bytes"] for record in redundant)
     return {
         "schema": SCHEMA,
         "messages": len(records),
         "bytes": sum(record["size_bytes"] for record in records),
         "by_class": by_class,
+        "by_sender": [
+            {"sender": sender, "count": bucket["count"], "bytes": bucket["bytes"]}
+            for sender, bucket in sorted_senders
+        ],
+        "by_age": by_age,
+        "by_class_sender": {
+            klass: [
+                {"sender": sender, "count": bucket["count"], "bytes": bucket["bytes"]}
+                for sender, bucket in sorted(inner.items(), key=lambda item: (-item[1]["bytes"], item[0]))
+            ]
+            for klass, inner in sorted(by_class_sender.items())
+        },
+        "by_class_age": by_class_age,
+        "reports_by_period_scope": reports_by_period_scope,
+        "recoverable": {
+            "redundant_bytes": redundant_bytes,
+            "noise_bytes": noise_bytes,
+        },
         "redundant": {
             "count": len(redundant),
-            "bytes": sum(record["size_bytes"] for record in redundant),
+            "bytes": redundant_bytes,
         },
+        "redundant_list": redundant_list,
         "top_senders": [
-            {"sender": sender, "bytes": size}
-            for sender, size in sorted(senders.items(), key=lambda item: -item[1])[:10]
+            {"sender": sender, "bytes": bucket["bytes"]}
+            for sender, bucket in sorted_senders[:10]
         ],
         "records": records,
     }

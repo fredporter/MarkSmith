@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from datetime import date
 from email.message import EmailMessage
 
@@ -10,12 +12,14 @@ from app.services import email_triage as triage
 TODAY = date(2026, 12, 1)
 
 
-def eml(path, *, subject, sender="shop@example.com", body="Body text.", headers=None, attach=None):
+def eml(path, *, subject, sender="shop@example.com", body="Body text.", headers=None, attach=None,
+        date_header="Mon, 30 Nov 2026 09:00:00 +0800"):
     message = EmailMessage()
     message["From"] = sender
     message["To"] = "me@example.com"
     message["Subject"] = subject
-    message["Date"] = "Mon, 30 Nov 2026 09:00:00 +0800"
+    if date_header is not None:
+        message["Date"] = date_header
     message["Message-ID"] = f"<{abs(hash(subject))}@example.com>"
     for key, value in (headers or {}).items():
         message[key] = value
@@ -138,3 +142,122 @@ def test_collation_writes_jsonl(tmp_path):
     lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     assert len(lines) == 1
     assert lines[0]["class"] == "stats"
+
+
+def test_record_carries_received_iso(tmp_path):
+    path = eml(tmp_path / "iso.eml", subject="Daily sales report")
+
+    record = triage.triage_file(path, today=TODAY)
+
+    assert record["received_iso"] == "2026-11-30T09:00:00+08:00"
+
+
+def test_census_redundant_list_with_reasons(tmp_path):
+    eml(tmp_path / "1.eml", subject="Daily sales report")
+    eml(tmp_path / "2.eml", subject="Reminder: maintenance", body="2026-11-05 02:00 UTC")
+
+    report = triage.census(sorted(tmp_path.glob("*.eml")), today=TODAY)
+
+    assert len(report["redundant_list"]) == report["redundant"]["count"] == 1
+    entry = report["redundant_list"][0]
+    assert entry["redundant_reason"]
+    assert entry["size_bytes"] > 0
+    assert entry["received_iso"]
+    assert entry["uid"].startswith("eml-")
+
+
+def test_census_by_sender_counts_and_bytes(tmp_path):
+    eml(tmp_path / "1.eml", subject="Daily sales report", sender="a@example.com")
+    eml(tmp_path / "2.eml", subject="Weekly sales summary", sender="a@example.com")
+    eml(tmp_path / "3.eml", subject="Tax invoice 9", sender="b@example.com")
+
+    report = triage.census(sorted(tmp_path.glob("*.eml")), today=TODAY)
+
+    senders = {row["sender"]: row for row in report["by_sender"]}
+    assert senders["a@example.com"]["count"] == 2
+    assert senders["a@example.com"]["bytes"] > senders["b@example.com"]["bytes"]
+    assert [row["sender"] for row in report["by_sender"]] == ["a@example.com", "b@example.com"]
+    assert report["by_class_sender"]["report"][0]["sender"] == "a@example.com"
+    assert report["by_class_sender"]["invoice"][0]["count"] == 1
+
+
+def test_census_by_age_buckets(tmp_path):
+    eml(tmp_path / "recent.eml", subject="Daily sales report",
+        date_header="Mon, 30 Nov 2026 09:00:00 +0000")
+    eml(tmp_path / "mid.eml", subject="Daily sales report",
+        date_header="Wed, 15 Jul 2026 09:00:00 +0000")
+    eml(tmp_path / "old.eml", subject="Daily sales report",
+        date_header="Wed, 01 Jan 2025 09:00:00 +0000")
+    eml(tmp_path / "undated.eml", subject="Daily sales report", date_header=None)
+
+    report = triage.census(sorted(tmp_path.glob("*.eml")), today=TODAY)
+
+    assert report["by_age"]["<30d"]["count"] == 1
+    assert report["by_age"]["90-365d"]["count"] == 1
+    assert report["by_age"][">365d"]["count"] == 1
+    assert report["by_age"]["undated"]["count"] == 1
+    assert report["by_class_age"]["report"]["undated"]["count"] == 1
+
+
+def test_census_cross_foots(tmp_path):
+    eml(tmp_path / "1.eml", subject="Daily sales report")
+    eml(tmp_path / "2.eml", subject="Tax invoice 9")
+    eml(tmp_path / "3.eml", subject="Reminder: maintenance", body="2026-11-05 02:00 UTC",
+        date_header="Thu, 05 Nov 2026 09:00:00 +0000")
+
+    report = triage.census(sorted(tmp_path.glob("*.eml")), today=TODAY)
+
+    assert sum(bucket["count"] for bucket in report["by_age"].values()) == report["messages"]
+    assert sum(bucket["bytes"] for bucket in report["by_age"].values()) == report["bytes"]
+    assert sum(bucket["count"] for bucket in report["by_class"].values()) == report["messages"]
+    assert sum(row["count"] for row in report["by_sender"]) == report["messages"]
+    assert sum(bucket["count"] for bucket in report["reports_by_period_scope"].values()) == \
+        report["by_class"]["report"]["count"]
+
+
+def test_census_reports_by_period_scope(tmp_path):
+    eml(tmp_path / "1.eml", subject="Daily sales report", body="Sales today: $4,120")
+    eml(tmp_path / "2.eml", subject="Monthly sales summary — part one")
+
+    report = triage.census(sorted(tmp_path.glob("*.eml")), today=TODAY)
+
+    scope_map = report["reports_by_period_scope"]
+    assert scope_map["daily/unknown"]["count"] == 1
+    assert scope_map["monthly/part"]["count"] == 1
+    assert scope_map["monthly/part"]["period"] == "monthly"
+    assert scope_map["monthly/part"]["scope"] == "part"
+
+
+def test_census_recoverable_keeps_redundant_and_noise_separate(tmp_path):
+    eml(tmp_path / "1.eml", subject="Big sale ends tonight",
+        headers={"List-Unsubscribe": "<https://example.com/u>"})
+    eml(tmp_path / "2.eml", subject="Reminder: maintenance", body="2026-11-05 02:00 UTC")
+
+    report = triage.census(sorted(tmp_path.glob("*.eml")), today=TODAY)
+
+    assert report["recoverable"]["noise_bytes"] == report["by_class"]["noise"]["bytes"] > 0
+    assert report["recoverable"]["redundant_bytes"] == report["redundant"]["bytes"] > 0
+    assert "bytes" not in report["recoverable"]
+
+
+def test_cli_report_out_and_collation(tmp_path):
+    from pathlib import Path
+
+    eml(tmp_path / "1.eml", subject="Daily sales report")
+    eml(tmp_path / "2.eml", subject="Reminder: maintenance", body="2026-11-05 02:00 UTC")
+    script = Path(__file__).resolve().parents[2] / "scripts" / "email_triage.py"
+    report_path = tmp_path / "report.json"
+    collation_dir = tmp_path / "collation"
+
+    result = subprocess.run(
+        [sys.executable, str(script), "--eml-dir", str(tmp_path),
+         "--out", str(collation_dir), "--report-out", str(report_path)],
+        capture_output=True, text=True, timeout=60,
+    )
+
+    assert result.returncode == 0, result.stderr
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["messages"] == 2
+    assert len(report["redundant_list"]) == report["redundant"]["count"]
+    jsonl = next(collation_dir.glob("*.jsonl"))
+    assert len(jsonl.read_text(encoding="utf-8").strip().splitlines()) == report["messages"]

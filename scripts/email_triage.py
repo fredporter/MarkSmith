@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1] / "backend"
@@ -29,6 +30,14 @@ def summarise(report: dict) -> None:
         print(f"  {name:14} {bucket['count']:6} msg  {bucket['bytes']:12,} bytes")
     redundant = report["redundant"]
     print(f"  redundant      {redundant['count']:6} msg  {redundant['bytes']:12,} bytes")
+    recoverable = report.get("recoverable") or {}
+    if recoverable:
+        print(f"  recoverable    redundant {recoverable['redundant_bytes']:12,} bytes"
+              f" · noise {recoverable['noise_bytes']:12,} bytes")
+    for bucket_name, bucket in (report.get("by_age") or {}).items():
+        print(f"  age {bucket_name:9} {bucket['count']:6} msg  {bucket['bytes']:12,} bytes")
+    for key, entry in sorted((report.get("reports_by_period_scope") or {}).items()):
+        print(f"  report {key:24} {entry['count']:6} msg  {entry['bytes']:12,} bytes")
     for sender in report["top_senders"][:5]:
         print(f"  sender {sender['sender'][:48]:48} {sender['bytes']:12,} bytes")
 
@@ -38,6 +47,8 @@ def main() -> int:
     parser.add_argument("--eml-dir", default="", help="Directory of .eml files to census.")
     parser.add_argument("--eml-file", action="append", default=[], help="Individual .eml file (repeatable).")
     parser.add_argument("--out", default="", help="Write JSONL collation records here.")
+    parser.add_argument("--report-out", default="",
+                        help="Write the full census report JSON (incl. complete redundant_list) here.")
     parser.add_argument("--json", action="store_true", help="Print the full report as JSON.")
     args = parser.parse_args()
 
@@ -51,10 +62,15 @@ def main() -> int:
         print("no .eml files found; pass --eml-dir or --eml-file", file=sys.stderr)
         return 2
 
-    report = email_triage.census(paths)
+    report = email_triage.census(paths, today=datetime.now(tz=UTC).date())
     record_path = None
     if args.out:
         record_path = email_triage.write_collation(report, Path(args.out).expanduser())
+    if args.report_out:
+        report_target = Path(args.report_out).expanduser()
+        report_target.parent.mkdir(parents=True, exist_ok=True)
+        report_target.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"  report {report_target}")
 
     if args.json:
         printable = {key: value for key, value in report.items() if key != "records"}

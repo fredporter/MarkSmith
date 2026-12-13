@@ -122,4 +122,59 @@ describe("htmlToMarkdown", () => {
     expect(md).toContain("## Loose page");
     expect(md).toContain("**body**");
   });
+
+  it("resolves relative links and images against the base URL", () => {
+    const html = `<article><h2>Links</h2><p>See <a href="../guide/install">the guide</a> and <a href="//cdn.example.com/x">cdn</a>.</p><p><img src="/assets/chart.png" alt="Chart"></p></article>`;
+    const md = htmlToMarkdown(html, "https://example.com/docs/widget/v2");
+    expect(md).toContain("[the guide](https://example.com/docs/guide/install)");
+    expect(md).toContain("[cdn](https://cdn.example.com/x)");
+    expect(md).toContain("![Chart](https://example.com/assets/chart.png)");
+  });
+
+  it("honours a <base href> over the page URL", () => {
+    const html = `<html><head><base href="https://docs.example.com/v2/"></head><body><article><p><a href="install">Install</a></p></article></body></html>`;
+    const md = htmlToMarkdown(html, "https://example.com/story");
+    expect(md).toContain("[Install](https://docs.example.com/v2/install)");
+  });
+
+  it("uses lazy-load image sources and captions figures", () => {
+    const html = `<article><figure><img data-src="https://cdn.example.com/lazy.png" alt="Lazy"><figcaption>Figure 1: lazy load</figcaption></figure></article>`;
+    const md = htmlToMarkdown(html);
+    expect(md).toContain("![Lazy](https://cdn.example.com/lazy.png)");
+    expect(md).toContain("*Figure 1: lazy load*");
+  });
+
+  it("strips ads, sidebars and share chrome inside the article", () => {
+    const html = `<body><article>
+      <h2>Real story</h2>
+      <p>Article prose that should survive conversion intact here.</p>
+      <div class="ad-banner">Buy our widget now</div>
+      <div class="sidebar">Subscribe to the newsletter</div>
+      <div class="social-share">Share on social media</div>
+      <aside>Related stories you may like</aside>
+      <p>Closing paragraph with the actual answer in it.</p>
+    </article></body>`;
+    const md = htmlToMarkdown(html);
+    expect(md).toContain("## Real story");
+    expect(md).toContain("Closing paragraph");
+    expect(md).not.toContain("Buy our widget");
+    expect(md).not.toContain("Subscribe to the newsletter");
+    expect(md).not.toContain("Share on social");
+    expect(md).not.toContain("Related stories");
+  });
+
+  it("extracts content living in a plain div when no article exists", () => {
+    const html = `<html><body>
+      <nav>Home | Docs | Blog</nav>
+      <div class="post-content">
+        <h2>Div story</h2>
+        <p>Long enough body text in a plain div for the heuristic to pick it.</p>
+      </div>
+      <footer>Copyright 2026</footer>
+    </body></html>`;
+    const md = htmlToMarkdown(html);
+    expect(md).toContain("## Div story");
+    expect(md).not.toContain("Home | Docs");
+    expect(md).not.toContain("Copyright 2026");
+  });
 });

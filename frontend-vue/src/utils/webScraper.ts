@@ -63,11 +63,48 @@ export async function fetchScrape(url: string): Promise<ScrapedContent | null> {
 
 /**
  * Formatted markdown for inserted/captured content: convert the scraped
- * HTML when available, else keep the backend's plain-text extraction.
+ * HTML when available (resolving relative URLs against the canonical URL,
+ * else the requested URL), else keep the backend's plain-text extraction.
  */
 export function scrapedMarkdown(scraped?: ScrapedContent | null): string {
-  const converted = scraped?.html ? htmlToMarkdown(scraped.html) : "";
+  const baseUrl = scraped?.canonical || scraped?.url;
+  const converted = scraped?.html ? htmlToMarkdown(scraped.html, baseUrl) : "";
   return converted || scraped?.text || "";
+}
+
+/** Upper bound for the raw HTML retained in frontmatter, in characters. */
+export const HTML_SOURCE_LIMIT = 100_000;
+
+/**
+ * Encode raw HTML as a single-line frontmatter value so it survives the
+ * subset YAML parser (one `key: value` per line; multiline values would
+ * break it). JSON string encoding escapes every newline/quote, so the
+ * stored value is one physical line that `parseDocument` reads back as a
+ * string; `decodeHtmlSource` reverses it. Oversized payloads are truncated
+ * to {@link HTML_SOURCE_LIMIT} so a research document stays editable.
+ */
+export function encodeHtmlSource(html: string): string {
+  const bounded = html.length > HTML_SOURCE_LIMIT ? html.slice(0, HTML_SOURCE_LIMIT) : html;
+  return JSON.stringify(bounded);
+}
+
+/** Reverse {@link encodeHtmlSource}; returns the raw value when not JSON. */
+export function decodeHtmlSource(value: unknown): string {
+  if (typeof value !== "string" || !value) return "";
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (typeof parsed === "string") return parsed;
+  } catch {
+    // Value came back through the YAML subset parser (outer quotes already
+    // stripped, escapes kept): try the wrapped form before giving up.
+    try {
+      const parsed: unknown = JSON.parse(`"${value}"`);
+      if (typeof parsed === "string") return parsed;
+    } catch {
+      /* not an encoded value — return as-is */
+    }
+  }
+  return value;
 }
 
 /** Build a research document markdown string from card metadata (no scrape needed) */
@@ -94,6 +131,9 @@ export function buildResearchDocument(
     `type: research`,
     `status: draft`,
     tags.length ? `tags: [${tags.join(", ")}]` : null,
+    // Raw scraped HTML kept for reference on a single physical line (see
+    // encodeHtmlSource); omitted when the scrape returned no HTML.
+    scraped?.html ? `_html_source: ${encodeHtmlSource(scraped.html)}` : null,
     `---`,
   ]
     .filter(Boolean)

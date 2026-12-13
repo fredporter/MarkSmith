@@ -80,6 +80,19 @@ describe("frontmatter parser", () => {
     expect(third.body).toBe(first.body);
   });
 
+  it("unescapes double-quoted scalars and re-escapes multiline values on serialize", () => {
+    const markdown =
+      '---\ntitle: "He said \\"hi\\""\n_html_source: "<article>\\n<p>x</p>\\n</article>"\n---\n\n# Body\n';
+    const parsed = parseDocument(markdown);
+    expect(parsed.frontmatter.title).toBe('He said "hi"');
+    expect(parsed.frontmatter._html_source).toBe("<article>\n<p>x</p>\n</article>");
+    // Serializing must keep the value on one physical line and round-trip.
+    const serialized = serializeDocument(parsed.body, parsed.frontmatter);
+    const again = parseDocument(serialized);
+    expect(again.frontmatter).toEqual(parsed.frontmatter);
+    expect(serialized.split("\n").filter((l) => l.startsWith("_html_source:"))).toHaveLength(1);
+  });
+
   it("reports malformed, duplicate, and incomplete fields with line numbers", () => {
     const result = validateYaml("title: One\ninvalid line\ntitle: Two\ntags: [open");
 

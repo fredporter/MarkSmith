@@ -2,7 +2,13 @@
 
 import { describe, expect, it } from "vitest";
 import { parseDocument } from "./frontmatterParser";
-import { buildResearchDocument, scrapedMarkdown, type ScrapedContent } from "./webScraper";
+import {
+  buildResearchDocument,
+  decodeHtmlSource,
+  encodeHtmlSource,
+  scrapedMarkdown,
+  type ScrapedContent,
+} from "./webScraper";
 
 const card = {
   title: "Card Title",
@@ -71,5 +77,41 @@ describe("webScraper formatted import", () => {
     expect(doc.content).toContain("[example.com](https://example.com/story)");
     expect(doc.content).toContain("_Open original for full content._");
     expect(scrapedMarkdown(null)).toBe("");
+  });
+
+  it("keeps raw HTML in a single-line _html_source frontmatter value that round-trips", () => {
+    const html = '<article>\n<h2>Key "point"</h2>\n<p>Body with\nnewlines.</p>\n</article>';
+    const scraped: ScrapedContent = {
+      title: "Scraped Title", description: "D", url: card.url, text: "plain", html,
+    };
+    const doc = buildResearchDocument(card, scraped);
+    const parsed = parseDocument(doc.content);
+    expect(typeof parsed.frontmatter._html_source).toBe("string");
+    expect(decodeHtmlSource(parsed.frontmatter._html_source)).toBe(html);
+    // The stored value occupies exactly one physical frontmatter line.
+    const fmLines = doc.content.split("\n").filter((l) => l.startsWith("_html_source:"));
+    expect(fmLines).toHaveLength(1);
+    expect(fmLines[0]).not.toContain("\n<h2>");
+    // Body is still the converted markdown, and re-serialization is stable.
+    expect(parsed.body).toContain("## Key \"point\"");
+    expect(parseDocument(doc.content).frontmatter).toEqual(parsed.frontmatter);
+    expect(encodeHtmlSource(html)).not.toContain("\n");
+  });
+
+  it("omits _html_source when the scrape returned no HTML", () => {
+    const doc = buildResearchDocument(card, null);
+    expect(doc.content).not.toContain("_html_source");
+    expect(parseDocument(doc.content).frontmatter._html_source).toBeUndefined();
+  });
+
+  it("resolves converted links against the canonical URL", () => {
+    const scraped: ScrapedContent = {
+      title: "T", description: "D",
+      url: "https://example.com/story?utm_source=rss",
+      canonical: "https://example.com/docs/story",
+      text: "plain",
+      html: '<article><p>See <a href="next">next</a>.</p></article>',
+    };
+    expect(scrapedMarkdown(scraped)).toContain("[next](https://example.com/docs/next)");
   });
 });

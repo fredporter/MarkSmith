@@ -114,11 +114,11 @@ function parseYamlValue(raw: string): unknown {
       .filter(Boolean);
   }
   // Quoted string
-  if (
-    (raw.startsWith('"') && raw.endsWith('"')) ||
-    (raw.startsWith("'") && raw.endsWith("'"))
-  ) {
-    return raw.slice(1, -1);
+  if (raw.startsWith('"') && raw.endsWith('"') && raw.length >= 2) {
+    return unescapeYamlDoubleQuoted(raw.slice(1, -1));
+  }
+  if (raw.startsWith("'") && raw.endsWith("'") && raw.length >= 2) {
+    return raw.slice(1, -1).replace(/''/g, "'");
   }
   // Boolean
   if (raw === "true") return true;
@@ -128,13 +128,28 @@ function parseYamlValue(raw: string): unknown {
   return raw;
 }
 
+/** Unescape a YAML double-quoted scalar body (\" \\ \n \uXXXX …). */
+function unescapeYamlDoubleQuoted(inner: string): string {
+  const escapes: Record<string, string> = {
+    n: "\n", r: "\r", t: "\t", b: "\b", f: "\f", "0": "\0",
+    '"': '"', "\\": "\\", "/": "/",
+  };
+  return inner.replace(/\\(u[0-9a-fA-F]{4}|.)/g, (_, code: string) => {
+    if (code.startsWith("u")) {
+      return String.fromCharCode(Number.parseInt(code.slice(1), 16));
+    }
+    return escapes[code] ?? code;
+  });
+}
+
 function formatYamlValue(value: unknown): string {
   if (Array.isArray(value)) {
     return `[${value.map((v) => String(v)).join(", ")}]`;
   }
   if (typeof value === "string") {
-    // Quote if contains colon or special chars
-    if (/[:#\[\]{},|>]/.test(value)) return `"${value.replace(/"/g, '\\"')}"`;
+    // Quote (fully escaping newlines/quotes/backslashes, YAML-compatible
+    // with JSON string syntax) when the plain form would break the subset.
+    if (/[:#\[\]{},|>\n\r\t\\"]/.test(value)) return JSON.stringify(value);
     return value;
   }
   return String(value);

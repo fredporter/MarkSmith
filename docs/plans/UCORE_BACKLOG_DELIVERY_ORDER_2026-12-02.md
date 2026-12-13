@@ -1227,3 +1227,49 @@ repo's evidence + green CI rerun; hermetic pin over data correction
 per-SHA CI green accepted given no branch protection (K07 gap). No
 board rows were moved by this amendment; the edges above are the
 record the board takes.
+
+Amendment 2026-12-13 (`60bc8` Edition publishing bounded pass): `60bc8`
+keeps its physical Act-18 row between `4f52c` and `3bb0c`; no rows moved
+(edges-only precedent). Semantics: bounded verification/closeout pass over
+code already on `main` (the `01a69`/Bangle disposition pattern), not fresh
+Act implementation. Evidence at pinned
+`e22c905715aed12a5c69ba8a4f34b5c87c169486`: `preview_edition_links` is
+single-file heading-only (no manifest URLs, no `restricted` status);
+`publish_edition` now renders label-less/unresolved links, embeds and
+non-anchor Markdown hrefs as safe text (no raw private paths); backend
+binder tests pin the four-status preview matrix, no-write preview,
+privacy-safe publish output and a local `local_static` witness with receipt
+fields and earlier-edition preservation; `NotebookBinderPanel.test.ts`
+covers Review links (four status labels), the error path and Export receipt
+rendering. Dated addendum in
+`docs/plans/EDITION_PUBLISHING_SPRINT_2026-11-11.md` reconciles the sprint
+prose to the `EDITIONS_AND_PUBLISHING.md` ceiling (historical 770/15/164
+counts and live-host 200s are not re-asserted). Edges recorded (board
+operator creates; confirm `a80a9`/`1a80a`/`98110`/`ec4f6` still name
+C04/C06/C01/K03 on the live board first): `60bc8` **After `a80a9`** C04
+(hard-evidence, satisfied-by-code), **After `1a80a`** C06 (hard-evidence,
+satisfied); `60bc8` **closure** **After `98110`** C01 Track uCorePub delivery
+(hard for the manifest/compiler and Row-4 transport/canonical/withdrawal
+rows, not a start-blocker for the local pass — `98110` sits at Act 24,
+physically after Act 18; record the edge, do not move rows) and **After
+`ec4f6`** K03/C13 (hard for Row 4, K5 disposable-Public record owed there);
+soft/satisfied: After `8707b` K10, After `79cd1` GridCore migration (Row 5
+only). Explicit non-edges: `60bc8` is **not** After `38478`/`6d43c`/`f1185`/
+`dff49` (recorded above), nor After `791b3`/`22c21`/`40b08` for the local
+pass (only queued-cloud Row 3 would need durable uFlow); no follower gains
+a hard After — `3bb0c`, `c843c`, `233d0`, `d37f8`/`e62b9` are disjoint-file
+parallel work; `c66c3` soft-evidence After `60bc8` retained as-is; `05a9a`
+(Plan) is at most a soft evidence consumer. Operator decisions remaining
+(recommended defaults, none taken on the board here): adopt edges-only /
+no-move; close `60bc8` as narrative after this bounded pass with cloud rows
+handed to `98110`/`ec4f6`; keep the `publish_local` gate on preview; record
+the `98110` closure edge despite physical order. Deferred to owners: Row 2
+manifest + `rewrite_wiki_links` and Row 4 transport/canonical/withdrawal →
+uCorePub via `98110`; Row 3 cloud half (origin registry, Sorcerer transport,
+uFlow queue) needs an approved-origin owner/store decision; Row 5 spatial →
+after `79cd1` + approved-fields decision (`doclang_bridge._document_location`
+extracts `place_ref`/`lat`/`lon` for export, publish path ignores it); Row 6
+→ WordPress owner (confirm task-API origin + HubSpot mapping first); live
+cross-layer Vault inventory → operator-run aggregate follow-up. No board
+rows were moved by this amendment; the edges above are the record the board
+takes.

@@ -21,11 +21,13 @@
     <div class="social-dashboard__toolbar">
       <label class="social-dashboard__workspace">
         <span>Workspace</span>
-        <select v-model="selectedName" :disabled="busy || loading">
-          <option v-for="workspace in workspaces" :key="workspace.name" :value="workspace.name">
-            {{ workspace.name }}
-          </option>
-        </select>
+        <USelectChevron>
+          <select v-model="selectedName" :disabled="busy || loading">
+            <option v-for="workspace in workspaces" :key="workspace.name" :value="workspace.name">
+              {{ workspace.name }}
+            </option>
+          </select>
+        </USelectChevron>
       </label>
       <a v-if="selected?.url" class="usx-btn usx-btn--primary" :href="selected.url"
         target="_blank" rel="noopener noreferrer">
@@ -103,14 +105,16 @@
             <span>{{ item.source === "cogsend" ? "Cloudflare / CogSend" : `${item.area}: ${item.path}` }}</span>
             <label v-if="slots.length" class="social-dashboard__assign">
               <span>Assign to slot</span>
-              <select :value="assignSlot[item.id] || ''" :disabled="busy"
-                @change="assignToSlot(item, ($event.target as HTMLSelectElement).value)">
-                <option value="">Choose slot…</option>
-                <option v-for="slot in slots" :key="slot.id" :value="slot.id"
-                  :disabled="!slotAccepts(slot, item.mime)">
-                  {{ slot.label }} ({{ slot.kind }})
-                </option>
-              </select>
+              <USelectChevron>
+                <select :value="assignSlot[item.id] || ''" :disabled="busy"
+                  @change="assignToSlot(item, ($event.target as HTMLSelectElement).value)">
+                  <option value="">Choose slot…</option>
+                  <option v-for="slot in slots" :key="slot.id" :value="slot.id"
+                    :disabled="!slotAccepts(slot, item.mime)">
+                    {{ slot.label }} ({{ slot.kind }})
+                  </option>
+                </select>
+              </USelectChevron>
             </label>
           </div>
           <span class="social-dashboard__badge" :class="{ 'social-dashboard__badge--local': !item.synced }">
@@ -127,7 +131,34 @@
           <h2>Slots</h2>
           <p>Fixed placements for this workspace. Assign media from the library or replace a slot here; the previous file moves to history.</p>
         </div>
+        <button class="usx-btn usx-btn--primary" type="button" @click="showSlotEditor = !showSlotEditor">
+          <UIcon :name="showSlotEditor ? 'close' : 'add'" /> {{ showSlotEditor ? "Close" : "New slot" }}
+        </button>
       </div>
+
+      <form v-if="showSlotEditor" class="social-dashboard__composer" @submit.prevent="saveSlotDefinition">
+        <label>Slot ID<input v-model.trim="slotDraft.id" maxlength="64" required placeholder="social-photo-13" :disabled="busy" /></label>
+        <label>Label<input v-model.trim="slotDraft.label" maxlength="80" placeholder="Social photo 13" :disabled="busy" /></label>
+        <div class="social-dashboard__composer-row">
+          <label>Kind<USelectChevron><select v-model="slotDraft.kind" :disabled="busy">
+            <option value="image">Image</option><option value="video">Video</option>
+            <option value="audio">Audio</option><option value="any">Any</option>
+          </select></USelectChevron></label>
+          <label>Aspect<USelectChevron><select v-model="slotDraft.aspect" :disabled="busy">
+            <option value="variable">Variable</option><option value="1:1">1:1</option>
+            <option value="9:16">9:16</option><option value="16:9">16:9</option>
+            <option value="4:3">4:3</option><option value="3:4">3:4</option><option value="2:3">2:3</option>
+          </select></USelectChevron></label>
+          <label>Recipe<USelectChevron><select v-model="slotDraft.recipe" :disabled="busy">
+            <option value="card-matrix">Card matrix</option><option value="task-list">Task list</option>
+            <option value="prose-document">Prose document</option><option value="settings-form">Settings form</option>
+          </select></USelectChevron></label>
+        </div>
+        <label>Sort order<input v-model.number="slotDraft.sort" type="number" :disabled="busy" /></label>
+        <div class="social-dashboard__actions">
+          <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save slot</button>
+        </div>
+      </form>
       <div v-for="group in groupedSlots" :key="group.family" class="social-dashboard__slot-group">
         <h3 class="social-dashboard__feed-group-title">{{ group.family }}</h3>
         <div class="social-dashboard__slots">
@@ -150,18 +181,26 @@
           <div class="social-dashboard__actions">
             <label class="social-dashboard__assign">
               <span>{{ slot.current ? "Replace with" : "Assign" }}</span>
-              <select :value="slotPick[slot.id] || ''" :disabled="busy"
-                @change="assignToSlotById(slot.id, ($event.target as HTMLSelectElement).value)">
-                <option value="">Choose media…</option>
-                <option v-for="item in media" :key="`${item.source}-${item.id}`"
-                  :value="item.sha256 || item.r2_key || item.storage_key || ''"
-                  :disabled="!slotAccepts(slot, item.mime)">
-                  {{ item.title }} ({{ item.mime }})
-                </option>
-              </select>
+              <USelectChevron>
+                <select :value="slotPick[slot.id] || ''" :disabled="busy"
+                  @change="assignToSlotById(slot.id, ($event.target as HTMLSelectElement).value)">
+                  <option value="">Choose media…</option>
+                  <option v-for="item in media" :key="`${item.source}-${item.id}`"
+                    :value="item.sha256 || item.r2_key || item.storage_key || ''"
+                    :disabled="!slotAccepts(slot, item.mime)">
+                    {{ item.title }} ({{ item.mime }})
+                  </option>
+                </select>
+              </USelectChevron>
             </label>
             <button v-if="slot.current" class="usx-btn" type="button" :disabled="busy" @click="clearSlot(slot)">
               <UIcon name="clear" /> Clear
+            </button>
+            <button class="usx-btn" type="button" :disabled="busy" @click="editSlot(slot)">
+              <UIcon name="edit" /> Edit
+            </button>
+            <button class="usx-btn" type="button" :disabled="busy" @click="removeSlot(slot)">
+              <UIcon name="delete" /> Remove
             </button>
           </div>
         </article>
@@ -191,10 +230,10 @@
         <div class="social-dashboard__composer-row">
           <label>CTA label<input v-model.trim="draft.ctaLabel" maxlength="80" placeholder="Book tickets" /></label>
           <label>CTA URL<input v-model.trim="draft.ctaUrl" type="url" placeholder="https://" /></label>
-          <label>Status<select v-model="draft.status">
+          <label>Status<USelectChevron><select v-model="draft.status">
             <option value="draft">Draft</option><option value="ready">Ready</option>
             <option value="scheduled">Scheduled</option><option value="published">Published</option>
-          </select></label>
+          </select></USelectChevron></label>
         </div>
         <div class="social-dashboard__actions">
           <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed item</button>
@@ -220,13 +259,15 @@
 
       <div class="social-dashboard__feed-filters">
         <label>Status
-          <select v-model="feedStatusFilter">
-            <option value="">All</option>
-            <option value="draft">Draft</option>
-            <option value="ready">Ready</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="published">Published</option>
-          </select>
+          <USelectChevron>
+            <select v-model="feedStatusFilter">
+              <option value="">All</option>
+              <option value="draft">Draft</option>
+              <option value="ready">Ready</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="published">Published</option>
+            </select>
+          </USelectChevron>
         </label>
         <label>Tag<input v-model.trim="feedTagFilter" placeholder="theatre" /></label>
       </div>
@@ -293,6 +334,7 @@ import {
   type SocialWorkspace,
 } from "../../api/social";
 import UIcon from "../../skills/atoms/UIcon.vue";
+import USelectChevron from "../../skills/atoms/USelectChevron.vue";
 
 const apiBase = UCORE_BASE;
 const selectionKey = "ucore.socials.selected-workspace";
@@ -320,6 +362,15 @@ const draft = reactive({
   ctaUrl: "",
   status: "draft" as SocialFeedItem["status"],
   media: [] as string[],
+});
+const showSlotEditor = ref(false);
+const slotDraft = reactive({
+  id: "",
+  label: "",
+  kind: "image" as SocialSlot["kind"],
+  aspect: "variable" as SocialSlot["aspect"],
+  recipe: "card-matrix",
+  sort: 0,
 });
 const assignSlot = reactive<Record<string, string>>({});
 const slotPick = reactive<Record<string, string>>({});
@@ -428,6 +479,63 @@ async function assignToSlotById(slotId: string, ref: string) {
   if (!item) return;
   await assignToSlot(item, slotId);
   delete slotPick[slotId];
+}
+
+function editSlot(slot: SocialSlot) {
+  Object.assign(slotDraft, {
+    id: slot.id,
+    label: slot.label,
+    kind: slot.kind,
+    aspect: slot.aspect,
+    recipe: slot.recipe,
+    sort: slot.sort,
+  });
+  showSlotEditor.value = true;
+}
+
+async function saveSlotDefinition() {
+  if (!selected.value || busy.value) return;
+  busy.value = true;
+  error.value = "";
+  notice.value = "Saving slot…";
+  try {
+    const result = await socialAction<{ slots: SocialSlot[] }>(selected.value.name, "slot-define", {
+      id: slotDraft.id,
+      label: slotDraft.label,
+      kind: slotDraft.kind,
+      aspect: slotDraft.aspect,
+      recipe: slotDraft.recipe,
+      sort: slotDraft.sort,
+    });
+    slots.value = result.slots;
+    Object.assign(slotDraft, { id: "", label: "", kind: "image", aspect: "variable", recipe: "card-matrix", sort: 0 });
+    showSlotEditor.value = false;
+    notice.value = "Slot saved to the workspace taxonomy.";
+  } catch (failure) {
+    notice.value = "";
+    error.value = message(failure);
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function removeSlot(slot: SocialSlot) {
+  if (!selected.value || busy.value) return;
+  busy.value = true;
+  error.value = "";
+  notice.value = "Removing slot…";
+  try {
+    const result = await socialAction<{ slots: SocialSlot[] }>(selected.value.name, "slot-remove", {
+      slot_id: slot.id,
+    });
+    slots.value = result.slots;
+    notice.value = "Slot removed from the taxonomy.";
+  } catch (failure) {
+    notice.value = "";
+    error.value = message(failure);
+  } finally {
+    busy.value = false;
+  }
 }
 
 async function clearSlot(slot: SocialSlot) {
@@ -579,11 +687,23 @@ onMounted(refresh);
 .social-dashboard__section-head p, .social-dashboard__feed-copy h3, .social-dashboard__feed-copy p { margin: 0; }
 .social-dashboard__workspace { display: grid; gap: 0.25rem; min-width: min(20rem, 100%); }
 .social-dashboard :is(input, select, textarea) {
-  box-sizing: border-box; min-width: 0; min-height: 2.5rem; padding: 0.5rem 0.75rem;
+  /* Pico leaks margin-bottom, label margin-top and a focus box-shadow ring;
+     USX owns spacing and the single focus outline, so reset all three. */
+  margin: 0;
+  box-shadow: none;
+  /* Pico sets an explicit height on inputs but not selects; pin both to the
+     USX touch height so paired controls align. */
+  height: var(--usx-touch-min);
+  box-sizing: border-box; min-width: 0; min-height: var(--usx-touch-min); padding: 0.5rem 0.75rem;
   color: var(--usx-color-on-surface); background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-sm);
 }
-.social-dashboard textarea { resize: vertical; }
+.social-dashboard :is(input, select, textarea):focus { box-shadow: none; }
+.social-dashboard :is(input, select, textarea):focus-visible {
+  outline: var(--usx-border-width-thick) solid var(--usx-color-primary);
+  outline-offset: var(--usx-spacing-2);
+}
+.social-dashboard textarea { height: auto; resize: vertical; }
 .social-dashboard__summary {
   grid-template-columns: minmax(16rem, 2fr) repeat(3, minmax(7rem, 1fr));
   padding: var(--usx-spacing-md); border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md);
@@ -625,7 +745,7 @@ onMounted(refresh);
   transition: all var(--usx-transition-base);
 }
 .social-dashboard__slot:hover { border-color: var(--usx-color-primary); background: var(--usx-color-surface-hover); }
-.social-dashboard__feed-filters { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
+.social-dashboard__feed-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--usx-spacing-sm); }
 .social-dashboard__feed-filters label { display: grid; gap: 0.25rem; }
 .social-dashboard__feed-group { display: grid; gap: var(--usx-spacing-sm); }
 .social-dashboard__feed-group-title { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); text-transform: uppercase; }

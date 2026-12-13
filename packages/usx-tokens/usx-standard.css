@@ -506,6 +506,16 @@ section {
   border-bottom-color: var(--usx-color-primary);
 }
 
+/* A tab that is also a button keeps the button border as its single
+   highlight; stacking the tab underline doubles the active edge. */
+.usx-btn[role="tab"] {
+  border-bottom: var(--usx-border-width) solid var(--usx-color-border);
+}
+
+.usx-btn[role="tab"][aria-selected="true"] {
+  border-color: var(--usx-color-primary);
+}
+
 /* ─────────────────────────────────────────────────────────────────────
    BUTTONS & CONTROLS
    ───────────────────────────────────────────────────────────────────── */
@@ -515,6 +525,11 @@ button,
 .usx-btn,
 .usx-button,
 .button {
+  /* Pico adds margin-bottom to buttons and underlines links; USX owns
+     spacing and decoration, so reset both or buttons sit low beside
+     links/selects and button-links render underlined. */
+  margin: 0;
+  text-decoration: none;
   padding: var(--usx-btn-padding);
   border-radius: var(--usx-radius-md);
   display: inline-flex;

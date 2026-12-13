@@ -396,6 +396,63 @@ async def test_slots_assign_replace_clear_and_feed(workspace_app):
 
 
 @pytest.mark.asyncio
+async def test_slot_taxonomy_editor_defines_updates_and_removes(workspace_app):
+    app, _ = workspace_app
+    await api.create_workspace(request(app, {"name": "studio", "account_id": ACCOUNT}))
+    vault = api.settings.shared_vault_root / "studio-social"
+
+    with pytest.raises(web.HTTPBadRequest):
+        await api.manage_workspace(request(
+            app, {"id": "Bad ID", "kind": "image"}, action="slot-define",
+        ))
+    with pytest.raises(web.HTTPBadRequest):
+        await api.manage_workspace(request(
+            app, {"id": "ok-slot", "kind": "image", "aspect": "21:9"}, action="slot-define",
+        ))
+    with pytest.raises(web.HTTPBadRequest):
+        await api.manage_workspace(request(
+            app, {"id": "ok-slot", "kind": "image", "recipe": "nope"}, action="slot-define",
+        ))
+
+    result = await api.manage_workspace(request(
+        app,
+        {
+            "id": "social-tile-1", "label": "Social tile 1", "kind": "image",
+            "aspect": "1:1", "recipe": "card-matrix", "sort": 13,
+        },
+        action="slot-define",
+    ))
+    slots = json.loads(result.text)["slots"]
+    assert [slot["id"] for slot in slots] == ["social-tile-1"]
+    assert slots[0]["aspect"] == "1:1"
+    saved = json.loads((vault / "slots.json").read_text())
+    assert saved["slots"][0]["id"] == "social-tile-1"
+
+    await api.manage_workspace(request(
+        app,
+        {
+            "id": "social-tile-1", "label": "Social tile one", "kind": "image",
+            "aspect": "9:16", "recipe": "card-matrix", "sort": 13,
+        },
+        action="slot-define",
+    ))
+    saved = json.loads((vault / "slots.json").read_text())
+    assert len(saved["slots"]) == 1
+    assert saved["slots"][0]["label"] == "Social tile one"
+    assert saved["slots"][0]["aspect"] == "9:16"
+
+    with pytest.raises(web.HTTPBadRequest):
+        await api.manage_workspace(request(
+            app, {"slot_id": "missing"}, action="slot-remove",
+        ))
+    result = await api.manage_workspace(request(
+        app, {"slot_id": "social-tile-1"}, action="slot-remove",
+    ))
+    assert json.loads(result.text)["slots"] == []
+    assert json.loads((vault / "slots.json").read_text())["slots"] == []
+
+
+@pytest.mark.asyncio
 async def test_workspace_actions_reject_foreign_origins_and_invalid_names(workspace_app):
     app, runner = workspace_app
     with pytest.raises(web.HTTPForbidden):

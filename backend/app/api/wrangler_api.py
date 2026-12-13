@@ -357,6 +357,19 @@ def _slot_definitions(vault: Path) -> list[dict[str, Any]]:
     return sorted(definitions, key=lambda item: (item["sort"], item["id"]))
 
 
+def _save_slot_definitions(vault: Path, definitions: list[dict[str, Any]]) -> None:
+    """Persist authored slot definitions; uCore is the editor's writer."""
+    payload = {"slots": [{
+        "id": row["id"],
+        "label": row["label"],
+        "kind": row["kind"],
+        "aspect": row["aspect"],
+        "recipe": row["recipe"],
+        "sort": row["sort"],
+    } for row in definitions]}
+    _save(vault / "slots.json", payload)
+
+
 def _slot_state(vault: Path) -> dict[str, dict[str, Any]]:
     """Generated slot state (index/slots.json); uCore is its only writer."""
     data = _read(vault / "index" / "slots.json")
@@ -1242,6 +1255,54 @@ async def manage_workspace(request: web.Request) -> web.Response:
             store = get_store()
             store.set(_api_key_name(name), api_key.strip(), actor="socials-workspace")
             store.save()
+        elif action in {"slot-define", "slot-remove"}:
+            vault = _vault_path(name, _read(directory / "desktop.json"))
+            definitions = _slot_definitions(vault)
+            if action == "slot-remove":
+                slot_id = str(body.get("slot_id") or body.get("slotId") or "").strip()
+                if slot_id not in {row["id"] for row in definitions}:
+                    raise web.HTTPBadRequest(text="Unknown slot.")
+                definitions = [row for row in definitions if row["id"] != slot_id]
+            else:
+                slot_id = str(body.get("id") or body.get("slot_id") or "").strip().lower()
+                kind = str(body.get("kind") or "any").strip().lower()
+                aspect = str(body.get("aspect") or "variable").strip().lower()
+                recipe = str(body.get("recipe") or "card-matrix").strip().lower()
+                label = str(body.get("label") or "").strip()[:80]
+                sort_raw = body.get("sort")
+                if not SLOT_ID.fullmatch(slot_id) or len(slot_id) > 64:
+                    raise web.HTTPBadRequest(
+                        text="Slot id must be lowercase letters, digits, hyphens or underscores."
+                    )
+                if kind not in SLOT_KINDS:
+                    raise web.HTTPBadRequest(text="Slot kind must be image, video, audio or any.")
+                if aspect not in SLOT_ASPECTS:
+                    raise web.HTTPBadRequest(text="Slot aspect is not a supported USX aspect.")
+                if recipe not in SLOT_RECIPES:
+                    raise web.HTTPBadRequest(text="Slot recipe is not a supported USX recipe.")
+                if sort_raw is not None and not isinstance(sort_raw, int):
+                    raise web.HTTPBadRequest(text="Slot sort must be an integer.")
+                existing = next((row for row in definitions if row["id"] == slot_id), None)
+                row = {
+                    "id": slot_id,
+                    "label": label or (existing or {}).get("label")
+                    or slot_id.replace("_", " ").replace("-", " ").title(),
+                    "kind": kind,
+                    "aspect": aspect,
+                    "recipe": recipe,
+                    "sort": sort_raw if isinstance(sort_raw, int)
+                    else (existing or {}).get("sort", 0),
+                }
+                definitions = [item for item in definitions if item["id"] != slot_id]
+                definitions.append(row)
+                definitions.sort(key=lambda item: (item["sort"], item["id"]))
+            _save_slot_definitions(vault, definitions)
+            refreshed = _workspace(directory)
+            if refreshed:
+                _write_indexes(vault, refreshed, _read(directory / "desktop.json"))
+            return web.json_response(
+                {"slots": _slots(vault, name)}, headers={"Cache-Control": "no-store"}
+            )
         elif action in {"slot-assign", "slot-clear"}:
             vault = _vault_path(name, _read(directory / "desktop.json"))
             slot_id = str(body.get("slot_id") or body.get("slotId") or "").strip()

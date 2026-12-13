@@ -5,7 +5,7 @@
       <h1 id="wiki-library-title" tabindex="-1">Global Knowledge</h1>
       <p class="knowledge-index__lede">
         A calm, offline reference library. Layer 0 canon lives in
-        <code>~/Public/global-knowledge</code>; personal and shared overlays
+        <code>{{ vaultPaths.effective.public }}/global-knowledge</code>; personal and shared overlays
         resolve above it without changing the source.
       </p>
       <div class="usx-frontmatter-card" aria-label="Knowledge index summary">

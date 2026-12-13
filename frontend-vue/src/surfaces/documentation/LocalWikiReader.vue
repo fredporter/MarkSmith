@@ -432,7 +432,7 @@
         <div class="wiki-fed-modal__body">
           <div class="wiki-fed-diff-meta">
             <div><strong>Document:</strong> <code>{{ activeOverlay.rel_path }}</code></div>
-            <div><strong>Baseline:</strong> Layer 0 Canon (<code>~/Public/global-knowledge</code>)</div>
+            <div><strong>Baseline:</strong> Layer 0 Canon (<code>{{ vaultPaths.effective.public }}/global-knowledge</code>)</div>
             <div><strong>Active Layer:</strong> Layer {{ activeOverlay.effective_layer }} ({{ activeOverlay.effective_layer_name }})</div>
           </div>
           <div class="wiki-fed-diff-viewer">

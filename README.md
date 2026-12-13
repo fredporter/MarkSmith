@@ -15,7 +15,7 @@ Not installed yet? Follow *Install uCore on macOS* (`docs/guides/INSTALL_MACOS.m
 | --- | --- | --- |
 | **uCore Shell & Host** | `frontend-vue` | Calm USX UI shell, Mission Control, Snackbar assistant, and document edition review |
 | **uFlow Engine** | `backend/app/flow/` | Built-in durable missions, tasks, daily routines, autonomy, and execution evidence |
-| **uKnowledge Library** | `backend/app/knowledge/` | Built-in filesystem-first vault discovery, indexing, search, and Obsidian baseline (`~/Vault`, `~/Shared`, `~/Public`) |
+| **uKnowledge Library** | `backend/app/knowledge/` | Built-in filesystem-first vault discovery, indexing, search, and Obsidian baseline (configured vault roots; defaults `~/Documents/Vault`, `~/Documents/Shared`, `~/Public`) |
 | **Sovereign Identity** | `backend/app/identity/` | Local profiles, keys, and headless WordPress RBAC mapping (`wordpress_mapper.py`) |
 | **Sovereign Dispatch** | `backend/app/services/dispatch_*` | Ephemeral stories (`/p/:token`), Tri-Mode player, bulletproof email, and offline capsules |
 | **Network & BitChat** | `backend/app/services/mesh_*`, `bitchat_*` | Local LAN subnet beacon discovery, zero-cloud BitChat P2P messaging, and binder bridges |
@@ -27,7 +27,7 @@ Independent domain products (`SonicScrewdriver`, `Groovebox`, `uCode+`, `HomeNoo
 
 - **Repository Source:** `~/Code/<repo>`
 - **Mutable Ecosystem State:** `UDOS_HOME` (default `~/Code/.udos`)
-- **User Documents:** `~/Vault` (User), `~/Shared` (Shared), and `~/Public` (Public)
+- **User Documents:** configured vault roots (defaults: `~/Documents/Vault` personal, `~/Documents/Shared` shared, `~/Public` public)
 - **External Engineering:** VS Code with Copilot/Cline, Cline CLI, reviewed Terminal commands, and the optional bounded `udos-mcp` server.
 - **Policy Enforcement:** Run `python3 scripts/check_home_path_policy.py` before committing.
 - **Fail-Closed Governance:** Capabilities are registered explicitly and fail closed; loose runtime scripts, fake users, compatibility shims and duplicated MCP facades are unsupported.

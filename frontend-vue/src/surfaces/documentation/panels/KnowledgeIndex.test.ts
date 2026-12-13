@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { describe, expect, it } from "vitest";
 import KnowledgeIndex from "./KnowledgeIndex.vue";
+import { useVaultPathsStore } from "../../../stores/vaultPaths";
 import type {
   KnowledgeDocumentView,
   KnowledgeLayerCounts,
@@ -18,9 +19,9 @@ const rootDocuments: KnowledgeDocumentView[] = [
 ];
 const layerCounts: KnowledgeLayerCounts = { personal: 4, shared: 6, public: 268 };
 
-function mountIndex(advanced = false) {
+function mountIndex(advanced = false, pinia = createPinia()) {
   return mount(KnowledgeIndex, {
-    global: { plugins: [createPinia()] },
+    global: { plugins: [pinia] },
     props: {
       topics,
       rootDocuments,
@@ -71,6 +72,21 @@ describe("KnowledgeIndex", () => {
       .find((button) => button.text().includes("Knowledge layers"))!;
     await federation.trigger("click");
     expect(wrapper.emitted("federation")).toHaveLength(1);
+  });
+
+  it("names the configured public canon root in the lede, not a static literal", async () => {
+    const pinia = createPinia();
+    const wrapper = mountIndex(false, pinia);
+    // Default (unconfigured) display root until vault-paths loads.
+    expect(wrapper.get(".knowledge-index__lede").text())
+      .toContain("~/Public/global-knowledge");
+    // A customised public root is reflected in prose, not just the layer cards.
+    useVaultPathsStore(pinia).effective.public = "/tmp/custom-public";
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get(".knowledge-index__lede").text())
+      .toContain("/tmp/custom-public/global-knowledge");
+    expect(wrapper.get(".knowledge-index__lede").text())
+      .not.toContain("~/Public/global-knowledge");
   });
 
   it("shows loading and error states truthfully", () => {

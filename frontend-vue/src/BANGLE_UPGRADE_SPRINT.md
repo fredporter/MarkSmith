@@ -23,6 +23,20 @@ Comprehensive upgrade to Bangle markdown editor with web research integration, w
 
 ## Phase 1: Workspace Tree Sidebar (2-3 hours)
 
+Status (card `15754`, commits C1 `6311df40` + C2 `63321e37` + C3 `b067c9c3`):
+`WorkspaceTree.vue`, `WorkspaceTreeNode.vue` and `stores/workspace.ts` already
+existed; this pass mounted the tree in the workflow editor tab (disposition Q3)
+and closed the remaining gaps — double-click to open, keyboard context-menu
+key alongside the existing touch long-press and right-click, the mobile drawer
+below 48rem (toggled from the editor tab, closes on file selection), USX token
+cleanup, and component tests. Deferred per plan: `FileOperations.ts` (the
+workspace store owns file operations), `useEditorSurface` workspace state (Q2),
+replacing the global `FilepickerSidebar`, virtualized rendering (the ~1,000-node
+performance test passes without it), new backend endpoints, and multi-select.
+Expansion state stays in localStorage only (operator decision 4 unanswered).
+Evidence updates live in `docs/handovers/BANGLE_DISPOSITION_2026-12-11.md`
+("Phase 1 gap closure").
+
 **Goal:** Enable users to organize and navigate multiple documents in a structured file tree
 
 ### Components to Create
@@ -30,21 +44,24 @@ Comprehensive upgrade to Bangle markdown editor with web research integration, w
 - `WorkspaceTree.vue` — Sidebar component (collapsible folders, file browser)
 - `WorkspaceTreeNode.vue` — Individual file/folder item with context menu
 - `FileOperations.ts` — Utilities for create, rename, delete, open operations
+  (**deferred** — the workspace store already owns these operations)
 
 ### Store Updates
 
-- `useEditorSurface` — Add workspace files state
+- `useEditorSurface` — Add workspace files state (**deferred** — store is
+  canonical per disposition Q2; no workspace state added here)
 - `useWorkspaceStore` (new) — File tree management, breadcrumb navigation
+  (exists as `stores/workspace.ts`)
 
 ### Features
 
-- [ ] Display nested file/folder structure
-- [ ] Double-click to open file in Bangle
-- [ ] Right-click context menu (new, rename, delete, move)
-- [ ] Breadcrumb navigation at sidebar top
-- [ ] Drag-and-drop file organization
-- [ ] Search/filter files
-- [ ] Persist folder expansion state
+- [x] Display nested file/folder structure
+- [x] Double-click to open file in Bangle
+- [x] Right-click context menu (new, rename, delete, move)
+- [x] Breadcrumb navigation at sidebar top
+- [x] Drag-and-drop file organization
+- [x] Search/filter files
+- [x] Persist folder expansion state
 
 ### API Integration
 
@@ -62,11 +79,12 @@ After:  [Sidebar] | [Editor] | [Research Panel (optional)]
 
 ### Success Criteria
 
-- [ ] Sidebar renders file tree without lag (< 100ms)
-- [ ] Context menu works on touch and mouse
-- [ ] Files open directly in editor
-- [ ] Mobile: Sidebar converts to modal drawer
-- [ ] Folder state persists across sessions
+- [x] Sidebar renders file tree without lag (< 100ms)
+  (1,010-node fixture test in `WorkspaceTree.test.ts`)
+- [x] Context menu works on touch and mouse
+- [x] Files open directly in editor
+- [x] Mobile: Sidebar converts to modal drawer
+- [x] Folder state persists across sessions
 
 ---
 

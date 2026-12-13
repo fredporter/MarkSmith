@@ -230,21 +230,23 @@ src/skills/molecules/editor/WebScraperModal.vue	11	button		click: emit('cancel')
 src/skills/molecules/editor/WebScraperModal.vue	35	a	Open original: {{ card.url }}	href: card.url		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/WebScraperModal.vue	61	button	Open in Bangle	click: openInMarkdown		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/WebScraperModal.vue	68	button	Cancel	click: emit('cancel')		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTree.vue	7	button	New file	click: promptCreate('file')		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTree.vue	14	button	New folder	click: promptCreate('folder')		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTree.vue	24	OfficeFileActions		imported: openImported		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTree.vue	43	div	Loading… {{ ws.error }} ws.moveNode(id, parent)" @create="handleCreate" />	dragover:  | drop: dropAtRoot		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTree.vue	46	WorkspaceTreeNode	ws.moveNode(id, parent)" @create="handleCreate" />	select: openFile | toggle: ws.toggleFolder | delete: ws.deleteNode | rename: handleRename | move: handleMove | move-to: ({ id, parent }) => ws.moveNode(id, parent) | create: handleCreate		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTree.vue	66	input		keydown: confirmCreate | keydown: cancelCreate | blur: cancelCreate		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	3	div	{{ node.name }}	click: emit('select', node) | contextmenu: showMenu($event) | pointerdown: startLongPress | pointerup: cancelLongPress | pointercancel: cancelLongPress | dragstart: startDrag		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	24	div	{{ node.name }}	click: emit('toggle', node.id) | contextmenu: showMenu($event) | pointerdown: startLongPress | pointerup: cancelLongPress | pointercancel: cancelLongPress | dragstart: startDrag | dragover:  | drop: dropIntoFolder		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	49	WorkspaceTreeNode		select: emit('select', $event) | toggle: emit('toggle', $event) | delete: emit('delete', $event) | rename: emit('rename', $event) | move: emit('move', $event) | move-to: emit('move-to', $event) | create: emit('create', $event)		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	78	div	New file New folder Rename Move Delete	mouseleave: closeMenu		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	84	button	New file	click: onCreateFile		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	91	button	New folder	click: onCreateFolder		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	99	button	Rename	click: onRename		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	102	button	Move	click: onMove		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WorkspaceTreeNode.vue	105	button	Delete	click: onDelete		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	3	button	Close file browser	click: emit('close-mobile')		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	13	button	New file	click: promptCreate('file')		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	20	button	New folder	click: promptCreate('folder')		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	27	button	Close file browser	click: emit('close-mobile')		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	39	OfficeFileActions		imported: openImported		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	58	div	Loading… {{ ws.error }} ws.moveNode(id, parent)" @create="handleCreate" />	dragover:  | drop: dropAtRoot		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	61	WorkspaceTreeNode	ws.moveNode(id, parent)" @create="handleCreate" />	select: openFile | open: openFile | toggle: ws.toggleFolder | delete: ws.deleteNode | rename: handleRename | move: handleMove | move-to: ({ id, parent }) => ws.moveNode(id, parent) | create: handleCreate		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTree.vue	82	input		keydown: confirmCreate | keydown: cancelCreate | blur: cancelCreate		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	3	div	{{ node.name }}	click: emit('select', node) | dblclick: emit('open', node) | keydown: onKeydown | contextmenu: showMenu($event) | pointerdown: startLongPress | pointerup: cancelLongPress | pointercancel: cancelLongPress | dragstart: startDrag		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	26	div	{{ node.name }}	click: emit('toggle', node.id) | keydown: onKeydown | contextmenu: showMenu($event) | pointerdown: startLongPress | pointerup: cancelLongPress | pointercancel: cancelLongPress | dragstart: startDrag | dragover:  | drop: dropIntoFolder		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	52	WorkspaceTreeNode		open: emit('open', $event) | select: emit('select', $event) | toggle: emit('toggle', $event) | delete: emit('delete', $event) | rename: emit('rename', $event) | move: emit('move', $event) | move-to: emit('move-to', $event) | create: emit('create', $event)		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	82	div	New file New folder Rename Move Delete	mouseleave: closeMenu		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	88	button	New file	click: onCreateFile		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	95	button	New folder	click: onCreateFolder		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	103	button	Rename	click: onRename		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	106	button	Move	click: onMove		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WorkspaceTreeNode.vue	109	button	Delete	click: onDelete		bound; outcome needs verification	not exercised by static audit
 src/skills/organisms/AlertOverlay.vue	4	div	{{ cfg.title }} {{ cfg.message }} {{ action.label }} Dismiss	click: onBackdropClick		bound; outcome needs verification	not exercised by static audit
 src/skills/organisms/AlertOverlay.vue	24	button	{{ action.label }}	click:                  action.onClick();                 overlay.dismiss();               		bound; outcome needs verification	not exercised by static audit
 src/skills/organisms/AlertOverlay.vue	36	button	Dismiss	click: overlay.dismiss()		bound; outcome needs verification	not exercised by static audit
@@ -958,6 +960,8 @@ src/surfaces/system/VaultRecordsSurface.vue	25	button	Export HTML	click: exportF
 src/surfaces/system/VaultRecordsSurface.vue	25	button	{{ kind==='bookmarks'?'Bookmarks / favourites':'Reading list' }} · {{ records.filter(r=>r.kind===kind).length }}	click: activeKind=kind		bound; outcome needs verification	not exercised by static audit
 src/surfaces/system/VaultRecordsSurface.vue	25	a	{{ record.data.title }}	href: record.data.url		bound; outcome needs verification	not exercised by static audit
 src/surfaces/system/VaultRecordsSurface.vue	25	input		change: markRead(record,($event.target as HTMLInputElement).checked)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/AppRunsPanel.vue	5	button	{{ loading ? "Refreshing…" : "Refresh" }}	click: refresh	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/AppRunsPanel.vue	20	button	{{ run.title }} {{ describeRun(run) }}	click: toggle(run)		bound; outcome needs verification	not exercised by static audit
 src/surfaces/ucode/LayerLinksPanel.vue	11	button		click: remove(index)		bound; outcome needs verification	not exercised by static audit
 src/surfaces/ucode/LayerLinksPanel.vue	29	select	Link from edge	change: toEdge = OPPOSITE[fromEdge]		bound; outcome needs verification	not exercised by static audit
 src/surfaces/ucode/LayerLinksPanel.vue	57	button	Add link	click: add	conditional/static	bound; outcome needs verification	not exercised by static audit
@@ -1039,66 +1043,66 @@ src/surfaces/ucode/UCodeSurface.vue	290	button	Export library	click: exportSymbo
 src/surfaces/ucode/UCodeSurface.vue	300	button	{{ item.preview }}	click: selectPixelSymbol(item.preview)		bound; outcome needs verification	not exercised by static audit
 src/surfaces/ucode/UCodeSurface.vue	315	input		change: onSymbolImportFile		bound; outcome needs verification	not exercised by static audit
 src/surfaces/ucode/UCodeSurface.vue	327	SoftwareLibraryPanel		launch: launchCapsuleInTerminal		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	334	button	{{ p.cols }}×{{ p.rows }} {{ p.description }}	click: selectPreset(i)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	350	div	Grid editor canvas	keydown: onLayerKeydown | pointerdown: onLayerPointerDown		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	359	button	Import grid	click: triggerImport		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	363	input		change: onImportFile		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	369	button		click: currentTool = tool.id		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	382	button	Undo	click: undoGridEdit	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	383	button	Redo	click: redoGridEdit	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	384	button	Clear grid	click: clearLayer		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	390	input	Grid columns	change: onLayerResize		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	392	input	Grid rows	change: onLayerResize		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	410	input	Active brush grapheme	input: selectedGridAssetId = undefined		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	418	button	B	click: selectedFg = i | click: selectedBg = i		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	426	button	All	click: gridFamily = 'all'		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	427	button	{{ family }}	click: gridFamily = family		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	430	button	{{ item.preview }} {{ badge }}	click: selectGridAsset(item)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	457	button	{{ p.cols }}×{{ p.rows }} {{ p.description }}	click: selectPreset(i)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	473	input		change: onImportFile		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	478	select	{{ grid.name }}	change: selectWorldGrid(($event.target as HTMLSelectElement).value)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	481	button	Zoom out one map level	click: selectWorldGrid(worldNavigation.parent ?? activeWorldAddress)	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	494	button	{{ number }} {{ addressLevelLabel(grid.address) }} {{ grid.name }} {{ grid.address }}	click: selectWorldGrid(grid.address)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	502	button	Add child	click: addWorldChild		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	503	button	Delete	click: deleteWorldGrid	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	504	button	Edit selected Grid	click: editWorldGrid		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	510	LayerLinksPanel		update:links: applyWorldLinks		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	531	button	{{ item.preview }}	click: selectGlyphEntry(item)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	540	button	Edit Pixel	click: editSelectedGlyph		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	541	button	To Grid	click: sendSelectedGlyphToGrid		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	542	button	To Layer	click: addSelectedGlyphToLayer		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	545	button	Export	click: exportCharacterCatalogue		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	546	button	Import	click: glyphImportInput?.click()		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	548	input		change: importCharacterCatalogue		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	553	button	Terminal keyboard	click: terminalKeyboardOpen = !terminalKeyboardOpen		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	561	button	{{ key }}	click: sendTerminalInput(key)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	565	button	Shift	click: terminalKeyboardShift = !terminalKeyboardShift		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	566	button	Space	click: sendTerminalInput(' ')		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	567	button		click: sendTerminalInput(key.input)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	572	RouterLink	SonicScrewdriver	/sonic		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	575	button	Retry catalogue	click: loadSonicTeletextCatalogue		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	577	button	Controls	click: toggleTeletextControls		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	588	button	Reader	click: setTeletextMode('reader')		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	596	button	Graphics	click: setTeletextMode('graphics')		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	604	button	Keypad	click: teletextShowKeypad = !teletextShowKeypad		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	623	button	{{ digit }}	click: enterTeletextKeypadDigit(digit)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	630	button	Back	click: teletextGoBack		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	637	button	{{ tool }}	click: teletextGraphicsTool = tool		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	643	button		click: teletextGraphicsColour = colour		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	649	button	Undo	click: undoTeletextGraphic	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	650	button	Redo	click: redoTeletextGraphic	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	651	button	Clear	click: clearTeletextGraphic		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	652	button	Image	click: triggerTeletextImageImport		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	653	button	Copy	click: copyTeletextGraphicSelection	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	654	button	Cut	click: cutTeletextGraphicSelection	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	655	button	Save stamp	click: saveTeletextGraphicStamp	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	661	button	{{ stamp.label }}	click: selectTeletextGraphicStamp(stamp.id)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	665	TeletextGenerationMatrix		handoff: openTeletextHandoff		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	666	input		change: importTeletextImage		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	679	button	Return to uCode Commands	click: returnToInterpreter		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	691	textarea	uCode Commands	compositionstart: terminalComposing = true | compositionend: onTerminalCompositionEnd | input: onTerminalTextInput | keydown: onTerminalKeydown		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	705	div		keydown: onSharedKeydown | mousedown: focusGridContainer | pointerdown: onSharedPointerStart | pointermove: onSharedPointerMove | pointerup: onSharedPointerActivate		bound; outcome needs verification	not exercised by static audit
-src/surfaces/ucode/UCodeSurface.vue	721	button	Return to Australia overview	click: selectWorldGrid(AUSTRALIA_OVERVIEW_ADDRESS)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	337	button	{{ p.cols }}×{{ p.rows }} {{ p.description }}	click: selectPreset(i)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	353	div	Grid editor canvas	keydown: onLayerKeydown | pointerdown: onLayerPointerDown		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	362	button	Import grid	click: triggerImport		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	366	input		change: onImportFile		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	372	button		click: currentTool = tool.id		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	385	button	Undo	click: undoGridEdit	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	386	button	Redo	click: redoGridEdit	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	387	button	Clear grid	click: clearLayer		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	393	input	Grid columns	change: onLayerResize		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	395	input	Grid rows	change: onLayerResize		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	413	input	Active brush grapheme	input: selectedGridAssetId = undefined		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	421	button	B	click: selectedFg = i | click: selectedBg = i		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	429	button	All	click: gridFamily = 'all'		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	430	button	{{ family }}	click: gridFamily = family		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	433	button	{{ item.preview }} {{ badge }}	click: selectGridAsset(item)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	460	button	{{ p.cols }}×{{ p.rows }} {{ p.description }}	click: selectPreset(i)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	476	input		change: onImportFile		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	481	select	{{ grid.name }}	change: selectWorldGrid(($event.target as HTMLSelectElement).value)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	484	button	Zoom out one map level	click: selectWorldGrid(worldNavigation.parent ?? activeWorldAddress)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	497	button	{{ number }} {{ addressLevelLabel(grid.address) }} {{ grid.name }} {{ grid.address }}	click: selectWorldGrid(grid.address)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	505	button	Add child	click: addWorldChild		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	506	button	Delete	click: deleteWorldGrid	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	507	button	Edit selected Grid	click: editWorldGrid		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	513	LayerLinksPanel		update:links: applyWorldLinks		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	534	button	{{ item.preview }}	click: selectGlyphEntry(item)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	543	button	Edit Pixel	click: editSelectedGlyph		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	544	button	To Grid	click: sendSelectedGlyphToGrid		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	545	button	To Layer	click: addSelectedGlyphToLayer		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	548	button	Export	click: exportCharacterCatalogue		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	549	button	Import	click: glyphImportInput?.click()		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	551	input		change: importCharacterCatalogue		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	556	button	Terminal keyboard	click: terminalKeyboardOpen = !terminalKeyboardOpen		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	564	button	{{ key }}	click: sendTerminalInput(key)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	568	button	Shift	click: terminalKeyboardShift = !terminalKeyboardShift		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	569	button	Space	click: sendTerminalInput(' ')		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	570	button		click: sendTerminalInput(key.input)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	575	RouterLink	SonicScrewdriver	/sonic		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	578	button	Retry catalogue	click: loadSonicTeletextCatalogue		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	580	button	Controls	click: toggleTeletextControls		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	591	button	Reader	click: setTeletextMode('reader')		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	599	button	Graphics	click: setTeletextMode('graphics')		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	607	button	Keypad	click: teletextShowKeypad = !teletextShowKeypad		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	626	button	{{ digit }}	click: enterTeletextKeypadDigit(digit)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	633	button	Back	click: teletextGoBack		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	640	button	{{ tool }}	click: teletextGraphicsTool = tool		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	646	button		click: teletextGraphicsColour = colour		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	652	button	Undo	click: undoTeletextGraphic	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	653	button	Redo	click: redoTeletextGraphic	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	654	button	Clear	click: clearTeletextGraphic		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	655	button	Image	click: triggerTeletextImageImport		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	656	button	Copy	click: copyTeletextGraphicSelection	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	657	button	Cut	click: cutTeletextGraphicSelection	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	658	button	Save stamp	click: saveTeletextGraphicStamp	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	664	button	{{ stamp.label }}	click: selectTeletextGraphicStamp(stamp.id)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	668	TeletextGenerationMatrix		handoff: openTeletextHandoff		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	669	input		change: importTeletextImage		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	682	button	Return to uCode Commands	click: returnToInterpreter		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	694	textarea	uCode Commands	compositionstart: terminalComposing = true | compositionend: onTerminalCompositionEnd | input: onTerminalTextInput | keydown: onTerminalKeydown		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	708	div		keydown: onSharedKeydown | mousedown: focusGridContainer | pointerdown: onSharedPointerStart | pointermove: onSharedPointerMove | pointerup: onSharedPointerActivate		bound; outcome needs verification	not exercised by static audit
+src/surfaces/ucode/UCodeSurface.vue	724	button	Return to Australia overview	click: selectWorldGrid(AUSTRALIA_OVERVIEW_ADDRESS)		bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/WorkflowSurface.vue	8	SurfaceTabNav	New Task New File New Mission	update:model-value: selectNavigation($event as WorkflowTab) | toggle-orientation: shell.toggleTabOrientation()		bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/WorkflowSurface.vue	17	button	New Task	click: beginCreation('task')		bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/WorkflowSurface.vue	18	button	New File	click: beginCreation('file')		bound; outcome needs verification	not exercised by static audit
@@ -1118,9 +1122,11 @@ src/surfaces/workflow/WorkflowSurface.vue	61	form	File name Save to files Cancel
 src/surfaces/workflow/WorkflowSurface.vue	63	UButton	Save to files	form: submit: saveDraftAsFile	conditional/static	bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/WorkflowSurface.vue	64	UButton	Cancel	click: saveAsOpen = false	conditional/static	bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/WorkflowSurface.vue	67	CapabilityRepairPanel	0" :items="blockedRepairs" :busy="wf.recheckingCapabilities" @retry="onRetryPreflight" />	retry: onRetryPreflight		bound; outcome needs verification	not exercised by static audit
-src/surfaces/workflow/WorkflowSurface.vue	96	div	External editor Publish {{ editorTitle }}	click: openBinderNotebookLink		bound; outcome needs verification	not exercised by static audit
-src/surfaces/workflow/WorkflowSurface.vue	107	EditorPanel		edit-copy: editVaultCopy | update:content: onEditorContentUpdate | update:edit-mode: onEditorModeUpdate | save: onEditorSave | publish: openPublishing | close: returnToContext		bound; outcome needs verification	not exercised by static audit
-src/surfaces/workflow/WorkflowSurface.vue	131	button	Close publishing	click: publishOpen = false		bound; outcome needs verification	not exercised by static audit
+src/surfaces/workflow/WorkflowSurface.vue	96	button	Browse files	click: workspaceDrawerOpen = !workspaceDrawerOpen		bound; outcome needs verification	not exercised by static audit
+src/surfaces/workflow/WorkflowSurface.vue	99	WorkspaceTree		file-selected: workspaceDrawerOpen = false | close-mobile: workspaceDrawerOpen = false		bound; outcome needs verification	not exercised by static audit
+src/surfaces/workflow/WorkflowSurface.vue	101	div	External editor Publish {{ editorTitle }}	click: openBinderNotebookLink		bound; outcome needs verification	not exercised by static audit
+src/surfaces/workflow/WorkflowSurface.vue	112	EditorPanel		edit-copy: editVaultCopy | update:content: onEditorContentUpdate | update:edit-mode: onEditorModeUpdate | save: onEditorSave | publish: openPublishing | close: returnToContext		bound; outcome needs verification	not exercised by static audit
+src/surfaces/workflow/WorkflowSurface.vue	136	button	Close publishing	click: publishOpen = false		bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/panels/AutomationPanel.vue	9	button	Refresh	click: refresh		bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/panels/AutomationPanel.vue	23	UButton	Validate	click: validate	conditional/static	bound; outcome needs verification	not exercised by static audit
 src/surfaces/workflow/panels/AutomationPanel.vue	24	RouterLink	Queue	to: { path: '/workflow', query: { tab: 'queue' } }		bound; outcome needs verification	not exercised by static audit

@@ -36,7 +36,7 @@ recommendation and is recorded here so dissent is easy):
 
 | Phase | Exists | Wired into live UI? | Gap closed this round / remaining |
 |---|---|---|---|
-| P1 Workspace Tree (`15754`) | `WorkspaceTree.vue`, `WorkspaceTreeNode.vue`, `stores/workspace.ts`, backend `editor_api.py` + `workspace_files`, routes registered, `backend/tests/test_workspace_files.py` | No — orphaned; live sidebar is `FilepickerSidebar.vue` in `AppShell.vue` | Deferred to `15754` (Q3). Verified present; workspace store is the live save path |
+| P1 Workspace Tree (`15754`) | `WorkspaceTree.vue`, `WorkspaceTreeNode.vue`, `stores/workspace.ts`, backend `editor_api.py` + `workspace_files`, routes registered, `backend/tests/test_workspace_files.py` | Now mounted in the workflow editor tab; live global sidebar stays `FilepickerSidebar.vue` in `AppShell.vue` | **Closed** (see "Phase 1 gap closure" below): tree mounted beside `EditorPanel`, double-click/keyboard-menu/mobile drawer added, USX tokens, component + performance tests |
 | P2 Frontmatter pills (`6d418`) | `utils/frontmatterParser.ts`, `FrontmatterEditor.vue`, `FrontmatterPills.vue` | Editor modal yes; `FrontmatterPills.vue` orphaned (header showed read-only spans) | **S3**: editable pills wired into `EditorPanel` header |
 | P3 Toolbar (`3bb0c`) | `EnhancedBangleToolbar.vue` + `ToolbarButton/Section`, used by `MarkdownEditor.vue` (Bangle prose, CodeMirror fallback) | Mostly; `copy-binder` and `archive` fell through to a generic toast | **S1**: `copy-binder` posts to `/api/editor/save-to-binder`; `archive` moves file to `/Archive`. "Outline" toggles ResearchPanel (kept; recorded) |
 | P4 BrowserUI (`1c160`) | `WebScraperModal.vue`, `utils/webScraper.ts:buildResearchDocument`, `BrowserUISurface.vue` (2,084 lines, own side editor) | No — orphaned | **Closed** (see "Phase 4 gap closure" below): additive "Open in Bangle" actions wired; large surface touched minimally |
@@ -225,3 +225,48 @@ hand-check (operator-owned), and `useEditorSurface` frontmatter state
 (Q2 path kept). Verification for the closure is recorded with the
 final-check run in this round (`type-check`, targeted vitest suites,
 full `npm run test`, `npm run audit:actions`).
+
+## Phase 1 gap closure (card `15754`, resumed round)
+
+Resumed from pinned `f02ff9f9` in the primary checkout, no branch. The
+disposition above already recorded P1 as built but orphaned (Q3 deferred
+mounting to this card). This pass mounted the tree and closed the remaining
+gaps without rebuilding: no `FileOperations.ts` (the workspace store already
+owns file operations), no `useEditorSurface` workspace state (Q2 keeps the
+store canonical), no new backend endpoints, and no edit to `UCodeSurface.vue`.
+The global `FilepickerSidebar` is unchanged — the tree mounts only in the
+workflow editor tab. Delete already asked for confirmation in
+`WorkspaceTreeNode` (kept, per operator decision 2's recommendation).
+
+- **Subtask 1 (C1 `6311df40`):** `WorkspaceTree` mounted in
+  `WorkflowSurface`'s editor tab as `[Tree] | [EditorPanel] | [research/task
+  panels]`; a file selected in the tree loads through the existing
+  `workspace.selectFile` → `editorSurface.openFile` path, and the save path
+  (`workspace.saveFile`) is unchanged. Tests: tree mounts beside the editor;
+  a tree selection updates the `EditorPanel` title/content.
+- **Subtasks 2–3 (C2 `63321e37`):** double-click opens a file
+  (`WorkspaceTreeNode` `@dblclick` → `@open` → `WorkspaceTree.openFile`);
+  the existing touch long-press and right-click context menu gained a
+  keyboard path (ContextMenu key / Shift+F10); below 48rem the tree becomes
+  a modal drawer toggled from the editor tab ("Browse files") with a scrim
+  and close button, closing when a file is selected. Component tests cover
+  double-click, long-press, the keyboard menu key, delete confirmation, and
+  the drawer toggle/close.
+- **Subtasks 4–5 (C3 `b067c9c3`):** raw px values in both tree components
+  replaced with USX tokens from `@udos/usx-tokens` (`--usx-spacing-1`,
+  `--usx-icon-size`, `--usx-border-width`, `--usx-z-index-notification`,
+  `--usx-shadow-md`; the inline depth indent stays a computed px value, as
+  it is structural). New `WorkspaceTree.test.ts` covers filter, persisted
+  expansion (localStorage), breadcrumb, and drop-to-root, plus a ~1,000-node
+  render test asserting under 100ms — collapsed folders mount no children,
+  so virtualized rendering stays deferred per plan.
+- **Docs (C4, this commit):** Phase 1 ticked in
+  `frontend-vue/src/BANGLE_UPGRADE_SPRINT.md` and this handover updated.
+
+Deferred per plan: `FileOperations.ts`; `useEditorSurface` workspace state;
+replacing the global `FilepickerSidebar`; virtualized rendering; new backend
+endpoints; multi-select. Expansion state remains localStorage-only (operator
+decision 4 unanswered). Verification for the closure is recorded with the
+final-check run in this round (`type-check`, targeted vitest suites, full
+`npm run test`, `npm run audit:actions`, backend workspace/health tests).
+

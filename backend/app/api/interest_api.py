@@ -16,6 +16,7 @@ no scheduler: a run is a user press, bounded by stored budgets.
 from __future__ import annotations
 
 import logging
+import time
 
 from aiohttp import web
 
@@ -33,6 +34,11 @@ def register(app: web.Application) -> None:
 
 def _owner(request) -> str:
     return profile(request)
+
+def _monotonic() -> float:
+    # Module-level so tests can drive the CP2 deadline deterministically
+    # without sleeping; production reads the real monotonic clock.
+    return time.monotonic()
 
 def _plan(prefs: dict) -> dict:
     return interest_profile.plan_digest(prefs)
@@ -121,8 +127,19 @@ async def handle_run(request: web.Request) -> web.Response:
     from app.api.research_api import get_queue
     queue = get_queue()
     job_ids: list[str] = []
+    # CP2: enforce max_time_seconds_per_run as an enqueue-loop deadline.
+    # The budget bounds the queueing phase only; items still pending when
+    # the deadline passes are recorded in the returned plan's skipped[]
+    # with a named reason instead of being enqueued past the budget.
+    deadline = _monotonic() + float(prefs.get("budgets", {}).get("max_time_seconds_per_run", interest_profile.MAX_TIME_SECONDS_PER_RUN))
     try:
         for item in plan["items"]:
+            if job_ids and _monotonic() >= deadline:
+                plan["skipped"] = list(plan.get("skipped") or []) + [
+                    {"url": pending["url"], "reason": "per-run time budget reached while queueing"}
+                    for pending in plan["items"][len(job_ids):]
+                ]
+                break
             job_id = await queue.enqueue(url=item["url"], binder=binder, tags=item.get("tags") or [], mode="summarise", vault_layer=prefs.get("vault_layer", "user"))
             job_ids.append(job_id)
     except CanonWriteDenied as exc:

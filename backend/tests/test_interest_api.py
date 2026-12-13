@@ -131,6 +131,36 @@ async def test_binder_projection(monkeypatch, store_file, research_queue):
         assert other["interests"]["is_digest_binder"] is False
 
 @pytest.mark.asyncio
+async def test_run_time_budget_deadline_partial_enqueue(monkeypatch, store_file, research_queue):
+    # CP2: max_time_seconds_per_run bounds the enqueue loop; items past the
+    # deadline are named in skipped[] and last_run_job_ids matches what
+    # was actually enqueued.
+    from app.api import interest_api as api
+    app = _app(monkeypatch, store_file, research_queue)
+    sources = [{"url": f"https://example.com/{i}", "label": str(i), "enabled": True, "keywords": ["#garden"]} for i in range(3)]
+    prefs = {**PREFS, "sources": sources,
+             "budgets": {"max_items_per_run": 5, "max_time_seconds_per_run": 1, "max_storage_bytes": 1048576, "max_network_bytes_per_run": 1048576}}
+    # Fake clock: deadline (start+1s) passes after the first enqueue.
+    clock = {"now": 1000.0}
+    monkeypatch.setattr(api, "_monotonic", lambda: clock["now"])
+    real_enqueue = research_queue.enqueue
+    async def slow_enqueue(**kwargs):
+        clock["now"] += 2.0  # each enqueue burns 2s of the 1s budget
+        return await real_enqueue(**kwargs)
+    monkeypatch.setattr(research_queue, "enqueue", slow_enqueue)
+    async with TestClient(TestServer(app)) as client:
+        await client.put("/api/profile/interests", json={"preferences": prefs})
+        run = await client.post("/api/profile/interests/run", json={})
+        assert run.status == 202, await run.text()
+        body = await run.json()
+        assert len(body["enqueued"]) == 1
+        assert len(body["plan"]["items"]) == 3  # plan still shows all planned items
+        skipped_time = [s for s in body["plan"]["skipped"] if "time budget" in s["reason"]]
+        assert len(skipped_time) == 2
+        assert body["preferences"]["last_run_job_ids"] == body["enqueued"]
+        assert len(await research_queue.list_jobs()) == 1
+
+@pytest.mark.asyncio
 async def test_unauthenticated_forbidden(monkeypatch, store_file, research_queue):
     app = _app(monkeypatch, store_file, research_queue, identity=_identity(authenticated=False, profile_id=""))
     async with TestClient(TestServer(app)) as client:

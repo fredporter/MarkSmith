@@ -265,10 +265,58 @@ def test_rollback_without_a_previous_version_is_refused(tmp_path: Path):
 
 
 def test_removal_is_refused_with_a_reason(tmp_path: Path):
+    # A03/C06: a depot application is uninstallable (see test_uninstall_*);
+    # the refusal helper now explains host-provided entries, which stage no copy.
     refusal = installer.refuse_removal(_entry(V1))
 
     assert refusal["removable"] is False
-    assert "A03" in refusal["reason"]
+    assert "stages no copy" in refusal["reason"]
+
+
+def test_uninstall_moves_tree_aside_and_preserves_user_output(tmp_path: Path, udos_home: Path):
+    depot = _depot(tmp_path, V1)
+    installed = installer.install(_entry(V1), depot_root=depot)
+    root = udos_home / "apps" / "demo-app"
+    assert (root / "active.json").is_file()
+    # User output lives outside the install tree and must survive untouched.
+    user_output = udos_home / "runtime" / "apps" / "runs" / "r1" / "output" / "index.md"
+    user_output.parent.mkdir(parents=True)
+    user_output.write_text("user reading pack\n", encoding="utf-8")
+    depot_artifact = depot / "artifacts" / "demo-1.0.0.tar.gz"
+    artifact_bytes = depot_artifact.read_bytes()
+
+    result = installer.uninstall(_entry(V1), now="2026-12-13T00:00:00+00:00")
+
+    assert result["removed"] is True and result["already_removed"] is False
+    assert not (root / "active.json").exists()
+    moved = Path(result["moved_to"])
+    assert (moved / "active.json").is_file()
+    assert json.loads((moved / "uninstall-receipt.json").read_text(encoding="utf-8"))["id"] == "demo-app"
+    assert user_output.read_text(encoding="utf-8") == "user reading pack\n"
+    assert depot_artifact.read_bytes() == artifact_bytes
+    assert installer.status(_entry(V1))["active"] is None
+    # Repeating safely reports already_removed and changes nothing further.
+    again = installer.uninstall(_entry(V1), now="2026-12-13T00:01:00+00:00")
+    assert again["already_removed"] is True and again["removed"] is False
+
+
+def test_uninstall_refuses_host_provided_entry(tmp_path: Path):
+    host = _entry(V1)
+    host["release"] = {"source": "host-tool", "host_tool": "ollama", "version": "1", "signature": None}
+    with pytest.raises(installer.AppUninstallRefused, match="nothing to uninstall"):
+        installer.uninstall(host)
+
+
+def test_preview_reports_artifact_without_writing(tmp_path: Path, udos_home: Path):
+    depot = _depot(tmp_path, V1)
+    report = installer.preview(_entry(V1), depot_root=depot)
+    assert report["artifact"]["matches_catalogue"] is True
+    assert report["would_install"] is True
+    assert not (udos_home / "apps").exists()
+    tampered = _depot(tmp_path / "t", b"tampered bytes!")
+    bad = installer.preview(_entry(V1), depot_root=tampered)
+    assert bad["artifact"]["matches_catalogue"] is False
+    assert bad["would_install"] is False
 
 
 def test_install_target_inside_the_repository_is_refused(
@@ -408,7 +456,7 @@ async def test_catalogue_api_refuses_removal_with_501(
     body = await response.json()
     assert body["success"] is False
     assert body["removable"] is False
-    assert "A03" in body["reason"]
+    assert "stages no copy" in body["reason"]
 
 
 async def test_catalogue_api_rejects_an_unknown_type_and_an_unknown_id(client):

@@ -79,7 +79,9 @@ def test_committed_catalogue_validates_and_states_its_review_state():
 
     assert catalogue["schema"] == CATALOGUE_SCHEMA
     assert catalogue["reviewed"] == "2026-12-10"
-    assert [entry["id"] for entry in catalogue["entries"]][0] == "ollama"
+    # A03/C06: the first runnable reviewed application leads the catalogue.
+    assert [entry["id"] for entry in catalogue["entries"]][0] == "offline-reading-pack"
+    assert "ollama" in {entry["id"] for entry in catalogue["entries"]}
 
     ollama = find_entry(catalogue, "ollama")
     assert ollama is not None

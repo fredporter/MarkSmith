@@ -4,9 +4,11 @@ The catalogue is read-only from the API's point of view; installing, verifying a
 rolling back are the only writes, and each one runs the installer on a worker
 thread so a large artifact never blocks the event loop.
 
-Removal answers ``501`` with a reason instead of pretending: data-preserving
-removal is a later card (A03/C06). A host-provided application answers ``409`` with
-the same honesty — uCore does not install a second Ollama beside the host's.
+Removal is data-preserving (A03/C06): a depot application's install tree is
+moved aside with an uninstall receipt and user output is never touched;
+host-provided entries (which stage no copy) keep the honest ``501`` refusal.
+A host-provided application answers ``409`` on install with the same honesty —
+uCore does not install a second Ollama beside the host's.
 
 Mutating routes require ``manage_applications``; reads do not.
 """
@@ -192,8 +194,27 @@ async def handle_catalogue_rollback(request: web.Request) -> web.Response:
     return web.json_response({"success": True, **result})
 
 
+async def handle_catalogue_preview(request: web.Request) -> web.Response:
+    """GET /api/catalogue/{id}/preview — read-only install preview (A03/C06)."""
+    app_id = request.match_info.get("id", "").strip()
+    try:
+        entry = _entry(app_id)
+        if entry is None:
+            return _unknown(app_id)
+        report = await asyncio.to_thread(installer.preview, entry)
+    except AppCatalogueError as exc:
+        return _error(exc)
+    return web.json_response(report)
+
+
 async def handle_catalogue_delete(request: web.Request) -> web.Response:
-    """DELETE /api/catalogue/{id} — refused with a reason; removal is A03/C06."""
+    """DELETE /api/catalogue/{id} — data-preserving uninstall (A03/C06).
+
+    Depot applications: the install tree is moved aside with a receipt and
+    user output (run dirs, Binder documents, the Depot artifact) is never
+    touched. Host-provided/skill entries have no staged copy to remove and
+    keep the honest 501 refusal.
+    """
     if not _has_capability():
         return _forbidden()
     app_id = request.match_info.get("id", "").strip()
@@ -201,17 +222,16 @@ async def handle_catalogue_delete(request: web.Request) -> web.Response:
         entry = _entry(app_id)
         if entry is None:
             return _unknown(app_id)
+        result = await asyncio.to_thread(installer.uninstall, entry)
+    except installer.AppUninstallRefused as exc:
         refusal = installer.refuse_removal(entry)
+        return web.json_response(
+            {"success": False, "status": "not-implemented", **refusal, "error": str(exc)},
+            status=501,
+        )
     except AppCatalogueError as exc:
         return _error(exc)
-    return web.json_response(
-        {
-            "success": False,
-            "status": "not-implemented",
-            **refusal,
-        },
-        status=501,
-    )
+    return web.json_response({"success": True, **result})
 
 
 def register_catalogue_routes(app: web.Application) -> None:
@@ -221,6 +241,7 @@ def register_catalogue_routes(app: web.Application) -> None:
     app.router.add_post("/api/catalogue/{id}/install", handle_catalogue_install)
     app.router.add_post("/api/catalogue/{id}/verify", handle_catalogue_verify)
     app.router.add_post("/api/catalogue/{id}/rollback", handle_catalogue_rollback)
+    app.router.add_get("/api/catalogue/{id}/preview", handle_catalogue_preview)
     app.router.add_delete("/api/catalogue/{id}", handle_catalogue_delete)
     log.info("Registered reviewed application catalogue API routes")
 

@@ -543,15 +543,155 @@ def rollback(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 def refuse_removal(entry: dict[str, Any]) -> dict[str, Any]:
-    """Refuse removal with a reason; data-preserving removal is a later card."""
+    """Explain why an entry has nothing uninstallable staged by uCore.
+
+    Kept for the catalogue API's honest-refusal path: host-provided and skill
+    entries stage no bytes under ``UDOS_HOME/apps``, so there is nothing to
+    remove. Depot applications go through :func:`uninstall` instead.
+    """
     record = validate_entry(entry)
     return {
         "id": record["id"],
         "removable": False,
         "reason": (
-            "Removing an installed application is not offered: data-preserving removal "
-            "(uninstall that keeps the owner's data) is A03/C06. The payload, the active "
-            "pointer and the retained previous version are left exactly as they are."
+            f"{record['id']}: provided by the host or published through another "
+            "registry; uCore stages no copy here, so there is nothing to uninstall. "
+            "The owner's own tools, models and outputs are left exactly as they are."
         ),
     }
+
+
+class AppUninstallRefused(AppInstallError):
+    """Raised when an uninstall is refused; nothing was moved or deleted."""
+
+
+
+def uninstall(entry: dict[str, Any], *, now: str | None = None) -> dict[str, Any]:
+    """Data-preserving uninstall for a staged depot application (A03/C06).
+
+    The install tree (``payload/``, ``previous/``, ``active.json``) is *moved*
+    -- never deleted -- to a visible sibling ``<id>.uninstalled-<stamp>`` with
+    an ``uninstall-receipt.json``. Run outputs adopted into a Binder, the
+    app-run store and the Depot artifact live outside the install tree and
+    are never touched, so user output survives byte for byte. Repeating an
+    uninstall is safe: with nothing installed it reports ``already_removed``.
+    """
+    record = validate_entry(entry)
+    app_id = record["id"]
+    release = record["release"]
+    if release["source"] != "depot" or record["type"] != "application":
+        raise AppUninstallRefused(refuse_removal(record)["reason"])
+    home = apps_home()
+    root = _guard(install_root(record), kind="install root")
+    if not is_within(root, home) or root == home:
+        raise AppUninstallRefused(f"{app_id}: refusing to uninstall outside {home}")
+    moment = _utcnow() if now is None else now
+    preserved = [
+        str(Path(settings.udos_home).expanduser() / "runtime" / "apps"),
+        "Binder documents adopted from earlier runs (outside UDOS_HOME/apps)",
+        "the pinned Depot release artifact",
+    ]
+    active = read_active(root)
+    if active is None and not (root / "payload").exists():
+        return {
+            "id": app_id, "removed": False, "already_removed": True,
+            "removable": True, "install_root": str(root), "preserved": preserved,
+            "reason": f"{app_id}: nothing is installed; nothing was changed.",
+        }
+    stamp = moment.replace(":", "").replace("-", "").replace("+", "Z")[:15]
+    moved_to = root.parent / f"{app_id}.uninstalled-{stamp}"
+    suffix = 1
+    while moved_to.exists():
+        suffix += 1
+        moved_to = root.parent / f"{app_id}.uninstalled-{stamp}-{suffix}"
+    receipt = {
+        "schema": "ucore-app-uninstall/1", "id": app_id,
+        "version": (active or {}).get("version"), "uninstalled_at": moment,
+        "moved_from": str(root), "moved_to": str(moved_to), "preserved": preserved,
+    }
+    root.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(root / "uninstall-receipt.json", receipt)
+    root.rename(moved_to)
+    return {
+        "id": app_id, "removed": True, "already_removed": False,
+        "removable": True, "install_root": str(root), "moved_to": str(moved_to),
+        "receipt": receipt, "preserved": preserved,
+    }
+
+
+
+def preview(entry: dict[str, Any], *, depot_root: str | Path | None = None) -> dict[str, Any]:
+    """Read-only preview of an install: what would happen, before any write.
+
+    Resolves the Depot artifact and checks its digest/size, names the
+    install/staging roots and (for runnable entries) the execution contract.
+    Writes nothing -- the Snackbar panel shows this before Install/Run.
+    """
+    record = validate_entry(entry)
+    app_id = record["id"]
+    release = record["release"]
+    report: dict[str, Any] = {
+        "id": app_id, "name": record["name"], "type": record["type"],
+        "version": release.get("version"), "licence": record["licence"],
+        "owner": record["owner"], "release_source": release["source"],
+        "install_root": str(install_root(record)),
+        "staging_root": str(staging_root(record)),
+        "requirements": dict(record["requirements"]),
+        "platform": dict(record["platform"]),
+        "conflicts_with": list(record["conflicts_with"]),
+        "installed": status(record), "writes": [],
+    }
+    if record.get("execution"):
+        ex = record["execution"]
+        report["execution"] = {
+            "kind": ex["kind"], "image": ex["image"],
+            "entrypoint": list(ex["entrypoint"]),
+            "mounts": [dict(m) for m in ex["mounts"]],
+            "network": ex["network"], "credentials": list(ex["credentials"]),
+            "limits": dict(ex["limits"]),
+        }
+        report["writes"].append(
+            "run inputs are staged as copies under the run dir; outputs land "
+            "in the run output dir only, until adopted into a Binder"
+        )
+    if release["source"] == "depot":
+        try:
+            source = _source_artifact(record, depot_root)
+        except AppInstallError as exc:
+            report["artifact"] = {"present": False, "detail": str(exc)}
+            report["would_install"] = False
+        else:
+            digest = sha256_file(source)
+            size = source.stat().st_size
+            matches = digest == release["sha256"] and size == release["bytes"]
+            report["artifact"] = {
+                "present": True, "path": str(source), "sha256": digest,
+                "bytes": size, "matches_catalogue": matches,
+            }
+            report["writes"].append(
+                f"stage {source.name} under {staging_root(record)}, verify its "
+                "digest, then atomically switch active.json (previous retained)"
+            )
+            report["would_install"] = matches
+    elif release["source"] == "host-tool":
+        report["artifact"] = {
+            "present": True,
+            "detail": "provided by the host; uCore never stages a second copy",
+        }
+        report["would_install"] = False
+    else:
+        report["artifact"] = {"present": False, "detail": "bytes stay with their owner"}
+        report["would_install"] = False
+    try:
+        from app.services.app_catalogue import resolver
+
+        evaluation = resolver.evaluate(record)
+        report["state"] = evaluation["state"]
+        report["blocking"] = evaluation["blocking"]
+        report["installable"] = evaluation["installable"]
+    except Exception as exc:  # noqa: BLE001 - preview stays read-only and honest
+        report["state"] = "unknown"
+        report["blocking"] = [{"kind": "resolver", "detail": str(exc)}]
+        report["installable"] = False
+    return report
 

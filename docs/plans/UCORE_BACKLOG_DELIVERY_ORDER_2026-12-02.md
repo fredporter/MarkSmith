@@ -1850,3 +1850,34 @@ owed outside the round; `dff49` board closure waits on that receipt.
 `qualified: False` unchanged; Rounds 3–4 stay open-owned by
 `55528`/`a7e78`. Handover:
 `docs/handovers/N07_SOURCE_PUBLICATION_CLOSEOUT_2026-12-14.md`.
+
+Amendment 2026-12-14 (`38478` consolidation umbrella re-verification):
+bounded verification only — the 2026-12-12 closeout stands at pinned
+`9c96ab71…` (clean `main`, one worktree). S1: every C01–C08 SHA
+confirmed present in-checkout (`55e7da7`, `144e1fa`, `561e127`,
+`110743f`, `0ea555b`, `acb9065`, `a15cab9`, `eda480e6`); C02 proposal
+archived as tag, not merged to GK `main`, no canon writes. S2:
+`check_extension_register.py` and `validate_extension_manifests.py`
+exit 0; `test_docs_mirror.py` + `test_extension_register.py` 28
+passed; mirror roots uCore/uCode/uCodePlus only, write-back retired.
+S3: documentation-guides, home-path policy and planning governance
+all pass; `git diff --check` clean. Edges unchanged: `38478` **After
+`98110` C01** (hard-evidence, cross-board), **After `7e8b4` C02**
+(soft/satisfied-by-consumption), **After `2a4bc` C03** (hard-evidence
+via `f1185`), **After `6d43c` N06** (hard, shipped), **After `f1185`
+C08** (hard, final predecessor) — disposition **Done/Reference after
+`f1185`**; no follower (`f1185` is the follower of `38478`'s work);
+explicit non-edges as recorded 2026-12-12 (`ec4f6`, `ae2f0`, `2bff7`,
+`55528`, `15a98`, `05a9a`, Act 7–16, `9a836` unaffected). The N07
+amendment above proposes one new hard-for-closure edge `f1185` After
+`dff49`; confirming its adoption is an operator decision and creates
+no direct `38478`–`dff49` edge. S4: the local flow task store holds
+no `38478` card, so live full IDs/labels/columns for `98110`,
+`c68be`, `1a80a`, `2ecec`, `6d43c`, `f1185`, `dff49` must be
+operator-confirmed before any edge creation or flip; evidence
+condition for closing `38478` now as Done/Reference is met. No board
+rows were moved by this amendment; the edges above are the record
+the board takes. Handover:
+`docs/handovers/CONSOLIDATION_38478_REVERIFICATION_2026-12-14.md`.
+**Deviation:** this round forbids pushing — CP1 is committed locally
+on `main` only; push and board actions are owed outside the round.

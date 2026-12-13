@@ -105,3 +105,59 @@ Enqueue a batch -> poll status -> read report/diff -> cancel mid-run
 projection + mission filter. Gates: `check_app_catalogue.py`,
 home-path policy, duplicate-route audit, `validate_all.sh` (see round
 record). Frontend untouched, so vue-tsc/vitest are not gating this pass.
+
+## Qualification pass — 2026-12-13 (card `8707b`, this round)
+
+The bounded pass above shipped before its hard-for-closure predecessor
+`a46e5` K09. That gate is now satisfied-by-code (K09 shipped
+2026-12-11: canonical Wizard/Sorcerer/Knight matrix in
+`backend/app/services/human_roles.py`, alias-only `sorceror`, direct-API
+enforcement with bypass tests). This qualification round re-proves the
+K10 acceptance line — *same selected batch inventoried, normalized,
+classified, reconciled and validated with deterministic output; AI
+optional and traceable; dry-run diff/cancel/retry/recovery* — against
+the K09 matrix and the A06 registry lifecycle, and repairs the defects
+the proof exposed. No apply/write leg, no frontend, no new capability
+was added; pass 1 stays dry-run only.
+
+- **CP1 — K09 role-matrix gate** (`90e7e14d`): `curation_api` now crosses
+  the raw stored role through `human_roles.canonical_role` instead of
+  string-comparing `guest`. Human roles (wizard/sorcerer/knight, the
+  `sorceror` alias and legacy WordPress strings) pass the dry-run legs;
+  the guest residue, unknown strings and K14 device-profile strings
+  (`crypt`/`drone`/`tomb`/`ghost`) resolve needs-attention and are
+  refused 403, with no display-toggle or header route to elevation. A
+  `_require_curate_canon` helper pins the Wizard-only `curate_canon`
+  capability for a future apply leg (no route calls it in pass 1; the
+  `public` root stays refused in the core). Tests:
+  `test_curation_api_human_roles_pass`,
+  `test_curation_api_unknown_and_device_roles_refused`,
+  `test_curate_canon_gate_is_wizard_only`.
+- **CP2 — JSON-safe determinism + adviser containment** (`2e18ff9b`):
+  reproduced (a) YAML frontmatter loading `captured_at` as a date and a
+  `.nan` float crashing the canonical digest with `TypeError`, and
+  (b) a raising adviser crashing `run_pipeline`. `_json_safe` now
+  coerces dates/non-finite floats/sets/keys to strict-JSON shapes before
+  digesting or persisting, and adviser exceptions become
+  `ai.status: "failed"` trace in the non-digest block with suggestions
+  sanitized and capped at 50. Tests:
+  `test_yaml_typed_frontmatter_is_json_safe_and_deterministic`,
+  `test_ai_seam_adviser_failure_is_trace_only`,
+  `test_ai_seam_suggestions_are_json_safe_and_capped`.
+- **CP3 — Lifecycle + publication pins** (`89a961b0`): restart at the
+  attempts cap fails honestly with partial stages kept and retry
+  refused; a cancelled job is never resurrected by reopening; each
+  `curate_*` skill is pinned as a reviewed `skill-curate_*` entry in
+  `config/app-catalogue.json` (the row the A06/K13 consumers present).
+  Tests: `test_interrupted_at_attempts_cap_fails_on_restart`,
+  `test_cancelled_job_stays_cancelled_after_restart`,
+  `test_curation_skills_published_in_app_catalogue`.
+
+Still deferred (unchanged from pass 1): any apply/write leg
+(Vault/Shared/seed/canon writes — K03 territory, Wizard-gated via CP1's
+helper when it lands); frontend panel; scheduled/unattended runs
+(`791b3`); real model wiring for the AI seam; Originals/`sources.json`
+convergence; live-corpus runs (K12). K10 closure remains the board
+operator's call now that the K09 hard-for-closure edge is
+satisfied-by-code; this pass claims qualification of the shipped
+contract, not closure.

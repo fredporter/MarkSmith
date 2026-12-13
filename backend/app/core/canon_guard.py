@@ -17,14 +17,23 @@ class CanonWriteDenied(PermissionError):
 
 
 def canon_roots() -> list[Path]:
-    """Canon locations, overridable for tests and non-default installs."""
-    roots = [
-        Path(os.environ.get("UDOS_CANON_ROOT", "~/Public/global-knowledge")).expanduser(),
-    ]
+    """Canon locations, overridable for tests and non-default installs.
+
+    Single source of truth (N01): the settings-derived public vault root
+    (``settings.public_vault_root`` — env > persisted ``vault_paths.json`` >
+    default ``~/Public``) plus an explicit ``UDOS_CANON_ROOT`` override when
+    set. The default location is protected exactly when the public root is
+    the default; a customised public root is protected instead. There is no
+    second hard-coded ``~/Public/global-knowledge`` literal.
+    """
+    roots: list[Path] = []
+    override = os.environ.get("UDOS_CANON_ROOT")
+    if override:
+        roots.append(Path(override).expanduser())
     public_root = getattr(settings, "public_vault_root", None)
     if public_root:
         candidate = Path(public_root).expanduser() / "global-knowledge"
-        if candidate not in roots:
+        if candidate.resolve() not in [root.resolve() for root in roots]:
             roots.append(candidate)
     return [root.resolve() for root in roots]
 

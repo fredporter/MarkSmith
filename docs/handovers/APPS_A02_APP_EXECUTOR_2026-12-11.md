@@ -102,3 +102,41 @@ cd frontend-vue && npm run type-check && npx vitest run src/surfaces/snackbar/pa
 
 No catalogue entry declares `execution` yet — A03 brings the first runnable
 reviewed app. Until then every entry correctly shows no Run button.
+
+## Addendum — 2026-12-13 re-verification + step-3 gap pass (resume round)
+
+Pinned at `4c82c40`; the S1–S7 evidence above reproduced exactly before any
+new work: backend 176 passed (incl. the 3 live-Docker tests), all four gate
+scripts exit 0, `vue-tsc` exit 0, Snackbar panel 11/11. Docker independence:
+no `docker` import anywhere in `backend/app`, and `create_app()` loads
+neither `runner` nor `runs` (the queue ctx stays lazy); the only daemon
+probe is `daemon_ok()` at enqueue, which refuses 409 when absent.
+
+Step 3 (commit `6e90fcc`) closed the three recorded gaps:
+
+- **Log streaming** — `read_logs(offset=)` incremental reads,
+  `follow_logs()` long-poll (`?offset=&wait=` on the existing logs route;
+  plain `tail=` unchanged). The new test caught the collector buffering:
+  chunks now flush per write so follow reads are live, not end-of-run.
+- **Run-dir retention** — `prune_run_dirs()`: terminal dirs are deleted only
+  when BOTH older than 30 days AND beyond the newest 200 (env
+  `UCORE_APP_RUN_MAX_RUNS` / `UCORE_APP_RUN_MAX_AGE_DAYS`; a `0` leg disables
+  that leg, both `0` disables). Swept at service start; active runs never
+  touched; DB rows remain queryable (receipt reads `None` once pruned).
+- **uCode client (read-only)** — new *App Runs* tab: `appRuns.ts` +
+  `AppRunsPanel.vue` list recent runs and stream scrubbed logs via
+  offset+wait. No Run/Stop/Retry (Snackbar remains the initiating client;
+  A03 adopts reading packs), no WebSocket, no Docker needed in uCode.
+  `UCodeSurface.vue` gained only the import, tab entry, title and mount
+  (checked `git log -3` first; no in-flight change).
+
+Operator questions from the resume brief, answered by the defaults above:
+uCode is observe-only in this card; retention is count+age conjunctive
+(200 / 30d); closure on fixture + live-Docker evidence stands — still no
+catalogue entry declares `execution`, so no entry shows a Run button yet.
+
+Final checks after step 3: backend 180 passed; four gate scripts exit 0;
+frontend `npm run test` 110 files / 503 tests passed; `vue-tsc` exit 0.
+Still deferred: A03 reading-pack adoption/uninstall, A04 image pulling,
+named-connector networking, image signing, multi-run concurrency, retiring
+the legacy `ContainerManager`, scheduled/unattended runs (`791b3`).

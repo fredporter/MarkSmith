@@ -1118,3 +1118,14 @@ readiness gate, binder engine, intake, knowledge) 83 passed / 1 skipped at
 baseline; S3 negatives green on current code with no xfail (see assessment §9).
 No board rows were moved by this amendment; the edges above are the record the
 board takes.
+
+Amendment 2026-12-13 (F10/A07 continuation at `868dfbcf`): the sync leg
+deferred by the 2026-12-11 F10 amendment (Q5 "mission-free sync receipts")
+is closed — per-run `sync_runs` identity in the existing connections store
+carries an explicit UUID-validated `mission_id` per manual run; the unified
+Queue projects run receipts and suppresses the covered health snapshot;
+scheduled intake stays mission-free (handover addendum:
+`docs/handovers/F10_MISSION_ID_QUEUE_AUDIT_2026-12-11.md`). Edges unchanged:
+`202a4` stays After `dc595` + `1683f`, in "References, not work" as source
+evidence; nothing in Act 10-13 depends on it. No board rows were moved by
+this amendment; the edges above are the record the board takes.

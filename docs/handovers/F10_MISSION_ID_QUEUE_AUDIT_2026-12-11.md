@@ -80,6 +80,27 @@ the mission **title** from `wf.missions`, falling back to the raw ID.
   hard-code `mission_id=None` because no per-run sync job (ID/store column)
   exists. Existing `test_unified_queue.py` assertions stand. Scoping per-run
   sync jobs is materially larger work and stays deferred.
+
+### Addendum 2026-12-13 (F10/A07 continuation at `868dfbcf`)
+
+The deferred sync item above is now closed. The connections store gains a
+durable `sync_runs` table (the existing `CollectionStore`, same DB, no new
+store/scheduler); `SyncEngine.sync` creates one run row per execution inside
+the profile lock, carries an explicit UUID-validated `mission_id` on that
+row only, and returns `run_id` additively on the connected/error shapes
+(stopped shapes unchanged). The health snapshot is untouched and never
+mission-tagged. The unified Queue projects `sync_runs` as `kind="sync"`
+receipts (`source_id` = run ID, connection in `result_ref`, `auto_retry`
+always false — mutating) and suppresses a covered connection's snapshot so
+one execution is one receipt; uncovered connections still project
+historically. Rows left `running` by a dead process are reaped to `failed`
+past the longest sync budget (900 s) by the Queue's collection step.
+Manual producers forward `mission_id` only when named: SnackbarSyncPanel /
+ConnectionsPanel / FeedsPanel via route `?mission=`, TasksPanel via its
+mission-scoped header selection; scheduled intake stays mission-free.
+Maintenance receipts stay mission-free (scheduled jobs name no Mission).
+Commits: `d378c991` (S1 backend) · `a45561d8` (S2 frontend) · this addendum
+(S3). Checks recorded in this addendum's commit.
 - **Successful app installs carry no Queue receipt.** `installer.install`
   records `mission_id` on the failed-attempt receipt only; `active.json` stays
   mission-free by design so historical installs stay mission-free. A real
@@ -127,7 +148,8 @@ focused frontend 15 passed; `npm run type-check` exit 0.
 
 ## Deferred
 
-- Mission-tagging of sync runs (needs a per-run job creation site + store column).
+- ~~Mission-tagging of sync runs (needs a per-run job creation site + store column).~~
+  Closed 2026-12-13 by the addendum above.
 - App-executor job receipts and any mission link on **successful** installs
   (`22c21` A02 / `40b08` A03).
 - Mission existence/profile validation beyond UUID format.

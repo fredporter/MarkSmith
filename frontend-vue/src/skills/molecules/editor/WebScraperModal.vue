@@ -6,7 +6,7 @@
         <div class="scraper-modal__header">
           <div class="scraper-modal__title">
             <UIcon name="language" />
-            <span>Open in Markdown Editor</span>
+            <span>Open in Bangle?</span>
           </div>
           <button class="scraper-modal__close" @click="emit('cancel')">
             <UIcon name="close" />
@@ -39,8 +39,15 @@
             class="scraper-modal__url"
           >
             <UIcon name="open_in_new" />
-            {{ card.url }}
+            Open original: {{ card.url }}
           </a>
+          <p v-if="error" role="alert" class="scraper-modal__notice scraper-modal__notice--error">
+            {{ error }}
+          </p>
+          <p v-else-if="scrapeFailed" class="scraper-modal__notice">
+            The page content could not be fetched — a document with the source
+            link and summary will be saved instead.
+          </p>
         </div>
 
         <!-- Loading state -->
@@ -56,7 +63,7 @@
             @click="openInMarkdown"
           >
             <UIcon name="edit_note" />
-            Open in Markdown Editor
+            Open in Bangle
           </button>
           <button class="scraper-modal__btn" @click="emit('cancel')">
             Cancel
@@ -68,11 +75,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import UIcon from "../../atoms/UIcon.vue";
 import { useWorkspaceStore } from "../../../stores/workspace";
-import { buildResearchDocument, fetchScrape } from "../../../utils/webScraper";
+import { useWorkflowStore } from "../../../stores/workflow";
+import {
+  defaultResearchToBangleDeps,
+  openResearchCardInBangle,
+  type ResearchToBangleResult,
+} from "../../../utils/researchToBangle";
+import { fetchScrape } from "../../../utils/webScraper";
 
 interface CardData {
   title: string;
@@ -82,11 +95,24 @@ interface CardData {
 }
 
 const props = defineProps<{ card: CardData; visible: boolean }>();
-const emit = defineEmits<{ cancel: []; opened: [] }>();
+const emit = defineEmits<{ cancel: []; opened: [result: ResearchToBangleResult] }>();
 
 const router = useRouter();
 const ws = useWorkspaceStore();
+const workflow = useWorkflowStore();
 const loading = ref(false);
+const error = ref("");
+const scrapeFailed = ref(false);
+
+watch(
+  () => props.visible,
+  (visible) => {
+    if (visible) {
+      error.value = "";
+      scrapeFailed.value = false;
+    }
+  },
+);
 
 const siteLabel = computed(() => {
   try {
@@ -98,19 +124,16 @@ const siteLabel = computed(() => {
 
 async function openInMarkdown() {
   loading.value = true;
+  error.value = "";
   try {
-    // Try backend scraper; fall back to card metadata gracefully
-    const scraped = await fetchScrape(props.card.url);
-    const { filename, content } = buildResearchDocument(props.card, scraped);
-
-    // Create file in workspace and auto-select it (opens in editor)
-    const node = await ws.createFile("/research", filename);
-    ws.updateFileContent(node.id, content);
-    await ws.saveFile(node.path, content);
-
-    emit("opened");
-    // Navigate to workflow editor tab
-    await router.push({ path: "/workflow", query: { tab: "editor" } });
+    const result = await openResearchCardInBangle(
+      props.card,
+      defaultResearchToBangleDeps({ workspace: ws, workflow, router, fetchScrapeOverride: fetchScrape }),
+    );
+    scrapeFailed.value = result.scrapeFailed;
+    emit("opened", result);
+  } catch (exc) {
+    error.value = exc instanceof Error ? exc.message : "Research document could not be created";
   } finally {
     loading.value = false;
   }
@@ -237,6 +260,17 @@ async function openInMarkdown() {
 
 .scraper-modal__url:hover {
   text-decoration: underline;
+}
+
+.scraper-modal__notice {
+  margin: 0;
+  font-size: var(--usx-font-size-sm);
+  line-height: 1.5;
+  color: var(--usx-color-on-surface-muted);
+}
+
+.scraper-modal__notice--error {
+  color: var(--usx-color-danger);
 }
 
 /* ─── Loading ─────────────────────────────────────────────────── */

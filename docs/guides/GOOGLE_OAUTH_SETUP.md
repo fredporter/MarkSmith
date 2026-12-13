@@ -1,6 +1,6 @@
 # Google credentials: first-time setup
 
-This is an installation administrator step. Ordinary users subsequently choose their own accounts and lists through Connections or the User Setup Story. Never put a Google password, access token or refresh token into the client credential fields.
+This is an installation administrator step. Ordinary users subsequently choose their own accounts and lists through Settings → Feeds or the User Setup Story. Never put a Google password, access token or refresh token into the client credential fields.
 
 ## Create a Desktop OAuth app
 
@@ -29,9 +29,9 @@ Use `backend/.venv/bin/python scripts/check_backend_environment.py` to verify ow
 ## Save in Advanced
 
 1. Open **Settings**, enable **Show Advanced**, and find **Google OAuth**.
-3. Paste the Desktop app Client ID and Client secret. Save credentials.
-4. Check configuration confirms encrypted storage and locally available credentials. This is **not** a network verification or proof that Google has accepted the client.
-5. Open Connections and follow the [first sync quickstart](QUICKSTART.md#connect-a-small-collection-first).
+2. Paste the Desktop app Client ID and Client secret. Save credentials.
+3. Check configuration confirms encrypted storage and locally available credentials. This is **not** a network verification or proof that Google has accepted the client.
+4. Open **Settings → Feeds** and follow the [first sync quickstart](QUICKSTART.md#connect-a-small-collection-first).
 
 Saved values are not returned to this form. Client secret is cleared from the form after a save attempt; leaving it blank retains the existing secret. Enter the same client ID when updating an existing configuration. Replacing the app identity requires explicit Advanced Secrets management and reconnecting accounts; the guided form rejects accidental replacement.
 

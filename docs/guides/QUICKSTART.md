@@ -61,7 +61,7 @@ Mail and calendar items remain records/feed activity unless explicitly promoted 
 
 ## Apple permissions
 
-Apple connection discovery uses the native apps on macOS. Grant only the app access you intend to use. If discovery fails, check macOS System Settings → Privacy & Security and the relevant Automation/app permissions for the process hosting uCore. The displayed process name can depend on how uCore was launched. Return to Connections and retry discovery after changing permissions; do not grant unrelated access.
+Apple connection discovery uses the native apps on macOS. Grant only the app access you intend to use. If discovery fails, check macOS System Settings → Privacy & Security and the relevant Automation/app permissions for the process hosting uCore. The displayed process name can depend on how uCore was launched. Return to **Settings → Feeds** and retry discovery after changing permissions; do not grant unrelated access.
 
 Apple is a local adapter, not an OAuth login. iCloud account synchronization is managed by macOS and its apps. uCore does not sign into iCloud separately.
 

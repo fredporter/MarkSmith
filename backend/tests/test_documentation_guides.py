@@ -226,11 +226,35 @@ def test_offline_guide_execution_and_model_claims_match_catalogue():
 
 def test_setup_guides_use_current_feeds_label():
     """Beginner guides name the tab the UI shows (Feeds), never the retired ones."""
-    for name in ("QUICKSTART.md", "CONNECT_ACCOUNTS_AND_SYNC.md", "RECOVERY.md"):
+    guides = (
+        "QUICKSTART.md",
+        "CONNECT_ACCOUNTS_AND_SYNC.md",
+        "RECOVERY.md",
+        "GOOGLE_OAUTH_SETUP.md",
+    )
+    for name in guides:
         text = (ROOT / "docs" / "guides" / name).read_text(encoding="utf-8")
         assert "Settings → Connections" not in text, name
         assert "Settings → Apps" not in text, name
         assert "Add Google account" not in text, name
         assert "Add Apple account" not in text, name
+        # Retired bare destination labels (no "Settings →" prefix) also drift.
+        assert "Return to Connections" not in text, name
+        assert "Open Connections" not in text, name
+        assert "through Connections" not in text, name
     canonical = (ROOT / "docs" / "UDOS_DOCUMENTATION.md").read_text(encoding="utf-8")
     assert "Choose Google or Apple in Settings → Apps" not in canonical
+    assert "Settings → Apps → Vault" not in canonical
+    assert "Settings → Apps" not in canonical
+
+
+def test_removal_wording_distinguishes_depot_from_host_provided():
+    """A03 removal: depot apps uninstall data-preserving; host/skill keeps 501."""
+    recovery = (ROOT / "docs" / "guides" / "RECOVERY.md").read_text(encoding="utf-8")
+    assert "data-preserving" in recovery
+    assert "already_removed" in recovery
+    assert "501" in recovery
+    assert "Removal of an installed app is **Unavailable** (501, A03)" not in recovery
+    canonical = (ROOT / "docs" / "UDOS_DOCUMENTATION.md").read_text(encoding="utf-8")
+    assert "data-preserving (A03)" in canonical
+    assert "never installable; removal answers 501" not in canonical

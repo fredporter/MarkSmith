@@ -88,3 +88,45 @@ hardening of `handle_scrape_web`; virtualized tree rendering. No edit to
 Checkpoints: C1 `2352552` (disposition) · C2 `f772615` (pills + toolbar +
 research consistency) · C3 `47ec7c3` (formatted web import) · C4 this commit
 (docs reconciliation + verification record).
+
+## Phase 5 gap closure (card `9a806`, resumed round)
+
+Resumed from pinned `c659cafa` in the primary checkout, no branch. The
+disposition above already recorded most of P5 as present; the gaps named in
+the resume brief were canonical/favicon metadata, the HTML/markdown preview
+toggle, richer fixtures, and doc reconciliation. `_html_source` stayed
+deferred (Q8 above): multiline values break the subset YAML frontmatter
+parser, so raw HTML remains convert-and-discard; a sidecar `.source.html`
+file remains the recorded alternative if the operator reverses Q8. SSRF
+hardening of `handle_scrape_web` also stays deferred (local-first arbitrary
+URL behaviour unchanged), and `turndown` was deliberately not added — the
+in-repo DOMParser converter stays, keeping "no external dependencies"
+absolute. `FormattedHtmlPreview` landed as a `.vue` component (the plan
+recommendation) since it renders markup, and no edit touched
+`UCodeSurface.vue`.
+
+- **Phase 5 subtask 1 (C1 `da7a64dc`):** backend `scrape-web` now returns
+  `canonical`, `favicon` and `site` (absent canonical → `null`; favicon
+  falls back to `/favicon.ico`; relative hrefs resolved against the page
+  URL; `www.` stripped from the site label). Covered by
+  `backend/tests/test_editor_api.py` metadata tests.
+- **Phase 5 subtasks 2–3 (C2 `791437c0`):** `ScrapedContent` gained
+  `canonical`/`favicon`/`site`; `buildResearchDocument` writes `canonical`
+  (falling back to the source URL) and `favicon` (omitted when absent) into
+  frontmatter, verified to round-trip through `parseDocument`. The scrape
+  modal gained a Rendered / Markdown / HTML preview toggle backed by the
+  new `FormattedHtmlPreview.vue` (shared DOMPurify sanitiser, USX tokens
+  only) plus favicon/canonical display; component tests cover the toggle
+  and sanitising.
+- **Phase 5 subtasks 4–5 (C3, this commit):** blog/docs/loose-body fixtures
+  added to `htmlToMarkdown.test.ts` (nested lists, tables, code blocks,
+  images, blockquotes, inline code); the sprint doc Phase 5 section and
+  this disposition updated to match reality.
+
+Verification for the gap closure (run in the resumed session):
+`npm run type-check` clean; targeted vitest suites (`htmlToMarkdown`,
+`webScraper`, `FormattedHtmlPreview`, `ToolbarScrapeModal`) green; full
+`npm run test` and `npm run audit:actions` plus
+`pytest backend/tests/test_editor_api.py backend/tests/test_workspace_files.py`
+green in the final-check run recorded with the closeout. The live-site
+hand-check (scrape a real page in `/workflow`) remains operator-owned.

@@ -54,4 +54,72 @@ describe("htmlToMarkdown", () => {
     expect(htmlToMarkdown("")).toBe("");
     expect(htmlToMarkdown("<script>only chrome</script>")).toBe("");
   });
+
+  it("converts a blog page with nested lists, a table, code and images", () => {
+    const html = `<!doctype html><html><head><title>Post · Blog</title></head><body>
+      <header>Site chrome</header>
+      <article>
+        <h1>Shipping the widget</h1>
+        <p>Today we <em>shipped</em> it. See the
+        <a href="https://example.com/release-notes">release notes</a>.</p>
+        <h2>What changed</h2>
+        <ul>
+          <li>Core
+            <ul><li>Nested detail one</li><li>Nested detail two</li></ul>
+          </li>
+          <li>Docs</li>
+        </ul>
+        <ol><li>Install</li><li>Run</li><li>Verify</li></ol>
+        <pre><code class="language-ts">const ready = true;\n</code></pre>
+        <table>
+          <thead><tr><th>Plan</th><th>Price</th></tr></thead>
+          <tbody><tr><td>Free</td><td>0</td></tr><tr><td>Pro</td><td>10</td></tr></tbody>
+        </table>
+        <p><img src="https://cdn.example.com/shot.png" alt="Screenshot"></p>
+        <blockquote><p>It just works.</p></blockquote>
+      </article>
+      <footer>Copyright</footer>
+    </body></html>`;
+    const md = htmlToMarkdown(html);
+    expect(md).toContain("# Shipping the widget");
+    expect(md).toContain("_shipped_");
+    expect(md).toContain("[release notes](https://example.com/release-notes)");
+    expect(md).toContain("## What changed");
+    expect(md).toContain("- Core");
+    expect(md).toContain("- Nested detail one");
+    expect(md).toContain("- Nested detail two");
+    expect(md).toContain("1. Install");
+    expect(md).toContain("```ts");
+    expect(md).toContain("const ready = true;");
+    expect(md).toContain("| Plan | Price |");
+    expect(md).toContain("| Free | 0 |");
+    expect(md).toContain("| Pro | 10 |");
+    expect(md).toContain("![Screenshot](https://cdn.example.com/shot.png)");
+    expect(md).toContain("> It just works.");
+    expect(md).not.toContain("Site chrome");
+    expect(md).not.toContain("Copyright");
+  });
+
+  it("converts a docs page with inline code, a rule and strikethrough", () => {
+    const html = `<main>
+      <h2>Configuration</h2>
+      <p>Set <code>port</code> in the config file. <s>Old flag</s> is removed.</p>
+      <hr>
+      <p>Next <strong>step</strong> below.</p>
+    </main>`;
+    const md = htmlToMarkdown(html);
+    expect(md).toContain("## Configuration");
+    expect(md).toContain("`port`");
+    expect(md).toContain("~~Old flag~~");
+    expect(md).toContain("---");
+    expect(md).toContain("**step**");
+  });
+
+  it("falls back to the body when there is no article or main element", () => {
+    const md = htmlToMarkdown(
+      `<html><body><h2>Loose page</h2><p>Loose <b>body</b> text.</p></body></html>`,
+    );
+    expect(md).toContain("## Loose page");
+    expect(md).toContain("**body**");
+  });
 });

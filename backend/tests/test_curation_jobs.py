@@ -162,6 +162,67 @@ async def test_queue_depth_cap_refuses_enqueue(queue):
 
 
 @pytest.mark.asyncio
+async def test_interrupted_at_attempts_cap_fails_on_restart(tmp_path, vaults):
+    """K10 qualification CP3: restart recovery respects the attempts cap.
+
+    A job that was interrupted mid-stage at ``attempts == MAX_ATTEMPTS``
+    must land in ``failed`` on recovery (never silently re-queued forever),
+    keep its persisted partial stages for inspection, and refuse retry.
+    """
+    db = tmp_path / "cur.db"
+    queue = CurationQueue(db, roots=vaults)
+    job = await queue.enqueue(REFS)
+    from app.services.curation_pipeline import stage_inventory
+
+    outputs = {"inventory": stage_inventory(REFS, roots=vaults)}
+    queue._set(job["id"], state="classifying", progress=60, attempts=3,
+               stage_outputs=json.dumps(outputs))
+    queue._conn.close()
+
+    reopened = CurationQueue(db, roots=vaults)
+    await reopened.start()
+    try:
+        stored = reopened.get(job["id"])
+        assert stored["state"] == "failed"
+        assert "Interrupted by service restart" in stored["error"]
+        assert stored["stages_completed"] == ["inventory"]
+        assert stored["report"] is None
+        with pytest.raises(ValueError, match="attempts cap"):
+            await reopened.retry(job["id"])
+    finally:
+        await reopened.stop()
+
+
+@pytest.mark.asyncio
+async def test_cancelled_job_stays_cancelled_after_restart(tmp_path, vaults):
+    """K10 qualification CP3: a terminal cancel is never resurrected.
+
+    Restart recovery only re-queues active (non-terminal) states; a job
+    cancelled before the restart must remain cancelled with its partial
+    stages intact after reopening.
+    """
+    db = tmp_path / "cur.db"
+    queue = CurationQueue(db, roots=vaults)
+    job = await queue.enqueue(REFS)
+    from app.services.curation_pipeline import stage_inventory
+
+    outputs = {"inventory": stage_inventory(REFS, roots=vaults)}
+    queue._set(job["id"], state="cancelled", error="Cancelled",
+               stage_outputs=json.dumps(outputs))
+    queue._conn.close()
+
+    reopened = CurationQueue(db, roots=vaults)
+    await reopened.start()
+    try:
+        await asyncio.sleep(0.2)
+        stored = reopened.get(job["id"])
+        assert stored["state"] == "cancelled"
+        assert stored["stages_completed"] == ["inventory"]
+    finally:
+        await reopened.stop()
+
+
+@pytest.mark.asyncio
 async def test_worker_completes_enqueued_job(tmp_path, vaults):
     queue = CurationQueue(tmp_path / "cur.db", roots=vaults)
     await queue.start()

@@ -62,6 +62,30 @@ async def test_disabled_skill_refused_before_run(vaults, monkeypatch):
     assert result["enabled"] is False
 
 
+def test_curation_skills_published_in_app_catalogue():
+    """K10 qualification CP3: stage skills are published as app-catalogue rows.
+
+    Each ``curate_*`` skill must appear in ``config/app-catalogue.json`` as a
+    ``skill-curate_*`` host-provided entry (drift-gated by
+    ``scripts/check_app_catalogue.py``) so the Snackbar/Settings skill
+    library and the Advanced-tools catalogue can present them by name.
+    """
+    import json
+    from pathlib import Path
+
+    catalogue = json.loads(
+        (Path(__file__).resolve().parents[2] / "config" / "app-catalogue.json"
+         ).read_text(encoding="utf-8")
+    )
+    entries = {entry["id"]: entry for entry in catalogue.get("entries") or []}
+    for skill_id in SKILL_IDS.values():
+        entry = entries.get(f"skill-{skill_id}")
+        assert entry is not None, skill_id
+        assert entry["type"] == "skill"
+        assert entry.get("review_status") == "reviewed"
+        assert entry.get("skill", {}).get("skill_id") == skill_id
+
+
 def test_curation_skills_listed_with_manifest_fields():
     from app.skills.registry import list_skills
 

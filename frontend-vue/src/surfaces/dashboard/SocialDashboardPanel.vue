@@ -111,7 +111,7 @@
             <label v-if="slots.length" class="social-dashboard__assign">
               <span>Assign to slot</span>
               <USelectChevron>
-                <select :value="assignSlot[item.id] || ''" :disabled="busy"
+                <select :value="selectedSlotForMedia(item)" :disabled="busy"
                   @change="assignToSlot(item, ($event.target as HTMLSelectElement).value)">
                   <option value="">Choose slot…</option>
                   <option v-for="slot in slots" :key="slot.id" :value="slot.id"
@@ -121,6 +121,9 @@
                 </select>
               </USelectChevron>
             </label>
+            <small v-if="assignedSlotsForMedia(item).length" class="social-dashboard__assigned-slots">
+              Assigned: {{ assignedSlotsForMedia(item).map((slot) => slot.label).join(", ") }}
+            </small>
           </div>
           <span class="social-dashboard__badge" :class="{ 'social-dashboard__badge--local': !item.synced }">
             {{ item.synced ? "Synced" : "Local" }}
@@ -205,7 +208,7 @@
           <div class="social-dashboard__actions">
             <label class="social-dashboard__assign">
               <USelectChevron>
-                <select :value="slotPick[slot.id] || ''" :disabled="busy"
+                <select :value="slotPick[slot.id] || slot.current?.sha256 || slot.current?.r2_key || ''" :disabled="busy"
                   @change="assignToSlotById(slot.id, ($event.target as HTMLSelectElement).value)">
                   <option value="">Choose media…</option>
                   <option v-for="item in media" :key="`${item.source}-${item.id}`"

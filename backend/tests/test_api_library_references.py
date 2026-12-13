@@ -8,9 +8,9 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import make_mocked_request
 
+import app.services.identity as identity_service
 from app.api import library
 from app.core.settings import settings
-import app.services.identity as identity_service
 from app.flow import binder_engine
 from app.services import intake_service
 from app.services.vault_history import VaultHistoryStore

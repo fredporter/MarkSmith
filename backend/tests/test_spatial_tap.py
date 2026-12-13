@@ -17,7 +17,6 @@ from app.api.spatial import (
 )
 from app.services.spatial_service import SpatialService
 
-
 SHARED_FIXTURE = Path(__file__).parent / "fixtures" / "local_first" / "fixture.json"
 
 

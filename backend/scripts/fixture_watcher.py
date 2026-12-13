@@ -8,10 +8,10 @@ function when the file is modified.
 import time
 from pathlib import Path
 
+from app.core.settings import settings
+
 # Import the build function directly to avoid HTTP round‑trip.
 from app.services.library_index import build_index
-
-from app.core.settings import settings
 
 FIXTURE_PATH = settings.shared_vault_root / "fixtures" / "fixture.json"
 

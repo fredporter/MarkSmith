@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { socialReadiness, type SocialWorkspace } from "../api/social";
+import {
+  slotAccepts,
+  slotMediaRef,
+  socialReadiness,
+  type SocialSlot,
+  type SocialWorkspace,
+} from "../api/social";
 
 function workspace(overrides: Partial<SocialWorkspace> = {}): SocialWorkspace {
   return {
@@ -64,6 +70,32 @@ describe("socialReadiness", () => {
     expect(ready.remaining).toBe(0);
     expect(ready.complete).toBe(true);
     expect(socialReadiness(workspace({ has_key: true, has_api_key: true }), "media").remaining).toBe(0);
+  });
+
+  it("slot helpers gate by mime kind and prefer the R2 reference", () => {
+    const slot: SocialSlot = {
+      id: "hero_image",
+      label: "Hero image",
+      kind: "image",
+      sort: 1,
+      current: {
+        source: "local",
+        id: "abc",
+        title: "Hero",
+        mime: "image/jpeg",
+        path: "library/hero.jpg",
+        sha256: "abc",
+        r2_key: "social/studio/abc/hero.jpg",
+        preview_url: "/preview",
+      },
+      updated_at: "2026-12-13T00:00:00Z",
+      history_count: 1,
+    };
+    expect(slotAccepts(slot, "image/png")).toBe(true);
+    expect(slotAccepts(slot, "video/mp4")).toBe(false);
+    expect(slotAccepts({ ...slot, kind: "any" }, "video/mp4")).toBe(true);
+    expect(slotMediaRef(slot)).toBe("social/studio/abc/hero.jpg");
+    expect(slotMediaRef({ ...slot, current: null })).toBe("");
   });
 
   it("media story requires the API key, vault and URL only", () => {

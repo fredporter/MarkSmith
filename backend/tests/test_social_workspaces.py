@@ -306,6 +306,86 @@ async def test_feed_indexes_media_with_tags(workspace_app):
 
 
 @pytest.mark.asyncio
+async def test_slots_assign_replace_clear_and_feed(workspace_app):
+    app, _ = workspace_app
+    await api.create_workspace(request(app, {"name": "studio", "account_id": ACCOUNT}))
+    vault = api.settings.shared_vault_root / "studio-social"
+    (vault / "slots.json").write_text(json.dumps({"slots": [
+        {"id": "hero_image", "label": "Hero image", "kind": "image", "sort": 1},
+        {"id": "brand_a_video", "label": "Brand A video", "kind": "video", "sort": 2},
+        {"id": "Bad ID", "label": "Invalid", "kind": "image"},
+        {"id": "hero_image", "label": "Duplicate", "kind": "any"},
+    ]}))
+    (vault / "library").mkdir(parents=True, exist_ok=True)
+    (vault / "library" / "hero.jpg").write_bytes(b"hero-one")
+    (vault / "library" / "hero-two.jpg").write_bytes(b"hero-two")
+    (vault / "library" / "clip.mp4").write_bytes(b"clip")
+    await api.manage_workspace(request(
+        app,
+        {"feed": {"title": "Studio", "description": "Updates.", "tags": ["studio"]}},
+        action="feed-settings",
+    ))
+
+    report = json.loads((await api.workspace_feed(request(app))).text)
+    assert [slot["id"] for slot in report["slots"]] == ["hero_image", "brand_a_video"]
+    assert report["index"]["slots"] == 2
+    assert report["index"]["slots_filled"] == 0
+    generated = json.loads((vault / "index" / "feed.json").read_text())
+    assert all(entry["_usocial"]["kind"] != "slot" for entry in generated["items"])
+
+    hero_sha = api.hashlib.sha256(b"hero-one").hexdigest()
+    hero_two_sha = api.hashlib.sha256(b"hero-two").hexdigest()
+    clip_sha = api.hashlib.sha256(b"clip").hexdigest()
+
+    with pytest.raises(web.HTTPBadRequest):
+        await api.manage_workspace(request(
+            app, {"slot_id": "missing", "sha256": hero_sha}, action="slot-assign",
+        ))
+    with pytest.raises(web.HTTPBadRequest):
+        await api.manage_workspace(request(
+            app, {"slot_id": "hero_image", "sha256": clip_sha}, action="slot-assign",
+        ))
+    with pytest.raises(web.HTTPBadRequest):
+        await api.manage_workspace(request(
+            app, {"slot_id": "hero_image"}, action="slot-assign",
+        ))
+
+    result = await api.manage_workspace(request(
+        app, {"slot_id": "hero_image", "sha256": hero_sha}, action="slot-assign",
+    ))
+    slots = json.loads(result.text)["slots"]
+    hero = next(slot for slot in slots if slot["id"] == "hero_image")
+    assert hero["current"]["sha256"] == hero_sha
+    assert hero["updated_at"]
+    assert hero["history_count"] == 0
+
+    await api.manage_workspace(request(
+        app, {"slot_id": "hero_image", "sha256": hero_two_sha}, action="slot-assign",
+    ))
+    state = json.loads((vault / "index" / "slots.json").read_text())
+    hero_state = next(row for row in state["slots"] if row["id"] == "hero_image")
+    assert hero_state["current"]["sha256"] == hero_two_sha
+    assert [row["sha256"] for row in hero_state["history"]] == [hero_sha]
+
+    generated = json.loads((vault / "index" / "feed.json").read_text())
+    slot_entries = [
+        entry for entry in generated["items"] if entry["_usocial"]["kind"] == "slot"
+    ]
+    assert len(slot_entries) == 1
+    assert slot_entries[0]["id"] == "slot:hero_image"
+    assert slot_entries[0]["date_published"] == hero_state["updated_at"]
+
+    await api.manage_workspace(request(
+        app, {"slot_id": "hero_image"}, action="slot-clear",
+    ))
+    report = json.loads((await api.workspace_feed(request(app))).text)
+    hero = next(slot for slot in report["slots"] if slot["id"] == "hero_image")
+    assert hero["current"] is None
+    assert hero["history_count"] == 2
+    assert report["index"]["slots_filled"] == 0
+
+
+@pytest.mark.asyncio
 async def test_workspace_actions_reject_foreign_origins_and_invalid_names(workspace_app):
     app, runner = workspace_app
     with pytest.raises(web.HTTPForbidden):

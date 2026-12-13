@@ -317,6 +317,137 @@ def _media_tags(item: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(tag for tag in tags if tag))
 
 
+SLOT_ID = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*")
+SLOT_KINDS = {"image", "video", "audio", "any"}
+
+
+def _slot_definitions(vault: Path) -> list[dict[str, Any]]:
+    """Slot definitions authored in the vault root; invalid rows are dropped."""
+    data = _read(vault / "slots.json")
+    rows = data.get("slots") if isinstance(data, dict) else []
+    if not isinstance(rows, list):
+        return []
+    definitions = []
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        slot_id = str(row.get("id") or "").strip()
+        kind = str(row.get("kind") or "any").strip().lower()
+        if (
+            not SLOT_ID.fullmatch(slot_id)
+            or len(slot_id) > 64
+            or slot_id in seen
+            or kind not in SLOT_KINDS
+        ):
+            continue
+        seen.add(slot_id)
+        definitions.append({
+            "id": slot_id,
+            "label": str(row.get("label") or slot_id.replace("_", " ").title())[:80],
+            "kind": kind,
+            "sort": row.get("sort") if isinstance(row.get("sort"), int) else 0,
+        })
+    return sorted(definitions, key=lambda item: (item["sort"], item["id"]))
+
+
+def _slot_state(vault: Path) -> dict[str, dict[str, Any]]:
+    """Generated slot state (index/slots.json); uCore is its only writer."""
+    data = _read(vault / "index" / "slots.json")
+    rows = data.get("slots") if isinstance(data, dict) else []
+    if not isinstance(rows, list):
+        return {}
+    state = {}
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get("id"), str):
+            state[row["id"]] = row
+    return state
+
+
+def _slot_pointer(item: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "source": item.get("source", "local"),
+        "id": str(item.get("id") or ""),
+        "title": str(item.get("title") or ""),
+        "mime": str(item.get("mime") or ""),
+        "path": str(item.get("path") or ""),
+        "sha256": str(item.get("sha256") or ""),
+        "r2_key": str(item.get("r2_key") or item.get("storage_key") or ""),
+        "preview_url": str(item.get("preview_url") or ""),
+    }
+
+
+def _slots(vault: Path, workspace_name: str) -> list[dict[str, Any]]:
+    """Definitions joined with current pointers, for API and feed output."""
+    state = _slot_state(vault)
+    slots = []
+    for definition in _slot_definitions(vault):
+        row = state.get(definition["id"], {})
+        current = row.get("current") if isinstance(row.get("current"), dict) else None
+        history = row.get("history") if isinstance(row.get("history"), list) else []
+        slots.append({
+            **definition,
+            "current": current,
+            "updated_at": str(row.get("updated_at") or "") or None,
+            "history_count": len(history),
+        })
+    return slots
+
+
+def _write_slots(vault: Path, workspace_name: str) -> list[dict[str, Any]]:
+    slots = _slots(vault, workspace_name)
+    state = _slot_state(vault)
+    payload = {
+        "schema": "https://udos.dev/schemas/social-slots/1",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "slots": [{
+            "id": slot["id"],
+            "label": slot["label"],
+            "kind": slot["kind"],
+            "current": slot["current"],
+            "updated_at": slot["updated_at"],
+            "history": (state.get(slot["id"], {}).get("history") or [])
+            if isinstance(state.get(slot["id"], {}).get("history"), list) else [],
+        } for slot in slots],
+    }
+    index = vault / "index"
+    index.mkdir(parents=True, exist_ok=True)
+    (index / "slots.json").write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return slots
+
+
+def _slot_feed_entries(vault: Path, workspace: dict) -> list[dict[str, Any]]:
+    """Filled slots as feed items; empty slots stay out of the JSON Feed."""
+    entries = []
+    for slot in _slots(vault, workspace["name"]):
+        current = slot["current"]
+        if not current:
+            continue
+        ref = current.get("r2_key") or current.get("path") or ""
+        entries.append({
+            "id": f"slot:{slot['id']}",
+            "title": slot["label"],
+            "summary": str(current.get("title") or ""),
+            "content_text": str(current.get("path") or current.get("r2_key") or ""),
+            "tags": ["slot", slot["id"], slot["kind"]],
+            "date_published": slot["updated_at"],
+            "_usocial": {
+                "workspace": workspace["name"],
+                "status": "ready",
+                "kind": "slot",
+                "slot_id": slot["id"],
+                "media": [ref] if ref else [],
+                "mime": current.get("mime", ""),
+                "sha256": current.get("sha256", ""),
+                "r2_key": current.get("r2_key", ""),
+            },
+        })
+    return entries
+
+
 def _feed_media_entries(vault: Path, workspace: dict) -> list[dict[str, Any]]:
     """Media-library entries as feed items, so the workspace feed indexes
     and tags the content itself, not just the posts written about it."""
@@ -369,7 +500,8 @@ def _write_indexes(vault: Path, workspace: dict, details: dict) -> None:
                 "cta": item["cta"],
                 "media": item["media"],
             },
-        } for item in items] + _feed_media_entries(vault, workspace),
+        } for item in items] + _feed_media_entries(vault, workspace)
+        + _slot_feed_entries(vault, workspace),
         "_usocial": {
             "workspace": workspace["name"],
             "default_tags": feed["tags"],
@@ -400,6 +532,7 @@ def _write_indexes(vault: Path, workspace: dict, details: dict) -> None:
             "",
         ])
     (index / "feed.md").write_text("\n".join(lines), encoding="utf-8")
+    _write_slots(vault, workspace["name"])
 
 
 def _write_media_index(vault: Path, items: list[dict[str, Any]]) -> None:
@@ -946,6 +1079,16 @@ async def workspace_drafts(request: web.Request) -> web.Response:
     return web.json_response(payload, headers={"Cache-Control": "no-store"})
 
 
+async def workspace_slots(request: web.Request) -> web.Response:
+    _local(request)
+    _, workspace, details = _load_workspace(request.match_info["name"])
+    vault = _vault_path(workspace["name"], details)
+    return web.json_response(
+        {"slots": _write_slots(vault, workspace["name"])},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 async def workspace_feed(request: web.Request) -> web.Response:
     _local(request)
     _, workspace, details = _load_workspace(request.match_info["name"])
@@ -954,8 +1097,10 @@ async def workspace_feed(request: web.Request) -> web.Response:
     items = _feed_items(vault)
     media = _feed_media_entries(vault, workspace)
     _write_indexes(vault, workspace, details)
+    slots = _slots(vault, workspace["name"])
+    slot_entries = _slot_feed_entries(vault, workspace)
     tag_counts: dict[str, int] = {}
-    for entry in [*items, *media]:
+    for entry in [*items, *media, *slot_entries]:
         for tag in entry["tags"]:
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
     return web.json_response(
@@ -964,9 +1109,12 @@ async def workspace_feed(request: web.Request) -> web.Response:
             "feed": feed,
             "items": items,
             "media": media,
+            "slots": slots,
             "index": {
                 "posts": len(items),
                 "media": len(media),
+                "slots": len(slots),
+                "slots_filled": len(slot_entries),
                 "tags": dict(sorted(tag_counts.items())),
             },
         },
@@ -1000,7 +1148,8 @@ async def workspace_feed_json(request: web.Request) -> web.Response:
                 "cta": item["cta"],
                 "media": item["media"],
             },
-        } for item in _feed_items(_vault_path(workspace["name"], details))],
+        } for item in _feed_items(_vault_path(workspace["name"], details))]
+        + _slot_feed_entries(_vault_path(workspace["name"], details), workspace),
         "_usocial": {
             "workspace": workspace["name"],
             "default_tags": feed["tags"],
@@ -1083,6 +1232,72 @@ async def manage_workspace(request: web.Request) -> web.Response:
             store = get_store()
             store.set(_api_key_name(name), api_key.strip(), actor="socials-workspace")
             store.save()
+        elif action in {"slot-assign", "slot-clear"}:
+            vault = _vault_path(name, _read(directory / "desktop.json"))
+            slot_id = str(body.get("slot_id") or body.get("slotId") or "").strip()
+            definitions = {row["id"]: row for row in _slot_definitions(vault)}
+            if slot_id not in definitions:
+                raise web.HTTPBadRequest(text="Unknown slot. Define it in the vault slots.json first.")
+            state = _slot_state(vault)
+            row = state.get(slot_id, {"id": slot_id, "current": None, "history": []})
+            if not isinstance(row.get("history"), list):
+                row["history"] = []
+            if action == "slot-clear":
+                if isinstance(row.get("current"), dict):
+                    row["history"] = [*row["history"], row["current"]][-20:]
+                row["current"] = None
+                row["updated_at"] = datetime.now(timezone.utc).isoformat()
+            else:
+                sha256 = str(body.get("sha256") or "").strip().lower()
+                r2_key = str(body.get("r2_key") or body.get("r2Key") or "").strip()
+                if bool(sha256) == bool(r2_key):
+                    raise web.HTTPBadRequest(text="Send exactly one of sha256 or r2_key.")
+                if sha256 and not re.fullmatch(r"[0-9a-f]{64}", sha256):
+                    raise web.HTTPBadRequest(text="Invalid media sha256.")
+                if r2_key and ("/" in r2_key[1:] and ".." in r2_key.split("/")):
+                    raise web.HTTPBadRequest(text="Invalid media r2_key.")
+                item = None
+                if sha256:
+                    item = next((
+                        candidate for candidate in _local_media(vault, name)
+                        if candidate["sha256"] == sha256
+                    ), None)
+                else:
+                    remote, _warning = await _cogsend_media(workspace)
+                    item = next((
+                        candidate for candidate in remote
+                        if (candidate.get("storage_key") or candidate.get("r2_key")) == r2_key
+                    ), None)
+                if item is None:
+                    raise web.HTTPBadRequest(text="Media not found in this workspace.")
+                kind = definitions[slot_id]["kind"]
+                mime = str(item.get("mime") or "")
+                if kind != "any" and not mime.startswith(f"{kind}/"):
+                    raise web.HTTPBadRequest(
+                        text=f"Slot {slot_id} accepts {kind} media only."
+                    )
+                if isinstance(row.get("current"), dict):
+                    row["history"] = [*row["history"], row["current"]][-20:]
+                row["current"] = _slot_pointer(item)
+                row["updated_at"] = datetime.now(timezone.utc).isoformat()
+            state[slot_id] = row
+            index = vault / "index"
+            index.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "schema": "https://udos.dev/schemas/social-slots/1",
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "slots": [state[row_id] for row_id in sorted(state)],
+            }
+            (index / "slots.json").write_text(
+                json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            refreshed = _workspace(directory)
+            if refreshed:
+                _write_indexes(vault, refreshed, _read(directory / "desktop.json"))
+            return web.json_response(
+                {"slots": _slots(vault, name)}, headers={"Cache-Control": "no-store"}
+            )
         elif action == "feed-item":
             vault = _vault_path(name, _read(directory / "desktop.json"))
             _create_feed_item(vault, body)
@@ -1287,6 +1502,7 @@ def register_social_workspace_routes(app: web.Application) -> None:
         "/api/system/social/workspaces/{name}/media/{key}/content",
         workspace_media_content,
     )
+    app.router.add_get("/api/system/social/workspaces/{name}/slots", workspace_slots)
     app.router.add_get("/api/system/social/workspaces/{name}/feed", workspace_feed)
     app.router.add_get("/api/system/social/workspaces/{name}/feed.json", workspace_feed_json)
     app.router.add_get(

@@ -60,6 +60,10 @@
         type="button" role="tab" :aria-selected="section === 'feed'" @click="section = 'feed'">
         <UIcon name="rss_feed" /> Publication feed
       </button>
+      <button class="usx-btn" :class="{ 'social-dashboard__section-tab--active': section === 'slots' }"
+        type="button" role="tab" :aria-selected="section === 'slots'" @click="section = 'slots'">
+        <UIcon name="view_module" /> Slots
+      </button>
     </div>
 
     <template v-if="section === 'media' && selected">
@@ -97,12 +101,71 @@
             <strong>{{ item.title }}</strong>
             <span>{{ item.mime }} · {{ formatBytes(item.size) }}</span>
             <span>{{ item.source === "cogsend" ? "Cloudflare / CogSend" : `${item.area}: ${item.path}` }}</span>
+            <label v-if="slots.length" class="social-dashboard__assign">
+              <span>Assign to slot</span>
+              <select :value="assignSlot[item.id] || ''" :disabled="busy"
+                @change="assignToSlot(item, ($event.target as HTMLSelectElement).value)">
+                <option value="">Choose slot…</option>
+                <option v-for="slot in slots" :key="slot.id" :value="slot.id"
+                  :disabled="!slotAccepts(slot, item.mime)">
+                  {{ slot.label }} ({{ slot.kind }})
+                </option>
+              </select>
+            </label>
           </div>
           <span class="social-dashboard__badge" :class="{ 'social-dashboard__badge--local': !item.synced }">
             {{ item.synced ? "Synced" : "Local" }}
           </span>
         </article>
         <p v-if="!media.length" class="social-dashboard__empty">No media has been indexed for this workspace.</p>
+      </div>
+    </template>
+
+    <template v-else-if="section === 'slots' && selected">
+      <div class="social-dashboard__section-head">
+        <div>
+          <h2>Slots</h2>
+          <p>Fixed placements for this workspace. Assign media from the library or replace a slot here; the previous file moves to history.</p>
+        </div>
+      </div>
+      <div class="social-dashboard__slots">
+        <article v-for="slot in slots" :key="slot.id" class="social-dashboard__slot">
+          <div class="social-dashboard__preview">
+            <img v-if="slot.current?.preview_url && slot.current.mime.startsWith('image/')"
+              :src="`${apiBase}${slot.current.preview_url}`" :alt="slot.current.title" loading="lazy" />
+            <video v-else-if="slot.current?.preview_url && slot.current.mime.startsWith('video/')"
+              :src="`${apiBase}${slot.current.preview_url}`" controls preload="metadata" />
+            <UIcon v-else :name="slot.current ? mediaIcon(slot.current.mime) : 'add_photo_alternate'" aria-hidden="true" />
+          </div>
+          <div class="social-dashboard__media-copy">
+            <strong>{{ slot.label }}</strong>
+            <span>{{ slot.id }} · {{ slot.kind }}</span>
+            <span v-if="slot.current">{{ slot.current.title }} · {{ slot.current.mime }}</span>
+            <span v-else>Empty slot</span>
+            <span v-if="slot.updated_at">Updated {{ formatDate(slot.updated_at) }}</span>
+            <span v-if="slot.history_count">{{ slot.history_count }} in history</span>
+          </div>
+          <div class="social-dashboard__actions">
+            <label class="social-dashboard__assign">
+              <span>{{ slot.current ? "Replace with" : "Assign" }}</span>
+              <select :value="slotPick[slot.id] || ''" :disabled="busy"
+                @change="assignToSlotById(slot.id, ($event.target as HTMLSelectElement).value)">
+                <option value="">Choose media…</option>
+                <option v-for="item in media" :key="`${item.source}-${item.id}`"
+                  :value="item.sha256 || item.r2_key || item.storage_key || ''"
+                  :disabled="!slotAccepts(slot, item.mime)">
+                  {{ item.title }} ({{ item.mime }})
+                </option>
+              </select>
+            </label>
+            <button v-if="slot.current" class="usx-btn" type="button" :disabled="busy" @click="clearSlot(slot)">
+              <UIcon name="clear" /> Clear
+            </button>
+          </div>
+        </article>
+        <p v-if="!slots.length" class="social-dashboard__empty">
+          No slots defined. Add <code>slots.json</code> to this workspace vault to create placements.
+        </p>
       </div>
     </template>
 
@@ -133,6 +196,14 @@
         <div class="social-dashboard__actions">
           <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed item</button>
         </div>
+        <fieldset v-if="filledSlots.length" class="social-dashboard__media-picks">
+          <legend>Slot media</legend>
+          <label v-for="slot in filledSlots" :key="slot.id">
+            <input v-model="draft.media" type="checkbox" :value="slotMediaRef(slot)" />
+            <span>{{ slot.label }}</span>
+            <small>{{ slot.current?.title }} · {{ slot.id }}</small>
+          </label>
+        </fieldset>
         <fieldset class="social-dashboard__media-picks">
           <legend>Media references</legend>
           <label v-for="item in media" :key="`${item.source}-${item.id}`">
@@ -144,8 +215,22 @@
         </fieldset>
       </form>
 
-      <div class="social-dashboard__feed-list">
-        <article v-for="item in feedItems" :key="item.id" class="social-dashboard__feed-item">
+      <div class="social-dashboard__feed-filters">
+        <label>Status
+          <select v-model="feedStatusFilter">
+            <option value="">All</option>
+            <option value="draft">Draft</option>
+            <option value="ready">Ready</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="published">Published</option>
+          </select>
+        </label>
+        <label>Tag<input v-model.trim="feedTagFilter" placeholder="theatre" /></label>
+      </div>
+      <div v-for="group in groupedFeedItems" :key="group.label" class="social-dashboard__feed-group">
+        <h3 class="social-dashboard__feed-group-title">{{ group.label }}</h3>
+        <div class="social-dashboard__feed-list">
+        <article v-for="item in group.items" :key="item.id" class="social-dashboard__feed-item">
           <div class="social-dashboard__feed-copy">
             <span class="social-dashboard__eyebrow">{{ item.status }}</span>
             <h3>{{ item.title }}</h3>
@@ -174,8 +259,10 @@
           </div>
           <code>{{ item.id }}</code>
         </article>
-        <p v-if="!feedItems.length" class="social-dashboard__empty">No feed records yet. Add the first item above.</p>
+        </div>
       </div>
+      <p v-if="!feedItems.length" class="social-dashboard__empty">No feed records yet. Add the first item above.</p>
+      <p v-else-if="!groupedFeedItems.length" class="social-dashboard__empty">No feed items match the current filters.</p>
     </template>
   </section>
 </template>
@@ -189,12 +276,15 @@ import {
   getSocialMedia,
   listSocialWorkspaces,
   queueCogsendSchedule,
+  slotAccepts,
+  slotMediaRef,
   socialAction,
   socialReadiness,
   type SocialConnection,
   type SocialFeedItem,
   type SocialFeedSettings,
   type SocialMediaItem,
+  type SocialSlot,
   type SocialWorkspace,
 } from "../../api/social";
 import UIcon from "../../skills/atoms/UIcon.vue";
@@ -205,6 +295,7 @@ const workspaces = ref<SocialWorkspace[]>([]);
 const selectedName = ref(localStorage.getItem(selectionKey) || "");
 const selected = computed(() => workspaces.value.find((item) => item.name === selectedName.value));
 const media = ref<SocialMediaItem[]>([]);
+const slots = ref<SocialSlot[]>([]);
 const feedItems = ref<SocialFeedItem[]>([]);
 const feedSettings = ref<SocialFeedSettings | null>(null);
 const warning = ref("");
@@ -212,7 +303,7 @@ const error = ref("");
 const notice = ref("");
 const loading = ref(false);
 const busy = ref(false);
-const section = ref<"media" | "feed">("media");
+const section = ref<"media" | "feed" | "slots">("media");
 const view = ref<"card" | "list">("card");
 const showComposer = ref(false);
 const draft = reactive({
@@ -225,9 +316,28 @@ const draft = reactive({
   status: "draft" as SocialFeedItem["status"],
   media: [] as string[],
 });
+const assignSlot = reactive<Record<string, string>>({});
+const slotPick = reactive<Record<string, string>>({});
+const feedStatusFilter = ref("");
+const feedTagFilter = ref("");
 const connections = ref<SocialConnection[]>([]);
 const scheduleRunAt = reactive<Record<string, string>>({});
 const scheduleAccounts = reactive<Record<string, string[]>>({});
+const filledSlots = computed(() => slots.value.filter((slot) => slot.current && slotMediaRef(slot)));
+const groupedFeedItems = computed(() => {
+  const status = feedStatusFilter.value;
+  const tag = feedTagFilter.value.toLowerCase();
+  const filtered = feedItems.value.filter((item) =>
+    (!status || item.status === status)
+    && (!tag || item.tags.some((value) => value.toLowerCase().includes(tag))),
+  );
+  const groups = new Map<string, SocialFeedItem[]>();
+  for (const item of filtered) {
+    const label = item.date_published ? formatDate(item.date_published) : "Undated";
+    groups.set(label, [...(groups.get(label) || []), item]);
+  }
+  return [...groups.entries()].map(([label, items]) => ({ label, items }));
+});
 const unsyncedLocalCount = computed(() => media.value.filter((item) => item.source === "local" && !item.synced).length);
 const setupRemaining = computed(() =>
   selected.value ? socialReadiness(selected.value, "workspace").remaining : 0,
@@ -264,6 +374,7 @@ async function refreshContent() {
     ]);
     if (name !== selectedName.value) return;
     media.value = mediaReport.items;
+    slots.value = feedReport.slots || [];
     warning.value = mediaReport.warning;
     feedItems.value = feedReport.items;
     feedSettings.value = feedReport.feed;
@@ -273,6 +384,63 @@ async function refreshContent() {
   } finally {
     if (name === selectedName.value) loading.value = false;
   }
+}
+
+async function assignToSlot(item: SocialMediaItem, slotId: string) {
+  if (!selected.value || !slotId || busy.value) return;
+  busy.value = true;
+  error.value = "";
+  notice.value = "Assigning media to slot…";
+  try {
+    const body: Record<string, string> = { slot_id: slotId };
+    if (item.source === "local" && item.sha256) body.sha256 = item.sha256;
+    else body.r2_key = item.r2_key || item.storage_key || item.id;
+    const result = await socialAction<{ slots: SocialSlot[] }>(selected.value.name, "slot-assign", body);
+    slots.value = result.slots;
+    delete assignSlot[item.id];
+    notice.value = "Slot updated.";
+  } catch (failure) {
+    notice.value = "";
+    error.value = message(failure);
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function assignToSlotById(slotId: string, ref: string) {
+  if (!selected.value || !ref || busy.value) return;
+  const item = media.value.find((candidate) =>
+    candidate.sha256 === ref || candidate.r2_key === ref || candidate.storage_key === ref || candidate.id === ref,
+  );
+  if (!item) return;
+  await assignToSlot(item, slotId);
+  delete slotPick[slotId];
+}
+
+async function clearSlot(slot: SocialSlot) {
+  if (!selected.value || busy.value) return;
+  busy.value = true;
+  error.value = "";
+  notice.value = "Clearing slot…";
+  try {
+    const result = await socialAction<{ slots: SocialSlot[] }>(selected.value.name, "slot-clear", {
+      slot_id: slot.id,
+    });
+    slots.value = result.slots;
+    notice.value = "Slot cleared; previous media moved to history.";
+  } catch (failure) {
+    notice.value = "";
+    error.value = message(failure);
+  } finally {
+    busy.value = false;
+  }
+}
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
 async function syncMedia() {
@@ -430,7 +598,17 @@ onMounted(refresh);
   color: var(--usx-color-on-surface-muted); background: var(--usx-color-surface-variant); border-radius: var(--usx-radius-sm);
 }
 .social-dashboard__media--list .social-dashboard__preview { width: 5rem; min-width: 5rem; aspect-ratio: 1; }
-.social-dashboard__preview img { width: 100%; height: 100%; object-fit: cover; }
+.social-dashboard__preview img, .social-dashboard__preview video { width: 100%; height: 100%; object-fit: cover; }
+.social-dashboard__assign { display: grid; gap: 0.25rem; font-size: var(--usx-font-size-sm); }
+.social-dashboard__slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--usx-spacing-sm); }
+.social-dashboard__slot {
+  display: grid; gap: var(--usx-spacing-sm); padding: var(--usx-spacing-sm);
+  border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md); background: var(--usx-color-surface);
+}
+.social-dashboard__feed-filters { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
+.social-dashboard__feed-filters label { display: grid; gap: 0.25rem; }
+.social-dashboard__feed-group { display: grid; gap: var(--usx-spacing-sm); }
+.social-dashboard__feed-group-title { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); text-transform: uppercase; }
 .social-dashboard__media-copy { display: grid; align-content: start; gap: 0.2rem; min-width: 0; flex: 1; }
 .social-dashboard__media-copy > * { overflow-wrap: anywhere; }
 .social-dashboard__media-copy span { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }

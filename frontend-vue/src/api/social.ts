@@ -91,6 +91,37 @@ export function socialReadiness(
   return { ...checks, remaining, complete: remaining === 0 };
 }
 
+export type SocialSlotKind = "image" | "video" | "audio" | "any";
+
+export interface SocialSlotPointer {
+  source: "cogsend" | "local";
+  id: string;
+  title: string;
+  mime: string;
+  path: string;
+  sha256: string;
+  r2_key: string;
+  preview_url: string;
+}
+
+export interface SocialSlot {
+  id: string;
+  label: string;
+  kind: SocialSlotKind;
+  sort: number;
+  current: SocialSlotPointer | null;
+  updated_at: string | null;
+  history_count: number;
+}
+
+export function slotAccepts(slot: SocialSlot, mime: string): boolean {
+  return slot.kind === "any" || mime.startsWith(`${slot.kind}/`);
+}
+
+export function slotMediaRef(slot: SocialSlot): string {
+  return slot.current?.r2_key || slot.current?.path || "";
+}
+
 export interface SocialFeedItem {
   id: string;
   path: string;
@@ -101,6 +132,7 @@ export interface SocialFeedItem {
   status: "draft" | "ready" | "scheduled" | "published";
   body: string;
   media: string[];
+  date_published?: string | null;
 }
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
@@ -125,8 +157,13 @@ export async function getSocialFeed(name: string): Promise<{
   workspace: SocialWorkspace;
   feed: SocialFeedSettings;
   items: SocialFeedItem[];
+  slots?: SocialSlot[];
 }> {
   return request(`${WORKSPACES}/${encodeURIComponent(name)}/feed`);
+}
+
+export async function getSocialSlots(name: string): Promise<{ slots: SocialSlot[] }> {
+  return request(`${WORKSPACES}/${encodeURIComponent(name)}/slots`);
 }
 
 export interface SocialConnection {

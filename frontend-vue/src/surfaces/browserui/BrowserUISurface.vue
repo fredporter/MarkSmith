@@ -164,6 +164,14 @@
                     <button class="usx-btn usx-btn--sm" @click.stop="enhanceCard(card)">
                       Enhance
                     </button>
+                    <button
+                      class="usx-btn usx-btn--sm"
+                      :disabled="!card.url"
+                      :title="card.url ? 'Scrape this page into a research document in Bangle' : 'No source URL for this card'"
+                      @click.stop="openBangleConfirm(card)"
+                    >
+                      Open in Bangle
+                    </button>
                   </div>
                 </article>
               </div>
@@ -172,6 +180,16 @@
         </section>
 
         <aside v-if="selectedCard" class="browserui-editor">
+          <div class="browserui-editor-actions">
+            <button
+              class="usx-btn usx-btn--sm usx-btn--primary"
+              :disabled="!selectedCard.url"
+              :title="selectedCard.url ? 'Scrape this page into a research document in Bangle' : 'No source URL for this card'"
+              @click="openBangleConfirm(selectedCard)"
+            >
+              <UIcon name="edit_note" /> Open in Bangle
+            </button>
+          </div>
           <PreviewTab
             v-if="editorMode === 'preview'"
             :content="editorContent"
@@ -210,6 +228,13 @@
         @fillGap="fillResearchGap"
       />
     </div>
+    <WebScraperModal
+      v-if="bangleCard"
+      :card="bangleCard"
+      :visible="bangleConfirmVisible"
+      @cancel="closeBangleConfirm"
+      @opened="onBangleOpened"
+    />
   </div>
 </template>
 
@@ -242,6 +267,7 @@ import {
   type GroundedSearchResult,
 } from "./ApiBridge"
 import { ucoreApi } from "../../api/client"
+import WebScraperModal from "../../skills/molecules/editor/WebScraperModal.vue"
 
 
 interface StackItem {
@@ -314,6 +340,25 @@ const exportingNotes = ref(false)
 
 const selectedCard = ref<DisplayCard | null>(null)
 const editorMode = ref<"preview" | "edit">("preview")
+
+const bangleCard = ref<{ title: string; description: string; url: string; tags?: string[] } | null>(null)
+const bangleConfirmVisible = ref(false)
+
+function openBangleConfirm(card: DisplayCard | StackItem) {
+  if (!card.url) return
+  bangleCard.value = { title: card.title, description: card.description, url: card.url, tags: card.tags }
+  bangleConfirmVisible.value = true
+}
+
+function closeBangleConfirm() {
+  bangleConfirmVisible.value = false
+  bangleCard.value = null
+}
+
+function onBangleOpened() {
+  closeBangleConfirm()
+  researchNotice.value = "Research document opened in Bangle."
+}
 const editorContent = ref("")
 const editorMeta = ref<{ source?: string; score?: number; tags?: string[]; title?: string }>({})
 
@@ -1930,6 +1975,12 @@ onMounted(async () => {
   width: var(--usx-control-size-sm);
   min-width: var(--usx-control-size-sm);
   padding: 0;
+}
+
+.browserui-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--usx-spacing-sm) var(--usx-spacing-sm) 0;
 }
 
 .browserui-editor {

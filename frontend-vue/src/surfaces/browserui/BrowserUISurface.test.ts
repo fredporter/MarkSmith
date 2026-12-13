@@ -67,3 +67,45 @@ it('saves into the selected Binder without creating another Binder', async () =>
   expect(addBinder).not.toHaveBeenCalled();
   wrapper.unmount();
 });
+
+it('opens the Bangle confirm for a card and closes it on cancel', async () => {
+  const wrapper = shallowMount(BrowserUISurface, { props: { embedded: true } });
+  await flushPromises();
+  const vm = wrapper.vm as any;
+  expect(wrapper.findComponent({ name: 'WebScraperModal' }).exists()).toBe(false);
+
+  vm.openBangleConfirm({ id: 'c1', title: 'Story', description: 'Desc', url: 'https://example.com/story', tags: ['#research'] });
+  await wrapper.vm.$nextTick();
+
+  const modal = wrapper.findComponent({ name: 'WebScraperModal' });
+  expect(modal.exists()).toBe(true);
+  expect(modal.props()).toMatchObject({
+    card: { title: 'Story', description: 'Desc', url: 'https://example.com/story', tags: ['#research'] },
+    visible: true,
+  });
+
+  // Cards without a URL cannot be scraped into Bangle.
+  vm.openBangleConfirm({ id: 'c2', title: 'Local note', description: '', tags: [] });
+  await wrapper.vm.$nextTick();
+  expect(wrapper.findComponent({ name: 'WebScraperModal' }).props('visible')).toBe(true);
+
+  await modal.vm.$emit('cancel');
+  await wrapper.vm.$nextTick();
+  expect(wrapper.findComponent({ name: 'WebScraperModal' }).exists()).toBe(false);
+  wrapper.unmount();
+});
+
+it('closes the confirm and surfaces a notice when the modal reports opened', async () => {
+  const wrapper = shallowMount(BrowserUISurface, { props: { embedded: true } });
+  await flushPromises();
+  const vm = wrapper.vm as any;
+  vm.openBangleConfirm({ id: 'c1', title: 'Story', description: 'Desc', url: 'https://example.com/story', tags: [] });
+  await wrapper.vm.$nextTick();
+
+  await wrapper.findComponent({ name: 'WebScraperModal' }).vm.$emit('opened', { filename: 'story.md', scrapeFailed: false });
+  await wrapper.vm.$nextTick();
+
+  expect(wrapper.findComponent({ name: 'WebScraperModal' }).exists()).toBe(false);
+  expect(vm.researchNotice).toBe('Research document opened in Bangle.');
+  wrapper.unmount();
+});

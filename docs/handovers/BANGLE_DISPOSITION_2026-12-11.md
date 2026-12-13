@@ -131,6 +131,59 @@ Verification for the gap closure (run in the resumed session):
 green in the final-check run recorded with the closeout. The live-site
 hand-check (scrape a real page in `/workflow`) remains operator-owned.
 
+## Phase 5 resumed round (pinned `e5e609eb`, commits C1 `71127a3d` + C2 `8f10d7d4`)
+
+Already on `main` from the passes above (verified, not rebuilt): the
+"Capture research" toolbar button (`travel_explore`) opening
+`ToolbarScrapeModal`, URL input with Rendered/Markdown/HTML preview tabs,
+`FormattedHtmlPreview` (DOMPurify-sanitised), title/description/body
+extraction via `POST /api/editor/scrape-web`, canonical/favicon/site in
+research frontmatter, plain-text fallback, and no new frontend dependency
+(`turndown` deliberately absent).
+
+Two real gaps remained and are closed by this round:
+
+- **Relative URLs broke in the editor.** Scraped HTML links/images were
+  emitted verbatim, so `/docs/x` and `../guide` produced dead links once
+  inserted. `htmlToMarkdown(html, baseUrl)` now resolves them (page
+  `<base href>` wins; `webScraper.scrapedMarkdown` passes canonical →
+  requested URL), plus lazy `data-src`/`srcset` images and
+  `figure`/`figcaption` handling.
+- **Ad/nav chrome inside the article leaked.** Tag-level stripping only
+  covered `nav/header/footer/aside`. Conversion now also strips
+  `div`/`section` subtrees whose class/id tokens mark ads, sidebars,
+  cookie consent, share widgets, etc., and falls back to the longest
+  text-bearing `div` when a page has no `article`/`main`.
+
+`_html_source` is implemented (superseding the Q8 deferral recorded
+above): the raw HTML is stored as one physical frontmatter line,
+JSON-string-encoded and bounded at 100,000 chars
+(`webScraper.encodeHtmlSource`/`decodeHtmlSource`). The subset YAML
+parser now unescapes double-quoted scalars and re-escapes multiline
+values on serialize, so the value round-trips through `parseDocument`
+and `EditorPanel`'s `serializeDocument` untouched; an initial test
+failure proved the old parser kept `\"`/`\n` literal, which is why the
+parser fix ships in the same checkpoint. `ToolbarScrapeModal` verifies
+retention (decode == scraped HTML) before creating the document and
+surfaces a modal error instead of silently dropping the source.
+Caveat, recorded honestly: the value is one very long line, so it
+renders as a truncated pill in `FrontmatterPills` and is editable/
+removable there; a multi-line block-scalar form would be kinder UI but
+would need parser + editor-modal work beyond this round.
+
+Verification (this round, primary checkout, no branch, `UCodeSurface.vue`
+untouched): `npm run type-check` exit 0; targeted suites
+(`htmlToMarkdown` 12, `webScraper` 8, `frontmatterParser` 10,
+`FormattedHtmlPreview`, `ToolbarScrapeModal`, `EnhancedBangleToolbar`,
+`researchToBangle`) green; full `npx vitest run` — 113 files / 541 tests
+passed; `pytest backend/tests/test_editor_api.py
+backend/tests/test_workspace_files.py` — 19 passed; `npm run
+audit:actions` — 1,339 controls, `missing: 0` (its regenerated inventory
+drift predates this round — assistant-ui/Interests panels from the pinned
+revision — and was restored uncommitted rather than absorbed);
+`check_home_path_policy.py` OK. The live-site hand-check remains
+operator-owned.
+
 ## Phase 4 gap closure (card `1c160`, resumed round)
 
 Resumed from pinned `cc335acb` in the primary checkout, no branch. BrowserUI

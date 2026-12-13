@@ -358,12 +358,17 @@ into without inventing a surface. Evidence updates live in
 
 **Goal:** Extract formatted content from web pages and edit in WYSIWYG
 
-Status (card `9a806`, closed out at `c659cafa` + C1–C3 commits):
-most of Phase 5 already existed on main from the 2026-12-11 disposition
-(`BANGLE_DISPOSITION_2026-12-11.md`); this pass closed the remaining gaps
-without rebuilding. `_html_source` stays deferred per Q8 — multiline values
-break the subset YAML frontmatter parser, so raw HTML is convert-and-discarded
-(a sidecar `.source.html` file would be the way to keep it if ever needed).
+Status (card `9a806`, closed out at `c659cafa` + C1–C3 commits, plus the
+resumed round at pinned `e5e609eb` — C1 `71127a3d` + C2 `8f10d7d4`): most of
+Phase 5 already existed on main from the 2026-12-11 disposition
+(`BANGLE_DISPOSITION_2026-12-11.md`); those passes closed the canonical/
+favicon and preview-toggle gaps. The resumed round closed the two real
+conversion gaps: relative links/images now resolve against the canonical
+base URL, ad/sidebar chrome inside the article is stripped, and the raw
+HTML is retained in frontmatter `_html_source` as a single-line
+JSON-encoded value (verified to round-trip through the subset YAML parser
+and `EditorPanel` re-serialization) — Q8's multiline objection no longer
+applies, so the checkbox below is now ticked.
 
 ### Utilities
 
@@ -383,8 +388,10 @@ break the subset YAML frontmatter parser, so raw HTML is convert-and-discarded
 - [x] HTML → Markdown conversion (preserve bold, italic, lists, images)
 - [x] Display formatted content in editor
 - [x] Option to show HTML source or cleaned markdown (preview toggle)
-- [ ] Keep raw HTML in frontmatter `_html_source` for reference — **deferred**
-  (Q8; would break the subset YAML parser — see disposition)
+- [x] Keep raw HTML in frontmatter `_html_source` for reference
+  (single-line JSON-encoded value, ≤100k chars; round-trips through
+  `parseDocument`/`serializeDocument`; the scrape modal verifies retention
+  before creating the document)
 
 ### Implementation Details
 

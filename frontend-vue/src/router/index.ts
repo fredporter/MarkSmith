@@ -75,6 +75,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Library & Binders", icon: "book" },
   },
   {
+    path: "/assistant/:pathMatch(.*)*",
+    name: "assistant",
+    component: () => import("../surfaces/assistant/AssistantPageSurface.vue"),
+    meta: { title: "Assistant", icon: "auto_awesome" },
+  },
+  {
     path: "/workflow/:pathMatch(.*)*",
     name: "workflow",
     component: WorkflowSurface,
@@ -289,7 +295,7 @@ router.beforeEach((to) => {
       return { name: "workflow", query: { ...to.query, tab: "mission-control", view: undefined, intake: "quick" }, replace: true };
     }
     if (to.query.tab === "ai") {
-      return { name: "system", query: { ...to.query, tab: "assistant" }, replace: true };
+      return { name: "assistant", replace: true };
     }
   }
 

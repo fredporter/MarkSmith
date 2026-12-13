@@ -167,24 +167,23 @@
         <h3 class="social-dashboard__feed-group-title">{{ group.family }}</h3>
         <div class="social-dashboard__slots">
         <article v-for="slot in group.slots" :key="slot.id" class="social-dashboard__slot">
-          <div class="social-dashboard__preview" :style="{ aspectRatio: slotAspectCss(slot) }">
-            <img v-if="slot.current?.preview_url && slot.current.mime.startsWith('image/')"
+          <div v-if="slot.current" class="social-dashboard__preview" :style="{ aspectRatio: slotAspectCss(slot) }">
+            <img v-if="slot.current.preview_url && slot.current.mime.startsWith('image/')"
               :src="`${apiBase}${slot.current.preview_url}`" :alt="slot.current.title" loading="lazy" />
-            <video v-else-if="slot.current?.preview_url && slot.current.mime.startsWith('video/')"
+            <video v-else-if="slot.current.preview_url && slot.current.mime.startsWith('video/')"
               :src="`${apiBase}${slot.current.preview_url}`" controls preload="metadata" />
-            <UIcon v-else :name="slot.current ? mediaIcon(slot.current.mime) : 'add_photo_alternate'" aria-hidden="true" />
+            <UIcon v-else :name="mediaIcon(slot.current.mime)" aria-hidden="true" />
           </div>
           <div class="social-dashboard__media-copy">
             <strong>{{ slot.label }}</strong>
             <span>{{ slot.id }} · {{ slot.kind }} · {{ slot.aspect }} · {{ slot.recipe }}</span>
             <span v-if="slot.current">{{ slot.current.title }} · {{ slot.current.mime }}</span>
-            <span v-else>Empty slot</span>
+            <span v-else class="social-dashboard__draft-badge">Draft — not published</span>
             <span v-if="slot.updated_at">Updated {{ formatDate(slot.updated_at) }}</span>
             <span v-if="slot.history_count">{{ slot.history_count }} in history</span>
           </div>
           <div class="social-dashboard__actions">
             <label class="social-dashboard__assign">
-              <span>{{ slot.current ? "Replace with" : "Assign" }}</span>
               <USelectChevron>
                 <select :value="slotPick[slot.id] || ''" :disabled="busy"
                   @change="assignToSlotById(slot.id, ($event.target as HTMLSelectElement).value)">
@@ -199,6 +198,9 @@
             </label>
             <button v-if="slot.current" class="usx-btn" type="button" :disabled="busy" @click="clearSlot(slot)">
               <UIcon name="clear" /> Clear
+            </button>
+            <button class="usx-btn" type="button" :disabled="busy" @click="section = 'media'">
+              <UIcon name="perm_media" /> Choose media…
             </button>
             <button class="usx-btn" type="button" :disabled="busy" @click="editSlot(slot)">
               <UIcon name="edit" /> Edit
@@ -732,6 +734,12 @@ onMounted(refresh);
   border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-sm);
 }
 .social-dashboard :is(input, select, textarea):focus { box-shadow: none; }
+/* Keep chevron clearance: the panel padding above would otherwise override
+   USelectChevron's end padding and the icon sits on the selected text. */
+.social-dashboard .u-select-chevron select {
+  padding-inline-start: var(--usx-spacing-sm);
+  padding-inline-end: calc(20px + 2 * var(--usx-spacing-sm));
+}
 /* Single active edge: the border itself turns primary. An offset outline
    plus the resting border reads as a double ring. */
 .social-dashboard :is(input, select, textarea):focus-visible {
@@ -782,6 +790,12 @@ onMounted(refresh);
 .social-dashboard__media--list .social-dashboard__preview { width: 5rem; min-width: 5rem; aspect-ratio: 1; }
 .social-dashboard__preview img, .social-dashboard__preview video { width: 100%; height: 100%; object-fit: cover; }
 .social-dashboard__assign { display: grid; gap: 0.25rem; font-size: var(--usx-font-size-sm); }
+.social-dashboard__draft-badge {
+  display: inline-flex; align-self: start; width: fit-content;
+  padding: 0.1rem 0.45rem; border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-full);
+  color: var(--usx-color-on-surface-muted); background: transparent;
+  font-size: var(--usx-font-size-xs); line-height: 1.4; text-transform: uppercase;
+}
 .social-dashboard__slot-group { display: grid; gap: var(--usx-spacing-sm); }
 .social-dashboard__slots {
   display: grid; gap: var(--usx-grid-gap-sm);

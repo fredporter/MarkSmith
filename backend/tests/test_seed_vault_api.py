@@ -63,11 +63,29 @@ async def test_seed_guest_and_unauthenticated_forbidden(vault_env, monkeypatch):
         _identity(role="guest"),
         _identity(authenticated=False, profile_id=""),
         _identity(role=""),
+        # K11 closure (K09 matrix): unknown/device strings resolve
+        # needs-attention and are refused despite an authenticated profile.
+        _identity(role="crypt"),
+        _identity(role="drone"),
+        _identity(role="no-such-role"),
     ):
         app = _app(monkeypatch, identity=identity)
         async with await _client(app) as client:
-            resp = await client.post("/api/user/workflow/seed", json={})
+            resp = await client.post("/api/user/workflow/seed", json={"preview": True})
             assert resp.status == 403
+    assert not (vault / "Sandbox").exists()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("role", ["user", "knight", "wizard", "sorcerer", "sorceror"])
+async def test_seed_human_roles_pass_gate(vault_env, monkeypatch, role):
+    # ``user`` passes via the K09 legacy-knight crosswalk; ``sorceror`` is
+    # the K09 migration alias. Preview still writes nothing.
+    vault, _data = vault_env
+    app = _app(monkeypatch, identity=_identity(role=role))
+    async with await _client(app) as client:
+        resp = await client.post("/api/user/workflow/seed", json={"preview": True})
+        assert resp.status == 200
     assert not (vault / "Sandbox").exists()
 
 

@@ -728,18 +728,27 @@ async def handle_user_workflow_reset(request: web.Request) -> web.Response:
 def _require_seed_authenticated() -> None:
     """Authenticated non-guest gate for the seed endpoint (K11 S3, D5).
 
-    Reuses the K10 D4 predicates verbatim (``curation_api``): unauthenticated,
-    empty-profile and guest-role identities are refused. No new capability
-    is invented -- K09 (``a46e5``) owns the closure permission matrix.
+    Mirrors ``curation_api._require_authenticated`` on the K09 canonical
+    role matrix (closure pass): unauthenticated, empty-profile,
+    guest-residue, unknown-string and device-profile (``crypt``, ``drone``,
+    ``tomb``, ...) identities are refused. The raw stored string is crossed
+    through :mod:`app.services.human_roles` (K09, shipped ``a46e5``):
+    wizard, sorcerer and knight -- including the ``sorceror`` alias and
+    legacy strings such as ``user`` -- resolve to a human role and pass.
+    No new capability is invented; Wizard/canon authority is not required.
     """
+    from app.services.human_roles import canonical_role
     from app.services.identity import get_full_identity
 
     identity = get_full_identity()
     profile = identity.get("active_profile") or {}
     role = str(profile.get("role") or "").strip().casefold()
+    _canonical, needs_attention, _reason = canonical_role(role)
     if (not identity.get("authenticated")
             or not str(identity.get("active_profile_id") or "").strip()
-            or role in ("", "guest")):
+            or not role
+            or role == "guest"
+            or needs_attention):
         raise web.HTTPForbidden(
             text="Your active profile does not have this capability."
         )

@@ -156,3 +156,44 @@ the delivery-order amendment; no rows moved). Live Google/Apple/
 WordPress qualification, Linux adapters, remote Drone enrollment and
 the Apple Mail identity-key migration remain deferred to their owners
 as recorded in the handover.
+
+## Addendum — N01 (`9a836`) verification-and-residuals pass, 13 December 2026
+
+Bounded pass at pinned `03ccf854…` (handover:
+`docs/handovers/9A836_N01_VAULT_REMAP_VERIFICATION_2026-12-13.md`). The
+11–12 December N01 closeout claims were re-verified on fresh `main`
+(clean tree, `git pull --rebase --autostash` no-op) and stand: settings
+resolvers, the five named scripts via `scripts/vault_roots.py`, backend
+discovery, legacy-navigation guards, and the disposable-root suites are
+all in-tree (focused backend set 40 passed incl. canon guard;
+`check_seed_vault.py` digests match; home-path policy OK). Two residual
+classes were closed: (CP1, `e016749b`) the last display-only literals —
+`KnowledgeIndex.vue` lede and the `LocalWikiReader.vue` diff-modal
+baseline now bind `vaultPaths.effective.public` instead of the static
+`~/Public/global-knowledge` (pinned by a new `KnowledgeIndex` test), and
+`README.md` names the configured roots (defaults `~/Documents/Vault`,
+`~/Documents/Shared`, `~/Public`) instead of legacy `~/Vault`/`~/Shared`;
+(CP2, `e5c75394`) `canon_roots()` no longer seeds a hard-coded
+`~/Public/global-knowledge` default — it derives
+`<settings.public_vault_root>/global-knowledge` (env > `vault_paths.json`
+> `~/Public`) plus an explicit `UDOS_CANON_ROOT` override, pinned by a
+disposable-custom-public test proving refusal before any disk touch and
+that the legacy location is unprotected once customised away. Full
+frontend suite: 112 files / 528 tests passed; `vue-tsc` shows the same 6
+pre-existing `src/assistant-ui` errors before and after (verified by
+stash comparison — not N01 scope). The CI-wired `e2e/vault-n01.spec.ts`
+currently fails locally at the `Vault` heading (`Could not resolve
+"react"`) — a pre-existing environment fault
+(`frontend-vue/node_modules/react` absent; the `@assistant-ui` dependency
+fix sits in a concurrent session's uncommitted stash, preserved
+untouched as `stash@{0}`), reproduced identically at the pinned
+revision, so not an N01 regression; the 390px keyboard case remains
+CI-wired for re-run once that dependency lands. Placement unchanged:
+`9a836` stays **After `f919b`**; no board rows moved (edges only, in the
+delivery-order amendment). No content was moved or copied; old roots
+stay read-only during reconciliation and connection records remain a
+distinct collection view. Still deferred and unchanged: 548/1280 +
+light/dark (N02), provider parity (N03/N04), governed sync (N05), seed
+distribution (`fb070` K11), content migration (`90aa6` K12), installed
+canon update (`7e8b4`/`ec4f6`), live Google/Apple/WordPress rounds
+(`55528`/`a7e78`).

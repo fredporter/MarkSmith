@@ -1788,3 +1788,32 @@ pytest 5 failed/2485 passed (4 named pre-existing + host-corpus
 exit 0, home-path OK. No merges executed, nothing pushed, no
 branches/tags deleted, no board rows moved; this amendment and the
 handover addendum are the record the board takes.
+
+Amendment 2026-12-13 (N01 verification-and-residuals pass): `9a836` N01
+re-verified at pinned `03ccf854…` — the 11–12 December closeout stands
+(settings resolvers, five named scripts via `scripts/vault_roots.py`,
+settings-derived discovery, legacy-navigation guards, disposable-root
+suites all in-tree). Closed residuals: CP1 `e016749b` binds the last two
+display-only `~/Public/global-knowledge` prose literals
+(`KnowledgeIndex.vue` lede, `LocalWikiReader.vue` diff-modal baseline)
+to `vaultPaths.effective.public` and corrects the `README.md` topology
+lines to the configured roots (defaults `~/Documents/Vault`,
+`~/Documents/Shared`, `~/Public`); CP2 `e5c75394` derives
+`canon_roots()` solely from `settings.public_vault_root` (+ explicit
+`UDOS_CANON_ROOT`), removing the hard-coded default literal, pinned by a
+disposable-custom-public refusal test. Evidence: focused backend set
+40 passed, seed-vault digests match, home-path OK, frontend suite
+112 files / 528 passed, `vue-tsc` unchanged (6 pre-existing
+`src/assistant-ui` errors). The CI-wired `e2e/vault-n01.spec.ts` is
+locally blocked by a pre-existing missing-`react` environment fault
+(concurrent session's uncommitted `@assistant-ui` dependency fix,
+preserved untouched in `stash@{0}`); reproduced at the pinned revision,
+not an N01 regression — re-run once that dependency lands. Edges
+unchanged: `9a836` stays **After `f919b`** (hard, satisfied-by-code);
+no edge `ae2f0` → `9a836`; `7e8b4` parallel, not a successor; successors
+remain the Wave 2 chain `9a836 → e3da7 → d903f → 13473 → efaca → dff49`
+(operator to confirm those IDs still name cards before creating
+edges); soft-After candidates `fb070`, `90aa6`, `a7e78` unchanged. No
+board rows were moved by this amendment; the edges above are the record
+the board takes. Handover:
+`docs/handovers/9A836_N01_VAULT_REMAP_VERIFICATION_2026-12-13.md`.

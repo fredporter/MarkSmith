@@ -137,7 +137,11 @@
       </div>
 
       <form v-if="showSlotEditor" class="social-dashboard__composer" @submit.prevent="saveSlotDefinition">
-        <label>Slot ID<input v-model.trim="slotDraft.id" maxlength="64" required placeholder="social-photo-13" :disabled="busy" /></label>
+        <label>Existing slot<USelectChevron><select v-model="slotDraft.existingId" :disabled="busy" @change="loadExistingSlot">
+          <option value="">New slot…</option>
+          <option v-for="slot in slots" :key="slot.id" :value="slot.id">{{ slot.label }} ({{ slot.id }})</option>
+        </select></USelectChevron></label>
+        <label>Slot ID<input v-model.trim="slotDraft.id" maxlength="64" required placeholder="social-photo-13" :disabled="busy" @input="autopopulateFromId" /></label>
         <label>Label<input v-model.trim="slotDraft.label" maxlength="80" placeholder="Social photo 13" :disabled="busy" /></label>
         <div class="social-dashboard__composer-row">
           <label>Kind<USelectChevron><select v-model="slotDraft.kind" :disabled="busy">
@@ -365,6 +369,7 @@ const draft = reactive({
 });
 const showSlotEditor = ref(false);
 const slotDraft = reactive({
+  existingId: "",
   id: "",
   label: "",
   kind: "image" as SocialSlot["kind"],
@@ -483,6 +488,7 @@ async function assignToSlotById(slotId: string, ref: string) {
 
 function editSlot(slot: SocialSlot) {
   Object.assign(slotDraft, {
+    existingId: slot.id,
     id: slot.id,
     label: slot.label,
     kind: slot.kind,
@@ -491,6 +497,33 @@ function editSlot(slot: SocialSlot) {
     sort: slot.sort,
   });
   showSlotEditor.value = true;
+}
+
+function loadExistingSlot() {
+  const slot = slots.value.find((candidate) => candidate.id === slotDraft.existingId);
+  if (slot) editSlot(slot);
+}
+
+function autopopulateFromId() {
+  const id = slotDraft.id.trim().toLowerCase();
+  if (!id) return;
+  if (!slotDraft.label) {
+    slotDraft.label = id.replace(/[_-]+/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+  }
+  const match = id.match(/^(social-photo|social-tile|video-vox|video-trailer)-(\d+)$/);
+  if (!match) return;
+  const [, family, indexText] = match;
+  const index = Number(indexText);
+  if (family === "social-photo") {
+    slotDraft.kind = "image";
+    slotDraft.aspect = "variable";
+    slotDraft.sort = index;
+  } else {
+    slotDraft.kind = family.startsWith("video") ? "video" : "image";
+    slotDraft.aspect = (["1:1", "9:16", "16:9"] as const)[(index - 1) % 3];
+    slotDraft.sort = family === "social-tile" ? 12 + index : family === "video-vox" ? 24 + index : 27 + index;
+  }
+  slotDraft.recipe = "card-matrix";
 }
 
 async function saveSlotDefinition() {
@@ -508,7 +541,7 @@ async function saveSlotDefinition() {
       sort: slotDraft.sort,
     });
     slots.value = result.slots;
-    Object.assign(slotDraft, { id: "", label: "", kind: "image", aspect: "variable", recipe: "card-matrix", sort: 0 });
+    Object.assign(slotDraft, { existingId: "", id: "", label: "", kind: "image", aspect: "variable", recipe: "card-matrix", sort: 0 });
     showSlotEditor.value = false;
     notice.value = "Slot saved to the workspace taxonomy.";
   } catch (failure) {
@@ -699,9 +732,11 @@ onMounted(refresh);
   border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-sm);
 }
 .social-dashboard :is(input, select, textarea):focus { box-shadow: none; }
+/* Single active edge: the border itself turns primary. An offset outline
+   plus the resting border reads as a double ring. */
 .social-dashboard :is(input, select, textarea):focus-visible {
-  outline: var(--usx-border-width-thick) solid var(--usx-color-primary);
-  outline-offset: var(--usx-spacing-2);
+  outline: none;
+  border-color: var(--usx-color-primary);
 }
 .social-dashboard textarea { height: auto; resize: vertical; }
 .social-dashboard__summary {
@@ -717,8 +752,22 @@ onMounted(refresh);
 }
 .social-dashboard__setup-story > div { display: grid; gap: 0.25rem; }
 .social-dashboard__setup-story span { color: var(--usx-color-on-surface-muted); }
-.social-dashboard__section-tabs { display: flex; gap: var(--usx-spacing-xs); }
+.social-dashboard__section-tabs { display: flex; gap: var(--usx-spacing-xs); padding-bottom: var(--usx-spacing-2); }
 .social-dashboard__section-tab--active, .social-dashboard__view-toggle .is-active { color: var(--usx-color-primary); border-color: var(--usx-color-primary); }
+/* Flat panel buttons: no glow, shadow or gradient — one border edge only. */
+.social-dashboard .usx-btn {
+  box-shadow: none;
+  background-image: none;
+  text-shadow: none;
+}
+.social-dashboard .usx-btn--primary {
+  background: var(--usx-color-primary);
+  border-color: var(--usx-color-primary);
+  color: var(--usx-color-on-primary);
+  box-shadow: none;
+}
+.social-dashboard .usx-btn--primary:hover { background: var(--usx-color-primary-hover); border-color: var(--usx-color-primary-hover); }
+.social-dashboard .usx-btn:hover { box-shadow: none; }
 .social-dashboard__media { display: grid; gap: var(--usx-spacing-sm); }
 .social-dashboard__media--card { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
 .social-dashboard__media-item {

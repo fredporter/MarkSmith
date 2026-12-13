@@ -454,14 +454,21 @@ class ArchiveSyncEngine:
             return self._emit_terminal(policy, RUN_REVOKED, "grant_revoked", moment, trigger)
         if policy.state == POLICY_PAUSED:
             return self._emit_terminal(policy, RUN_PAUSED, "policy_paused", moment, trigger)
+        # Single flight is claimed without holding any store lock while the
+        # overlap check reads: put_run() takes _LOCK itself, so holding it
+        # here would deadlock the running thread's next checkpoint.
         with _LOCK:
-            if policy.policy_id in self._active or self.store.running_run(policy.policy_id) is not None:
-                run = SyncRun(run_id=self._run_id(policy, moment, trigger, 1), policy_id=policy.policy_id,
-                              owner=policy.owner, mode=policy.mode, status=RUN_SUPERSEDED,
-                              reason="overlap_superseded", created_at=moment, updated_at=moment)
-                self.store.put_run(run)
-                return run
-            self._active.add(policy.policy_id)
+            overlap = policy.policy_id in self._active
+            if not overlap and self.store.running_run(policy.policy_id) is not None:
+                overlap = True
+            if not overlap:
+                self._active.add(policy.policy_id)
+        if overlap:
+            run = SyncRun(run_id=self._run_id(policy, moment, trigger, 1), policy_id=policy.policy_id,
+                          owner=policy.owner, mode=policy.mode, status=RUN_SUPERSEDED,
+                          reason="overlap_superseded", created_at=moment, updated_at=moment)
+            self.store.put_run(run)
+            return run
         try:
             return self._execute(policy, moment=moment, trigger=trigger, resume_from=resume_from)
         finally:

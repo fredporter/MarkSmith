@@ -580,6 +580,15 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Vault topology routes not available: %s", e)
 
+    # ── AV-04 Governed Archive Sync (policies, runs, System notifications) ──
+    try:
+        from .archive_sync_api import register_archive_sync_routes
+
+        register_archive_sync_routes(app)
+        log.debug("Archive-sync routes registered")
+    except ImportError as e:
+        log.debug("Archive-sync routes not available: %s", e)
+
     # ── Sovereign Portal & Headless WordPress (Milestone P8) ────────
     try:
         from ..portal.routes import register_routes as register_portal_routes

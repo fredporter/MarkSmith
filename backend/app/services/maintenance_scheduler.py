@@ -427,6 +427,22 @@ class MaintenanceScheduler:
                 log.info("Interest digest cadence: %s", digest_results)
         except Exception as exc:
             log.warning("Interest digest cadence failed: %s", exc)
+        # AV-04: governed archive-sync policies ride this same tick — no
+        # second scheduler. Due retries resume from durable checkpoints;
+        # overlapping wakes are superseded by the engine's single flight.
+        try:
+            from app.services.archive_sync import ArchiveSyncEngine, ArchiveSyncStore
+            from app.services.system_notifications import SystemNotificationStore
+
+            notifications = SystemNotificationStore()
+            engine = ArchiveSyncEngine(ArchiveSyncStore(), notify=notifications.notify_event)
+            for policy in ArchiveSyncStore().list_policies():
+                if policy.state != "active":
+                    continue
+                run = await asyncio.to_thread(engine.run_due, policy.policy_id, owner=policy.owner)
+                log.info("Archive-sync policy %s run %s -> %s", policy.policy_id, run.run_id, run.status)
+        except Exception as exc:
+            log.warning("Archive-sync cadence failed: %s", exc)
         await admit_timed_occurrences()
         await self._prune_gate_b_state()
         return ran

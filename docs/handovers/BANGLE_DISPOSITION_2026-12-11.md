@@ -182,3 +182,46 @@ hardening of `handle_scrape_web`, `_html_source` storage, and
 `useResearchStore`. Verification for the closure is recorded with the
 final-check run in this round (`type-check`, targeted vitest suites,
 full `npm run test`, `npm run audit:actions`).
+
+## Phase 2 gap closure (card `6d418`, resumed round)
+
+Resumed from pinned `1bc8b38a` in the primary checkout, no branch. Most of
+Phase 2 already existed from the disposition above (S3): `parseDocument` /
+`serializeDocument` subset YAML parser with `validateYaml`,
+`FrontmatterEditor.vue` (visual + YAML tabs, Note/Research/Post templates),
+and editable `FrontmatterPills.vue` wired into the `EditorPanel` header.
+The gaps named in the resume brief were parser edge cases, pill
+drag-reorder (deferred to this card), `EditorPanel` sync coverage, and doc
+reconciliation. No separate `FrontmatterExtractor.ts` was created —
+`parseDocument` is the extractor — and no `useEditorSurface` frontmatter
+state was added; the `EditorPanel` props path (`update:content` →
+`workspace.saveFile`) remains the single save path per Q2 above. No edit
+touched `UCodeSurface.vue`.
+
+- **Subtasks 2–3 (C1 `6d713182`):** parser tests added for CRLF, BOM,
+  missing, empty and unterminated frontmatter, `#`-prefixed tags (with
+  `#`-comment lines skipped), and repeated round-trip stability; the BOM
+  case exposed a real gap — the regex now accepts a leading BOM. Pill
+  drag-reorder added to `FrontmatterPills.vue`: native HTML5 drag (cell
+  becomes `draggable`, source/dimmed and drop-target styling) plus
+  move-up/down buttons (`expand_less`/`expand_more` via `UIcon`, disabled
+  at the edges, hidden when read-only), no new dependency. Tests prove the
+  emitted key order changes, values are preserved, and the order survives
+  `serializeDocument` → `parseDocument`.
+- **Subtask 4 (C2 `f3b2524c`):** `EditorPanel` sync tests — a pill reorder
+  emits `update:content` with the body unchanged, and external `content`
+  changes re-render the pills. The external-change test exposed a real bug:
+  `hasKnowledgeMetadata` ignored non-knowledge frontmatter (e.g.
+  `title`/`author` only), so such documents showed no pills; the header now
+  renders the pills whenever any frontmatter is present.
+- **Subtask 6 (C2 `f3b2524c` + this commit, C3):** the pill grid stacks to
+  one column below 40rem; the Phase 2 checklist in
+  `frontend-vue/src/BANGLE_UPGRADE_SPRINT.md` is ticked with evidence and
+  the deferred items recorded.
+
+Deferred per plan: a separate `FrontmatterExtractor.ts`, richer templates,
+multiline YAML and `_html_source`, tag autocomplete, the live browser
+hand-check (operator-owned), and `useEditorSurface` frontmatter state
+(Q2 path kept). Verification for the closure is recorded with the
+final-check run in this round (`type-check`, targeted vitest suites,
+full `npm run test`, `npm run audit:actions`).

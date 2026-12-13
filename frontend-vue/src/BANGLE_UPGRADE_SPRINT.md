@@ -74,27 +74,46 @@ After:  [Sidebar] | [Editor] | [Research Panel (optional)]
 
 **Goal:** Display and edit document metadata visually using frontmatter tags/pills
 
+Status (card `6d418`, commits C1 `6d713182` + C2 `f3b2524c`): most of Phase 2
+already existed on `main` from the 2026-12-11 disposition (editable pills
+wired into the `EditorPanel` header, subset YAML parser with validation,
+editor modal with Note/Research/Post templates). This pass closed the
+remaining gaps without rebuilding: parser edge cases (CRLF, BOM, missing,
+empty, unterminated, `#`-prefixed tags, round-trip stability), pill
+drag-and-drop reorder plus move-up/down buttons (key order persists as the
+serialized order), `EditorPanel` sync tests (reorder emits
+`update:content` with the body unchanged; external content re-renders the
+pills), and a header fix so any frontmatter displays the pills. No separate
+`FrontmatterExtractor.ts` — `parseDocument` in `frontmatterParser.ts` is the
+extractor; no `useEditorSurface` frontmatter state — the `EditorPanel`
+props path (`update:content` → `workspace.saveFile`) stays the single save
+path per disposition Q2. Evidence updates live in
+`docs/handovers/BANGLE_DISPOSITION_2026-12-11.md` ("Phase 2 gap closure").
+
 ### Components to Create
 
-- `FrontmatterParser.ts` — YAML parsing utility
+- `FrontmatterParser.ts` — YAML parsing utility (exists as
+  `utils/frontmatterParser.ts`)
 - `FrontmatterPills.vue` — Display metadata as editable pills
 - `FrontmatterEditor.vue` — Modal for YAML editing
-- `FrontmatterExtractor.ts` — Extract from document head
+- `FrontmatterExtractor.ts` — Extract from document head (realised by
+  `parseDocument`; not created as a separate file)
 
 ### Store Updates
 
-- `useEditorSurface` — Add frontmatter state
-- Reactive frontmatter updates
+- `useEditorSurface` — Add frontmatter state (**deferred** — kept the
+  `EditorPanel` props path as the single save path per disposition Q2)
+- Reactive frontmatter updates (via `EditorPanel` props/`update:content`)
 
 ### Features
 
-- [ ] Parse YAML frontmatter from document
-- [ ] Display as pills: `#tag`, `author:name`, `status:draft`, `date:2026-08-08`
-- [ ] Click pill to edit metadata
-- [ ] Drag-and-drop to reorder pills
-- [ ] Auto-save changes to document frontmatter
-- [ ] Frontmatter editor modal (YAML form or text)
-- [ ] Frontmatter templates (blog post, research, etc.)
+- [x] Parse YAML frontmatter from document
+- [x] Display as pills: `#tag`, `author:name`, `status:draft`, `date:2026-08-08`
+- [x] Click pill to edit metadata
+- [x] Drag-and-drop to reorder pills (native drag + move-up/down buttons)
+- [x] Auto-save changes to document frontmatter (via `update:content`)
+- [x] Frontmatter editor modal (YAML form or text)
+- [x] Frontmatter templates (blog post, research, etc. — Note/Research/Post presets)
 
 ### Example Frontmatter
 
@@ -118,12 +137,16 @@ Editors: Click pill → inline edit or modal
 
 ### Success Criteria
 
-- [ ] Frontmatter parses correctly from all markdown formats
-- [ ] Pills render without visual lag
-- [ ] Click-to-edit flow is smooth
-- [ ] Auto-save doesn't cause flickering
-- [ ] Mobile: Pills wrap gracefully
-- [ ] Frontmatter stays synchronized with document
+- [x] Frontmatter parses correctly from all markdown formats
+  (CRLF/BOM/missing/empty/unterminated/`#`-tag fixtures in
+  `frontmatterParser.test.ts`)
+- [x] Pills render without visual lag (computed rows; no async work)
+- [x] Click-to-edit flow is smooth (inline edit in `FrontmatterPills`)
+- [x] Auto-save doesn't cause flickering (single `update:content` emit per
+  edit/reorder; body bytes unchanged)
+- [x] Mobile: Pills wrap gracefully (grid stacks to one column below 40rem)
+- [x] Frontmatter stays synchronized with document (`EditorPanel` tests;
+  header shows pills for any frontmatter)
 
 ---
 

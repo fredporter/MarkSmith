@@ -188,3 +188,14 @@ jobs:
           name: format-smith-browser
           path: frontend-vue/test-results/
           if-no-files-found: ignore
+
+      - name: Verify Vault and Workflow browser layouts
+        run: pnpm --dir frontend-vue exec playwright test e2e/workflow-cleanup.spec.ts e2e/vault-n01.spec.ts
+
+      - name: Upload Vault and Workflow browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-browser
+          path: frontend-vue/test-results/
+          if-no-files-found: ignore

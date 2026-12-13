@@ -176,9 +176,12 @@ src/skills/molecules/editor/FrontmatterEditor.vue	54	button	Add field	click: add
 src/skills/molecules/editor/FrontmatterEditor.vue	59	textarea		input: validateYamlText		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/FrontmatterEditor.vue	71	button	Cancel	click: close		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/FrontmatterEditor.vue	72	button	0" @click="save">Save properties	click: save	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/FrontmatterPills.vue	12	input		keydown: confirmEdit | keydown: cancelEdit | blur: confirmEdit		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/FrontmatterPills.vue	27	button	Edit field	click: editRow(row)		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/FrontmatterPills.vue	34	button	Remove field	click: removeRow(row.key)		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/FrontmatterPills.vue	4	div	{{ row.key }} {{ tag }} {{ row.display }}	dragstart: onDragStart($event, row) | dragend: onDragEnd | dragover: onDragOver(row) | dragleave: onDragLeave(row) | drop: onDrop($event, row)		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/FrontmatterPills.vue	22	input		keydown: confirmEdit | keydown: cancelEdit | blur: confirmEdit		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/FrontmatterPills.vue	37	button	Move field up	click: moveRow(row.key, -1)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/FrontmatterPills.vue	47	button	Move field down	click: moveRow(row.key, 1)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/FrontmatterPills.vue	57	button	Edit field	click: editRow(row)		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/FrontmatterPills.vue	64	button	Remove field	click: removeRow(row.key)		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/MarkdownEditor.vue	6	EnhancedBangleToolbar		command: handleToolbarCommand		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/MarkdownEditor.vue	13	textarea		input: onCodeInput | keydown: onEditorKeydown		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/MarkdownEditor.vue	25	div		keydown: onEditorKeydown		bound; outcome needs verification	not exercised by static audit
@@ -222,11 +225,11 @@ src/skills/molecules/editor/UCodeEditor.vue	8	EditorToolbar		select-tab: selectT
 src/skills/molecules/editor/UCodeEditor.vue	32	CodeEditorCore		save: $emit('save') | change: onContentChange		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/UCodeEditor.vue	49	ResizableSplitter		resize: onSplitterResize		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/UCodeEditor.vue	61	DiffEditorPanel		update:modified: onModifiedInDiff		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WebScraperModal.vue	3	div	Open in Markdown Editor {{ siteLabel }} {{ card.title }} {{ card.description }} {{ tag }} {{ card.url }} Creating research document… Open in Markdown Editor Can	click: emit('cancel')		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WebScraperModal.vue	3	div	Open in Bangle? {{ siteLabel }} {{ card.title }} {{ card.description }} {{ tag }} Open original: {{ card.url }} {{ error }} The page content could not be fetche	click: emit('cancel')		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/WebScraperModal.vue	11	button		click: emit('cancel')		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WebScraperModal.vue	35	a	{{ card.url }}	href: card.url		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WebScraperModal.vue	54	button	Open in Markdown Editor	click: openInMarkdown		bound; outcome needs verification	not exercised by static audit
-src/skills/molecules/editor/WebScraperModal.vue	61	button	Cancel	click: emit('cancel')		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WebScraperModal.vue	35	a	Open original: {{ card.url }}	href: card.url		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WebScraperModal.vue	61	button	Open in Bangle	click: openInMarkdown		bound; outcome needs verification	not exercised by static audit
+src/skills/molecules/editor/WebScraperModal.vue	68	button	Cancel	click: emit('cancel')		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/WorkspaceTree.vue	7	button	New file	click: promptCreate('file')		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/WorkspaceTree.vue	14	button	New folder	click: promptCreate('folder')		bound; outcome needs verification	not exercised by static audit
 src/skills/molecules/editor/WorkspaceTree.vue	24	OfficeFileActions		imported: openImported		bound; outcome needs verification	not exercised by static audit
@@ -344,14 +347,17 @@ src/surfaces/browserui/BrowserUISurface.vue	85	button	Enrich	click: batchResearc
 src/surfaces/browserui/BrowserUISurface.vue	86	button	Compile Binder	click: compileSelectionToBinder		bound; outcome needs verification	not exercised by static audit
 src/surfaces/browserui/BrowserUISurface.vue	87	button	Feed linking is scaffolded for the next workflow contract		conditional/static	disabled; review availability	not exercised by static audit
 src/surfaces/browserui/BrowserUISurface.vue	95	button	Reset filters	click: resetControls		bound; outcome needs verification	not exercised by static audit
-src/surfaces/browserui/BrowserUISurface.vue	117	article	{{ card.score }} {{ card.title }} {{ card.description }} {{ tag }} @{{ group }} Research Enhance	click: selectCard(card)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	117	article	{{ card.score }} {{ card.title }} {{ card.description }} {{ tag }} @{{ group }} Research Enhance Open in Bangle	click: selectCard(card)		bound; outcome needs verification	not exercised by static audit
 src/surfaces/browserui/BrowserUISurface.vue	128	input		click:  | change: toggleBatch(card.id, $event)		bound; outcome needs verification	not exercised by static audit
 src/surfaces/browserui/BrowserUISurface.vue	161	button	Research	click: handleResearchCard(card)		bound; outcome needs verification	not exercised by static audit
 src/surfaces/browserui/BrowserUISurface.vue	164	button	Enhance	click: enhanceCard(card)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/browserui/BrowserUISurface.vue	175	PreviewTab		edit: editorMode = 'edit' | chatui: sendToChatUI		bound; outcome needs verification	not exercised by static audit
-src/surfaces/browserui/BrowserUISurface.vue	182	EditTab		preview: editorMode = 'preview' | save: saveToBinder		bound; outcome needs verification	not exercised by static audit
-src/surfaces/browserui/BrowserUISurface.vue	191	button	Close editor	click: closeEditor		bound; outcome needs verification	not exercised by static audit
-src/surfaces/browserui/BrowserUISurface.vue	201	ResearchDashboard		approve: approveJob | cancel: cancelResearchJob | retry: retryResearchJob | startResearch: startResearchJob | fillGap: fillResearchGap		bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	167	button	Open in Bangle	click: openBangleConfirm(card)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	184	button	Open in Bangle	click: openBangleConfirm(selectedCard)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	193	PreviewTab		edit: editorMode = 'edit' | chatui: sendToChatUI		bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	200	EditTab		preview: editorMode = 'preview' | save: saveToBinder		bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	209	button	Close editor	click: closeEditor		bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	219	ResearchDashboard		approve: approveJob | cancel: cancelResearchJob | retry: retryResearchJob | startResearch: startResearchJob | fillGap: fillResearchGap		bound; outcome needs verification	not exercised by static audit
+src/surfaces/browserui/BrowserUISurface.vue	231	WebScraperModal		cancel: closeBangleConfirm | opened: onBangleOpened		bound; outcome needs verification	not exercised by static audit
 src/surfaces/browserui/panels/BananaStudio.vue	32	button	Text-to-Vector	click: activeMode = 'generate'		bound; outcome needs verification	not exercised by static audit
 src/surfaces/browserui/panels/BananaStudio.vue	41	button	Bitmap Tracing	click: activeMode = 'trace'		bound; outcome needs verification	not exercised by static audit
 src/surfaces/browserui/panels/BananaStudio.vue	50	button	GridCore Font & Icon Map	click: activeMode = 'font_map'		bound; outcome needs verification	not exercised by static audit
@@ -434,26 +440,26 @@ src/surfaces/dashboard/SocialDashboardPanel.vue	83	button	Sync local to R2	click
 src/surfaces/dashboard/SocialDashboardPanel.vue	88	button	Card view	click: view = 'card'		bound; outcome needs verification	not exercised by static audit
 src/surfaces/dashboard/SocialDashboardPanel.vue	92	button	List view	click: view = 'list'		bound; outcome needs verification	not exercised by static audit
 src/surfaces/dashboard/SocialDashboardPanel.vue	114	select	Choose slot… {{ slot.label }} ({{ slot.kind }})	change: assignToSlot(item, ($event.target as HTMLSelectElement).value)	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	142	button	{{ showSlotEditor ? "Close" : "New slot" }}	click: showSlotEditor = !showSlotEditor		bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	147	form	{{ slotDraft.existingId ? "Edit slot" : "New slot" }} Existing slot New slot… {{ slot.label }} ({{ slot.id }}) Slot ID Label Kind Image Video Audio Any Aspect V	submit: saveSlotDefinition		bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	150	button	Close slot editor	click: showSlotEditor = false	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	156	select	New slot… {{ slot.label }} ({{ slot.id }})	change: loadExistingSlot	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	160	input		input: autopopulateFromId	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	180	button	Cancel	click: showSlotEditor = false	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	183	button	Save slot	form: submit: saveSlotDefinition	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	208	select	Choose media… {{ item.title }} ({{ item.mime }})	change: assignToSlotById(slot.id, ($event.target as HTMLSelectElement).value)	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	219	button	Clear	click: clearSlot(slot)	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	222	button	Choose media…	click: section = 'media'	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	225	button	Edit	click: editSlot(slot)	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	228	button	Remove	click: removeSlot(slot)	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	246	button	{{ showComposer ? "Close" : "New feed item" }}	click: showComposer = !showComposer		bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	251	form	New feed item Title Meta description Post / content body Tags CTA label CTA URL Status Draft Ready Scheduled Published Slot media {{ slot.label }} {{ slot.curre	submit: createFeedItem		bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	254	button	Close feed editor	click: showComposer = false	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	291	button	Cancel	click: showComposer = false	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	294	button	Save feed item	form: submit: createFeedItem	conditional/static	bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	323	a	{{ item.cta.label || "Open call to action" }}	href: item.cta.url		bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	326	form	Schedule for Accounts {{ account.handle || account.id }} {{ account.platform }} Save a CogSend API key to list accounts. Schedule via CogSend	submit: scheduleItem(item)		bound; outcome needs verification	not exercised by static audit
-src/surfaces/dashboard/SocialDashboardPanel.vue	337	button	Schedule via CogSend	form: submit: scheduleItem(item)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	145	button	{{ showSlotEditor ? "Close" : "New slot" }}	click: showSlotEditor = !showSlotEditor		bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	150	form	{{ slotDraft.existingId ? "Edit slot" : "New slot" }} Existing slot New slot… {{ slot.label }} ({{ slot.id }}) Slot ID Label Kind Image Video Audio Any Aspect V	submit: saveSlotDefinition		bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	153	button	Close slot editor	click: showSlotEditor = false	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	159	select	New slot… {{ slot.label }} ({{ slot.id }})	change: loadExistingSlot	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	163	input		input: autopopulateFromId	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	183	button	Cancel	click: showSlotEditor = false	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	186	button	Save slot	form: submit: saveSlotDefinition	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	211	select	Choose media… {{ item.title }} ({{ item.mime }})	change: assignToSlotById(slot.id, ($event.target as HTMLSelectElement).value)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	222	button	Clear	click: clearSlot(slot)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	225	button	Choose media…	click: section = 'media'	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	228	button	Edit	click: editSlot(slot)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	231	button	Remove	click: removeSlot(slot)	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	249	button	{{ showComposer ? "Close" : "New feed item" }}	click: showComposer = !showComposer		bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	254	form	New feed item Title Meta description Post / content body Tags CTA label CTA URL Status Draft Ready Scheduled Published Slot media {{ slot.label }} {{ slot.curre	submit: createFeedItem		bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	257	button	Close feed editor	click: showComposer = false	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	294	button	Cancel	click: showComposer = false	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	297	button	Save feed item	form: submit: createFeedItem	conditional/static	bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	326	a	{{ item.cta.label || "Open call to action" }}	href: item.cta.url		bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	329	form	Schedule for Accounts {{ account.handle || account.id }} {{ account.platform }} Save a CogSend API key to list accounts. Schedule via CogSend	submit: scheduleItem(item)		bound; outcome needs verification	not exercised by static audit
+src/surfaces/dashboard/SocialDashboardPanel.vue	340	button	Schedule via CogSend	form: submit: scheduleItem(item)	conditional/static	bound; outcome needs verification	not exercised by static audit
 src/surfaces/dashboard/SocialSetupSurface.vue	4	RouterLink	Leave setup	/?tab=social		bound; outcome needs verification	not exercised by static audit
 src/surfaces/dashboard/SocialSetupSurface.vue	10	StoryWizard	Choose the publishing workspace Workspace {{ workspace.name }} Cloudflare Worker {{ selected.worker }} Account {{ selected.account_id }} Workspace URL {{ select	finish: finish		bound; outcome needs verification	not exercised by static audit
 src/surfaces/dashboard/SocialSetupSurface.vue	43	form	Feed title Meta description Language Default tags Default CTA Default CTA URL Save feed defaults	submit: saveFeed		bound; outcome needs verification	not exercised by static audit

@@ -112,6 +112,9 @@ jobs:
       - name: Smoke split-repo imports and extension routes
         run: backend/.venv/bin/python scripts/smoke_split_repo_imports.py
 
+      - name: Validate seed vault package (K11)
+        run: backend/.venv/bin/python scripts/check_seed_vault.py
+
       - name: Validate split-repo packaging layout
         run: backend/.venv/bin/python scripts/validate_split_repo_packaging.py
 

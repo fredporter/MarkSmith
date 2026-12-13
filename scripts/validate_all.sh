@@ -29,6 +29,9 @@ python3 scripts/check_app_catalogue.py
 # 6c. Archive/corpus reconciliation crosswalk (K12: hashes/IDs/links survive)
 python3 scripts/check_corpus_reconciliation.py
 
+# 6d. Distribution-ready seed vault package (K11: plate digest-matches manifest)
+python3 scripts/check_seed_vault.py
+
 # 7. Documentation guides and redirects
 python3 scripts/check_documentation_guides.py
 

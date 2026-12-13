@@ -365,6 +365,91 @@ def test_bitchat_evidence_frontmatter_and_no_silent_overwrite(tmp_path: Path):
 
 
 @pytest.mark.asyncio
+async def test_bitchat_ws_fanout_is_profile_scoped(
+    bitchat_api_client, monkeypatch: pytest.MonkeyPatch
+):
+    """Act 6 K15 S1: live WS fan-out must match the profile-scoped history.
+
+    REST history is scoped per profile (S2); the live ``chat_message``
+    broadcast must not leak Alice's messages to Bob's socket. Alice's own
+    socket still receives her frame; Bob receives nothing.
+    """
+    import asyncio
+
+    # Alice connects; her handshake is the gated profile's.
+    ws_alice = await bitchat_api_client.ws_connect("/api/network/bitchat/ws")
+    handshake_a = await ws_alice.receive_json()
+    assert handshake_a["type"] == "handshake"
+    assert handshake_a["profile_id"] == "alice"
+
+    # Bob connects under his own identity (same seam as the REST tests).
+    _set_identity(monkeypatch, _identity(profile_id="bob", name="Bob"))
+    ws_bob = await bitchat_api_client.ws_connect("/api/network/bitchat/ws")
+    handshake_b = await ws_bob.receive_json()
+    assert handshake_b["type"] == "handshake"
+    assert handshake_b["profile_id"] == "bob"
+
+    # Alice sends; only Alice's socket gets the live frame.
+    _set_identity(monkeypatch, _identity())
+    await ws_alice.send_json(
+        {"type": "chat_message", "channel": "#lab", "content": "alice only"}
+    )
+    got_a = await ws_alice.receive_json()
+    assert got_a["type"] == "chat_message"
+    assert got_a["message"]["content"] == "alice only"
+    assert got_a["message"]["profile_id"] == "alice"
+
+    # Bob is connected to the same channel but the next frame is not his:
+    # his socket must receive nothing within a short window. A leaked
+    # broadcast (pre-fix) makes this await succeed and fails the test.
+    with pytest.raises(asyncio.TimeoutError):
+        await asyncio.wait_for(ws_bob.receive_json(), timeout=0.5)
+
+    # Bob's scoped history agrees: Alice's message is invisible there.
+    _set_identity(monkeypatch, _identity(profile_id="bob", name="Bob"))
+    listed_bob = await (
+        await bitchat_api_client.get(
+            "/api/network/bitchat/messages?channel=%23lab"
+        )
+    ).json()
+    assert listed_bob["messages"] == []
+
+    await ws_alice.close()
+    await ws_bob.close()
+
+
+@pytest.mark.asyncio
+async def test_bitchat_ws_send_is_profile_scoped_via_rest(
+    bitchat_api_client, monkeypatch: pytest.MonkeyPatch
+):
+    """Act 6 K15 S1 (REST path): a REST send fans out only to the sender profile."""
+
+    import asyncio
+
+    ws_alice = await bitchat_api_client.ws_connect("/api/network/bitchat/ws")
+    await ws_alice.receive_json()
+
+    _set_identity(monkeypatch, _identity(profile_id="bob", name="Bob"))
+    ws_bob = await bitchat_api_client.ws_connect("/api/network/bitchat/ws")
+    await ws_bob.receive_json()
+
+    _set_identity(monkeypatch, _identity())
+    sent = await bitchat_api_client.post(
+        "/api/network/bitchat/send",
+        json={"content": "rest alice only", "channel": "#lab"},
+    )
+    assert sent.status == 200
+
+    got_a = await ws_alice.receive_json()
+    assert got_a["message"]["content"] == "rest alice only"
+    with pytest.raises(asyncio.TimeoutError):
+        await asyncio.wait_for(ws_bob.receive_json(), timeout=0.5)
+
+    await ws_alice.close()
+    await ws_bob.close()
+
+
+@pytest.mark.asyncio
 async def test_bitchat_two_ws_clients_exchange_and_disconnect_keeps_store(bitchat_api_client):
     """K15 S5 ceiling: same-server WS exchange; disconnect queues nothing,
     loses nothing already stored, and a handshake sends no beacon."""

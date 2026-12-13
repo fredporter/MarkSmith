@@ -21,7 +21,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import Any, Dict, Set
+from typing import Any, Dict, Optional
 
 import aiohttp
 from aiohttp import web
@@ -31,8 +31,12 @@ from app.services.mesh_transport import get_mesh_discovery, get_mesh_registry
 
 log = logging.getLogger("ucore.bitchat_api")
 
-# Set of active WebSocket connections for real-time chat broadcasts
-_active_websockets: Set[web.WebSocketResponse] = set()
+# Active WebSocket connections for real-time chat broadcasts, keyed to the
+# gated profile each socket authenticated as. Fan-out is profile-scoped
+# (Act 6 K15 S1): a ``chat_message`` reaches only sockets of the sender's
+# profile, matching the profile-scoped REST history — a shared live channel
+# must never leak one profile's messages to another profile's socket.
+_active_websockets: Dict[web.WebSocketResponse, str] = {}
 
 
 def _gate(request: web.Request) -> tuple[str, str, str]:
@@ -65,13 +69,20 @@ def _gate(request: web.Request) -> tuple[str, str, str]:
     return profile_id, sender_name, sender_peer_id
 
 
-async def broadcast_ws(event: Dict[str, Any]) -> None:
-    """Broadcast an event dictionary to all active WebSocket clients."""
+async def broadcast_ws(event: Dict[str, Any], profile_id: Optional[str] = None) -> None:
+    """Broadcast an event to active WebSocket clients of one profile.
+
+    ``profile_id=None`` sends to every socket (only for genuinely shared
+    events); chat messages always pass the sender's profile so live fan-out
+    matches the profile-scoped history (Act 6 K15 S1).
+    """
     if not _active_websockets:
         return
     payload_str = json.dumps(event)
     stale = []
-    for ws in list(_active_websockets):
+    for ws, owner in list(_active_websockets.items()):
+        if profile_id is not None and owner != profile_id:
+            continue
         try:
             if not ws.closed:
                 await ws.send_str(payload_str)
@@ -82,7 +93,7 @@ async def broadcast_ws(event: Dict[str, Any]) -> None:
             stale.append(ws)
 
     for ws in stale:
-        _active_websockets.discard(ws)
+        _active_websockets.pop(ws, None)
 
 
 async def handle_get_peers(request: web.Request) -> web.Response:
@@ -166,12 +177,12 @@ async def handle_send_message(request: web.Request) -> web.Response:
         claimed_sender_name=claimed_sender_name,
     )
 
-    # Real-time WebSocket broadcast
+    # Real-time WebSocket broadcast — scoped to the sender profile (K15 S1).
     await broadcast_ws({
         "type": "chat_message",
         "channel": channel,
         "message": record,
-    })
+    }, profile_id=profile_id)
 
     return web.json_response({
         "status": "ok",
@@ -274,7 +285,7 @@ async def handle_bitchat_ws(request: web.Request) -> web.WebSocketResponse:
     ws = web.WebSocketResponse()
     await ws.prepare(request)
 
-    _active_websockets.add(ws)
+    _active_websockets[ws] = profile_id
     log.info("BitChat WebSocket connected (total: %d)", len(_active_websockets))
 
     # Send initial welcome / handshake
@@ -322,7 +333,7 @@ async def handle_bitchat_ws(request: web.Request) -> web.WebSocketResponse:
                             "type": "chat_message",
                             "channel": channel,
                             "message": record,
-                        })
+                        }, profile_id=profile_id)
                 elif msg_type == "announce":
                     discovery = get_mesh_discovery()
                     discovery.send_broadcast_beacon()
@@ -334,7 +345,7 @@ async def handle_bitchat_ws(request: web.Request) -> web.WebSocketResponse:
             elif msg.type in (aiohttp.WSMsgType.ERROR, aiohttp.WSMsgType.CLOSE):
                 break
     finally:
-        _active_websockets.discard(ws)
+        _active_websockets.pop(ws, None)
         log.info("BitChat WebSocket disconnected (remaining: %d)", len(_active_websockets))
 
     return ws

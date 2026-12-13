@@ -52,6 +52,11 @@ def _limits() -> dict:
             "max_storage_bytes": interest_profile.MAX_STORAGE_BYTES,
             "max_network_bytes_per_run": interest_profile.MAX_NETWORK_BYTES_PER_RUN,
         },
+        # Network/storage budgets are planner ESTIMATES at this many bytes
+        # per item; ResearchQueue fetches up to research_fetch_cap_bytes
+        # per job, so actuals can exceed the estimates (K02-owned cap).
+        "estimated_bytes_per_item": interest_profile.ESTIMATED_BYTES_PER_ITEM,
+        "research_fetch_cap_bytes": interest_profile.RESEARCH_FETCH_CAP_BYTES,
     }
 
 async def _read_prefs_body(request: web.Request) -> dict:

@@ -117,6 +117,23 @@ def test_planner_threshold_and_network_budget():
     assert plan["state"] == "empty"
     assert "network budget" in plan["skipped"][0]["reason"]
 
+def test_plan_labels_network_storage_as_estimates():
+    # CP1 honesty: every plan state carries the estimate fields, and the
+    # fetch-cap constant stays pinned to ResearchQueue's real cap.
+    from app.services.research_queue import MAX_FETCH_BYTES
+    assert ip.RESEARCH_FETCH_CAP_BYTES == MAX_FETCH_BYTES
+    prefs = ip.validate_preferences(_prefs())
+    plan = ip.plan_digest(prefs)
+    assert plan["estimated"] is True
+    assert plan["estimated_bytes_per_item"] == ip.ESTIMATED_BYTES_PER_ITEM == 64 * 1024
+    assert plan["research_fetch_cap_bytes"] == MAX_FETCH_BYTES
+    assert plan["estimated_network_bytes"] == plan["estimated_storage_bytes"] == ip.ESTIMATED_BYTES_PER_ITEM
+    # Disabled/paused plans carry the same labelling (no silent bare budgets).
+    for state_prefs in (ip.validate_preferences(_prefs(enabled=False, sources=[])), ip.validate_preferences(_prefs(paused=True))):
+        labelled = ip.plan_digest(state_prefs)
+        assert labelled["estimated"] is True
+        assert labelled["research_fetch_cap_bytes"] == MAX_FETCH_BYTES
+
 def test_pause_resume_preserves_sources(tmp_path):
     factory = _factory_for(tmp_path, "alice")
     ip.save_preferences("alice", _prefs(), store_factory=factory)

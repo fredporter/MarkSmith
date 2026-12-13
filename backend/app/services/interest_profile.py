@@ -36,6 +36,12 @@ MAX_TIME_SECONDS_PER_RUN = 300
 MAX_STORAGE_BYTES = 10 * 1024 * 1024
 MAX_NETWORK_BYTES_PER_RUN = 5 * 1024 * 1024
 ESTIMATED_BYTES_PER_ITEM = 64 * 1024
+#: Per-job fetch cap in ResearchQueue (``MAX_FETCH_BYTES``). The planner's
+#: network/storage figures are ESTIMATES at ESTIMATED_BYTES_PER_ITEM; the
+#: fetch itself may read up to this many bytes per item, so actuals can
+#: exceed the estimates. Hard per-byte enforcement lives in K02's intake,
+#: not here. A test pins this constant to ResearchQueue's.
+RESEARCH_FETCH_CAP_BYTES = 2_000_000
 DEFAULTS: dict[str, Any] = {
     "schema": SCHEMA, "enabled": False, "paused": False,
     "cadence": "manual", "relevance_threshold": DEFAULT_RELEVANCE,
@@ -239,9 +245,9 @@ def plan_digest(prefs: dict[str, Any]) -> dict[str, Any]:
     """Plan one bounded run from validated prefs (pure, no I/O)."""
     budgets = dict(prefs.get("budgets") or DEFAULTS["budgets"])
     if not prefs.get("enabled"):
-        return {"state": "disabled", "reason": "Interest digest is off", "items": [], "skipped": [], "budgets": budgets}
+        return {"state": "disabled", "reason": "Interest digest is off", "items": [], "skipped": [], "budgets": budgets, "estimated": True, "estimated_bytes_per_item": ESTIMATED_BYTES_PER_ITEM, "research_fetch_cap_bytes": RESEARCH_FETCH_CAP_BYTES}
     if prefs.get("paused"):
-        return {"state": "paused", "reason": "Interest digest is paused (pause all)", "items": [], "skipped": [], "budgets": budgets}
+        return {"state": "paused", "reason": "Interest digest is paused (pause all)", "items": [], "skipped": [], "budgets": budgets, "estimated": True, "estimated_bytes_per_item": ESTIMATED_BYTES_PER_ITEM, "research_fetch_cap_bytes": RESEARCH_FETCH_CAP_BYTES}
     threshold = int(prefs.get("relevance_threshold", DEFAULT_RELEVANCE))
     max_items = int(budgets.get("max_items_per_run", MAX_ITEMS_PER_RUN))
     max_network = int(budgets.get("max_network_bytes_per_run", MAX_NETWORK_BYTES_PER_RUN))
@@ -263,10 +269,10 @@ def plan_digest(prefs: dict[str, Any]) -> dict[str, Any]:
             skipped.append({"url": url, "reason": "per-run item budget reached", "relevance": score})
             continue
         if network_used + ESTIMATED_BYTES_PER_ITEM > max_network:
-            skipped.append({"url": url, "reason": "per-run network budget reached", "relevance": score})
+            skipped.append({"url": url, "reason": "estimated per-run network budget reached", "relevance": score})
             continue
         if storage_used + ESTIMATED_BYTES_PER_ITEM > max_storage:
-            skipped.append({"url": url, "reason": "storage budget reached", "relevance": score})
+            skipped.append({"url": url, "reason": "estimated storage budget reached", "relevance": score})
             continue
         items.append({"url": url, "label": source.get("label", ""), "relevance": score, "tags": list(source.get("keywords") or prefs.get("keywords") or [])})
         network_used += ESTIMATED_BYTES_PER_ITEM
@@ -274,7 +280,7 @@ def plan_digest(prefs: dict[str, Any]) -> dict[str, Any]:
     items.sort(key=lambda item: -item["relevance"])
     state = "ready" if items else "empty"
     reason = "" if items else "No enabled sources meet the relevance threshold"
-    return {"state": state, "reason": reason, "items": items, "skipped": skipped, "budgets": budgets, "estimated_network_bytes": network_used, "estimated_storage_bytes": storage_used}
+    return {"state": state, "reason": reason, "items": items, "skipped": skipped, "budgets": budgets, "estimated": True, "estimated_bytes_per_item": ESTIMATED_BYTES_PER_ITEM, "research_fetch_cap_bytes": RESEARCH_FETCH_CAP_BYTES, "estimated_network_bytes": network_used, "estimated_storage_bytes": storage_used}
 
 def record_run(owner: str, job_ids: list[str], *, store_factory: Callable[[], Any] | None = None) -> dict[str, Any]:
     """Record last run timestamp + job IDs on stored prefs."""

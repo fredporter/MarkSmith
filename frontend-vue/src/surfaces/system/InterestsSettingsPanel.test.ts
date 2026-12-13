@@ -46,9 +46,11 @@ it("loads prefs, plan and sources", async () => {
   expect(text).toContain("Interest digest");
   expect(text).toContain("Garden notes");
   expect(text).toContain("relevance 80");
-  expect(text).toContain("1 item(s) ready");
+  expect(text).toContain("1 item(s) ready within budgets (network/storage estimated)");
   expect(text).toContain("Pause all");
   expect(text).toContain("Max items");
+  expect(text).toContain("estimated");
+  expect(text).toContain("2,000,000 bytes per item");
   wrapper.unmount();
 });
 

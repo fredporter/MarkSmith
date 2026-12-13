@@ -56,7 +56,11 @@ async def test_get_put_roundtrip(monkeypatch, store_file, research_queue):
         got = await (await client.get("/api/profile/interests")).json()
         assert got["preferences"]["enabled"] is False
         assert got["plan"]["state"] == "disabled"
+        assert got["plan"]["estimated"] is True
+        assert got["plan"]["research_fetch_cap_bytes"] == 2_000_000
         assert got["limits"]["max_sources"] == 25
+        assert got["limits"]["estimated_bytes_per_item"] == 64 * 1024
+        assert got["limits"]["research_fetch_cap_bytes"] == 2_000_000
         put = await client.put("/api/profile/interests", json={"preferences": PREFS})
         assert put.status == 200, await put.text()
         body = await put.json()

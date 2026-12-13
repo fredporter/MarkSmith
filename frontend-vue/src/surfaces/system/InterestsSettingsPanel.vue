@@ -48,9 +48,10 @@
       <fieldset class="interests-budgets">
         <legend>Budgets per run (ceilings)</legend>
         <label class="settings-row"><span>Max items</span><input type="number" min="1" max="10" v-model.number="prefs.budgets.max_items_per_run" /></label>
-        <label class="settings-row"><span>Max seconds</span><input type="number" min="1" max="300" v-model.number="prefs.budgets.max_time_seconds_per_run" /></label>
-        <label class="settings-row"><span>Max storage (bytes)</span><input type="number" min="1" max="10485760" v-model.number="prefs.budgets.max_storage_bytes" /></label>
-        <label class="settings-row"><span>Max network (bytes)</span><input type="number" min="1" max="5242880" v-model.number="prefs.budgets.max_network_bytes_per_run" /></label>
+        <label class="settings-row"><span>Max seconds (enqueue time, enforced)</span><input type="number" min="1" max="300" v-model.number="prefs.budgets.max_time_seconds_per_run" /></label>
+        <label class="settings-row"><span>Max storage (bytes, estimated)</span><input type="number" min="1" max="10485760" v-model.number="prefs.budgets.max_storage_bytes" /></label>
+        <label class="settings-row"><span>Max network (bytes, estimated)</span><input type="number" min="1" max="5242880" v-model.number="prefs.budgets.max_network_bytes_per_run" /></label>
+        <small>Network/storage budgets are planning estimates (64 KiB per item); the research fetcher may read up to 2,000,000 bytes per item, so actuals can exceed the estimates. Max seconds bounds how long a run spends queueing items.</small>
       </fieldset>
       <fieldset class="interests-sources">
         <legend>Sources you opted in ({{ prefs.sources.length }}/{{ limits.max_sources }})</legend>
@@ -121,7 +122,7 @@ const newSourceLabel = ref("");
 
 const planSummary = computed(() => {
   if (!plan.value) return "";
-  if (plan.value.state === "ready") return `${plan.value.items.length} item(s) ready within budgets.`;
+  if (plan.value.state === "ready") return `${plan.value.items.length} item(s) ready within budgets (network/storage estimated).`;
   if (plan.value.state === "paused") return "paused (pause all)";
   if (plan.value.state === "disabled") return "off — turn the digest on and save.";
   return plan.value.reason || "nothing to fetch";

@@ -44,8 +44,11 @@ nothing below claims more than it states:
   walkthrough; backend three-layer overlay precedence pinned and disposable
   browser Binder intake exercised in the S5 lanes) — but the K1–K5
   production gate stays open: feed re-import is still owed by `98110`
-  (uCorePub codec absent), a three-layer *browser* overlay walkthrough is
-  not claimed, and the reader consuming `active.json` is not implemented.
+  (uCorePub codec present in the sibling source but not installed into
+  this checkout's import path, so the feed lanes skip here — see
+  `docs/handovers/C01_UCOREPUB_TRACKING_2026-12-13.md`), a three-layer
+  *browser* overlay walkthrough is not claimed, and the reader consuming
+  `active.json` is not implemented.
 - **Runtime docs deploy: Unavailable (410).** The retired docs-publish
   endpoints stay retired; there is no in-app deployment path.
 - **No branch protection.** uCore `main` currently has no branch-protection

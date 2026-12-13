@@ -233,3 +233,75 @@ moved; `6d43c` stays at its Act-18 physical row. Deferred follow-ons
 unchanged (owner-repo manifests, in-tree/vendor retirement, promotions,
 archival gate, live qualification, branch protection); none is claimed
 by this pass.
+
+## Addendum, 13 December 2026 (C01 tracking pass `98110`, S2–S4)
+
+Dated addendum only; history lines 3/14/31/43/61–66 above are untouched.
+This supersedes the ambiguity between line 14 ("Implemented, awaiting
+publication") and the Status/closeout claim (ll.3, 43, 61–62: "C01–C08
+delivered … C01–C05 in PRs #43 (`55e7da7`) / #46 (`144e1fa`)") with
+sibling evidence. The uCore PRs delivered the uCore-side pins; they
+cannot by themselves prove the sibling `cloud_adapter` fix was published
+to uCorePub's remote. That proof is now recorded:
+`docs/handovers/C01_UCOREPUB_TRACKING_2026-12-13.md` (CP1 `c6216836`).
+
+- **S0 (sibling read-only, 2026-12-13T10:44:19Z):** uCorePub `main` at
+  `890fa15deb8e856afdd4bac6250e1382c877512c`, clean, local = remote
+  (`ls-remote` parity, no fetch). Manifest unchanged (plugin,
+  `/api/publishing`, v0.1.0, deps `none`) at the C01 pinning commits
+  (`d66ec6c…` → `3a887ba` → `392e7a6befc17b41ecc601691c856093362e1469`)
+  and at HEAD — matches `docs/EXTENSION_REGISTER.md` (`ucore-publish`
+  row) and `config/capability_requirements.json` (`publishing_mirror`),
+  so **no register Evidence cell changes** (the sibling package-version
+  `0.2.0` vs manifest `0.1.0` mismatch predates this pass, is compared by
+  no checker, and is recorded in the handover for the Publish owner).
+  `feed_codec.py` and manifest-driven `rewrite_wiki_links` are present in
+  sibling source (since `455e696`, 2026-11-16) but not installed into
+  this checkout's import path.
+- **S1 (acceptance core, green):** sibling `cloud_adapter.py` no longer
+  fabricates success — `grep 1001` = 0 hits; the sole `success: True`
+  (l.154) requires an opt-in HTTPS POST returning HTTP 201 with a valid
+  `int` remote id and matching status; unconfigured/not-enabled returns
+  `remote_publishing_unavailable` with no `remote_id`. Configuration is
+  constructor-injected (no env surface); both modes run mocked, no live
+  provider call: sibling full suite 41 passed (59 subtests), adapter
+  25 passed unconfigured-ambient and 32 passed with ambient env set.
+  uCore pins: focused set 41 passed (publish binder 5 — the closeout's
+  historical sixth publishing pin was not located in
+  `test_publish_binder.py` and is not assumed — binder API 4 incl.
+  non-`local_static` → 400, binder engine 11, extension register 16);
+  feed lanes correctly **skip** (K5 rehearsal 4 passed/1 skipped owed by
+  `98110`; shared-markdown feed lane skipped). Had S1 found the
+  fabrication still present, this pass would have stopped and escalated
+  to the uCorePub owner (D4); it did not.
+- **S2 (register/plan reconciliation, this addendum + backlog
+  amendment):** `check_extension_register.py` exit 0;
+  `validate_extension_manifests.py` exit 0 (discovers the 2 installed
+  manifests from `$UDOS_HOME/extensions/` alone — S0 above is the bounded
+  sibling proof). No register, checker, manifest or capability change.
+- **S3 (honest ceiling):** one contradicted phrase corrected in
+  `docs/guides/EDITIONS_AND_PUBLISHING.md` — the feed codec is present in
+  sibling source, not "absent"; the K1–K5 gate stays open and feed
+  re-import stays owed by `98110` until the codec is installed here
+  (`ec4f6`/`60bc8`). No live-host 200, compiler, canonical or withdrawal
+  qualification is claimed from this repository; a pointer append in
+  `EDITION_PUBLISHING_SPRINT_2026-11-11.md` was not needed (its
+  13 December addendum already routes Row-4 truth via `98110`).
+- **S4 (board record, operator-owned):** `98110` keeps its physical Act
+  row (cited as Act 16 live-supplied and Act 24 in the 13 Dec `60bc8`
+  amendment — Act-number drift stands; **record the edge, do not move
+  rows**). `98110` has **no hard predecessor**. Hard-for-closure
+  followers recorded in the backlog amendment: `a80a9` After `98110`;
+  `ec4f6` After `98110` + `7e8b4` + `fdf6b`; `38478` After `98110`
+  (+ `7e8b4`/`2a4bc`/`6d43c`/`f1185` final); `60bc8` closure After
+  `98110`; `c843c` After `98110`. Transitive/soft and explicit non-edges
+  as recorded there. The board operator creates the edges after
+  confirming live labels/columns/full IDs (short-ID collisions exist);
+  the closure standard adopted here is sibling evidence (SHA + S1 tests
+  + remote parity), not uCore PRs alone (D1); read-only sibling
+  inspection was authorised and used (D2). Deferred, unchanged:
+  WordPress live transport qualification, live-host 200s + canonical/
+  withdrawal/cache (Row 4 via `98110`/`ec4f6`/`60bc8`), feed-codec
+  install + K5 re-import execution (`ec4f6`), GridCore Row 5, in-tree
+  fixture retirement, sibling package-version alignment, branch
+  protection (`05a9a`). No sibling commit is made from this card.

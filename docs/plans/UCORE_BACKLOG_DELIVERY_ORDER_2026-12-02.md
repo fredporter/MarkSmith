@@ -1442,3 +1442,72 @@ live pilot + `qualified` flip (`55528` AV-03); Drive Notes adapter; Gmail
 full-body import; incremental cursors; Google scheduled polling (`791b3` +
 K09); E1/E2 on real data; K05 follow-ons. No board rows were moved by this
 amendment; the edges above are the record the board takes.
+
+Amendment 2026-12-13 (`98110` C01 Track uCorePub delivery, bounded first
+pass S0–S4): `98110` keeps its physical Act row and Act lane; **no rows
+moved** (edges-only precedent, incl. the identical `60bc8` inversion).
+Semantic class unchanged: Wave-3 cross-board evidence gate — cross-board
+tracking cards close on the owning board's evidence, not on uCore work.
+Evidence at pinned `cc50b28c111bec0a96933184d0113163dcd59a84` (CP1
+`c6216836`; handover `docs/handovers/C01_UCOREPUB_TRACKING_2026-12-13.md`):
+sibling uCorePub `main` `890fa15deb8e856afdd4bac6250e1382c877512c`,
+clean, local = remote parity (read-only `ls-remote`, no fetch/edit);
+manifest unchanged (plugin, `/api/publishing`, v0.1.0) at the C01
+pinning commits `d66ec6c… → 3a887ba → 392e7a6befc17b41ecc601691c856093362e1469`
+and at HEAD, matching the `ucore-publish` register row — no register
+drift (sibling package `0.2.0` vs manifest `0.1.0` recorded for the
+Publish owner, compared by no checker). S1 green in both modes, mocked
+transport, no live provider call: sibling full suite 41 passed (59
+subtests; adapter 25 passed, configured/unconfigured core incl.
+configured-but-not-enabled → unavailable with no `remote_id`);
+`grep 1001` on `cloud_adapter.py` = 0 hits, sole `success: True`
+requires HTTP 201 + valid `int` id + matching status. uCore pins 41
+passed (publish binder 5, binder API 4 incl. non-`local_static` → 400,
+binder engine 11, extension register 16); feed lanes **skip** owed by
+`98110` (K5 rehearsal 4 passed/1 skipped; shared-markdown feed lane
+skipped) — codec present in sibling source since `455e696` but not
+installed into this checkout's import path, so the "codec absent" guide
+phrase is corrected (S3, `EDITIONS_AND_PUBLISHING.md` only; K1–K5 gate
+stays open). Dated addendum in
+`docs/plans/CONSOLIDATION_SPRINT_2026-11-10.md` supersedes the
+"awaiting publication" vs "delivered in PRs #43/#46" ambiguity with this
+evidence (history untouched). Edges recorded (board operator creates;
+confirm live labels/columns/full IDs for `98110`/`a80a9`/`ec4f6`/`fdf6b`/
+`38478`/`60bc8`/`c843c`/`f1185` first — short-ID collisions exist, and
+Act-number drift stands: Act 16 live-supplied vs "Act 24" cited in the
+13 Dec `60bc8` amendment; do not move rows on either number alone):
+into `98110` — **none hard** (not After `7e8b4`/`a80a9`/`ec4f6`/`f919b`/
+`9a836`/`38478`/`4f52c`; C01→C02 table order is sequence, not dependency;
+at most soft coordinate After `c66c3`); out of `98110` — `a80a9` Act 6
+**After `98110`** (hard-evidence; closure waits on `98110` board
+disposition or its recorded PR evidence); `ec4f6` Act 7 **After
+`98110` + `7e8b4` + `fdf6b`** (hard-evidence; uCorePub owns the K2
+compiler/datasets manifest, feed re-import lane stays blocked on
+`98110`); `38478` Act 12 **After `98110`** (+ `7e8b4`/`2a4bc`/`6d43c`/
+`f1185` final; Done/Reference, predecessor of nothing); `60bc8` Review
+12 **closure After `98110`** (hard for manifest/compiler + Row-4
+transport/canonical/withdrawal; not a start-blocker for its local pass);
+`c843c` Review 16 **After `98110`** hard-for-closure (publish/canon
+transport rows). Transitive only, no direct edge: `f1185` Plan 2 via
+`a80a9→c68be→1a80a→6d43c→f1185`; `dff49` Plan 1 converges only at
+`f1185`. Soft/satisfied-by-consumption, no new hard edge: `6579c` K07;
+`90aa6` K12 / `2c647` K14 (hard edges stay on `7e8b4`/`8707b`/`ec4f6`/
+`fb070`/`a46e5`). Explicit non-edges out: `22c21`, `40b08`, `791b3`,
+`55528`, `a7e78`, `15a98`/`05a9a`, `9a836`, `f919b`, and physically-next
+`5bf4a` Act 17 (parallel umbrella) key off `a80a9`/`7e8b4`/`ec4f6`
+directly. Operator decisions adopted as recommended defaults (D1–D5):
+closure standard = sibling SHA + S1 tests + remote parity, not uCore
+PRs alone; read-only sibling inspection/test run authorised and used
+(no fetch/push/edit); live labels/columns/full IDs confirmed by the
+operator before any edge is created, edges-only/no-move; fabrication
+still present would stop-and-escalate to the uCorePub owner (S1 found
+it removed, so no escalation); `98110` closure scope = cloud-success
+removal, with K2 compiler/feed completeness staying with
+`ec4f6`/`60bc8` closure edges. Deferred to owners: live WordPress
+qualification + live-host 200s/canonical/withdrawal/cache (Row 4);
+feed-codec install + K5 re-import execution (`ec4f6`); manifest-driven
+`rewrite_wiki_links` qualification beyond sibling presence; GridCore
+Row 5; in-tree fixture retirement; sibling package-version alignment;
+branch protection (`05a9a`). No board rows were moved by this
+amendment; the edges above are the record the board takes, and the
+handover edge list is ≡ this amendment.

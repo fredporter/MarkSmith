@@ -920,8 +920,10 @@ import {
 } from "@udos/gridcore/teletext";
 import {
   buildTeletextLibraries,
+  isSonicCataloguePage,
   PUBLIC_LIBRARY_DEFS,
   readLibrarySearchResponse,
+  sonicTeletextFallbackLines,
 } from "./teletextCatalogue";
 
 const shell = useShellStore();
@@ -2502,10 +2504,6 @@ const teletextReader = ref(createTeletextReaderState(linkedTeletextPage(route.qu
 const sonicTeletextProvider = ref<TeletextPageProvider | null>(null);
 const sonicCatalogueState = ref<"idle" | "loading" | "ready" | "unavailable">("idle");
 
-function isSonicCataloguePage(page: number) {
-  return page >= 600 && page <= 609;
-}
-
 async function loadSonicTeletextCatalogue() {
   if (sonicCatalogueState.value === "loading" || sonicCatalogueState.value === "ready") return;
   sonicCatalogueState.value = "loading";
@@ -3104,14 +3102,15 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
   const subpage = primary ? teletextSubpage.value : 0;
   const libraryPage = isSonicCataloguePage(page);
   const sonicPage = libraryPage ? sonicTeletextProvider.value?.resolvePage(page) : undefined;
+  // Phase 4 (b1ecd): a ready catalogue whose page is missing/corrupt renders
+  // UNVERIFIED via the helper — never "Loading", never silently absent.
+  const fallbackLines = libraryPage
+    ? sonicTeletextFallbackLines(page, sonicCatalogueState.value, sonicPage !== undefined)
+    : null;
   const content = libraryPage ? {
     title: sonicPage?.title ?? "Software Library",
     colour: 6,
-    lines: sonicPage?.content ?? [
-      sonicCatalogueState.value === "unavailable" ? "  Sonic catalogue unavailable" : "  Loading Sonic catalogue",
-      ...(page === 600 ? [] : ["  Software Library ........ 600"]),
-      "  Main index .............. 100",
-    ],
+    lines: sonicPage?.content ?? fallbackLines ?? [],
   } : gridcoreTeletextContent(page, {
     vaultLibraries: vaultLibraries.value,
     vaultLoaded: vaultLoaded.value,

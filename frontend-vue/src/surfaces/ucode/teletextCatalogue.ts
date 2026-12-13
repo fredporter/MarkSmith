@@ -62,6 +62,44 @@ export async function readLibrarySearchResponse(
   return normalizeLibrarySearchPayload(await response.json());
 }
 
+/**
+ * Sonic catalogue pages P600–P609 (Software Library). The catalogue itself is
+ * served by ``/api/runtime/sonic/catalogue`` and rendered by GridCore's
+ * ``TeletextPageProvider``; this helper owns only the uCore-side fallback
+ * lines. Phase 4 (b1ecd): a ready catalogue with a missing or corrupt page
+ * must render *unverified* for that page — never "loading", never absent.
+ */
+export type SonicCatalogueState = "idle" | "loading" | "ready" | "unavailable";
+
+export function isSonicCataloguePage(page: number): boolean {
+  return page >= 600 && page <= 609;
+}
+
+export function sonicTeletextFallbackLines(
+  page: number,
+  state: SonicCatalogueState,
+  hasPage: boolean,
+): string[] | null {
+  if (!isSonicCataloguePage(page)) return null;
+  if (hasPage) return null;
+  if (state === "ready") {
+    return [
+      "  UNVERIFIED",
+      `  Page ${page} is not verified in the`,
+      "  Sonic catalogue (missing or",
+      "  corrupt artifact). Refusing to",
+      "  show it as loading or current.",
+      ...(page === 600 ? [] : ["  Software Library ........ 600"]),
+      "  Main index .............. 100",
+    ];
+  }
+  return [
+    state === "unavailable" ? "  Sonic catalogue unavailable" : "  Loading Sonic catalogue",
+    ...(page === 600 ? [] : ["  Software Library ........ 600"]),
+    "  Main index .............. 100",
+  ];
+}
+
 export function buildTeletextLibraries(
   documentsBySource: ReadonlyMap<string, readonly VaultDoc[]>,
   definitions: readonly PublicLibraryDef[] = PUBLIC_LIBRARY_DEFS,

@@ -38,7 +38,7 @@ recommendation and is recorded here so dissent is easy):
 |---|---|---|---|
 | P1 Workspace Tree (`15754`) | `WorkspaceTree.vue`, `WorkspaceTreeNode.vue`, `stores/workspace.ts`, backend `editor_api.py` + `workspace_files`, routes registered, `backend/tests/test_workspace_files.py` | Now mounted in the workflow editor tab; live global sidebar stays `FilepickerSidebar.vue` in `AppShell.vue` | **Closed** (see "Phase 1 gap closure" below): tree mounted beside `EditorPanel`, double-click/keyboard-menu/mobile drawer added, USX tokens, component + performance tests |
 | P2 Frontmatter pills (`6d418`) | `utils/frontmatterParser.ts`, `FrontmatterEditor.vue`, `FrontmatterPills.vue` | Editor modal yes; `FrontmatterPills.vue` orphaned (header showed read-only spans) | **S3**: editable pills wired into `EditorPanel` header |
-| P3 Toolbar (`3bb0c`) | `EnhancedBangleToolbar.vue` + `ToolbarButton/Section`, used by `MarkdownEditor.vue` (Bangle prose, CodeMirror fallback) | Mostly; `copy-binder` and `archive` fell through to a generic toast | **S1**: `copy-binder` posts to `/api/editor/save-to-binder`; `archive` moves file to `/Archive`. "Outline" toggles ResearchPanel (kept; recorded) |
+| P3 Toolbar (`3bb0c`) | `EnhancedBangleToolbar.vue` + `ToolbarButton/Section`, used by `MarkdownEditor.vue` (Bangle prose, CodeMirror fallback) | Mostly; `copy-binder` and `archive` fell through to a generic toast | **S1**: `copy-binder` posts to `/api/editor/save-to-binder`; `archive` moves file to `/Archive`. "Outline" toggles ResearchPanel (kept; recorded). **Closed now** (see "Phase 3 gap closure" below): the Outline button that was missing is added, plus Settings opening the frontmatter editor; Revert to Last stays deferred |
 | P4 BrowserUI (`1c160`) | `WebScraperModal.vue`, `utils/webScraper.ts:buildResearchDocument`, `BrowserUISurface.vue` (2,084 lines, own side editor) | No — orphaned | **Closed** (see "Phase 4 gap closure" below): additive "Open in Bangle" actions wired; large surface touched minimally |
 | P5 Web import (`9a806`) | `utils/htmlToMarkdown.ts` (DOMParser; tables/images/links; strips nav/ads) | No — zero callers; backend `_extract_article` stripped tags to plain text, HTML truncated at 4,000 chars | **S2**: backend returns bounded full HTML (200,000 chars); insert/create paths convert via `htmlToMarkdown` with plain-text fallback |
 | P6 Research tools (`b4a80`) | `ResearchPanel.vue`, `SummarizeModal` → `POST /api/editor/summarize`, `CombineResearchModal` + `researchSynthesis.ts`, `CitationModal` + `citationGenerator.ts`, variants via `documentVariant.ts` | Yes, with rough edges | **S4**: recursive `researchFiles` flatten; single synthesis destination (selected-file folder) from both entry points. No new store |
@@ -270,3 +270,65 @@ decision 4 unanswered). Verification for the closure is recorded with the
 final-check run in this round (`type-check`, targeted vitest suites, full
 `npm run test`, `npm run audit:actions`, backend workspace/health tests).
 
+
+## Phase 3 gap closure (card `3bb0c`, resumed round)
+
+Resumed from pinned `3515e378` in the primary checkout, no branch. The three
+named components already existed, are wired into the live editor
+(`MarkdownEditor.vue` renders `EnhancedBangleToolbar` and routes `@command`;
+consumed by `EditorPanel.vue` and `EmbeddedDocEditor.vue`), and most of the
+card was already shipped — this pass closed the remaining gaps without
+rebuilding. Operator decisions Q1–Q5 from the plan round were not answered
+in this session; each adopted below is the plan's recommendation, recorded
+so dissent is easy. No edit touched `UCodeSurface.vue`.
+
+- **Subtasks S1+S2 (C1 `d188d620`):** added an **Outline** (`toc`) button to
+  the Structure section of `EnhancedBangleToolbar.vue`, emitting the
+  already-plumbed `"outline"` command (the `EditorCommand` union,
+  `MarkdownEditor`'s `toolbarAction` type and the `EditorPanel` handler all
+  pre-existed — nothing emitted it). Q2(a) adopted: the button keeps the
+  recorded ResearchPanel-toggle behaviour; a real click-to-scroll heading
+  TOC (Q2b) would be a larger panel and stays deferred. Also added a
+  **Settings** (`settings`) button to the Document section (Q4 adopted),
+  wired through the `EditorCommand` union and `MarkdownEditor`'s
+  `toolbarAction` union/cast into `EditorPanel`, where it opens the existing
+  `FrontmatterEditor` (the same editor as the header `tune` button —
+  duplicated entry point accepted per Q4). Tests: toolbar emits
+  `outline`/`settings`; `EditorPanel` opens the frontmatter editor for
+  `settings` and toggles `ResearchPanel` for `outline`.
+- **Subtask S4 (C1 `d188d620`, merged per plan checkpoint C2):** shortcut +
+  mobile test hardening — code-mode ⌘I (italic), ⌘U (underline), ⌘K (opens
+  the insertion modal) and ⌘⇧M (mode toggle) cases in `MarkdownEditor.test.ts`
+  (all green; no production bug found), and a `matchMedia`-stubbed mobile test
+  in `EnhancedBangleToolbar.test.ts` asserting the Primary formatting /
+  More formatting sections render. Prose-mode shortcuts are not
+  jsdom-testable (existing suites use `editMode: 'code'`) — operator
+  hand-check instead.
+- **Subtask S3 (tooltip disposition, no code):** Q1 adopted — native `title`
+  tooltips accepted and the "300ms hover" criterion amended in the sprint
+  doc; a custom tooltip would first have to solve overflow clipping in
+  `.enhanced-toolbar`. Existing title/aria-label assertions stay green.
+- **Subtask S5 (icon-flash evidence, no code):** the installed
+  `material-symbols` package ships `@font-face { font-display: block; }` in
+  every style entry (`outlined.css` line 5), so glyphs stay invisible until
+  the self-hosted woff2 loads rather than flashing ligature text. No
+  `UIcon.vue` change. The live initial-render check in `/workflow` remains
+  operator-owned.
+- **Subtask S6 (docs, this commit):** Phase 3 checklist ticked with deviations noted (heading-as-select,
+  table/image grouping under Structure, icon substitutions per Q5, native
+  tooltip per Q1, outline semantics per Q2a, Revert deferred per Q3,
+  settings per Q4), the 300ms criterion amended, the P3 row above updated,
+  and the action inventory regenerated via `npm run audit:actions`.
+
+Deferred per plan: Revert to Last (no restore source — no version mechanism
+in the workspace store; define one before building the button, Q3); a true
+heading TOC (Q2b); active/pressed button states (needs Bangle selection
+tracking in `MarkdownEditor`); platform-aware legends; cosmetic icon-name
+alignment to the card (Q5 — shipped icons accepted, including citation
+reusing blockquote glyph); hiding research/document buttons in
+`EmbeddedDocEditor` (pre-existing no-op behaviour there); the three
+overlapping style blocks in `EnhancedBangleToolbar.vue` (cleanup only if
+touched for other reasons); renaming the host to the card's `BangleEditor.vue`.
+Verification for the closure is recorded with the final-check run in this
+round (`type-check`, targeted vitest suites, full `npm run test`,
+`npm run audit:actions`).

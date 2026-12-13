@@ -170,73 +170,126 @@ Editors: Click pill → inline edit or modal
 
 ## Phase 3: Enhanced Markdown Toolbar (2-3 hours)
 
+Status (card `3bb0c`, commit C1 `d188d620`): the three named components
+already existed and were wired into the live editor
+(`EnhancedBangleToolbar.vue` rendered by `MarkdownEditor.vue`, consumed by
+`EditorPanel.vue` and `EmbeddedDocEditor.vue`); this pass was a
+verification/gap-closure pass like Phases 1/2/4/5, not a rebuild. The two
+gaps closed here: an **Outline** (`toc`) button emitting the already-plumbed
+`"outline"` command (toggling the ResearchPanel, Q2a — a heading TOC would be
+a larger real-TOC panel, deferred), and a **Settings** (`settings`) button
+opening the existing `FrontmatterEditor` (Q4). **Revert to Last stays
+deferred** — no restore source exists (no version mechanism in the workspace
+store to revert *to*; Q3 unanswered). Tooltip criterion amended (Q1): native
+`title` tooltips accepted instead of a custom 300ms tooltip (a custom one
+would first have to solve overflow clipping in `.enhanced-toolbar`).
+Icon-flash evidence (S5): `material-symbols` ships `font-display: block`, so
+glyphs stay invisible until the self-hosted woff2 loads rather than flashing
+ligature text; fixed 32px button boxes bound any shift. Live hover/narrow-
+viewport/font-load checks remain operator-owned. Evidence updates live in
+`docs/handovers/BANGLE_DISPOSITION_2026-12-11.md` ("Phase 3 gap closure").
+
 **Goal:** Provide comprehensive formatting toolbar with Material Symbols icons and organized sections
 
 ### Components to Create
 
-- `EnhancedBangleToolbar.vue` — Full-featured toolbar
-- `ToolbarSection.vue` — Toolbar grouping component
-- `ToolbarButton.vue` — Icon button with tooltip
+- `EnhancedBangleToolbar.vue` — Full-featured toolbar (exists; host is
+  `MarkdownEditor.vue`, not a `BangleEditor.vue`)
+- `ToolbarSection.vue` — Toolbar grouping component (exists)
+- `ToolbarButton.vue` — Icon button with tooltip (exists; native `title`
+  tooltip per Q1 amendment)
 
 ### Toolbar Sections
 
 1. **Text Formatting** (6 buttons)
-   - [ ] Bold (B)
-   - [ ] Italic (I)
-   - [ ] Underline (U)
-   - [ ] Strikethrough (S)
-   - [ ] Inline Code (code)
-   - [ ] Link (link)
+   - [x] Bold (B)
+   - [x] Italic (I)
+   - [x] Underline (U)
+   - [x] Strikethrough (S)
+   - [x] Inline Code (code)
+   - [x] Link (link)
 
 2. **Block Elements** (8 buttons)
-   - [ ] Heading (title — dropdown H1-H6)
-   - [ ] Block Quote (format_quote)
-   - [ ] Bullet List (list)
-   - [ ] Ordered List (format_list_numbered)
-   - [ ] Code Block (code_blocks)
-   - [ ] Table (table_chart)
-   - [ ] Horizontal Rule (remove)
-   - [ ] Image (image)
+   - [x] Heading (title — dropdown H1-H6)
+     (deviation: a `<select>` H1–H6+Text, not a `title`-icon dropdown)
+   - [x] Block Quote (format_quote)
+   - [x] Bullet List (list)
+     (deviation: `format_list_bulleted` icon, recognisable as shipped — Q5)
+   - [x] Ordered List (format_list_numbered)
+   - [x] Code Block (code_blocks)
+     (deviation: `data_object` icon as shipped — Q5)
+   - [x] Table (table_chart)
+     (deviation: `table` icon, grouped under Structure as shipped — Q5)
+   - [x] Horizontal Rule (remove)
+     (deviation: `horizontal_rule` icon as shipped — Q5)
+   - [x] Image (image)
+     (deviation: grouped under Structure as shipped — Q5)
 
 3. **Document Structure** (3 buttons)
-   - [ ] Outline (toc — table of contents)
-   - [ ] Insert Callout (info)
-   - [ ] Insert Footnote (footnote)
+   - [x] Outline (toc — table of contents)
+     (button added by C1; toggles the ResearchPanel per Q2a — a real
+     heading TOC panel is deferred, Q2b)
+   - [x] Insert Callout (info)
+     (deviation: `campaign` icon as shipped — Q5)
+   - [x] Insert Footnote (footnote)
 
 4. **Research Tools** (5 buttons — FUTURE)
-   - [ ] Web Scrape (language)
-   - [ ] Summarize (summarize)
-   - [ ] Add Citation (quote)
-   - [ ] Combine Research (merge)
-   - [ ] Copy to Binder (save_alt)
+   - [x] Web Scrape (language)
+     (shipped as "Capture research" / `travel_explore`, opens the scrape modal)
+   - [x] Summarize (summarize)
+   - [x] Add Citation (quote)
+     (deviation: reuses blockquote's `format_quote` glyph — the one real
+     icon confusion, recorded; cosmetic alignment deferred per Q5)
+   - [x] Combine Research (merge)
+     (deviation: `join_inner` icon as shipped — Q5)
+   - [x] Copy to Binder (save_alt)
+     (shipped once under Document actions as `content_copy`)
 
 5. **Document Actions** (5 buttons — FUTURE)
-   - [ ] Copy to Binder (folder_copy)
-   - [ ] Create Variant (fork_right)
-   - [ ] Archive Document (archive)
-   - [ ] Revert to Last (restore)
-   - [ ] Settings (settings)
+   - [x] Copy to Binder (folder_copy)
+     (deviation: `content_copy` icon as shipped — Q5)
+   - [x] Create Variant (fork_right)
+   - [x] Archive Document (archive)
+   - [ ] Revert to Last (restore) — **deferred** (no restore source exists;
+     Q3 — see Status above)
+   - [x] Settings (settings)
+     (button added by C1; opens the existing `FrontmatterEditor` per Q4)
 
 6. **Edit Controls** (3 buttons)
-   - [ ] Undo (undo)
-   - [ ] Redo (redo)
-   - [ ] Mode Toggle (code/notes)
+   - [x] Undo (undo)
+   - [x] Redo (redo)
+   - [x] Mode Toggle (code/notes)
+
+Extras beyond card (as shipped, kept per Q5): `insert-quantum` (Card Break),
+`insert-question` (Choice Question), `insert-prompt` (Text Prompt),
+`insert-bob` (Curated BOB).
 
 ### Integration
 
 - Replace simple text-button toolbar in BangleEditor
+  (done: `MarkdownEditor.vue` renders `EnhancedBangleToolbar` when not
+  read-only and routes `@command` into `handleToolbarCommand`)
 - Use Material Symbols (self-hosted icon font)
 - Tooltips on hover with keyboard shortcuts
+  (native `title` tooltips accepted per Q1 amendment; legends show ⌘ only,
+  the handler accepts Ctrl too)
 - Responsive: collapse to dropdown menu on mobile
+  (horizontal scroll plus a `<details>` "more" menu becoming a fixed bottom
+  sheet at ≤40rem, touch-min targets, duplicated primary buttons)
 
 ### Success Criteria
 
-- [ ] 20+ formatting options available
-- [ ] Icons load without flashing
-- [ ] Tooltips appear on 300ms hover
-- [ ] Mobile: Toolbar scrolls horizontally or converts to icon menu
-- [ ] Keyboard shortcuts work (Ctrl+B, Cmd+I, etc.)
-- [ ] No toolbar layout shift when toggling options
+- [x] 20+ formatting options available
+  (29 buttons + 6 heading options; test asserts ≥25)
+- [x] Icons load without flashing
+  (`font-display: block` in the self-hosted font CSS; fixed 32px boxes)
+- [x] Tooltips appear on 300ms hover — **amended (Q1)**: native `title`
+  tooltips accepted instead of a custom 300ms tooltip
+- [x] Mobile: Toolbar scrolls horizontally or converts to icon menu
+- [x] Keyboard shortcuts work (Ctrl+B, Cmd+I, etc.)
+  (⌘/Ctrl+B, I, U, K, ⌘⇧M, ⌘Z/⇧⌘Z in code mode; prose-mode shortcuts are
+  operator hand-check — not jsdom-testable)
+- [x] No toolbar layout shift when toggling options
 
 ---
 

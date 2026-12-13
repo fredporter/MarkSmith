@@ -262,8 +262,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--usx-spacing-xs);
-  padding-top: 3px;
-  padding-bottom: 3px;
+  padding-top: var(--usx-spacing-1);
+  padding-bottom: var(--usx-spacing-1);
   padding-right: var(--usx-spacing-sm);
   cursor: pointer;
   border-radius: 0;
@@ -293,14 +293,14 @@ onBeforeUnmount(() => {
 }
 
 .tree-node__chevron {
-  font-size: 16px;
+  font-size: var(--usx-icon-size);
   color: var(--usx-color-on-surface-muted);
   flex-shrink: 0;
-  width: 16px;
+  width: var(--usx-icon-size);
 }
 
 .tree-node__icon {
-  font-size: 14px;
+  font-size: var(--usx-icon-size);
   color: var(--usx-color-on-surface-muted);
   flex-shrink: 0;
 }
@@ -325,8 +325,8 @@ onBeforeUnmount(() => {
 .tree-node-empty {
   font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
-  padding-top: 2px;
-  padding-bottom: 2px;
+  padding-top: var(--usx-spacing-1);
+  padding-bottom: var(--usx-spacing-1);
   opacity: 0.6;
   font-style: italic;
 }
@@ -335,16 +335,16 @@ onBeforeUnmount(() => {
 
 .tree-context-menu {
   position: fixed;
-  z-index: 9000;
+  z-index: var(--usx-z-index-notification);
   background-color: var(--usx-color-surface);
-  border: 1px solid var(--usx-color-border);
+  border: var(--usx-border-width) solid var(--usx-color-border);
   border-radius: var(--usx-radius-md);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--usx-color-scrim) 15%, transparent);
+  box-shadow: var(--usx-shadow-md);
   padding: var(--usx-spacing-xs);
-  min-width: 160px;
+  min-width: calc(var(--usx-spacing-2xl) * 4);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--usx-spacing-1);
 }
 
 .tree-context-menu__item {
@@ -372,8 +372,8 @@ onBeforeUnmount(() => {
 }
 
 .tree-context-menu__divider {
-  height: 1px;
+  height: var(--usx-border-width);
   background-color: var(--usx-color-border);
-  margin: 2px 0;
+  margin: var(--usx-spacing-1) 0;
 }
 </style>

@@ -197,7 +197,7 @@ function handleCreate(payload: {
   flex-direction: column;
   height: 100%;
   background-color: var(--usx-color-surface-variant);
-  border-right: 1px solid var(--usx-color-border);
+  border-right: var(--usx-border-width) solid var(--usx-color-border);
   overflow: hidden;
 }
 
@@ -235,7 +235,7 @@ function handleCreate(payload: {
   align-items: center;
   justify-content: space-between;
   padding: var(--usx-spacing-sm) var(--usx-spacing-md);
-  border-bottom: 1px solid var(--usx-color-border);
+  border-bottom: var(--usx-border-width) solid var(--usx-color-border);
   flex-shrink: 0;
 }
 
@@ -278,9 +278,9 @@ function handleCreate(payload: {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: var(--usx-spacing-1);
   padding: var(--usx-spacing-xs) var(--usx-spacing-md);
-  border-bottom: 1px solid var(--usx-color-border);
+  border-bottom: var(--usx-border-width) solid var(--usx-color-border);
   background-color: var(--usx-color-background);
   flex-shrink: 0;
 }
@@ -296,7 +296,7 @@ function handleCreate(payload: {
 }
 
 .workspace-tree__crumb-sep {
-  margin-right: 2px;
+  margin-right: var(--usx-spacing-1);
   opacity: 0.5;
 }
 
@@ -345,12 +345,12 @@ function handleCreate(payload: {
 }
 
 .workspace-tree__list::-webkit-scrollbar {
-  width: 4px;
+  width: var(--usx-spacing-xs);
 }
 
 .workspace-tree__list::-webkit-scrollbar-thumb {
   background-color: var(--usx-color-border);
-  border-radius: 2px;
+  border-radius: var(--usx-spacing-1);
 }
 
 /* ─── Create dialog ───────────────────────────────────────────── */
@@ -360,7 +360,7 @@ function handleCreate(payload: {
   align-items: center;
   gap: var(--usx-spacing-xs);
   padding: var(--usx-spacing-xs) var(--usx-spacing-md);
-  border-top: 1px solid var(--usx-color-border);
+  border-top: var(--usx-border-width) solid var(--usx-color-border);
   background-color: var(--usx-color-surface);
   flex-shrink: 0;
 }
@@ -368,7 +368,7 @@ function handleCreate(payload: {
 .workspace-tree__create-input {
   flex: 1;
   padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
-  border: 1px solid var(--usx-color-primary);
+  border: var(--usx-border-width) solid var(--usx-color-primary);
   border-radius: var(--usx-radius-sm);
   background-color: var(--usx-color-background);
   color: var(--usx-color-on-surface);

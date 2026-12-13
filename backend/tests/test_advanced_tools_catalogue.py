@@ -216,6 +216,30 @@ def test_live_registry_projects_without_inventing_runnable():
         assert _by_id(live, f"app:{entry_id}")["status"] == "unqualified"
 
 
+def _api_identity(role="knight", authenticated=True, profile_id="default"):
+    return {
+        "authenticated": authenticated,
+        "active_profile_id": profile_id,
+        "active_profile": {"role": role} if profile_id else None,
+        "human_roles": capabilities_for(role),
+    }
+
+
+async def _get_advanced_tools(monkeypatch, identity):
+    """Read status+body inside the client context (body stream dies on close)."""
+    from aiohttp import web
+    from aiohttp.test_utils import TestClient, TestServer
+
+    from app.api import advanced_tools_api as api
+
+    monkeypatch.setattr("app.services.identity.get_full_identity", lambda: identity)
+    app = web.Application()
+    api.register_advanced_tools_routes(app)
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.get("/api/advanced-tools")
+        return resp.status, (await resp.json() if resp.status == 200 else {})
+
+
 @pytest.mark.asyncio
 async def test_advanced_tools_api_requires_authenticated_non_guest(monkeypatch):
     from aiohttp import web
@@ -247,3 +271,35 @@ async def test_advanced_tools_api_requires_authenticated_non_guest(monkeypatch):
     assert any(r["id"] == "workflow:retired-execution" and r["status"] == "retired" for r in body["entries"])
     assert (await _get(_identity(role="guest")))[0] == 403
     assert (await _get(_identity(authenticated=False, profile_id="")))[0] == 403
+
+
+@pytest.mark.asyncio
+async def test_advanced_tools_api_human_roles_pass(monkeypatch):
+    """K13 qualification CP1: every K09 human role may read the labels.
+
+    Wizard, Sorcerer, Knight and the ``sorceror`` migration alias resolve
+    to a canonical human role with no needs-attention flag, so the
+    read-only catalogue is served for each (Wizard is not required; the
+    per-row ``available`` flags still gate actions by capability).
+    """
+    for role in ("wizard", "sorcerer", "knight", "sorceror"):
+        status, body = await _get_advanced_tools(monkeypatch, _api_identity(role=role))
+        assert status == 200, role
+        assert body["schema"] == "ucore.advanced-tools/1", role
+        assert body["counts"]["retired"] == 1, role
+        retired = _by_id(body, "workflow:retired-execution")
+        assert retired["status"] == "retired" and retired["destination"] is None, role
+
+
+@pytest.mark.asyncio
+async def test_advanced_tools_api_unknown_and_device_roles_refused(monkeypatch):
+    """K13 qualification CP1: guest residue, unknown and device strings refused.
+
+    ``crypt``/``drone``/``tomb``/``ghost`` are K14 device profiles, not
+    human roles; an unknown stored string (``wizard2``) or an empty role
+    resolves with needs-attention in the K09 matrix and must never be
+    treated as an authenticated human here.
+    """
+    for role in ("guest", "crypt", "drone", "tomb", "ghost", "wizard2", ""):
+        status, _body = await _get_advanced_tools(monkeypatch, _api_identity(role=role))
+        assert status == 403, role

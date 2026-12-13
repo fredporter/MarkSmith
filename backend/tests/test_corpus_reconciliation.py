@@ -222,4 +222,3 @@ def test_validate_refuses_tampered_and_canon_rows():
     problems = cr.validate_crosswalk(tampered)
     assert any("digest" in p for p in problems)
     assert any("differs from a fresh rebuild" in p for p in problems)
-

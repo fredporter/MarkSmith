@@ -516,4 +516,3 @@ def load_inventory(path: Path | None = None) -> dict[str, Any]:
     if problems:
         raise ReconciliationRefused("Committed crosswalk refused:\n" + "\n".join(f"- {p}" for p in problems))
     return raw
-

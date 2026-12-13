@@ -525,7 +525,7 @@ async def callback(request):
             finish, request.query.get("state", ""), request.query.get("code", "")
         )
         return web.Response(
-            text="Google connected. Return to uCore Settings → Connections to choose lists and enable sync."
+            text="Google connected. Return to uCore Settings → Feeds to choose lists and enable sync."
         )
     except (ValueError, RuntimeError, PermissionError):
         return web.Response(

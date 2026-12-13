@@ -45,6 +45,10 @@ it("imports a saved item for review and links its explicitly promoted task", asy
 
   const wrapper = mount(FeedsPanel, { global: { plugins: [pinia, router] } });
   await flushPromises();
+  // 233d0 S5: destination copy must name the rendered Feeds tab.
+  expect(wrapper.text()).toContain("Manage feeds");
+  expect(wrapper.text()).not.toContain("Manage connections");
+  expect(wrapper.text()).toContain("in Settings → Feeds");
   const fileInput = wrapper.get<HTMLInputElement>('input[type="file"]');
   Object.defineProperty(fileInput.element, "files", {
     value: [{ size: 100, text: async () => JSON.stringify({ rss_item: item, peer_handshake: {} }) }],

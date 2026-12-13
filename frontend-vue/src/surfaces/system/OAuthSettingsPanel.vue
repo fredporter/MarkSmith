@@ -25,7 +25,7 @@ const status=ref({configured:false,client_id_present:false,client_secret_present
 const clientId=ref(''),clientSecret=ref(''),busy=ref(false),error=ref(''),message=ref('');
 async function request(body?:object){const response=await fetch(`${UCORE_BASE}/api/connections/oauth-settings?purpose=${props.purpose}`,{method:body?'POST':'GET',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});if(!response.ok)throw Error((await response.text()).slice(0,240));return response.json();}
 async function load(){busy.value=true;error.value='';try{status.value=await request();}catch(exc){error.value=exc instanceof Error?exc.message:'Could not check configuration';}finally{busy.value=false;}}
-async function save(){busy.value=true;error.value='';message.value='';try{status.value=await request({client_id:clientId.value,client_secret:clientSecret.value});clientId.value='';message.value='Credentials saved. Choose an account in Connections.';}catch(exc){error.value=exc instanceof Error?exc.message:'Could not save credentials';}finally{clientSecret.value='';busy.value=false;}}
+async function save(){busy.value=true;error.value='';message.value='';try{status.value=await request({client_id:clientId.value,client_secret:clientSecret.value});clientId.value='';message.value='Credentials saved. Choose an account in Settings → Feeds.';}catch(exc){error.value=exc instanceof Error?exc.message:'Could not save credentials';}finally{clientSecret.value='';busy.value=false;}}
 onMounted(load);
 </script>
 <style scoped>

@@ -117,6 +117,9 @@ describe('SnackbarSyncPanel', () => {
     const wrapper = mount(SnackbarSyncPanel);
     await flushPromises();
     expect(wrapper.text()).toContain('No app connections configured');
+    // 233d0 S5: destination copy must name the rendered Feeds tab.
+    expect(wrapper.text()).toContain('Manage feeds');
+    expect(wrapper.text()).not.toContain('Manage connections');
     wrapper.unmount();
   });
 });

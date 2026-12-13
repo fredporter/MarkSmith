@@ -681,7 +681,7 @@ async def handle_feed_source_sync(request: web.Request) -> web.Response:
         owner = profile(request)
         matches = [c for c in engine.store.connections(owner) if (source in {'mail', 'calendar'} or c['provider'] == 'apple') and kind in c['config']['collections']]
         if not matches:
-            return web.json_response({'ok':False, 'error':'Choose sources and lists in System → Connections first.'}, status=409)
+            return web.json_response({'ok':False, 'error':'Choose sources and lists in Settings → Feeds first.'}, status=409)
         import uuid as _uuid
 
         mission_id = (request.query.get("mission_id") or "").strip() or None

@@ -396,7 +396,7 @@ async function triggerRemindersSync() {
   try {
     const state = await fetch('/api/connections').then(response => { if (!response.ok) throw new Error('Connections unavailable'); return response.json(); });
     const connections = state.connections.filter((item: any) => item.config.collections.tasks);
-    if (!connections.length) { syncFeedback.value = 'Choose Apple or Google lists in Settings → Connections.'; return; }
+    if (!connections.length) { syncFeedback.value = 'Choose Apple or Google lists in Settings → Feeds.'; return; }
     const results = [];
     // F10/A07: the Tasks panel is mission-scoped (Mission line above), so the
     // selected Mission tags these runs; with no Mission selected they stay

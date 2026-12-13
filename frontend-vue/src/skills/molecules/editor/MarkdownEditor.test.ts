@@ -42,6 +42,41 @@ describe("MarkdownEditor code commands", () => {
     expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["**shortcut**"]);
   });
 
+  it("applies code-mode ⌘I, ⌘U, ⌘K and ⌘⇧M shortcuts", async () => {
+    const italic = mount(MarkdownEditor, {
+      props: { modelValue: "word", editMode: "code" },
+    });
+    const italicArea = italic.get<HTMLTextAreaElement>("textarea");
+    italicArea.element.setSelectionRange(0, 4);
+    await italicArea.trigger("keydown", { key: "i", metaKey: true });
+    expect(italic.emitted("update:modelValue")?.at(-1)).toEqual(["_word_"]);
+
+    const underlined = mount(MarkdownEditor, {
+      props: { modelValue: "word", editMode: "code" },
+    });
+    const underlineArea = underlined.get<HTMLTextAreaElement>("textarea");
+    underlineArea.element.setSelectionRange(0, 4);
+    await underlineArea.trigger("keydown", { key: "u", metaKey: true });
+    expect(underlined.emitted("update:modelValue")?.at(-1)).toEqual(["<u>word</u>"]);
+
+    const linked = mount(MarkdownEditor, {
+      props: { modelValue: "word", editMode: "code" },
+      global: { stubs: { Teleport: true } },
+    });
+    const linkArea = linked.get<HTMLTextAreaElement>("textarea");
+    linkArea.element.setSelectionRange(0, 4);
+    await linkArea.trigger("keydown", { key: "k", metaKey: true });
+    expect(linked.find(".markdown-insert-modal").exists()).toBe(true);
+    expect(linkArea.element.selectionStart).toBe(0);
+
+    const toggled = mount(MarkdownEditor, {
+      props: { modelValue: "word", editMode: "code" },
+    });
+    const toggleArea = toggled.get<HTMLTextAreaElement>("textarea");
+    await toggleArea.trigger("keydown", { key: "M", metaKey: true, shiftKey: true });
+    expect(toggled.emitted("update:editMode")?.at(-1)).toEqual(["prose"]);
+  });
+
   it("inserts validated links and switches editor mode", async () => {
     const wrapper = mount(MarkdownEditor, {
       props: { modelValue: "Docs", editMode: "code" },

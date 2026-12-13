@@ -55,7 +55,7 @@ export type EditorCommand =
   | "image" | "mode-toggle"
   | "insert-quantum" | "insert-question" | "insert-prompt" | "insert-bob"
   | "scrape" | "summarize" | "citation" | "combine"
-  | "copy-binder" | "variant" | "archive"
+  | "copy-binder" | "variant" | "archive" | "settings"
   | "undo" | "redo";
 
 interface Item { id: EditorCommand; label: string; icon: string; shortcut?: string }
@@ -73,6 +73,7 @@ const blockCommands = [
   item("horizontal-rule", "Divider", "horizontal_rule"),
 ];
 const structureCommands = [
+  item("outline", "Outline", "toc"),
   item("table", "Table", "table"),
   item("callout", "Callout", "campaign"),
   item("footnote", "Footnote", "footnote"),
@@ -88,7 +89,7 @@ const researchCommands = [
   item("citation", "Insert citation", "format_quote"),
   item("combine", "Combine research", "join_inner"),
 ];
-const documentCommands = [item("copy-binder", "Copy to Binder", "content_copy"), item("variant", "Create variant", "fork_right"), item("archive", "Archive", "archive")];
+const documentCommands = [item("copy-binder", "Copy to Binder", "content_copy"), item("variant", "Create variant", "fork_right"), item("archive", "Archive", "archive"), item("settings", "Settings", "settings")];
 const editCommands = [item("undo", "Undo", "undo", "⌘Z"), item("redo", "Redo", "redo", "⇧⌘Z")];
 const mobilePrimaryCommands = textCommands.slice(0, 4);
 const mobileOverflowCommands = [...textCommands.slice(4), ...blockCommands, ...structureCommands];

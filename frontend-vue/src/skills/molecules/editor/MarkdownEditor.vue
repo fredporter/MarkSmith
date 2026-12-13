@@ -112,7 +112,8 @@ const emit = defineEmits<{
       | "copy-binder"
       | "variant"
       | "archive"
-      | "outline",
+      | "outline"
+      | "settings",
   ];
 }>();
 
@@ -230,7 +231,8 @@ function handleToolbarCommand(command: EditorCommand) {
       | "copy-binder"
       | "variant"
       | "archive"
-      | "outline",
+      | "outline"
+      | "settings",
   );
 }
 

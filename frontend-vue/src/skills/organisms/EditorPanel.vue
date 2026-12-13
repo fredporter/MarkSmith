@@ -406,6 +406,10 @@ function handleToolbarAction(action: string) {
     researchOpen.value = !researchOpen.value;
     return;
   }
+  if (action === "settings") {
+    frontmatterEditorOpen.value = true;
+    return;
+  }
   if (action === "citation") {
     citationOpen.value = true;
     return;

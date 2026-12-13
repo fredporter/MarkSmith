@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import EditorPanel from "./EditorPanel.vue";
 import FrontmatterPills from "../molecules/editor/FrontmatterPills.vue";
+import ResearchPanel from "../molecules/editor/ResearchPanel.vue";
 import { parseDocument } from "../../utils/frontmatterParser";
 import { useToast } from "../../composables/useToast";
 import { useWorkspaceStore } from "../../stores/workspace";
@@ -157,5 +158,31 @@ describe("EditorPanel Bangle wiring", () => {
     await vi.waitFor(() =>
       expect(useToast().toasts.value.at(-1)?.message).toContain("Archive needs"),
     );
+  });
+
+  it("opens the frontmatter (document properties) editor for the settings action", async () => {
+    // viewMode defaults to preview (singlePane/startInEdit unset), so the
+    // MarkdownEditor toolbar is mounted but the first click the plan's
+    // toolbarButton debounce would drop — invoke the same handler the
+    // toolbarAction event calls, and assert via the mounted component props.
+    const wrapper = mountPanel({ startInEdit: true });
+    expect(wrapper.findComponent({ name: "FrontmatterEditor" }).props("open")).toBe(false);
+    const vm = wrapper.vm as unknown as { handleToolbarAction: (a: string) => void };
+    vm.handleToolbarAction("settings");
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findComponent({ name: "FrontmatterEditor" }).props("open")).toBe(true);
+    expect(wrapper.find(".fm-editor__backdrop").exists()).toBe(true);
+  });
+
+  it("toggles the research panel for the outline action (Q2a)", async () => {
+    const wrapper = mountPanel({ startInEdit: true });
+    expect(wrapper.findComponent(ResearchPanel).exists()).toBe(false);
+    const vm = wrapper.vm as unknown as { handleToolbarAction: (a: string) => void };
+    vm.handleToolbarAction("outline");
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findComponent(ResearchPanel).exists()).toBe(true);
+    vm.handleToolbarAction("outline");
+    await wrapper.vm.$nextTick();
+    expect(wrapper.findComponent(ResearchPanel).exists()).toBe(false);
   });
 });

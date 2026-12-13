@@ -176,6 +176,21 @@ async def test_oauth_settings_never_returns_credentials(store, monkeypatch):
     assert body["client_secret"] not in response.text
     await api.oauth_settings(request("POST", {**body, "client_secret": ""}))
     assert secrets["GOOGLE_OAUTH_CLIENT_SECRET"] == "private-value"
+    # Env aliases resolve symmetrically: the primary GOOGLE_OAUTH_CLIENT_SECRET
+    # env var (Nov-09 doc) must not be skipped in favour of the alias alone.
+    saved_secrets = dict(secrets)
+    secrets.clear()
+    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_ID", "env.apps.googleusercontent.com")
+    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_SECRET", "env-private")
+    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GOOGLE_CLIENT_SECRET", raising=False)
+    assert auth.client() == {
+        "client_id": "env.apps.googleusercontent.com",
+        "client_secret": "env-private",
+    }
+    monkeypatch.delenv("GOOGLE_OAUTH_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GOOGLE_OAUTH_CLIENT_SECRET", raising=False)
+    secrets.update(saved_secrets)
     with pytest.raises(web.HTTPBadRequest):
         await api.oauth_settings(
             request("POST", {**body, "client_id": "different.apps.googleusercontent.com"})

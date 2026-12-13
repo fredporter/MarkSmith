@@ -110,6 +110,7 @@ def client(purpose="workspace"):
         "client_id": cid,
         "client_secret": store.get("GOOGLE_OAUTH_CLIENT_SECRET")
         or store.get("GOOGLE_CLIENT_SECRET")
+        or os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET")
         or os.environ.get("GOOGLE_CLIENT_SECRET")
         or "",
     }

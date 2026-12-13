@@ -453,6 +453,46 @@ async def test_slot_taxonomy_editor_defines_updates_and_removes(workspace_app):
 
 
 @pytest.mark.asyncio
+async def test_media_upload_writes_staging_and_indexes(workspace_app, monkeypatch):
+    app, _ = workspace_app
+    await api.create_workspace(request(app, {"name": "studio", "account_id": ACCOUNT}))
+    vault = api.settings.shared_vault_root / "studio-social"
+
+    class Part:
+        name = "files"
+        filename = "../hero image.jpg"
+
+        async def read_chunk(self, size):
+            if getattr(self, "_sent", False):
+                return b""
+            self._sent = True
+            return b"hero-bytes"
+
+    async def fake_multipart():
+        async def parts():
+            yield Part()
+        return parts()
+
+    upload_request = SimpleNamespace(
+        app=app,
+        host="localhost:8484",
+        remote="127.0.0.1",
+        headers={"Origin": "http://localhost:8484"},
+        match_info={"name": "studio"},
+        multipart=fake_multipart,
+    )
+    result = await api.workspace_media_upload(upload_request)
+    payload = json.loads(result.text)
+    assert payload["uploaded"][0]["filename"] == "hero-image.jpg"
+    assert payload["uploaded"][0]["sha256"] == api.hashlib.sha256(b"hero-bytes").hexdigest()
+    assert (vault / "staging" / "hero-image.jpg").read_bytes() == b"hero-bytes"
+    assert payload["items"][0]["area"] == "staging"
+    assert payload["items"][0]["synced"] is False
+    index = json.loads((vault / "index" / "media.json").read_text())
+    assert index["files"] == 1
+
+
+@pytest.mark.asyncio
 async def test_workspace_actions_reject_foreign_origins_and_invalid_names(workspace_app):
     app, runner = workspace_app
     with pytest.raises(web.HTTPForbidden):

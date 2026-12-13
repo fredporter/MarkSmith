@@ -169,6 +169,20 @@ export async function getSocialMedia(name: string): Promise<{
   return request(`${WORKSPACES}/${encodeURIComponent(name)}/media`);
 }
 
+export interface SocialUploadResult {
+  uploaded: { path: string; filename: string; size: number; sha256: string; mime: string }[];
+  items: SocialMediaItem[];
+}
+
+export async function uploadSocialMedia(name: string, files: FileList | File[]): Promise<SocialUploadResult> {
+  const form = new FormData();
+  for (const file of files) form.append("files", file, file.name);
+  return request(`${WORKSPACES}/${encodeURIComponent(name)}/media/upload`, {
+    method: "POST",
+    body: form,
+  });
+}
+
 export async function getSocialFeed(name: string): Promise<{
   workspace: SocialWorkspace;
   feed: SocialFeedSettings;

@@ -858,6 +858,82 @@ async def workspace_media(request: web.Request) -> web.Response:
     )
 
 
+UPLOAD_MAX_BYTES = 100 * 1024 * 1024
+UPLOAD_MAX_FILES = 20
+
+
+def _safe_upload_name(filename: str) -> str:
+    name = Path(filename).name.strip()
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-.")
+    return name[:120] or "upload"
+
+
+async def workspace_media_upload(request: web.Request) -> web.Response:
+    """Browser upload into the workspace vault staging area (never git)."""
+    _local(request)
+    _, workspace, details = _load_workspace(request.match_info["name"])
+    vault = _vault_path(workspace["name"], details)
+    lock = request.app[LOCK]
+    if lock.locked():
+        raise web.HTTPConflict(text="Wait for the current Socials operation to finish.")
+    async with lock:
+        try:
+            multipart = await request.multipart()
+        except ValueError:
+            raise web.HTTPBadRequest(text="Expected multipart form data.") from None
+        staging = vault / "staging"
+        staging.mkdir(parents=True, exist_ok=True)
+        uploaded: list[dict[str, Any]] = []
+        total = 0
+        async for part in multipart:
+            if part.name != "files":
+                continue
+            filename = _safe_upload_name(part.filename or "upload")
+            target = staging / filename
+            if target.exists():
+                stem, suffix = target.stem, target.suffix
+                counter = 2
+                while target.exists():
+                    target = staging / f"{stem}-{counter}{suffix}"
+                    counter += 1
+            digest = hashlib.sha256()
+            size = 0
+            with target.open("wb") as handle:
+                while chunk := await part.read_chunk(1024 * 1024):
+                    size += len(chunk)
+                    total += len(chunk)
+                    if size > UPLOAD_MAX_BYTES or total > UPLOAD_MAX_BYTES:
+                        handle.close()
+                        target.unlink(missing_ok=True)
+                        raise web.HTTPBadRequest(
+                            text="Upload exceeds the 100 MB limit."
+                        )
+                    digest.update(chunk)
+                    handle.write(chunk)
+            if len(uploaded) >= UPLOAD_MAX_FILES:
+                target.unlink(missing_ok=True)
+                raise web.HTTPBadRequest(text="Upload at most 20 files at a time.")
+            uploaded.append({
+                "path": target.relative_to(vault).as_posix(),
+                "filename": target.name,
+                "size": size,
+                "sha256": digest.hexdigest(),
+                "mime": mimetypes.guess_type(target.name)[0]
+                or "application/octet-stream",
+            })
+        if not uploaded:
+            raise web.HTTPBadRequest(text="No files were provided.")
+        inventory = _local_media(vault, workspace["name"])
+        _write_media_index(vault, inventory)
+        refreshed = _workspace(_root() / workspace["name"])
+        if refreshed:
+            _write_indexes(vault, refreshed, details)
+        return web.json_response(
+            {"uploaded": uploaded, "items": inventory},
+            headers={"Cache-Control": "no-store"},
+        )
+
+
 async def workspace_media_content(request: web.Request) -> web.Response:
     _local(request)
     _, workspace, _ = _load_workspace(request.match_info["name"])
@@ -1565,6 +1641,9 @@ def register_social_workspace_routes(app: web.Application) -> None:
     app[LOCK] = asyncio.Lock()
     app.router.add_get("/api/system/social/workspaces", list_workspaces)
     app.router.add_get("/api/system/social/workspaces/{name}/media", workspace_media)
+    app.router.add_post(
+        "/api/system/social/workspaces/{name}/media/upload", workspace_media_upload
+    )
     app.router.add_get(
         "/api/system/social/workspaces/{name}/media/local/{sha256}/content",
         workspace_local_media_content,

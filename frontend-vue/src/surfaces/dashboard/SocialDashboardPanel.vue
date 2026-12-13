@@ -75,6 +75,11 @@
           <p>CogSend/R2 assets and the selected workspace vault index.</p>
         </div>
         <div class="social-dashboard__actions">
+          <label class="usx-btn usx-btn--primary" :class="{ 'is-disabled': busy }">
+            <UIcon name="add" /> Add media
+            <input class="social-dashboard__file-input" type="file" multiple
+              accept="image/*,video/*,audio/*,.pdf" :disabled="busy" @change="onMediaFiles" />
+          </label>
           <button class="usx-btn usx-btn--primary" type="button"
             :disabled="busy || !unsyncedLocalCount" @click="syncMedia">
             <UIcon name="cloud_upload" /> Sync local to R2
@@ -121,7 +126,10 @@
             {{ item.synced ? "Synced" : "Local" }}
           </span>
         </article>
-        <p v-if="!media.length" class="social-dashboard__empty">No media has been indexed for this workspace.</p>
+        <p v-if="!media.length" class="social-dashboard__empty">
+          No media yet. Use “Add media” above, or drop files into
+          <code>{{ selected.vault }}/staging</code> and click Refresh.
+        </p>
       </div>
     </template>
 
@@ -136,7 +144,15 @@
         </button>
       </div>
 
-      <form v-if="showSlotEditor" class="social-dashboard__composer" @submit.prevent="saveSlotDefinition">
+      <form v-if="showSlotEditor" class="social-dashboard__panel-editor" @submit.prevent="saveSlotDefinition">
+        <div class="social-dashboard__panel-editor-head">
+          <h3>{{ slotDraft.existingId ? "Edit slot" : "New slot" }}</h3>
+          <button class="usx-btn social-dashboard__panel-editor-close" type="button" :disabled="busy"
+            aria-label="Close slot editor" @click="showSlotEditor = false">
+            <UIcon name="close" />
+          </button>
+        </div>
+        <div class="social-dashboard__panel-editor-body">
         <label>Existing slot<USelectChevron><select v-model="slotDraft.existingId" :disabled="busy" @change="loadExistingSlot">
           <option value="">New slot…</option>
           <option v-for="slot in slots" :key="slot.id" :value="slot.id">{{ slot.label }} ({{ slot.id }})</option>
@@ -159,7 +175,11 @@
           </select></USelectChevron></label>
         </div>
         <label>Sort order<input v-model.number="slotDraft.sort" type="number" :disabled="busy" /></label>
-        <div class="social-dashboard__actions">
+        </div>
+        <div class="social-dashboard__panel-editor-foot">
+          <button class="usx-btn" type="button" :disabled="busy" @click="showSlotEditor = false">
+            <UIcon name="close" /> Cancel
+          </button>
           <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save slot</button>
         </div>
       </form>
@@ -228,7 +248,15 @@
         </button>
       </div>
 
-      <form v-if="showComposer" class="social-dashboard__composer" @submit.prevent="createFeedItem">
+      <form v-if="showComposer" class="social-dashboard__panel-editor" @submit.prevent="createFeedItem">
+        <div class="social-dashboard__panel-editor-head">
+          <h3>New feed item</h3>
+          <button class="usx-btn social-dashboard__panel-editor-close" type="button" :disabled="busy"
+            aria-label="Close feed editor" @click="showComposer = false">
+            <UIcon name="close" />
+          </button>
+        </div>
+        <div class="social-dashboard__panel-editor-body">
         <label>Title<input v-model.trim="draft.title" maxlength="160" required :disabled="busy" /></label>
         <label>Meta description<textarea v-model.trim="draft.metaDescription" maxlength="500" rows="3" /></label>
         <label>Post / content body<textarea v-model.trim="draft.body" rows="6" required /></label>
@@ -240,9 +268,6 @@
             <option value="draft">Draft</option><option value="ready">Ready</option>
             <option value="scheduled">Scheduled</option><option value="published">Published</option>
           </select></USelectChevron></label>
-        </div>
-        <div class="social-dashboard__actions">
-          <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed item</button>
         </div>
         <fieldset v-if="filledSlots.length" class="social-dashboard__media-picks">
           <legend>Slot media</legend>
@@ -261,6 +286,13 @@
             <small>{{ item.source === "cogsend" ? "CogSend" : item.area }}</small>
           </label>
         </fieldset>
+        </div>
+        <div class="social-dashboard__panel-editor-foot">
+          <button class="usx-btn" type="button" :disabled="busy" @click="showComposer = false">
+            <UIcon name="close" /> Cancel
+          </button>
+          <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed item</button>
+        </div>
       </form>
 
       <div class="social-dashboard__feed-filters">
@@ -325,6 +357,7 @@ import {
   getSocialFeed,
   getSocialMedia,
   listSocialWorkspaces,
+  uploadSocialMedia,
   queueCogsendSchedule,
   slotAccepts,
   slotAspectCss,
@@ -599,6 +632,26 @@ function formatDate(value: string): string {
     : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+async function onMediaFiles(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const files = input.files;
+  if (!selected.value || !files?.length || busy.value) return;
+  busy.value = true;
+  error.value = "";
+  notice.value = `Uploading ${files.length} file${files.length === 1 ? "" : "s"} to the vault…`;
+  try {
+    const result = await uploadSocialMedia(selected.value.name, files);
+    media.value = result.items;
+    notice.value = `Added ${result.uploaded.length} file${result.uploaded.length === 1 ? "" : "s"} to staging. Sync to R2 when ready.`;
+  } catch (failure) {
+    notice.value = "";
+    error.value = message(failure);
+  } finally {
+    busy.value = false;
+    input.value = "";
+  }
+}
+
 async function syncMedia() {
   if (!selected.value || busy.value) return;
   busy.value = true;
@@ -760,7 +813,10 @@ onMounted(refresh);
 }
 .social-dashboard__setup-story > div { display: grid; gap: 0.25rem; }
 .social-dashboard__setup-story span { color: var(--usx-color-on-surface-muted); }
-.social-dashboard__section-tabs { display: flex; gap: var(--usx-spacing-xs); padding-bottom: var(--usx-spacing-2); }
+.social-dashboard__section-tabs {
+  display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm);
+  padding: var(--usx-spacing-2) 0; overflow: visible;
+}
 .social-dashboard__section-tab--active, .social-dashboard__view-toggle .is-active { color: var(--usx-color-primary); border-color: var(--usx-color-primary); }
 /* Flat panel buttons: no glow, shadow or gradient — one border edge only. */
 .social-dashboard .usx-btn {
@@ -824,6 +880,38 @@ onMounted(refresh);
 .social-dashboard__composer, .social-dashboard__feed-item {
   padding: var(--usx-spacing-md); border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md);
 }
+/* Panel editor (uEngineering content-drawer pattern): bordered surface with
+   a head row (title + close), scrolling body, and a footer action row. */
+.social-dashboard__panel-editor {
+  display: flex; flex-direction: column;
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md); background: var(--usx-color-surface);
+  overflow: hidden;
+}
+.social-dashboard__panel-editor-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--usx-spacing-sm);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+  border-bottom: var(--usx-border-width) solid var(--usx-color-border);
+  background: var(--usx-color-surface-variant);
+}
+.social-dashboard__panel-editor-head h3 { margin: 0; font-size: var(--usx-font-size-base); }
+.social-dashboard__panel-editor-close {
+  display: inline-grid; place-items: center; min-width: 2rem; min-height: 2rem; padding: 0;
+}
+.social-dashboard__panel-editor-body {
+  display: grid; gap: var(--usx-spacing-md); padding: var(--usx-spacing-md);
+}
+.social-dashboard__panel-editor-body label { display: grid; gap: 0.35rem; }
+.social-dashboard__panel-editor-foot {
+  display: flex; justify-content: flex-end; gap: var(--usx-spacing-sm);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+  border-top: var(--usx-border-width) solid var(--usx-color-border);
+  background: var(--usx-color-surface-variant);
+}
+.social-dashboard__file-input {
+  position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none;
+}
+.social-dashboard .usx-btn.is-disabled { opacity: 0.55; pointer-events: none; }
 .social-dashboard__composer label { display: grid; gap: 0.35rem; }
 .social-dashboard__composer-row { display: grid; grid-template-columns: 1fr 2fr 10rem; gap: var(--usx-spacing-sm); }
 .social-dashboard__feed-list { display: grid; gap: var(--usx-spacing-sm); }

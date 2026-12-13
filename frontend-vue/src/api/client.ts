@@ -115,7 +115,12 @@ export const ucoreApi = {
         method: "POST",
         body: JSON.stringify(body),
       }),
+    studioSearch: (term: string, page: number) =>
+      request<{items: Array<{id:number; url:string; credit:string; alt:string}>; more:boolean}>(
+        `${UCORE_API}/api/publish/media`, { method: "POST", body: JSON.stringify({term, page}) },
+      ),
     publishJekyll: (body: {
+      studio_image?: number;
       content: string;
       title?: string;
       slug?: string;

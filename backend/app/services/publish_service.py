@@ -112,3 +112,18 @@ def compile_binder_to_tomb(output_dir: Optional[Path] = None) -> Dict[str, Any]:
         "tomb_path": str(target_dir),
         "receipt": receipt,
     }
+
+
+def studio_media(*, attachment=None, term="", page=1):
+    """Only public preview fields or a freshly approved figure cross this boundary."""
+    import sys
+    path = str(settings.udos_root / "uCorePub")
+    if path not in sys.path:
+        sys.path.append(path)
+    from udos_publishing.src.media_studio import approved, search
+    from udos_publishing.src.social_html import image
+
+    if attachment is None:
+        return search(term, page)
+    # Prevent template evaluation of captions in Jekyll.
+    return image(approved(attachment)).replace("{", "&#123;").replace("}", "&#125;")

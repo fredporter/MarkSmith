@@ -28,6 +28,28 @@
               <input v-model="jekyllTitle" class="wf-input" type="text" placeholder="Untitled" />
             </label>
             <details class="wf-publish-advanced">
+              <summary>Media Studio Library{{ selectedImage ? " · 1 selected" : "" }}</summary>
+              <p>Choose one credited image to append to the draft. Approval is checked again when you prepare it.</p>
+              <div class="wf-choice-row">
+                <input v-model="term" class="wf-input" aria-label="Image title" placeholder="Search by title" @keydown.enter.prevent="searchImages(1)" />
+                <button type="button" class="usx-btn" :disabled="searching" @click="searchImages(1)"><UIcon name="search" /> Search</button>
+              </div>
+              <p role="status">{{ searchMessage }}</p>
+              <div class="studio-grid">
+                <button v-for="item in images" :key="item.id" type="button" class="usx-btn" :aria-pressed="selectedImage?.id === item.id" @click="selectedImage = item">
+                  <img :src="item.url" :alt="item.alt" referrerpolicy="no-referrer" loading="lazy" />
+                  <span>{{ item.alt }} · {{ item.credit }}</span>
+                </button>
+              </div>
+              <div class="wf-choice-row">
+                <button v-if="page > 1" class="usx-btn" type="button" :disabled="searching" @click="searchImages(page - 1)">Previous</button>
+                <button v-if="more" class="usx-btn" type="button" :disabled="searching" @click="searchImages(page + 1)">Next</button>
+              </div>
+              <p v-if="selectedImage">{{ selectedImage.alt }} · {{ selectedImage.credit }}
+                <button type="button" class="usx-btn" @click="selectedImage = null">Remove</button>
+              </p>
+            </details>
+            <details class="wf-publish-advanced">
               <summary>Destination options</summary>
             <div class="wf-form-grid">
               <label class="wf-field">
@@ -142,6 +164,40 @@ const props = withDefaults(defineProps<{ sourceTitle?: string; sourceContent?: s
 });
 const destination = ref<"jekyll" | "library">("jekyll");
 
+type StudioImage = {id:number; url:string; alt:string; credit:string};
+const images = ref<StudioImage[]>([]);
+const selectedImage = ref<StudioImage | null>(null);
+const term = ref("");
+const page = ref(1);
+const more = ref(false);
+const searching = ref(false);
+const searchMessage = ref("");
+watch(() => [props.sourceTitle, wf.selectedFile?.id, wf.selectedTask?.id], () => { selectedImage.value = null; });
+
+async function searchImages(next: number) {
+  if (searching.value) return;
+  searching.value = true;
+  searchMessage.value = "Checking approvals…";
+  images.value = [];
+  more.value = false;
+  try {
+    const res = await ucoreApi.userWorkflow.studioSearch(term.value, next);
+    if (!res.ok) {
+      searchMessage.value = res.status === 503 ? "Connect Media Studio on the uCore server first." :
+        res.status === 403 ? "Select an owner or Wizard profile." : "Could not check image approvals.";
+      return;
+    }
+    images.value = res.data.items;
+    page.value = next;
+    more.value = res.data.more;
+    searchMessage.value = images.value.length ? "" : "No approved images with complete credits on this page.";
+  } catch {
+    searchMessage.value = "Media Studio is unavailable.";
+  } finally {
+    searching.value = false;
+  }
+}
+
 const jekyllTitle = ref("");
 const jekyllSlug = ref("");
 const jekyllCollection = ref("posts");
@@ -193,6 +249,7 @@ async function publishJekyll(): Promise<void> {
   try {
     const res = await ucoreApi.userWorkflow.publishJekyll({
       content: jekyllContent.value,
+      studio_image: selectedImage.value?.id,
       title: jekyllTitle.value,
       slug: jekyllSlug.value,
       collection: jekyllCollection.value,
@@ -203,7 +260,7 @@ async function publishJekyll(): Promise<void> {
     });
 
     if (!res.ok) {
-      jekyllMessage.value = `Publish prep failed (HTTP ${res.status}).`;
+      jekyllMessage.value = selectedImage.value && res.status === 422 ? "Image approval could not be verified. Select another image or remove it." : `Publish prep failed (HTTP ${res.status}).`;
       return;
     }
 
@@ -426,4 +483,11 @@ async function publishJekyll(): Promise<void> {
 .wf-monospace {
   font-family: var(--usx-font-family-mono);
 }
+</style>
+
+<style scoped>
+.studio-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:var(--usx-spacing-sm); }
+.studio-grid .usx-btn { display:grid; height:auto; white-space:normal; overflow-wrap:anywhere; }
+.studio-grid img { width:100%; height:100px; object-fit:contain; }
+.studio-grid [aria-pressed="true"] { outline:2px solid currentColor; }
 </style>

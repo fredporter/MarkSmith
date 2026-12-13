@@ -127,3 +127,17 @@ async def test_publish_binder_requires_local_authenticated_profile(publishing_id
     publishing_identity["authenticated"] = False
     with pytest.raises(web.HTTPUnauthorized):
         await request_fixture_export()
+
+
+async def test_media_requires_owner(publishing_identity):
+    publishing_identity["active_profile"]["role"] = "guest"
+    with pytest.raises(web.HTTPForbidden):
+        await publish_api.studio_request(make_mocked_request("POST", "/api/publish/media"))
+
+
+async def test_withdrawn_image_blocks_draft(monkeypatch):
+    def withdrawn(**kwargs):
+        raise ValueError("withdrawn")
+    monkeypatch.setattr(publish_service, "studio_media", withdrawn)
+    with pytest.raises(web.HTTPUnprocessableEntity):
+        await publish_api.studio_request(make_mocked_request("POST", "/api/publish/media"), attachment=12)

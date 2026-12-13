@@ -1161,6 +1161,11 @@ async def handle_user_workflow_publish_jekyll(
     if not content.strip():
         return web.json_response({"error": "content is required"}, status=400)
 
+    if body.get("studio_image") is not None:
+        from app.api.publish_api import studio_request
+        figure = await studio_request(request, attachment=body["studio_image"])
+        content = content.rstrip() + "\n\n" + figure + "\n"
+
     title = str(body.get("title") or "Untitled").strip() or "Untitled"
     slug_input = str(body.get("slug") or title)
     collection_raw = str(body.get("collection") or "posts")

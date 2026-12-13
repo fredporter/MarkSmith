@@ -43,4 +43,29 @@ async def handle_publish_binder(request: web.Request) -> web.Response:
 def register_publish_routes(app: web.Application) -> None:
     """Register publishing API routes."""
     app.router.add_post("/api/publish/binder", handle_publish_binder)
+    app.router.add_post("/api/publish/media", handle_studio_search)
     log.debug("Publishing API routes registered")
+
+
+async def studio_request(request, **params):
+    identity = get_full_identity()
+    profile(request, identity=identity)
+    if (identity.get("active_profile") or {}).get("role") not in {"owner", "wizard"}:
+        raise web.HTTPForbidden(text="Owner or Wizard profile required")
+    try:
+        return await asyncio.to_thread(publish_service.studio_media, **params)
+    except (RuntimeError, ImportError):
+        raise web.HTTPServiceUnavailable(text="Media Studio connection unavailable") from None
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise web.HTTPUnprocessableEntity(text="Unable to verify approved media") from None
+
+
+async def handle_studio_search(request):
+    try:
+        body = await request.json()
+    except ValueError:
+        raise web.HTTPBadRequest() from None
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest()
+    results = await studio_request(request, term=body.get("term",""), page=body.get("page",1))
+    return web.json_response(results, headers={"Cache-Control":"no-store"})

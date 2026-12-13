@@ -97,3 +97,35 @@ def test_offline_install_requires_a_pinned_dependency_bundle():
     assert "--build-deps" in text
     assert "DEPS_BUNDLE" in text
     assert "--offline" in text
+
+
+def test_installer_resolves_retained_artifacts_depot_first():
+    """The Depot (manifest ids nanocoder / nanocoder-npm-cache) is the first lane."""
+    text = INSTALLER.read_text(encoding="utf-8")
+
+    assert "SONIC_DEPOT_ROOT" in text
+    assert "DEPOT_ARCHIVE_ID=" in text and '"nanocoder"' in text
+    assert "DEPOT_DEPS_ID=" in text and '"nanocoder-npm-cache"' in text
+    assert "depot_manifest_lookup" in text
+    assert "depot_resolve" in text
+    assert "--resolve-only" in text
+
+
+def test_depot_manifest_must_agree_with_the_pin_before_use():
+    """A Depot entry may never redefine the pin; disagreement refuses the install."""
+    text = INSTALLER.read_text(encoding="utf-8")
+
+    assert 'manifest_sha" != "$pinned_sha"' in text
+    assert text.index('manifest_sha" != "$pinned_sha"') < text.index('verify_archive "$ARCHIVE"')
+    # Relative paths only, and the realpath must stay inside the Depot root.
+    assert "escapes the Depot root" in text
+
+
+def test_legacy_cache_fallback_is_retained_and_loud():
+    text = INSTALLER.read_text(encoding="utf-8")
+
+    assert "LEGACY_ARCHIVE" in text
+    assert "LEGACY_DEPS_BUNDLE" in text
+    assert "falling back to the legacy UDOS_HOME cache" in text
+    # npm-pack seeding still lands in the legacy cache; Sonic owns registration.
+    assert 'npm pack "$PACKAGE" --pack-destination "$ARCHIVE_DIR"' in text

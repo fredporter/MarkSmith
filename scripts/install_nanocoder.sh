@@ -1,10 +1,13 @@
 #!/bin/bash
 # Install the pinned, reviewed NanoCoder build beneath UDOS_HOME.
 #
-# The archive under UDOS_HOME/vendor/artifacts/nanocoder is the delivery
-# artifact. It is verified against EXPECTED_SHA256 before use, the installed
-# package is compared byte-for-byte with that archive, and only then are the
-# reviewed patches from uCore Git (vendor/patches) applied.
+# The retained archive is resolved Depot-first: the visible Depot
+# (SONIC_DEPOT_ROOT, default ~/Code/Depot) manifest entry `nanocoder` must
+# agree with the pinned EXPECTED_SHA256 in this script, which stays the trust
+# anchor. The legacy cache under UDOS_HOME/vendor/artifacts/nanocoder is the
+# fallback lane. Either lane is verified against the pin before use, the
+# installed package is compared byte-for-byte with that archive, and only
+# then are the reviewed patches from uCore Git (vendor/patches) applied.
 #
 # Lifecycle:
 #   scripts/install_nanocoder.sh              install when absent
@@ -21,6 +24,11 @@
 #   scripts/install_nanocoder.sh --purge-retired
 #                                             delete the retired copy instead of
 #                                             keeping it for rollback
+#   scripts/install_nanocoder.sh --resolve-only
+#                                             resolve the retained artifact
+#                                             from the Depot (legacy cache as
+#                                             fallback), verify it against the
+#                                             pins, print lane + digests, exit
 
 set -euo pipefail
 
@@ -49,6 +57,7 @@ while [ "$#" -gt 0 ]; do
     --uninstall) ACTION="uninstall" ;;
     --replace) ACTION="replace" ;;
     --offline) OFFLINE="1" ;;
+    --resolve-only) ACTION="resolve" ;;
     --purge-retired) PURGE_RETIRED="1" ;;
     --rebuild-deps) REBUILD_DEPS="1" ;;
     --deps)
@@ -78,42 +87,190 @@ esac
 
 INSTALL_ROOT="$UDOS_HOME/tools/nanocoder/$VERSION"
 ARCHIVE_DIR="$UDOS_HOME/vendor/artifacts/nanocoder"
-ARCHIVE="$ARCHIVE_DIR/nanocollective-nanocoder-$VERSION.tgz"
+LEGACY_ARCHIVE="$ARCHIVE_DIR/nanocollective-nanocoder-$VERSION.tgz"
+LEGACY_DEPS_BUNDLE="$ARCHIVE_DIR/nanocoder-$VERSION-npm-cache.tar.gz"
+ARCHIVE="$LEGACY_ARCHIVE"
 STAGING="$INSTALL_ROOT.staging"
 RETIRED_ROOT="$UDOS_HOME/tmp/nanocoder-retired"
-DEPS_BUNDLE="$ARCHIVE_DIR/nanocoder-$VERSION-npm-cache.tar.gz"
+DEPS_BUNDLE="$LEGACY_DEPS_BUNDLE"
 DEPS_LOCK="$UCORE_ROOT/vendor/nanocoder-$VERSION-deps-lock.json"
 CATALOGUE_SEED="${SONIC_CATALOGUE_SEED:-$HOME/Public/global-knowledge/datasets/distribution_catalogue.json}"
 EXPECTED_DEPS_SHA256="d7c9223d4faf67332cf5da7ded5b4d59f42433c8317f025b334cd002864871ff"
 EXPECTED_DEPS_BYTES="79618918"
 RETIRED_PATH=""
+# Depot-first resolution. The Depot is Sonic-owned: this installer only reads
+# its manifest, never registers artifacts (npm pack seeding below still lands
+# in the legacy cache; registration is explicit via Sonic / depot_adopt).
+DEPOT_ROOT="${SONIC_DEPOT_ROOT:-${NANOCODER_DEPOT_ROOT:-$HOME/Code/Depot}}"
+DEPOT_ARCHIVE_ID="nanocoder"
+DEPOT_DEPS_ID="nanocoder-npm-cache"
+ARCHIVE_SOURCE="legacy"
+DEPS_SOURCE="missing"
 
 verify_archive() {
-  actual="$(shasum -a 256 "$ARCHIVE" | awk '{print $1}')"
+  candidate="$1"
+  actual="$(shasum -a 256 "$candidate" | awk '{print $1}')"
   if [ "$actual" != "$EXPECTED_SHA256" ]; then
     echo "NanoCoder artifact hash mismatch" >&2
     echo "  expected: $EXPECTED_SHA256" >&2
     echo "  actual:   $actual" >&2
-    echo "  archive:  $ARCHIVE" >&2
+    echo "  archive:  $candidate" >&2
     echo "Refusing to install from an unverified artifact. Remove it to re-fetch." >&2
     exit 1
   fi
 }
 
+# Print "relative_path<TAB>sha256<TAB>size_bytes" for a Depot manifest id, or
+# nothing when the manifest/entry is missing or unusable. Handles both the
+# flat id-keyed manifest and the {"artifacts": ...} wrapper that depot_coverage
+# accepts. Precedent for reading JSON in bash: catalogue_bundle_digest below.
+depot_manifest_lookup() {
+  lookup_id="$1"
+  manifest="$DEPOT_ROOT/depot_manifest.json"
+  if [ ! -f "$manifest" ]; then
+    return 0
+  fi
+  python3 -c 'import json,sys
+manifest_path, wanted = sys.argv[1], sys.argv[2]
+try:
+    data = json.load(open(manifest_path, encoding="utf-8"))
+except Exception:
+    raise SystemExit(0)
+if isinstance(data, dict) and "artifacts" in data:
+    data = data["artifacts"]
+entry = data.get(wanted) if isinstance(data, dict) else None
+if not isinstance(entry, dict):
+    raise SystemExit(0)
+print("\t".join([str(entry.get("relative_path", "")), str(entry.get("sha256", "")), str(entry.get("size_bytes", ""))]))' "$manifest" "$lookup_id" 2>/dev/null || true
+}
+
+# Resolve one retained artifact Depot-first. Args: manifest-id, pinned-sha256,
+# pinned-size-or-empty. On success prints the absolute path on stdout. A Depot
+# entry that exists but disagrees with the pin is a hard error (exit 1): the
+# pin is the trust anchor, and silently falling back would hide a repoint.
+# Prints nothing when the Depot simply does not carry the artifact yet.
+depot_resolve() {
+  resolve_id="$1"
+  pinned_sha="$2"
+  pinned_size="${3:-}"
+  lookup="$(depot_manifest_lookup "$resolve_id")"
+  if [ -z "$lookup" ]; then
+    return 0
+  fi
+  IFS="$(printf '\t')" read -r rel_path manifest_sha manifest_size <<EOF
+$lookup
+EOF
+  if [ "$manifest_sha" != "$pinned_sha" ]; then
+    echo "Depot manifest and installer pin disagree for artifact '$resolve_id'" >&2
+    echo "  manifest: $manifest_sha" >&2
+    echo "  pinned:   $pinned_sha" >&2
+    echo "Refusing to install: the reviewed pin is the trust anchor." >&2
+    exit 1
+  fi
+  if [ -n "$pinned_size" ] && [ "$pinned_size" != "0" ] && [ "$manifest_size" != "$pinned_size" ]; then
+    echo "Depot manifest size and installer pin disagree for artifact '$resolve_id'" >&2
+    echo "  manifest: $manifest_size" >&2
+    echo "  pinned:   $pinned_size" >&2
+    exit 1
+  fi
+  if [ -z "$rel_path" ]; then
+    echo "Depot manifest entry '$resolve_id' has no relative_path" >&2
+    exit 1
+  fi
+  case "$rel_path" in
+    /*) echo "Depot manifest entry '$resolve_id' has an absolute path: $rel_path" >&2; exit 1 ;;
+  esac
+  depot_real="$(cd "$DEPOT_ROOT" 2>/dev/null && pwd -P)" || return 0
+  candidate="$DEPOT_ROOT/$rel_path"
+  if [ ! -f "$candidate" ]; then
+    echo "Depot artifact '$resolve_id' is registered but missing: $candidate" >&2
+    exit 1
+  fi
+  candidate_real="$(cd "$(dirname "$candidate")" 2>/dev/null && pwd -P)/$(basename "$candidate")"
+  case "$candidate_real" in
+    "$depot_real"/*) ;;
+    *) echo "Depot artifact '$resolve_id' escapes the Depot root: $rel_path" >&2; exit 1 ;;
+  esac
+  printf '%s\n' "$candidate_real"
+}
+
+# Point ARCHIVE / DEPS_BUNDLE at the Depot lane when registered there (pin
+# checked against the manifest inside depot_resolve, bytes checked again by
+# verify_archive / verify_deps_bundle), else keep the legacy cache lane with a
+# loud warning. An explicit --deps INPUT is never overridden.
+resolve_artifacts() {
+  depot_archive="$(depot_resolve "$DEPOT_ARCHIVE_ID" "$EXPECTED_SHA256")" || exit 1
+  if [ -n "$depot_archive" ]; then
+    ARCHIVE="$depot_archive"
+    ARCHIVE_SOURCE="depot"
+    echo "Depot lane: $DEPOT_ARCHIVE_ID at $ARCHIVE" >&2
+  elif [ -f "$LEGACY_ARCHIVE" ]; then
+    ARCHIVE="$LEGACY_ARCHIVE"
+    ARCHIVE_SOURCE="legacy"
+    echo "Warning: falling back to the legacy UDOS_HOME cache for the NanoCoder archive: $LEGACY_ARCHIVE" >&2
+    echo "Warning: register it in the Depot (Sonic / depot_adopt) to retire the legacy lane." >&2
+  else
+    ARCHIVE="$LEGACY_ARCHIVE"
+    ARCHIVE_SOURCE="missing"
+  fi
+
+  DEPS_SOURCE="missing"
+  DEPS_BUNDLE="$LEGACY_DEPS_BUNDLE"
+  if [ -z "$DEPS_INPUT" ]; then
+    if [ -f "$LEGACY_DEPS_BUNDLE" ]; then
+      DEPS_SOURCE="legacy"
+    fi
+    depot_deps="$(depot_resolve "$DEPOT_DEPS_ID" "$EXPECTED_DEPS_SHA256" "$EXPECTED_DEPS_BYTES")" || exit 1
+    if [ -n "$depot_deps" ]; then
+      DEPS_BUNDLE="$depot_deps"
+      DEPS_SOURCE="depot"
+      echo "Depot lane: $DEPOT_DEPS_ID at $DEPS_BUNDLE" >&2
+    fi
+  else
+    DEPS_SOURCE="explicit"
+  fi
+}
+
 ensure_archive() {
+  resolve_artifacts
   if [ -f "$ARCHIVE" ]; then
-    verify_archive
-    echo "Using verified artifact: $ARCHIVE" >&2
+    verify_archive "$ARCHIVE"
+    echo "Using verified artifact ($ARCHIVE_SOURCE lane): $ARCHIVE" >&2
     return 0
   fi
   if [ "$OFFLINE" = "1" ]; then
-    echo "Offline install requested but the pinned artifact is missing: $ARCHIVE" >&2
-    echo "Seed it with: npm pack $PACKAGE --pack-destination \"$ARCHIVE_DIR\"" >&2
+    echo "Offline install requested but the pinned artifact is missing:" >&2
+    echo "  depot:  $DEPOT_ROOT (manifest id $DEPOT_ARCHIVE_ID)" >&2
+    echo "  legacy: $LEGACY_ARCHIVE" >&2
+    echo "Seed the legacy cache with: npm pack $PACKAGE --pack-destination \"$ARCHIVE_DIR\"" >&2
+    echo "then register it in the Depot with Sonic / depot_adopt." >&2
+    exit 3
+  fi
+  if [ "$ACTION" = "resolve" ]; then
+    echo "No retained NanoCoder artifact in the Depot or the legacy cache." >&2
     exit 3
   fi
   mkdir -p "$ARCHIVE_DIR"
   npm pack "$PACKAGE" --pack-destination "$ARCHIVE_DIR" >/dev/null
-  verify_archive
+  ARCHIVE="$LEGACY_ARCHIVE"
+  ARCHIVE_SOURCE="legacy"
+  verify_archive "$ARCHIVE"
+}
+
+print_resolution() {
+  echo "NanoCoder retained-artifact resolution ($VERSION)"
+  echo "Depot root:      $DEPOT_ROOT"
+  echo "Archive lane:    $ARCHIVE_SOURCE"
+  echo "Archive:         $ARCHIVE"
+  echo "Archive SHA-256: $EXPECTED_SHA256"
+  if [ -z "$DEPS_INPUT" ]; then
+    echo "Deps lane:       $DEPS_SOURCE"
+    echo "Deps bundle:     $DEPS_BUNDLE"
+    echo "Deps SHA-256:    $EXPECTED_DEPS_SHA256"
+    echo "Deps bytes:      $EXPECTED_DEPS_BYTES"
+  else
+    echo "Deps lane:       explicit (--deps $DEPS_INPUT)"
+  fi
 }
 
 catalogue_bundle_digest() {
@@ -301,6 +458,34 @@ if [ "$ACTION" = "uninstall" ]; then
   exit 0
 fi
 
+if [ "$ACTION" = "resolve" ]; then
+  if [ ! -f "$LEGACY_ARCHIVE" ]; then
+    # A faulty Depot entry (repoint, escape, missing file) must still fail
+    # loudly; depot_resolve exits 1 by itself in those cases.
+    depot_probe="$(depot_resolve "$DEPOT_ARCHIVE_ID" "$EXPECTED_SHA256")" || exit 1
+    if [ -z "$depot_probe" ]; then
+      echo "No retained NanoCoder artifact in the Depot or the legacy cache." >&2
+      echo "  depot:  $DEPOT_ROOT (manifest id $DEPOT_ARCHIVE_ID)" >&2
+      echo "  legacy: $LEGACY_ARCHIVE" >&2
+      exit 3
+    fi
+  fi
+  ensure_archive
+  if [ -z "$DEPS_INPUT" ]; then
+    if [ "$DEPS_SOURCE" = "missing" ]; then
+      echo "Warning: no NanoCoder dependency bundle in the Depot or the legacy cache;" >&2
+      echo "Warning: an offline install would exit 3. Build one with --build-deps." >&2
+    fi
+    if [ "$DEPS_BUNDLE" = "$LEGACY_DEPS_BUNDLE" ] && [ -f "$DEPS_BUNDLE" ]; then
+      verify_deps_bundle "$DEPS_BUNDLE"
+    elif [ "$DEPS_SOURCE" = "depot" ]; then
+      verify_deps_bundle "$DEPS_BUNDLE"
+    fi
+  fi
+  print_resolution
+  exit 0
+fi
+
 if [ -n "$BUILD_DEPS_TARGET" ]; then
   ensure_archive
   build_deps "$BUILD_DEPS_TARGET"
@@ -332,7 +517,8 @@ resolve_cache_dir
 if [ "$OFFLINE" = "1" ] && [ -z "$NPM_CACHE" ]; then
   echo "Offline install requires the pinned dependency bundle:" >&2
   echo "  $DEPS_BUNDLE" >&2
-  echo "Build it once online with: $0 --build-deps \"$DEPS_BUNDLE\"" >&2
+  echo "  (Depot manifest id $DEPOT_DEPS_ID under $DEPOT_ROOT, or the legacy cache above)" >&2
+  echo "Build it once online with: $0 --build-deps \"$LEGACY_DEPS_BUNDLE\"" >&2
   exit 3
 fi
 
@@ -397,7 +583,7 @@ fi
 trap - EXIT
 
 echo "Installed NanoCoder $VERSION"
-echo "Artifact:  $ARCHIVE"
+echo "Artifact:  $ARCHIVE ($ARCHIVE_SOURCE lane)"
 echo "SHA-256:   $EXPECTED_SHA256"
 if [ -n "$RETIRED_PATH" ]; then
   echo "Retired:   $RETIRED_PATH"

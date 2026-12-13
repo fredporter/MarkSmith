@@ -24,7 +24,8 @@ for (const width of [1280, 390]) {
     });
     await page.goto("/");
     await page.getByRole("button", { name: "Open assistant" }).click();
-    await page.getByRole("combobox", { name: "Assistant specialist" }).selectOption("format-smith");
+    // assistant-ui overlay: specialist is chosen via the tablist, not a <select>.
+    await page.getByRole("tab", { name: "Format Smith" }).click();
     await page.getByRole("textbox", { name: "OK Assistant" }).fill("Format the workshop notes");
     await page.getByRole("button", { name: "Send message" }).click();
     await expect(page.getByRole("heading", { name: "Workshop notes" })).toBeVisible();

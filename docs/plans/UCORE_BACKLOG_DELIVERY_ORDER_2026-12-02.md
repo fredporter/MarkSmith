@@ -1564,3 +1564,53 @@ Fallback if an Act umbrella row must be retained: after `60bc8`, closeout
 audit only — not recommended. No board rows were moved by this amendment;
 the edges above are the record the board takes, and the handover edge
 list is ≡ this amendment.
+Amendment 2026-12-13 (`9d9fe` Sprint 3A disposition, bounded verification pass
+S0–S4): `9d9fe` keeps its physical Act row as queue truth; **no rows moved**
+(edges-only precedent, incl. `c66c3`/`c843c`/`5bf4a`). Semantic class:
+**Backlog/Reference** (`autoReviewEnabled: false`; board operator creates that
+state — `c66c3` precedent). It is already listed under "References, not work"
+(line 356, broad umbrella plans) and remains there as source evidence; this
+round does not dispatch it as fresh Act-16 work. Why Act 16 is wrong: the
+governing 2026-09-12 refactor (`UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md:12,16`)
+retires the internal IDE/Dev Mode — preserved evidence "must not be used to
+resume internal IDE expansion" — repeated at `TODO.md:13`; at pinned
+`0d9d2e34` `POST /api/developer/chat` is deleted, developer executor scope
+refuses before provider contact (`executor_selector.py:102-104`), `/developer/*`
+redirects (`router/index.ts:68-70`), and `c66c3`'s amendment above already
+records an explicit no-edge to `9d9fe` (P0 delta §4). Evidence (handover
+`docs/handovers/9D9FE_SPRINT3A_DISPOSITION_2026-12-13.md`; dated addendum in
+`docs/DEV_CHAT_SPRINT3A_VERIFICATION_2026-09-06.md`): S0/S1 inventory every
+surviving remnant (GET reads + 2 cancels `routes.py:215-245`, dead
+`frontend-vue/src/surfaces/developer/*` ×9, shell/seeds state, NanoCoder wiring
++ `vendor/sources.yaml:5-14` pin) and map every Sprint 3A claim to retired /
+preserved-elsewhere (Binder `binder_engine.py:585-599,743,951`; user-scope
+Ollama `executor_selector.py:92-100`; diagnostics → external CLI/MCP) /
+residual (D2); S2 re-run at pinned rev — home-path OK, retirement 9 +
+readiness 10 + chat-contract 2 + chat-intents 1 = **22 passed**, no xfail,
+extension register exit 0, `/api/developer/chat` 404/405 on the wire; S3 did
+not fire (no defect, no test fix, no CP2). Edges recorded (board operator
+creates; confirm live columns/full IDs for `c66c3`, `80696`, `9d9fe` first —
+Act numbering has drifted, `5bf4a` D2; `9f8c5b7…` is absent from this snapshot;
+no rows moved): `9d9fe` **After `c66c3`** (hard, disposition-only;
+satisfied-by-code — P0 delta §2 P2 row + §9; evidence-ordering, not a dispatch
+gate, `c66c3` itself Reference); soft **After `80696` 1G** (surviving OK
+Assistant/model-routing lane; no `80696` handover exists in this snapshot — no
+edge created until the operator confirms its live column). Explicit no-edge to
+`79cd1`, `4f52c`, `119a9`, `94e2c`, `b8c39`, `38478`, `22c21`, `791b3` (the
+`c66c3` no-edge list by analogy; physical adjacency ≠ dependency). Followers:
+none — no card gains a hard After on `9d9fe`; explicitly not a predecessor of
+`80696`, `119a9`, `94e2c`, `b8c39`, `9f8c5b7…`, `9a806` (its
+Hivemind/Roundtable/Budget/agents/skills audit legs belong to `9f8c5b7…` +
+`a80a9` C04 register). Operator decisions recorded as recommendations (D1–D4,
+none taken on the board here): D1 accept Reference reclassification; D2
+inherited residual-surface keep-vs-remove (gates dead-surface removal, not
+executed); D3 confirm live columns/full IDs before creating the two After
+edges; D4 close Reference on `c66c3` board disposition alone (`80696` handover
+gates only the soft edge). Deferred: D2-gated removal (GET reads, cancels,
+`developer_operations.py`/`nanocoder_acp.py`, vendor pin, dead developer
+frontend ×9, shell/seeds state); Sprint 4 Zen/native scope (superseded, do not
+resume); backend-audit legs → `9f8c5b7…`/`a80a9`; paid budget enforcement +
+clean-install certification → `05a9a` F08. Fallback if an Act row must be
+retained: after `60bc8`, closeout-audit only — not recommended. No board rows
+were moved by this amendment; the edges above are the record the board takes,
+and the handover edge list is ≡ this amendment.

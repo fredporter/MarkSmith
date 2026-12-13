@@ -11,7 +11,9 @@ from pathlib import Path
 # Import the build function directly to avoid HTTP round‑trip.
 from app.services.library_index import build_index
 
-FIXTURE_PATH = Path("/Users/fredbook/Shared/fixtures/fixture.json").expanduser().resolve()
+from app.core.settings import settings
+
+FIXTURE_PATH = settings.shared_vault_root / "fixtures" / "fixture.json"
 
 def main(poll_interval: float = 2.0) -> None:
     """Poll the fixture file's modification time and rebuild index on change."""

@@ -26,19 +26,14 @@ async def test_rss_ingestion_endpoint_success(monkeypatch, tmp_path):
     server = FeedServer(str(db_path))
     monkeypatch.setattr(feed_api, "_get_feed_server", lambda: server)
 
-    payload = {
-        "guid": "urn:uds:fixture:generic:rss-oakhaven-01",
-        "title": "Whispers of Oakhaven: The Hidden Canopy",
-        "topic": "fictional-places",
-        "url": "https://lore.example.org/oakhaven/canopy",
-        "summary": "Dispatches from the ancient hollows of Oakhaven Sanctuary.",
-        "provenance": {
-            "origin_url": "https://lore.example.org/oakhaven/canopy",
-            "ingested_at": "2026-11-19T12:00:00Z",
-            "revision": "rev-1",
-            "author": "Archivist Eldon"
-        }
-    }
+    # Shared local-first fixture (plan S1); waypoint_ref rides top-level and
+    # is stored by handle_feed_rss into activity metadata.
+    fixture = json.loads(
+        (Path(__file__).parent / "fixtures" / "local_first" / "fixture.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    payload = {"review_only": True, **fixture["rss"]}
 
     req = StubRequest(payload)
     resp = await feed_api.handle_feed_rss(req)

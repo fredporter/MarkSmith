@@ -18,30 +18,14 @@ from app.api.spatial import (
 from app.services.spatial_service import SpatialService
 
 
+SHARED_FIXTURE = Path(__file__).parent / "fixtures" / "local_first" / "fixture.json"
+
+
 @pytest.fixture
 def test_spatial_svc(tmp_path: Path) -> SpatialService:
-    fixture_data = {
-        "fixture_revision": "fixture_rev_20231119_01",
-        "type": "generic",
-        "visibility": "public",
-        "binder": {"binder_id": "binder-oakhaven-tomb"},
-        "fictional_place": {
-            "name": "Oakhaven Sanctuary",
-            "waypoint_ref": "urn:uds:fixture:generic:waypoint-oakhaven-01",
-            "coordinates": {"lat": -31.9505, "lon": 115.8605},
-        },
-        "tap": {
-            "marker_envelope": {"version": "1.0", "marker_id": "marker-oakhaven-nfc-01"},
-            "waypoint_ref": "urn:uds:fixture:generic:waypoint-oakhaven-01",
-            "authorised_resources": ["urn:uds:fixture:generic:binder-oakhaven-tomb"],
-        },
-        "peer_handshake": {
-            "test_peer_id": "peer-alpha-test",
-            "audience": "ucore-spatial-service",
-            "pre_enrolled_secret": "test-secret-key-32-bytes",
-            "protocol_version": "1.0",
-        },
-    }
+    # One repo-canonical fixture shared by the spatial, feed and publish
+    # suites (plan S1); copied because tests mutate visibility in place.
+    fixture_data = json.loads(SHARED_FIXTURE.read_text(encoding="utf-8"))
     fixture_file = tmp_path / "fixture.json"
     fixture_file.write_text(json.dumps(fixture_data), encoding="utf-8")
     return SpatialService(fixture_path=fixture_file, receipt_path=tmp_path / "receipts.sqlite3")

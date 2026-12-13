@@ -47,23 +47,13 @@ async def test_publish_binder_success(tmp_path, monkeypatch):
     mock_fixture_path = tmp_path / "fixture.json"
     mock_output_dir = tmp_path / "tombs"
 
-    fixture_data = {
-        "fixture_revision": "2026-11-19",
-        "type": "library_delivery",
-        "id": "test-library",
-        "binder": {
-            "binder_id": "test-binder",
-            "title": "Test Sanctuary Guide",
-            "edition_num": 1,
-            "documents": [
-                {
-                    "filename": "doc1.md",
-                    "title": "Doc 1",
-                    "content": "---\ntitle: Doc 1\nauthor: Test Author\nprivate_author_key: SECRET-KEY-123\n---\n# Hello World\nSome content here."
-                }
-            ]
-        }
-    }
+    # Shared local-first fixture (plan S1): same binder section the spatial
+    # and feed suites use; title expectation below follows it.
+    fixture_data = json.loads(
+        (Path(__file__).parent / "fixtures" / "local_first" / "fixture.json").read_text(
+            encoding="utf-8"
+        )
+    )
     mock_fixture_path.write_text(json.dumps(fixture_data), encoding="utf-8")
 
     # Mock the optional udos_publishing package used by the service
@@ -92,7 +82,7 @@ async def test_publish_binder_success(tmp_path, monkeypatch):
     assert resp.status == 200
     data = json.loads(resp.text)
     assert data["type"] == "publish_result"
-    assert data["title"] == "Test Sanctuary Guide"
+    assert data["title"] == "Oakhaven Sanctuary Field Guide"
     assert "tomb_path" in data
 
     # Verify output files exist and private frontmatter is stripped

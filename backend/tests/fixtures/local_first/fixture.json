@@ -1,0 +1,48 @@
+{
+  "fixture_revision": "fixture_rev_2026-11-19_01",
+  "type": "generic",
+  "visibility": "public",
+  "binder": {
+    "binder_id": "binder-oakhaven-tomb",
+    "title": "Oakhaven Sanctuary Field Guide",
+    "edition_num": 1,
+    "documents": [
+      {
+        "filename": "doc1.md",
+        "title": "Doc 1",
+        "content": "---\ntitle: Doc 1\nauthor: Test Author\nprivate_author_key: SECRET-KEY-123\n---\n# Hello World\nSome content here.\n\n[Oakhaven](oakhaven.md)\n"
+      }
+    ]
+  },
+  "fictional_place": {
+    "name": "Oakhaven Sanctuary",
+    "waypoint_ref": "urn:uds:fixture:generic:waypoint-oakhaven-01",
+    "coordinates": {"lat": -31.9505, "lon": 115.8605},
+    "visibility": "public"
+  },
+  "tap": {
+    "marker_envelope": {"version": "1.0", "marker_id": "marker-oakhaven-nfc-01"},
+    "waypoint_ref": "urn:uds:fixture:generic:waypoint-oakhaven-01",
+    "authorised_resources": ["urn:uds:fixture:generic:binder-oakhaven-tomb"]
+  },
+  "rss": {
+    "guid": "urn:uds:fixture:generic:rss-oakhaven-01",
+    "title": "Whispers of Oakhaven: The Hidden Canopy",
+    "topic": "fictional-places",
+    "url": "https://lore.example.org/oakhaven/canopy",
+    "summary": "Dispatches from the ancient hollows of Oakhaven Sanctuary.",
+    "waypoint_ref": "urn:uds:fixture:generic:waypoint-oakhaven-01",
+    "provenance": {
+      "origin_url": "https://lore.example.org/oakhaven/canopy",
+      "ingested_at": "2026-11-19T12:00:00Z",
+      "revision": "rev-1",
+      "author": "Archivist Eldon"
+    }
+  },
+  "peer_handshake": {
+    "test_peer_id": "peer-alpha-test",
+    "audience": "ucore-spatial-service",
+    "pre_enrolled_secret": "test-secret-key-32-bytes",
+    "protocol_version": "1.0"
+  }
+}

@@ -129,7 +129,8 @@ import {
   useAui,
   useAuiState,
 } from "@assistant-ui/vue";
-import { RuntimeAdapter, Tools } from "@assistant-ui/core/store";
+import { RuntimeAdapter } from "@assistant-ui/core/store";
+import { Tools } from "@assistant-ui/core/react";
 import type { AssistantRuntime } from "@assistant-ui/core";
 import type { Toolkit } from "@assistant-ui/core/store";
 import { renderMarkdown } from "@/composables/useMarkdown";

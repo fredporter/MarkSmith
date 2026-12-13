@@ -7,7 +7,7 @@
  * forwards approved results to uEngineering, which re-validates them.
  */
 import { defineToolkit } from "@assistant-ui/core/store";
-import type { ToolCallMessagePartComponent } from "@assistant-ui/core";
+import type { ToolCallMessagePartComponent } from "@assistant-ui/core/react";
 import EngineeringApproval from "./EngineeringApproval.vue";
 
 const asToolUI = (component: unknown) =>

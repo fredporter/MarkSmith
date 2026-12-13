@@ -7,7 +7,7 @@
  * before executing it — a frontend result is never authority.
  */
 import { defineToolkit } from "@assistant-ui/core/store";
-import type { ToolCallMessagePartComponent } from "@assistant-ui/core";
+import type { ToolCallMessagePartComponent } from "@assistant-ui/core/react";
 import { UCORE_BASE } from "@/api/base";
 import UflowTaskProposal from "./UflowTaskProposal.vue";
 import UflowStepApproval from "./UflowStepApproval.vue";

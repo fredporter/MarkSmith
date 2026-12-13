@@ -71,7 +71,7 @@ export function convertAssistantMessage(
     createdAt: new Date(message.createdAt),
     content: [{ type: "text", text: message.content }],
     ...(message.role === "assistant"
-      ? { status: { type: "complete" as const } }
+      ? { status: { type: "complete" as const, reason: "stop" as const } }
       : {}),
   };
 }

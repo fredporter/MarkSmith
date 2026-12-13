@@ -40,10 +40,12 @@ def _docker_ok() -> bool:
 
 @pytest.fixture()
 def home(monkeypatch: pytest.MonkeyPatch):
-    # Colima shares $HOME into the VM; sandbox there (see A02 Docker test).
+    # Sandbox under the configured runtime home, not a hard-coded home-root
+    # path: the daemon must see the bind sources, and ~/Code/.udos is shared
+    # into Colima (see the A02 Docker test).
     import uuid as _uuid
 
-    root = Path.home() / ".ucore-test-reading-pack" / _uuid.uuid4().hex
+    root = Path(settings.udos_home) / ".ucore-test-reading-pack" / _uuid.uuid4().hex
     vault = root / "vault"
     vault.mkdir(parents=True)
     monkeypatch.setattr(settings, "udos_home", root / "udos_home")

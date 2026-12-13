@@ -52,6 +52,10 @@ CATALOGUE_ALIASES = {"sonic": "sonicscrewdriver"}
 # Catalogue application ids with no register row, and why they have none.
 CATALOGUE_ONLY_EXPLAINED = {
     "ollama": "host-provided model runtime, not an extension",
+    "offline-reading-pack": (
+        "in-tree packaged application (packaging/offline-reading-pack, A03/C06); "
+        "the catalogue entry is the review record and it declares no extension manifest"
+    ),
 }
 
 # Register ids with no catalogue application entry, and why they have none.

@@ -189,3 +189,28 @@ frontend. Start with a normal navigation to /documentation and confirm
 that the Vue shell and reader render. Then use the route table above.
 Record one verdict per route, the visible error if any, and the path to
 each screenshot. Keep screenshot files separate from the plan.
+
+## Status addendum · 13 December 2026 ([119a9] bounded pass)
+
+Facts on `main` @ `7414cf1` supersede the "Proposed" framing above; the
+isolated-worktree instruction in "Running the work with agents" is
+superseded by the workspace one-branch/one-checkout contract. [119a9] was
+dispatched as a bounded verification-and-gap-closure pass (Gates 0–2
+slice), not a four-lane delivery. The backlog amendment recording the
+board edges is in `docs/plans/UCORE_BACKLOG_DELIVERY_ORDER_2026-12-02.md`;
+the handover is `docs/handovers/119A9_LOCAL_FIRST_LIBRARY_2026-12-13.md`.
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| 0 Contracts + fixture | Shipped | Shared fixture `backend/tests/fixtures/local_first/fixture.json` (merged tap/waypoint/binder/RSS/peer sections, `fixture_rev_2026-11-19_01`); suites `test_spatial_tap.py`, `test_feed_uflow.py`, `test_publish_binder.py` read it |
+| 1 Feed → uFlow | Shipped | `feed_api` `review_only` ingest + explicit promote; `backend/tests/test_local_first_slice.py` proves one task + readable `spool_receipt` on retry |
+| 1 Library projections | Fixture-proven | `reference_catalogue` feed-item/waypoint projections with topic/waypoint filters; profile-scoped search/resolve/rebuild (`test_api_library_references.py::test_catalogue_is_profile_scoped`) |
+| 1–2 Spatial tap | Fixture-proven | Catalogue-joined authorised resources, one Spool receipt per first-accepted tap, durable handshake revocations/nonces (`test_spatial_tap.py`) |
+| 2 Binder → Tomb | Fixture-proven | Private front-matter stripped *before* compile (`publish_service.strip_private_frontmatter`); slice test asserts no `private_author_key`/absolute paths, relative links intact |
+| 3 Extend online | Not qualified | Deferred: live RSS/Drone/Google reads, `udo.guide`/`udo.place` preview + mock receipts, WordPress/Quartz/Jekyll, BBC BASIC OSCLI — under `ec4f6` K03 / `2c647` K14 lanes |
+| 4 Bounded automation | Not qualified | Deferred: Hex enrolment, tap-triggered Hex, Crypt/Drone lifecycle — hard-before `791b3` for unattended scheduled claims |
+
+Global capability stays `qualified: False`. Browser evidence: the
+intercepted-fixture Playwright spec `frontend-vue/e2e/local-first-library.spec.ts`
+passes for `/documentation`, `/workflow?tab=feeds`, `/workflow?tab=binder`
+and `/ucode-plus`; the live desktop pass remains operator evidence.

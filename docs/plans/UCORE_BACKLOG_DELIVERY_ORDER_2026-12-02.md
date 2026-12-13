@@ -1650,3 +1650,44 @@ before edge creation). Deferred remains: hard per-byte enforcement
 Binder-projection UI (D5). No board rows were moved by this amendment; the
 edges above are the record the board takes, and the handover edge list is
 ≡ this amendment.
+Amendment 2026-12-13 (`119a9` local-first library bounded Gate 0/1 slice):
+**no rows moved** (record-edges-only precedent). `119a9` keeps its physical
+Act-15 row but is reclassified from "Broad umbrella plans … References, not
+work" (line 356) to a bounded verification-and-gap-closure pass over Gates
+0–2 slice already shipped on `main` @ `7414cf1` (feed→uFlow promotion with
+Spool receipts, spatial tap + handshake fixture, Binder/Tomb pilot), with
+Gates 3–4 deferred behind their owners. Edges (operator creates; confirm
+live columns first — Act numbers have drifted before): hard-disposition
+satisfied-by-code `f919b` (Act 3) + `9a836` N01 (Act 4); hard-for-Gates-3–4
+`ec4f6` K03 (Act 7), `2c647` K14 (Review 3), `a46e5` K09, `791b3` (Review 7,
+hard-before any *unattended scheduled* Hex claim; manual fixture proof
+exempt); soft `a80a9` C04 / `79cd1` (Act 12, GridCore waypoints only) /
+`40b08` A03 (packaged reader only) / `60bc8` Review 12. Successors: `15a98`
+F07/C08 (Plan 4, soft), `05a9a` F08/C10 (Plan 5, hard only if the operator
+includes this slice in the checkpoint release), `a7e78` AV-04 (Act 20, soft).
+Explicit no-edge: `94e2c` (Act 16 adjacency), `dff49`/`f1185` (independent
+closeout chains), `55528` AV-03 (real NFC transport; this slice waits on
+it, not vice versa). Cross-board evidence-only: `98110` C01 + `7e8b4` C02 via
+`ec4f6` — `119a9` must not invent a second catalogue/installer. Shipped in
+this round (handover `docs/handovers/119A9_LOCAL_FIRST_LIBRARY_2026-12-13.md`;
+commits `3c87b519` S1, `d3eb020e` S2, `918dbac6` S3, `f377a089` S4, S5+S6):
+one shared fixture + settings-resolved watcher path; profile-scoped
+reference catalogue with feed/waypoint projections and two-profile
+isolation test; tap→catalogue join with one Spool receipt per
+first-accepted tap and durable handshake revocations/consumed nonces;
+strip-private-front-matter-before-compile plus the offline slice proof
+`backend/tests/test_local_first_slice.py`; intercepted-fixture Playwright
+spec for the four plan routes. Gates 3–4 plainly not qualified (global
+`qualified: False` unchanged); deferred: live qualification, Hex enrolment,
+real NFC hardware, GridCore waypoints/nearby search, durable waypoint
+store, packaged offline reader. Operator decisions recorded: Q1 min. —
+record-edges-only + semantic reclassification taken (physical move to
+Review after `2c647` remains the rejected option B); Q2 reference_catalogue
+is projection owner; Q3 references routes only (file-FTS
+`/api/library/search` left unscoped); Q4 repo-canonical fixture, operator
+installs the live Shared copy; Q5 Wizard fixture pilot kept, fixed to
+strip-before-compile; Q6 accepted-only Spool taps; Q7 intercepted Playwright
+sufficient, live desktop pass still owed; Q8 broken root
+`tests/test_library_index.py` converted to skip-with-rationale. No board
+rows were moved by this amendment; the edges above are the record the board
+takes, and the handover edge list is \u2261 this amendment.

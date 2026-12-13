@@ -59,11 +59,9 @@
 
           <ThreadPrimitiveSuggestions v-if="suggestions.length" class="aui-surface__suggestions">
             <template #default>
-              <SuggestionByIndexProvider :index="suggestionIndex">
-                <SuggestionPrimitiveTrigger send class="usx-btn aui-surface__suggestion">
-                  <SuggestionPrimitiveTitle />
-                </SuggestionPrimitiveTrigger>
-              </SuggestionByIndexProvider>
+              <SuggestionPrimitiveTrigger send class="usx-btn aui-surface__suggestion">
+                <SuggestionPrimitiveTitle />
+              </SuggestionPrimitiveTrigger>
             </template>
           </ThreadPrimitiveSuggestions>
 
@@ -101,7 +99,7 @@
  * and the standalone uEngineering embed. Isolation comes from the runtime
  * and toolkit passed in — never share a provider between domains.
  */
-import { computed, onScopeDispose, watch } from "vue";
+import { computed, onScopeDispose } from "vue";
 import {
   AuiConfig,
   AuiProvider,
@@ -113,16 +111,13 @@ import {
   ComposerPrimitiveSend,
   MessagePrimitiveParts,
   MessagePrimitiveRoot,
-  SuggestionByIndexProvider,
   SuggestionPrimitiveTitle,
   SuggestionPrimitiveTrigger,
-  ThreadListItemByIndexProvider,
   ThreadListItemPrimitiveDelete,
   ThreadListItemPrimitiveRoot,
   ThreadListItemPrimitiveTitle,
   ThreadListItemPrimitiveTrigger,
   ThreadListPrimitiveItems,
-  ThreadListPrimitiveMessages,
   ThreadListPrimitiveNew,
   ThreadListPrimitiveRoot,
   ThreadPrimitiveMessages,
@@ -168,8 +163,6 @@ const isRunning = useAuiState((s) => s.thread.isRunning);
 const messageCount = useAuiState((s) => s.thread.messages.length);
 const isEmpty = computed(() => messageCount.value === 0);
 const messageRole = useAuiState((s) => s.message.role);
-const threadIndex = useAuiState((s) => s.threadListItem.index);
-const suggestionIndex = useAuiState((s) => s.suggestion.index);
 const suggestions = useAuiState((s) => s.thread.suggestions);
 
 function renderText(text: string): string {
@@ -178,18 +171,10 @@ function renderText(text: string): string {
 
 // Per-surface model context: system instructions scoped to this mount.
 const aui = useAui();
-if (props.contextSystem) {
-  const unregister = aui.modelContext.register({
-    getModelContext: () => ({ system: props.contextSystem }),
-  });
-  onScopeDispose(unregister);
-}
-watch(
-  () => props.contextSystem,
-  () => {
-    // getModelContext reads the prop through the closure above on each request.
-  },
-);
+const unregister = aui.modelContext.register({
+  getModelContext: () => ({ system: props.contextSystem }),
+});
+onScopeDispose(unregister);
 </script>
 
 <style scoped>

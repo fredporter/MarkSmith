@@ -18,22 +18,53 @@
       </div>
     </template>
 
-    <ChatBubblePanel
-      :chat-messages="okMessages"
-      :cloud-models="cloudModels"
-      v-model:cloud-model="cloudModel"
-      :dev-messages="[]"
-      :loading="okLoading"
-      :local-assistant="true"
-      @clear-local="okMessages = []"
-      :dev-available="false"
-      :dev-mode-on="false"
-      :context-label="contextLabel"
-      :current-task="currentTaskTitle"
-      :active-lane="'chat'"
-      @send-chat="sendChat"
-      @update:active-lane="activeLane = 'chat'"
-    />
+    <AssistantSurface
+      :runtime="assistantRuntime"
+      :toolkit="uflowToolkit"
+      variant="overlay"
+      placeholder="OK Assistant…"
+      empty-text="Ask a question, draft something, or plan your next step with your local assistant."
+      :context-system="overlayContextSystem"
+    >
+      <template #composer-actions>
+        <div class="overlay-assistant-controls">
+          <label v-if="cloudModels.length && !specialist" class="overlay-assistant-controls__select">
+            <UIcon name="cloud" />
+            <select v-model="cloudModel" aria-label="Assistant model">
+              <option value="">Local Assistant</option>
+              <option v-for="model in cloudModels" :key="model.id" :value="model.id">
+                {{ model.name || model.id }}
+              </option>
+            </select>
+          </label>
+          <div class="overlay-assistant-controls__modes" role="tablist" aria-label="Assistant specialist">
+            <button
+              type="button"
+              class="usx-btn"
+              :class="{ 'overlay-assistant-controls__mode--active': !specialist }"
+              role="tab"
+              :aria-selected="!specialist ? 'true' : 'false'"
+              @click="specialist = ''"
+            >
+              General
+            </button>
+            <button
+              type="button"
+              class="usx-btn"
+              :class="{ 'overlay-assistant-controls__mode--active': specialist === 'format-smith' }"
+              role="tab"
+              :aria-selected="specialist === 'format-smith' ? 'true' : 'false'"
+              @click="specialist = 'format-smith'"
+            >
+              Format Smith
+            </button>
+          </div>
+          <span v-if="contextLabel" class="overlay-assistant-controls__context">
+            <UIcon name="location_on" /> {{ contextLabel }}
+          </span>
+        </div>
+      </template>
+    </AssistantSurface>
 
     <template #below>
       <div v-if="showWelcome" class="chat-below-prompts">
@@ -51,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount } from "vue";
+import { ref, computed, watch } from "vue";
 import { UCORE_BASE } from "../../api/base";
 import { useIdentityStore } from "../../stores/identity";
 import { useRoute, useRouter, RouterLink } from "vue-router";
@@ -60,7 +91,9 @@ import AlertOverlay from "./AlertOverlay.vue";
 import PopupOverlay from "./PopupOverlay.vue";
 import StoriesOverlay from "./StoriesOverlay.vue";
 import ChatBubble from "../molecules/ChatBubble.vue";
-import ChatBubblePanel from "./ChatBubblePanel.vue";
+import AssistantSurface from "@/assistant-ui/AssistantSurface.vue";
+import { useAssistantHost } from "@/assistant-ui/useAssistantHost";
+import { uflowToolkit } from "@/assistant-ui/tools/uflow";
 import UIcon from "../atoms/UIcon.vue";
 import { useToast } from "../../composables/useToast";
 import { useFeed } from "../../composables/useFeed";
@@ -68,7 +101,7 @@ import { useOverlay } from "../../composables/useOverlay";
 import { useExtensionStore } from "../../stores/extensions";
 import { useShellStore } from "../../stores/shell";
 import { useWorkflowStore } from "../../stores/workflow";
-import { streamChat, useChatStore, type ModelOption } from "../../stores/chat";
+import { useChatStore, type ModelOption } from "../../stores/chat";
 
 const { toast } = useToast();
 const { events } = useFeed();
@@ -102,13 +135,8 @@ watch(
   { immediate: true },
 );
 
-// ─── Chat state ──────────────────────────────────────────────────
-interface Msg {
-  role: "user" | "assistant";
-  content: string;
-}
-
-const activeLane = ref<"chat">("chat");
+// ─── Assistant (assistant-ui external-store runtime) ─────────────
+const { runtime: assistantRuntime, cloudModel, specialist } = useAssistantHost();
 
 interface PromptCard {
   label: string;
@@ -132,13 +160,10 @@ const router = useRouter();
 
 function openFullAssistant() {
   shell.setChatMode("closed");
-  void router.push({ path: "/workflow", query: { tab: "ai" } });
+  void router.push({ path: "/assistant" });
 }
 
-const okMessages = ref<Msg[]>([]);
-const okLoading = ref(false);
 const identity = useIdentityStore();
-const cloudModel = ref("");
 const cloudModels = ref<ModelOption[]>([]);
 watch(() => shell.chatMode, async mode => {
   if (mode !== "floating") return;
@@ -152,72 +177,19 @@ watch(() => shell.chatMode, async mode => {
     // The local assistant remains usable while cloud inventory is unavailable.
   }
 });
-let requestId = 0;
 watch(() => identity.activeProfileId, () => {
-  requestId++;
-  cloudModel.value = "";
   cloudModels.value = [];
-  okMessages.value = [];
-  okLoading.value = false;
 });
-const showWelcome = computed(() => !okMessages.value.length && !assistChat.input.trim());
+const showWelcome = computed(() => !assistChat.input.trim());
 const overlayWelcomeTitle = "OK Assistant";
-
-async function sendChat(text: string, _mode?: string, specialist?: string) {
-  if (okLoading.value) return;
-  if (text.length > 12000) {
-    toast("Keep your message under 12,000 characters.", "error");
-    return;
-  }
-  const id = ++requestId;
-  const messages: Msg[] = [{ role: "user", content: text }];
-  let length = text.length;
-  for (const message of okMessages.value.slice(-7).reverse()) {
-    length += message.content.length;
-    if (length > 12000) break;
-    messages.unshift(message);
-  }
-  okMessages.value.push({ role: "user", content: text });
-  okLoading.value = true;
-  let cloudReply = "";
-  try {
-    if (cloudModel.value && !specialist) {
-      const pos = okMessages.value.push({ role: "assistant", content: "" }) - 1;
-      await streamChat(text, cloudModel.value, messages, chunk => {
-        cloudReply += chunk;
-        if (id === requestId) okMessages.value[pos].content = cloudReply;
-      });
-      return;
-    }
-    const payload: { messages: Msg[]; specialist?: string } = { messages };
-    if (specialist) payload.specialist = specialist;
-    const response = await fetch(`${UCORE_BASE}/api/assistant/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(100000),
-    });
-    if (!response.ok) {
-      if (response.status === 401) throw new Error("Choose a local profile to use OK Assistant.");
-      if (response.status === 404) throw new Error("Restart uCore to load OK Assistant chat.");
-      if (response.status === 504) throw new Error("Format Smith timed out. Check the local Ollama service.");
-      throw new Error((await response.text()).slice(0, 240) || "OK Assistant is unavailable.");
-    }
-    const data = await response.json();
-    if (id === requestId) okMessages.value.push({ role: "assistant", content: data.content });
-  } catch (error) {
-    if (id === requestId) {
-      if (okMessages.value.at(-1)?.role === "assistant" && !cloudReply) okMessages.value.pop();
-      if (!cloudReply) {
-        okMessages.value.pop();
-        assistChat.input = text;
-      }
-      toast(error instanceof TypeError ? "Could not reach uCore." : error instanceof Error ? error.message : "OK Assistant is unavailable.", "error");
-    }
-  } finally {
-    if (id === requestId) okLoading.value = false;
-  }
-}
+const overlayContextSystem = computed(() => {
+  const parts = [
+    "You are the uDOS OK Assistant. Help with vaults, tasks, planning, and knowledge. Be concise and practical.",
+    `Current surface: ${contextLabel.value}.`,
+  ];
+  if (currentTaskTitle.value) parts.push(`Current task: ${currentTaskTitle.value}.`);
+  return parts.join(" ");
+});
 
 // ─── Feed event handlers ─────────────────────────────────────────
 watch(

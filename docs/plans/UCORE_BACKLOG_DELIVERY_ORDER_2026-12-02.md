@@ -1160,3 +1160,37 @@ Sonic hardware evidence for the hardware leg. Handover addendum:
 `docs/handovers/K14_DISTRIBUTION_PROFILES_2026-12-11.md`. No board rows
 were moved; the edges above are the record the board takes.
 
+
+Amendment 2026-12-13 (K12 round): `90aa6` K12 ships the bounded first pass
+at its physical Act-12 row (edges only, no rows moved — the precedent of
+every 2026-12-11/12 amendment): deterministic read-only crosswalk
+`ucore.archive-reconciliation/1` (`backend/app/services/corpus_reconciliation.py`)
+over committed plates, K13 Advanced-tools rows and optional explicit K10
+live-ref batches; committed inventory `config/corpus_reconciliation.json`
+(digest `f93cb9cc7a73…`, 26 items, gated by
+`scripts/check_corpus_reconciliation.py`, step 6c in `validate_all.sh`).
+Edges recorded (board operator creates; confirm current columns first):
+`90aa6` **After `8707b` K10** (hard — the `ucore.curation/1` schema +
+classify labels are the content contract; satisfied-by-code, K10 itself
+unclosed pending `a46e5`); **After `ec4f6` K03** (hard — edition/overlay
+contracts; canon installation stays the separate approved release,
+`canon_approval.approved` stays `False`, `canon` never assigned here);
+**After `7e8b4` C02** (hard — corpus cleanup preceded by GK tracking
+evidence; satisfied by the 2026-12-11/12 tracking + re-verification
+passes); soft/satisfied **After `a80a9`** (disposition register) and
+**After `9a836` N01** (vault remapping, old roots read-only — migration
+is K12's job and this pass moves nothing). Followers: `fb070` K11 is a
+content follower (supplies candidates into its package shape, not a
+prerequisite); `c66c3` reads K12 evidence (already recorded After
+`90aa6`); `2c647` K14 unchanged (not blocked by K12). Operator decisions
+adopted as recommended defaults (D1–D6): inventory-before-changes with
+zero writes; canon never assigned here; unknown licence never promoted;
+K13 rows retained verbatim as `archived-reference` (unsupported Google
+Studio rows stay unsupported); live material only as explicit K10
+batches; digest over `{schema, items}` mirroring K10. Handover:
+`docs/handovers/K12_ARCHIVE_RECONCILIATION_2026-12-13.md`. **K12 is not
+closed** by this pass: closure waits on the board operator's disposition
+of `8707b`/`ec4f6`/`7e8b4` and on a wizard-approved canon release. No
+board rows were moved by this amendment; the edges above are the record
+the board takes.
+

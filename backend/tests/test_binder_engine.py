@@ -32,6 +32,7 @@ def temp_environment(tmp_path, monkeypatch):
 
     monkeypatch.setattr(binder_engine, "VAULT_ROOT", vault)
     monkeypatch.setattr(binder_engine, "BINDERS_ROOT", binders)
+    monkeypatch.setattr(binder_engine, "PUBLIC_ROOT", pub)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     monkeypatch.setattr(intake_service, "VAULT_ROOT", vault)
@@ -273,6 +274,72 @@ def test_preview_edition_links_rejects_unaccepted_editions(temp_environment):
         binder_engine.preview_edition_links("proj-no-edition", 0)
     with pytest.raises(FileNotFoundError):
         binder_engine.preview_edition_links("proj-no-edition", 1)
+
+
+def test_publish_edition_sanitizes_private_targets(temp_environment):
+    _accepted_binder_with_links(
+        binder_id="proj-private",
+        markdown=(
+            "# Project Private\n\n"
+            "Unlabeled [[folder/private.md]], labeled [[folder/private.md#Secret|Readable label]], "
+            "duplicate [[#Duplicate|Duplicate label]], embed ![[folder/secret-image.png|Image label]], "
+            "markdown [path link](folder/private.md#h) and [web](https://example.com/page).\n\n"
+            "## Duplicate\n\nFirst.\n\n"
+            "## Duplicate\n\nSecond.\n"
+        ),
+    )
+
+    receipt = binder_engine.publish_edition("proj-private", edition_num=1)
+
+    assert receipt["target"] == "local_static"
+    html_text = Path(receipt["output_path"]).read_text(encoding="utf-8")
+    md_text = Path(receipt["markdown_export"]).read_text(encoding="utf-8")
+    for bundle in (html_text, md_text):
+        assert "folder/private.md" not in bundle
+        assert "folder/secret-image.png" not in bundle
+        assert "[[" not in bundle
+        assert "]]" not in bundle
+        assert 'href="folder/' not in bundle
+        assert "secret-image" not in bundle
+    assert "Readable label" in html_text
+    assert "Duplicate label" in html_text
+    assert "Image label" in html_text
+    assert "path link" in html_text
+    assert "https://example.com/page" in html_text
+
+
+def test_publish_local_witness_keeps_earlier_edition(temp_environment):
+    _accepted_binder_with_links(
+        binder_id="proj-witness",
+        markdown="# Witness\n\nEdition one body.\n\n## Overview\n\nOne.\n",
+    )
+    first_receipt = binder_engine.publish_edition("proj-witness", edition_num=1)
+    first_html = Path(first_receipt["output_path"]).read_text(encoding="utf-8")
+    first_bytes = Path(first_receipt["output_path"]).read_bytes()
+
+    bdata = binder_engine.get_binder("proj-witness")
+    binder_engine.update_draft(
+        "proj-witness",
+        "# Witness\n\nEdition two body.\n\n## Overview\n\nTwo.\n",
+        expected_base_hash=bdata["draft_sha256"],
+    )
+    second_manifest = binder_engine.accept_edition(
+        binder_id="proj-witness", reviewer_notes="Second witnessed edition."
+    )
+    assert second_manifest["edition"] == 2
+    second_receipt = binder_engine.publish_edition("proj-witness", edition_num=2)
+
+    for receipt in (first_receipt, second_receipt):
+        assert receipt["schema"] == "ucore.binder.publication/1"
+        assert receipt["binder_id"] == "proj-witness"
+        assert receipt["target"] == "local_static"
+        assert len(receipt["edition_sha256"]) == 64
+        assert receipt["edition_pin_digest"]
+        assert Path(receipt["output_path"]).is_file()
+    assert (temp_environment["public"] / "editions" / "proj-witness" / "edition-1" / "index.html").is_file()
+    assert (temp_environment["public"] / "editions" / "proj-witness" / "edition-2" / "index.html").is_file()
+    assert Path(first_receipt["output_path"]).read_bytes() == first_bytes
+    assert "Edition one body." in first_html
 
 
 def test_document_projection_preserves_binder_and_excludes_external_symlinks(temp_environment, tmp_path):

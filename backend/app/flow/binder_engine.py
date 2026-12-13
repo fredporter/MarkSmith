@@ -1134,13 +1134,29 @@ def publish_edition(
 
     headings = [section for section in extract_sections(clean_md) if section["heading"]]
 
-    def _rewrite_link(m: re.Match) -> str:
-        content = m.group(1).strip()
+    def _safe_link_text(text: str) -> str:
+        """Text safe to show for a link that cannot become an in-edition anchor.
+
+        A label authored for readers is publishable; a target that looks like a
+        filesystem path is not. Bare headings stay as plain text, and private
+        paths collapse to their final component without directory or extension.
+        """
+        text = text.strip()
+        if not text:
+            return "Linked section"
+        if "/" not in text and "\\" not in text and not text.lower().endswith(".md"):
+            return text
+        leaf = re.split(r"[/\\]", text)[-1].strip()
+        leaf = re.sub(r"\.md$", "", leaf, flags=re.IGNORECASE).strip()
+        return leaf or "Linked section"
+
+    def _rewrite_link(content: str, *, embed: bool = False) -> str:
+        content = content.strip()
         target, _, label = content.partition("|")
         target = target.strip()
         label = label.strip()
         note, _, heading = target.partition("#")
-        if not note and heading:
+        if not embed and not note and heading:
             candidates = [
                 s for s in headings
                 if heading.casefold() in {s["heading"].casefold(), s["id"].casefold()}
@@ -1148,9 +1164,40 @@ def publish_edition(
             if len(candidates) == 1:
                 anchor = candidates[0]["id"]
                 return f"[{label or heading}](#{anchor})"
-        return label or target
+            return _safe_link_text(label or heading)
+        if label:
+            return _safe_link_text(label)
+        # No label: never emit the raw target (it may be a private path).
+        if heading and not note:
+            return _safe_link_text(heading)
+        return _safe_link_text(target)
 
-    clean_md = re.sub(r"\[\[([^\]\n]+)\]\]", _rewrite_link, clean_md)
+    # Embeds (![[...]]) publish as safe text only; ordinary wiki links may anchor.
+    clean_md = re.sub(
+        r"(!?)\[\[([^\]\n]+)\]\]",
+        lambda m: _rewrite_link(m.group(2), embed=bool(m.group(1))),
+        clean_md,
+    )
+
+    # Markdown links must not carry private paths into the public bundle either.
+    def _rewrite_md_link(m: re.Match) -> str:
+        text, href = m.group(1).strip(), m.group(2).strip()
+        if re.match(r"^(https?://|mailto:)", href, flags=re.IGNORECASE):
+            return m.group(0)
+        if href.startswith("#"):
+            anchor = href[1:].strip()
+            candidates = [
+                s for s in headings
+                if anchor.casefold() in {s["heading"].casefold(), s["id"].casefold()}
+            ]
+            if len(candidates) == 1:
+                return f"[{text}](#{candidates[0]['id']})"
+            return _safe_link_text(text)
+        if "/" in href or "\\" in href or href.lower().endswith(".md"):
+            return _safe_link_text(text) if text else _safe_link_text(href)
+        return _safe_link_text(text) if text else _safe_link_text(href)
+
+    clean_md = re.sub(r"\[([^\]\n]+)\]\(([^)\s]+)\)", _rewrite_md_link, clean_md)
 
     # Convert to standalone HTML
     try:

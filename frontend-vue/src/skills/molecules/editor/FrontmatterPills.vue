@@ -5,7 +5,17 @@
         v-for="row in rows"
         :key="row.key"
         class="frontmatter-pills__cell"
-        :class="`frontmatter-pills__cell--${row.type}`"
+        :class="[
+          `frontmatter-pills__cell--${row.type}`,
+          { 'frontmatter-pills__cell--dragging': draggedKey === row.key, 'frontmatter-pills__cell--drop-target': dropTargetKey === row.key },
+        ]"
+        :draggable="canEdit && !isEditing(row)"
+        :data-key="row.key"
+        @dragstart="onDragStart($event, row)"
+        @dragend="onDragEnd"
+        @dragover.prevent="onDragOver(row)"
+        @dragleave="onDragLeave(row)"
+        @drop.prevent="onDrop($event, row)"
       >
         <span class="frontmatter-pills__cell-key">{{ row.key }}</span>
         <span class="frontmatter-pills__cell-value">
@@ -24,6 +34,26 @@
           <span v-else class="frontmatter-pills__cell-display">{{ row.display }}</span>
         </span>
         <span v-if="canEdit" class="frontmatter-pills__cell-actions">
+          <button
+            type="button"
+            class="frontmatter-pills__action"
+            title="Move field up"
+            aria-label="Move field up"
+            :disabled="row.key === rows[0]?.key"
+            @click="moveRow(row.key, -1)"
+          >
+            <UIcon name="expand_less" />
+          </button>
+          <button
+            type="button"
+            class="frontmatter-pills__action"
+            title="Move field down"
+            aria-label="Move field down"
+            :disabled="row.key === rows[rows.length - 1]?.key"
+            @click="moveRow(row.key, 1)"
+          >
+            <UIcon name="expand_more" />
+          </button>
           <button
             class="frontmatter-pills__action"
             title="Edit field"
@@ -154,6 +184,60 @@ function removeRow(key: string) {
   emit("update:modelValue", updated);
   editTarget.value = null;
 }
+
+// ─── Reorder (native drag + keyboard-accessible move buttons) ─────
+const draggedKey = ref<string | null>(null);
+const dropTargetKey = ref<string | null>(null);
+
+function reorderKeys(source: string, target: string): Frontmatter | null {
+  const keys = Object.keys(props.modelValue);
+  const from = keys.indexOf(source);
+  const to = keys.indexOf(target);
+  if (from === -1 || to === -1 || from === to) return null;
+  keys.splice(from, 1);
+  keys.splice(to, 0, source);
+  const updated: Frontmatter = {};
+  for (const key of keys) updated[key] = props.modelValue[key];
+  return updated;
+}
+
+function moveRow(key: string, delta: number) {
+  if (!props.canEdit) return;
+  const keys = Object.keys(props.modelValue);
+  const from = keys.indexOf(key);
+  const to = from + delta;
+  if (from === -1 || to < 0 || to >= keys.length) return;
+  const updated = reorderKeys(key, keys[to]);
+  if (updated) emit("update:modelValue", updated);
+}
+
+function onDragStart(event: DragEvent, row: Row) {
+  draggedKey.value = row.key;
+  event.dataTransfer?.setData("text/plain", row.key);
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+}
+
+function onDragOver(row: Row) {
+  if (draggedKey.value && draggedKey.value !== row.key) dropTargetKey.value = row.key;
+}
+
+function onDragLeave(row: Row) {
+  if (dropTargetKey.value === row.key) dropTargetKey.value = null;
+}
+
+function onDragEnd() {
+  draggedKey.value = null;
+  dropTargetKey.value = null;
+}
+
+function onDrop(event: DragEvent, row: Row) {
+  const source = draggedKey.value || event.dataTransfer?.getData("text/plain") || null;
+  draggedKey.value = null;
+  dropTargetKey.value = null;
+  if (!source || source === row.key) return;
+  const updated = reorderKeys(source, row.key);
+  if (updated) emit("update:modelValue", updated);
+}
 </script>
 
 <style scoped>
@@ -227,6 +311,19 @@ function removeRow(key: string) {
 
 .frontmatter-pills__cell--status .frontmatter-pills__cell-display {
   color: var(--usx-color-success);
+}
+
+.frontmatter-pills__cell[draggable="true"] {
+  cursor: grab;
+}
+
+.frontmatter-pills__cell--dragging {
+  opacity: 0.5;
+}
+
+.frontmatter-pills__cell--drop-target {
+  border-color: var(--usx-color-primary);
+  box-shadow: inset 0 0 0 1px var(--usx-color-primary);
 }
 
 .frontmatter-pills__cell-actions {

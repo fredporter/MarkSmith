@@ -18,7 +18,7 @@ export interface YamlValidationResult {
   errors: string[];
 }
 
-const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
+const FRONTMATTER_REGEX = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 
 /** Split markdown into frontmatter object + body content */
 export function parseDocument(markdown: string): ParsedDocument {

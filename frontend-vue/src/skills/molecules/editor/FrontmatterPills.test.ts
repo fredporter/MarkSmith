@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import FrontmatterPills from "./FrontmatterPills.vue";
 import { parseDocument, serializeDocument } from "../../../utils/frontmatterParser";
 
@@ -54,5 +54,63 @@ describe("FrontmatterPills", () => {
     });
     expect(readOnly.findAll('button[title="Edit field"]')).toHaveLength(0);
     expect(readOnly.findAll('button[title="Remove field"]')).toHaveLength(0);
+  });
+
+  it("reorders via move buttons, preserving values and key order through serialization", async () => {
+    const wrapper = mount(FrontmatterPills, {
+      props: { modelValue: { title: "T", status: "draft", author: "User" } },
+    });
+
+    // Move the last field (author) up twice: author, title, status.
+    await wrapper.findAll('button[title="Move field up"]')[2].trigger("click");
+    await wrapper.setProps({ modelValue: { title: "T", author: "User", status: "draft" } });
+    await wrapper.findAll('button[title="Move field up"]')[1].trigger("click");
+
+    const updated = wrapper.emitted("update:modelValue")?.at(-1)?.[0] as Record<string, unknown>;
+    expect(Object.keys(updated)).toEqual(["author", "title", "status"]);
+    expect(updated).toEqual({ author: "User", title: "T", status: "draft" });
+
+    // The new key order survives serialize → parse.
+    const serialized = serializeDocument("# Body\n", updated);
+    expect(serialized.indexOf("author:")).toBeLessThan(serialized.indexOf("title:"));
+    const reparsed = parseDocument(serialized);
+    expect(Object.keys(reparsed.frontmatter)).toEqual(["author", "title", "status"]);
+    expect(reparsed.frontmatter).toEqual({ author: "User", title: "T", status: "draft" });
+  });
+
+  it("reorders via native drag-and-drop", async () => {
+    const wrapper = mount(FrontmatterPills, {
+      props: { modelValue: { title: "T", status: "draft", author: "User" } },
+    });
+    const cells = wrapper.findAll(".frontmatter-pills__cell");
+    expect(cells[0].attributes("draggable")).toBe("true");
+
+    const dataTransfer = { setData: vi.fn(), getData: vi.fn(() => "author"), effectAllowed: "" };
+    await cells[2].trigger("dragstart", { dataTransfer });
+    await cells[0].trigger("dragover");
+    await cells[0].trigger("drop", { dataTransfer });
+
+    const updated = wrapper.emitted("update:modelValue")?.at(-1)?.[0] as Record<string, unknown>;
+    expect(Object.keys(updated)).toEqual(["author", "title", "status"]);
+    expect(updated).toEqual({ author: "User", title: "T", status: "draft" });
+  });
+
+  it("disables edge move buttons and hides reorder controls when read-only", () => {
+    const wrapper = mount(FrontmatterPills, {
+      props: { modelValue: { title: "T", status: "draft" } },
+    });
+    const up = wrapper.findAll('button[title="Move field up"]');
+    const down = wrapper.findAll('button[title="Move field down"]');
+    expect(up[0].attributes("disabled")).toBeDefined();
+    expect(down[1].attributes("disabled")).toBeDefined();
+    expect(up[1].attributes("disabled")).toBeUndefined();
+    expect(down[0].attributes("disabled")).toBeUndefined();
+
+    const readOnly = mount(FrontmatterPills, {
+      props: { modelValue: { title: "T", status: "draft" }, canEdit: false },
+    });
+    expect(readOnly.findAll('button[title="Move field up"]')).toHaveLength(0);
+    expect(readOnly.findAll('button[title="Move field down"]')).toHaveLength(0);
+    expect(readOnly.findAll(".frontmatter-pills__cell")[0].attributes("draggable")).toBe("false");
   });
 });

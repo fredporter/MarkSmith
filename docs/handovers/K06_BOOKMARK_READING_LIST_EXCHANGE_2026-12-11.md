@@ -175,4 +175,34 @@ per-collection qualification unchanged (`qualified` stays `False`).
   ordinary profile records removable via the existing records API. No
   migration, no state to unwind.
 
-      (expect bucket flattening; record any browser-side losses as limitations).
+## Addendum — 2026-12-13 resume re-verification (fixture-only closure)
+
+Pinned at `dca8e6df` (checkout clean); the CP1–CP3 evidence above reproduced
+before any new work, so this round is verify-and-close, not a rebuild:
+
+- Backend `tests/test_browser_library.py` + `tests/test_browser_library_api.py`:
+  42 passed — including the `merged_into` export guard
+  (`test_export_excludes_merged_into_losers_regression`, `export_html` line 195)
+  and the unusable-anchor `skipped` count (`import_html` line 170).
+- `python3 scripts/check_connection_capability_matrix.py --check`: exit 0
+  (“capability matrix matches the declared adapter contract”); capability
+  regime unchanged (`qualified: False`).
+- `cd frontend-vue && npm run type-check`: exit 0.
+  `npx vitest run src/surfaces/system/VaultRecordsSurface.test.ts`: 9 passed.
+- Broader regression sweep: frontend `npm run test` 110 files / 503 tests
+  passed. Targeted backend sweep (browser library + sync-status + app-runs/
+  executor pins) 88 passed. A full `backend` pytest run stalls at ~74% with
+  0% CPU in this environment (pre-existing environment hang, unrelated to
+  K06 — killed and replaced by the targeted sweep above).
+
+The stranded S7 fragment (“expect bucket flattening…”) left at the tail of
+this file by the earlier pass is removed; Subtask 7 itself stays an open,
+operator-assisted checklist — the live disposable-profile pilot was **not**
+run (Q1 fixture-only standard, kept by default). No live browser database
+was touched. Operator decisions from the resume brief, answered by the kept
+defaults: fixture-only closure, close K06 on the checks above, board edges
+stay record-only (After `6efca` K04, After `ae2f0` K05 — already recorded in
+`UCORE_BACKLOG_DELIVERY_ORDER_2026-12-02.md`, no rows moved, no file for the
+board edit). `UCodeSurface.vue`, `capabilities.py` and `apps_api.py` untouched.
+This addendum is committed locally on `main` and deliberately **not pushed**
+(the resume instruction for this round overrides the workspace push default).

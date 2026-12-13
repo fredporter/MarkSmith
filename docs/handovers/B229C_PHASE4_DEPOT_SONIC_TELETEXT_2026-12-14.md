@@ -91,4 +91,3 @@ from the Phase 4 plan.
 `ucore.phase.result/1`, chain `b229c`, card `b1ecd`, status `complete`,
 `sha` = the CP4 commit carrying this document, evidence = the repository
 paths below.
-

@@ -10,6 +10,7 @@ from aiohttp.test_utils import make_mocked_request
 
 from app.api import library
 from app.core.settings import settings
+import app.services.identity as identity_service
 from app.flow import binder_engine
 from app.services import intake_service
 from app.services.vault_history import VaultHistoryStore
@@ -18,7 +19,28 @@ pytestmark = pytest.mark.asyncio
 
 
 @pytest.fixture
-def env(tmp_path, monkeypatch):
+def session_profile(monkeypatch):
+    """Mutable session identity for the profile-scoped catalogue routes (S2).
+
+    Tests flip ``session_profile["id"]``/``role`` to act as another profile;
+    the default single-profile behaviour is profile "default".
+    """
+    state = {"id": "default", "role": "wizard"}
+    monkeypatch.setattr(library, "profile", lambda request: state["id"])
+    monkeypatch.setattr(
+        identity_service,
+        "get_full_identity",
+        lambda: {
+            "authenticated": True,
+            "active_profile_id": state["id"],
+            "active_profile": {"role": state["role"]},
+        },
+    )
+    return state
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch, session_profile):
     vault = tmp_path / "Vault"
     public = tmp_path / "Public"
     home = tmp_path / "udos"
@@ -154,6 +176,52 @@ async def test_resolve_reports_a_missing_reference(env):
     )
     assert status == 404
     assert resolved["state"] == "missing"
+
+
+async def test_catalogue_is_profile_scoped(env, session_profile):
+    """Two profiles must not see each other's catalogue (plan S2 acceptance).
+
+    Rebuild writes rows under the session profile's scope; a second
+    profile's search and resolve must not leak them — resolve reports the
+    same ``missing`` as an unknown id — and a caller-supplied ``scope``
+    outside the entitlement is ignored.
+    """
+    _seed(env)
+    await _call("POST", "/api/library/references/rebuild")
+
+    status, found = await _call("GET", "/api/library/references/search", "?q=baby+shark")
+    assert status == 200 and found["count"] > 0
+    visible_id = found["results"][0]["reference_id"]
+
+    session_profile["id"] = "other-profile"
+    session_profile["role"] = "knight"
+
+    status, hidden = await _call("GET", "/api/library/references/search", "?q=baby+shark")
+    assert status == 200
+    assert hidden["count"] == 0
+    assert all(row["reference_id"] != visible_id for row in hidden["results"])
+
+    # Client-supplied scope outside the entitlement does not widen access.
+    status, forged = await _call(
+        "GET",
+        "/api/library/references/search",
+        "?q=baby+shark&scope=profile:default",
+    )
+    assert status == 200 and forged["count"] == 0
+
+    status, resolved = await _call(
+        "GET", "/api/library/references/resolve", f"?id={visible_id}"
+    )
+    assert status == 404
+    assert resolved["state"] == "missing"
+
+    # The owner still resolves its own reference.
+    session_profile["id"] = "default"
+    session_profile["role"] = "wizard"
+    status, own = await _call(
+        "GET", "/api/library/references/resolve", f"?id={visible_id}"
+    )
+    assert status == 200
 
 
 async def test_resolve_requires_an_id(env):

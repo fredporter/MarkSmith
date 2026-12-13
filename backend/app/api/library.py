@@ -9,6 +9,42 @@ from aiohttp import web
 log = logging.getLogger("ucore.library_api")
 
 
+def profile(request):
+    """Session profile for catalogue routes (lazy import keeps patch point).
+
+    ``connections_api.profile`` raises HTTP errors for unauthenticated or
+    non-local mutating callers; references rebuild is a POST, search/resolve
+    are GETs. Surfaced as a module function so tests can patch it, matching
+    ``app.api.spatial.profile``.
+    """
+    from app.api.connections_api import profile as _profile
+
+    return _profile(request)
+
+
+def entitled_scopes(request) -> tuple[str, ...]:
+    """Scopes the session profile may read (plan S2, Q3).
+
+    The caller's scope is *derived* from the session identity, never taken
+    from the query string: own profile scope plus ``public``. Wizard
+    sessions additionally see the legacy ``user`` scope rows written before
+    profile scoping existed. A client-supplied ``scope`` outside this set
+    is ignored (see handlers) rather than honoured.
+    """
+    owner = profile(request)
+    scopes = [f"profile:{owner}", "public"]
+    try:
+        from app.services.identity import get_full_identity
+
+        identity = get_full_identity()
+        active = identity.get("active_profile") or {}
+        if identity.get("active_profile_id") == owner and active.get("role") == "wizard":
+            scopes.append("user")
+    except Exception:  # noqa: BLE001 - entitlement probe must never widen access
+        pass
+    return tuple(dict.fromkeys(scopes))
+
+
 async def handle_library_workspaces(request: web.Request) -> web.Response:
     """GET /api/library/workspaces — list registered additional workspaces."""
     try:
@@ -158,13 +194,18 @@ async def handle_library_references_rebuild(request: web.Request) -> web.Respons
 
     The rebuild walks Vault history, edition manifests, Nugget records and receipts, so it
     runs off the event loop: a live surface must stay responsive while the index is replaced.
+
+    The rebuild is scoped to the session profile (plan S2): rows are written
+    under ``profile:<owner>`` so cross-profile search isolation holds by
+    construction. Legacy rebuilds wrote scope ``user``; those rows stay
+    readable by Wizard sessions (see ``entitled_scopes``).
     """
     try:
         import asyncio
 
         from app.services.reference_catalogue import rebuild_catalogue
 
-        result = await asyncio.to_thread(rebuild_catalogue)
+        result = await asyncio.to_thread(rebuild_catalogue, scope=f"profile:{profile(request)}")
         return web.json_response(result)
     except Exception as e:
         log.warning("Reference rebuild failed: %s", e)
@@ -172,7 +213,7 @@ async def handle_library_references_rebuild(request: web.Request) -> web.Respons
 
 
 async def handle_library_references_search(request: web.Request) -> web.Response:
-    """GET /api/library/references/search?q=...&kind=...&binder=...&scope=...&limit=..."""
+    """GET /api/library/references/search?q=...&kind=...&binder=...&topic=...&waypoint=...&limit=..."""
     try:
         import asyncio
 
@@ -180,21 +221,37 @@ async def handle_library_references_search(request: web.Request) -> web.Response
 
         query = request.query.get("q", "")
         kind = request.query.get("kind") or None
-        scope = request.query.get("scope") or None
         binder = request.query.get("binder") or None
+        topic = request.query.get("topic") or None
+        waypoint = request.query.get("waypoint") or None
         limit = min(500, max(1, int(request.query.get("limit", 50))))
+        # Scope comes from the session, never the query string (plan S2):
+        # a client ``scope`` inside the entitlement narrows the search, one
+        # outside it is ignored rather than honoured.
+        entitled = entitled_scopes(request)
+        requested = request.query.get("scope") or None
+        scopes = (requested,) if requested in entitled else entitled
 
         results = await asyncio.to_thread(
             search_references,
             query,
             kind=kind,
-            scope=scope,
+            scopes=scopes,
             binder_id=binder,
+            topic=topic,
+            waypoint=waypoint,
             limit=limit,
         )
         return web.json_response({
             "query": query,
-            "filters": {"kind": kind, "scope": scope, "binder": binder, "limit": limit},
+            "filters": {
+                "kind": kind,
+                "scope": list(scopes),
+                "binder": binder,
+                "topic": topic,
+                "waypoint": waypoint,
+                "limit": limit,
+            },
             "count": len(results),
             "results": results,
         })
@@ -213,9 +270,13 @@ async def handle_library_reference_resolve(request: web.Request) -> web.Response
 
         from app.services.reference_catalogue import resolve_reference
 
+        # Fail closed (plan S2): a reference outside the session entitlement
+        # is indistinguishable from a missing one — no existence leak.
+        entitled = entitled_scopes(request)
         resolved = await asyncio.to_thread(
             resolve_reference, reference_id,
             include_preview=request.query.get("preview") == "1",
+            scopes=entitled,
         )
         status = 404 if resolved.get("state") == "missing" else 200
         return web.json_response(resolved, status=status)

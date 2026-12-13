@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS reference_entries (
     package TEXT NOT NULL DEFAULT '',
     published_at TEXT NOT NULL DEFAULT '',
     state TEXT NOT NULL DEFAULT 'pinned',
+    topic TEXT NOT NULL DEFAULT '',
+    waypoint_ref TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_reference_kind ON reference_entries(kind);
@@ -95,6 +97,13 @@ def _connect(db_path: Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA_SQL)
+    # In-place migration for catalogues built before topic/waypoint existed
+    # (plan S2): older indexes gain the columns empty instead of a rebuild.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(reference_entries)")}
+    for column in ("topic", "waypoint_ref"):
+        if column not in columns:
+            conn.execute(f"ALTER TABLE reference_entries ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+    conn.commit()
     return conn
 
 
@@ -117,6 +126,8 @@ def _entry(
     published_at: str = "",
     scope: str = "user",
     state: str = reference_pins.STATE_PINNED,
+    topic: str = "",
+    waypoint_ref: str = "",
 ) -> dict[str, Any]:
     return {
         "reference_id": reference_id,
@@ -136,6 +147,8 @@ def _entry(
         "package": package,
         "published_at": published_at,
         "state": state,
+        "topic": topic or "",
+        "waypoint_ref": waypoint_ref or "",
         "updated_at": _now(),
     }
 
@@ -513,6 +526,128 @@ def _package_entries(
     return entries
 
 
+def _feed_entries(
+    activities: Iterable[dict[str, Any]],
+    *,
+    scope: str = "user",
+    max_entries: int = 2000,
+) -> list[dict[str, Any]]:
+    """Bounded projections of Feed activities (plan S2, Q2).
+
+    The Feed store stays the owner of the originals; the catalogue carries
+    only the typed identity, topic/waypoint links and digests search and
+    resolution need. ``reference_id`` is the activity's GUID when present,
+    else a stable ``feed:<id>`` form; ``revision`` is the provenance
+    revision or a content digest, so rebuilds are idempotent.
+    """
+    entries: list[dict[str, Any]] = []
+    for activity in activities:
+        if len(entries) >= max_entries:
+            return entries
+        if not isinstance(activity, dict):
+            continue
+        try:
+            metadata = json.loads(activity.get("metadata") or "{}")
+        except (TypeError, ValueError):
+            metadata = {}
+        if not isinstance(metadata, dict):
+            metadata = {}
+        provenance = metadata.get("provenance") if isinstance(metadata.get("provenance"), dict) else {}
+        guid = str(activity.get("external_id") or "").strip()
+        reference_id = guid or f"feed:{activity.get('id')}"
+        revision = str(provenance.get("revision") or "")
+        payload_sha256 = sha256(
+            json.dumps(
+                {
+                    "id": activity.get("id"),
+                    "source": activity.get("source"),
+                    "title": activity.get("title"),
+                    "content": activity.get("content"),
+                    "url": activity.get("url"),
+                    "metadata": metadata,
+                },
+                sort_keys=True,
+                default=str,
+            ).encode("utf-8")
+        ).hexdigest()
+        if not revision:
+            revision = payload_sha256[:16]
+        topic = str(metadata.get("topic") or activity.get("topic") or "").strip()
+        waypoint_ref = str(metadata.get("waypoint_ref") or provenance.get("waypoint_ref") or "").strip()
+        title = str(activity.get("title") or reference_id)
+        entries.append(
+            _entry(
+                reference_id=reference_id,
+                kind="feed_item",
+                title=title,
+                extract=_excerpt(
+                    " ".join(
+                        part
+                        for part in (
+                            str(activity.get("content") or ""),
+                            str(activity.get("url") or ""),
+                            f"topic {topic}" if topic else "",
+                        )
+                        if part
+                    )
+                ),
+                citation_text=f"{reference_id}@{revision}",
+                source_id=str(activity.get("source") or "feed"),
+                revision=revision,
+                payload_sha256=payload_sha256,
+                path=str(activity.get("url") or ""),
+                published_at=str(activity.get("timestamp") or ""),
+                scope=scope,
+                topic=topic,
+                waypoint_ref=waypoint_ref,
+            )
+        )
+    return entries
+
+
+def _waypoint_entries(
+    waypoints: Iterable[dict[str, Any]],
+    *,
+    scope: str = "user",
+    max_entries: int = 2000,
+) -> list[dict[str, Any]]:
+    """Bounded projections of fixture/registered waypoints (plan S2).
+
+    Waypoints have no durable store yet (deferred in the plan); the
+    projection reads the fixture's ``fictional_place`` section when the
+    caller supplies it explicitly. Coordinates stay out of the extract —
+    they are returned by the spatial service, not searched.
+    """
+    entries: list[dict[str, Any]] = []
+    for waypoint in waypoints:
+        if len(entries) >= max_entries:
+            return entries
+        if not isinstance(waypoint, dict):
+            continue
+        waypoint_ref = str(waypoint.get("waypoint_ref") or "").strip()
+        if not waypoint_ref:
+            continue
+        revision = str(waypoint.get("revision") or "fixture")
+        payload_sha256 = sha256(
+            json.dumps(waypoint, sort_keys=True, default=str).encode("utf-8")
+        ).hexdigest()
+        entries.append(
+            _entry(
+                reference_id=waypoint_ref,
+                kind="waypoint",
+                title=str(waypoint.get("name") or waypoint_ref),
+                extract=_excerpt(waypoint_ref),
+                citation_text=f"{waypoint_ref}@{revision}",
+                source_id=waypoint_ref,
+                revision=revision,
+                payload_sha256=payload_sha256,
+                scope=scope,
+                topic=str(waypoint.get("topic") or "").strip(),
+            )
+        )
+    return entries
+
+
 # ── rebuild, search and resolve ──────────────────────────────────────────
 
 
@@ -544,6 +679,8 @@ ENTRY_COLUMNS = (
     "package",
     "published_at",
     "state",
+    "topic",
+    "waypoint_ref",
     "updated_at",
 )
 
@@ -578,10 +715,17 @@ def rebuild_catalogue(
     nuggets_dir: Path | str | None = None,
     public_root: Path | str | None = None,
     packages: Iterable[Path | str] | None = None,
+    feed_items: Iterable[dict[str, Any]] | None = None,
+    waypoints: Iterable[dict[str, Any]] | None = None,
     scope: str = "user",
     max_entries: int = 5000,
 ) -> dict[str, Any]:
-    """Rebuild the catalogue from archives. Idempotent and corpus-free."""
+    """Rebuild the catalogue from archives. Idempotent and corpus-free.
+
+    ``feed_items``/``waypoints`` are explicit, bounded inputs (plan S2):
+    production rebuilds pass none and index archive sources only, while
+    the slice test seeds the projection from the shared fixture.
+    """
     history = store or VaultHistoryStore()
     entries: list[dict[str, Any]] = []
     entries.extend(_history_entries(history, scope=scope, max_entries=max_entries))
@@ -607,6 +751,8 @@ def rebuild_catalogue(
         )
     )
     entries.extend(_package_entries(packages or [], scope=scope))
+    entries.extend(_feed_entries(feed_items or [], scope=scope))
+    entries.extend(_waypoint_entries(waypoints or [], scope=scope))
 
     merged: dict[str, dict[str, Any]] = {}
     for entry in entries:
@@ -662,11 +808,19 @@ def search_references(
     *,
     db_path: Path | str | None = None,
     scope: str | None = None,
+    scopes: Iterable[str] | None = None,
     kind: str | None = None,
     binder_id: str | None = None,
+    topic: str | None = None,
+    waypoint: str | None = None,
     limit: int = 50,
 ) -> list[dict[str, Any]]:
-    """Search by citation, title or extract. Scope filters before ranking."""
+    """Search by citation, title or extract. Scope filters before ranking.
+
+    ``scopes`` (the session entitlement, plan S2) filters ``scope IN (...)``
+    before any ranking; the legacy single ``scope`` remains accepted.
+    ``topic``/``waypoint`` forward the plan's browse-by-place/topic filters.
+    """
     path = Path(db_path) if db_path is not None else catalogue_path()
     if not path.is_file():
         return []
@@ -683,15 +837,22 @@ def search_references(
             params.append(match)
         else:
             sql += " WHERE 1=1"
-        if scope:
-            sql += " AND scope = ?"
-            params.append(scope)
+        allowed = [s for s in (scopes or ()) if s] or ([scope] if scope else [])
+        if allowed:
+            sql += f" AND scope IN ({', '.join('?' for _ in allowed)})"
+            params.extend(allowed)
         if kind:
             sql += " AND kind = ?"
             params.append(kind)
         if binder_id:
             sql += " AND binder_id = ?"
             params.append(binder_id)
+        if topic:
+            sql += " AND topic = ?"
+            params.append(topic)
+        if waypoint:
+            sql += " AND waypoint_ref = ?"
+            params.append(waypoint)
         sql += " ORDER BY kind, title LIMIT ?"
         params.append(max(1, min(int(limit), 500)))
         rows = conn.execute(sql, params).fetchall()
@@ -701,16 +862,28 @@ def search_references(
 
 
 def get_reference(
-    reference_id: str, *, db_path: Path | str | None = None
+    reference_id: str,
+    *,
+    db_path: Path | str | None = None,
+    scopes: Iterable[str] | None = None,
 ) -> dict[str, Any] | None:
+    """Fetch one entry; with ``scopes``, rows outside the entitlement are missing."""
     path = Path(db_path) if db_path is not None else catalogue_path()
     if not path.is_file() or not reference_id:
         return None
     conn = _connect(path)
     try:
-        row = conn.execute(
-            "SELECT * FROM reference_entries WHERE reference_id = ?", (reference_id,)
-        ).fetchone()
+        allowed = [s for s in (scopes or ()) if s]
+        if allowed:
+            row = conn.execute(
+                "SELECT * FROM reference_entries WHERE reference_id = ? "
+                f"AND scope IN ({', '.join('?' for _ in allowed)})",
+                (reference_id, *allowed),
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "SELECT * FROM reference_entries WHERE reference_id = ?", (reference_id,)
+            ).fetchone()
         return dict(row) if row else None
     finally:
         conn.close()
@@ -735,11 +908,36 @@ def resolve_reference(
     store: VaultHistoryStore | None = None,
     db_path: Path | str | None = None,
     include_preview: bool = False,
+    scopes: Iterable[str] | None = None,
 ) -> dict[str, Any]:
-    """Resolve a stored reference against the history or package it names."""
-    entry = get_reference(reference_id, db_path=db_path)
+    """Resolve a stored reference against the history or package it names.
+
+    With ``scopes`` the row must be inside the caller's entitlement
+    (plan S2); anything else reports ``missing`` so existence never leaks
+    across profiles. Feed/waypoint projections have no history payload to
+    verify against and resolve as pinned catalogue rows.
+    """
+    entry = get_reference(reference_id, db_path=db_path, scopes=scopes)
     if entry is None:
         return {"reference_id": reference_id, "state": "missing", "verified": False}
+    if entry.get("kind") in {"feed_item", "waypoint"}:
+        return {
+            "schema": ENTRY_SCHEMA,
+            "reference_id": reference_id,
+            "kind": entry["kind"],
+            "source_id": entry["source_id"],
+            "revision": entry["revision"],
+            "payload_sha256": entry["payload_sha256"],
+            "output_sha256": entry["output_sha256"],
+            "head": None,
+            "verified": True,
+            "state": reference_pins.STATE_PINNED,
+            "reason": "",
+            "title": entry["title"],
+            "citation_text": entry["citation_text"],
+            "topic": entry.get("topic", ""),
+            "waypoint_ref": entry.get("waypoint_ref", ""),
+        }
     if entry.get("package"):
         from app.services.spool_package import load_manifest, verify_package
 

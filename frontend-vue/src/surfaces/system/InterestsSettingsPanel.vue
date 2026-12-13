@@ -3,8 +3,10 @@
     <h3 id="interests-heading">Interest digest</h3>
     <p class="system-muted-copy">
       One personal digest, on your terms: sources you add, a relevance
-      threshold, budgets, and pause-all. Runs happen only when you press
-      “Run digest now” — nothing crawls in the background.
+      threshold, budgets, and pause-all. Daily/weekly cadences run
+      unattended on this host; manual runs when you press “Run digest
+      now”. Nothing crawls in the background — a run only queues your
+      opted-in sources into the research queue.
     </p>
     <p v-if="loading" role="status">Loading interest preferences…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
@@ -18,12 +20,13 @@
         <span>Pause all <small>(stops every run until resumed)</small></span>
       </label>
       <label class="settings-row">
-        <span>Cadence (stored intent)</span>
+        <span>Cadence</span>
         <select v-model="prefs.cadence">
           <option value="manual">Manual — run when I press it</option>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
+          <option value="daily">Daily — runs unattended every 24h since the last run</option>
+          <option value="weekly">Weekly — runs unattended every 7 days since the last run</option>
         </select>
+        <small v-if="prefs.cadence !== 'manual'">Daily/weekly run unattended on this host; pause-all stops them. Last run: {{ prefs.last_run_at || "never" }}.</small>
       </label>
       <label class="settings-row">
         <span>Relevance threshold (0–100)</span>

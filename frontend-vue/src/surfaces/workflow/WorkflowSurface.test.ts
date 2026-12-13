@@ -75,7 +75,8 @@ it('keeps the selected task when navigating from Tasks into the shared Editor', 
   await flushPromises();
   expect(store.selectedTask?.id).toBe('next-task');
   expect(store.activeTab).toBe('editor');
-  expect(wrapper.findComponent({ name: 'EditorPanel' }).attributes('title')).toBe('Next task');
+  const editor = wrapper.findComponent({ name: 'EditorPanel' });
+  expect(editor.props('title') ?? editor.attributes('title')).toBe('Next task');
   wrapper.unmount();
 });
 
@@ -86,7 +87,7 @@ it('navigates between related tasks without clearing Editor state', async () => 
   const next = { ...first, id: 'sibling', title: 'Z sibling task' };
   store.tasks = [first, next];
   store.openTask(first);
-  const wrapper = shallowMount(WorkflowSurface, { global: { stubs: { Teleport: true } } });
+  const wrapper = mount(WorkflowSurface, { global: { stubs: { Teleport: true, WorkspaceTree: { name: 'WorkspaceTree', template: '<div />' } } } });
   await flushPromises();
   await wrapper.find('button[aria-label="Next task"]').trigger('click');
   await flushPromises();
@@ -109,6 +110,33 @@ it('shows AuthoringRecipeView in the empty Editor state', async () => {
   expect(authoringView.props('recipe')).toBeDefined();
   expect(authoringView.props('recipe').recipe).toBe('authoring-workbench');
   
+  wrapper.unmount();
+});
+
+it('mounts the workspace tree beside the editor in the editor tab', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}')));
+  const wrapper = mount(WorkflowSurface, { global: { stubs: { Teleport: true, WorkspaceTree: { name: 'WorkspaceTree', template: '<div />' } } } });
+  await flushPromises();
+  expect(wrapper.findComponent({ name: 'WorkspaceTree' }).exists()).toBe(true);
+  expect(wrapper.findComponent({ name: 'EditorPanel' }).exists()).toBe(true);
+  wrapper.unmount();
+});
+
+it('opens a file selected in the workspace tree in the editor', async () => {
+  const request = vi.fn(async (url: RequestInfo | URL) => {
+    const href = String(url);
+    if (href.includes('/api/editor/files')) return new Response(JSON.stringify({ content: 'Tree body', content_type: 'md', version: 'v9' }));
+    return new Response('{}');
+  });
+  vi.stubGlobal('fetch', request);
+  const wrapper = mount(WorkflowSurface, { global: { stubs: { Teleport: true } } });
+  await flushPromises();
+  await useWorkspaceStore().selectFile({ id: '/Tree.md', name: 'Tree.md', type: 'file', path: '/Tree.md', extension: 'md' });
+  await flushPromises();
+  expect(getEditorSurface().currentFile.value?.path).toBe('/Tree.md');
+  const editor = wrapper.findComponent({ name: 'EditorPanel' });
+  expect(editor.props('title') ?? editor.attributes('title')).toBe('Tree.md');
+  expect(editor.props('content') ?? editor.attributes('content')).toBe('Tree body');
   wrapper.unmount();
 });
 

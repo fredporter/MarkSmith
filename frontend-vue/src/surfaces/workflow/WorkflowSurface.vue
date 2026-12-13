@@ -93,6 +93,9 @@
           class="workflow-panel workflow-panel--editor"
         >
           <div class="task-desk">
+            <div class="workflow-workspace-tree">
+              <WorkspaceTree />
+            </div>
             <div class="task-desk__artifact" @click="openBinderNotebookLink">
               <TaskEvidencePanel
                 v-if="activeEditorTask && wf.deskPane === 'evidence'"
@@ -166,6 +169,7 @@ import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from 
 import { useRoute, useRouter } from "vue-router";
 import { useShellStore } from "../../stores/shell";
 import OfficeFileActions from "../../skills/molecules/editor/OfficeFileActions.vue";
+import WorkspaceTree from "../../skills/molecules/editor/WorkspaceTree.vue";
 import { officeEditor } from "../../utils/officeFiles";
 import ConnectionsPanel from "../system/ConnectionsPanel.vue";
 import SkillsSettingsPanel from "../system/SkillsSettingsPanel.vue";
@@ -712,6 +716,8 @@ function onRetryPreflight() {
 .workflow-panel--editor { position: relative; overflow: hidden; }
 
 /* Task editor, evidence and delegator */
+.workflow-workspace-tree { flex: 0 0 clamp(14rem, 20vw, 20rem); min-width: 0; min-height: 0; display: flex; }
+.workflow-workspace-tree > * { flex: 1; min-width: 0; min-height: 0; }
 .task-desk { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .task-desk__artifact {
   position: relative;
@@ -730,6 +736,7 @@ function onRetryPreflight() {
 .task-desk__thread { flex: 0 0 clamp(18rem, 28vw, 24rem); min-width: 0; min-height: 0; }
 @media (max-width: 900px) {
   .task-desk { flex-direction: column; }
+  .workflow-workspace-tree { flex: 0 0 auto; max-height: 40vh; }
   .task-desk__thread { flex: 0 0 auto; max-height: 60vh; border-left: 0; border-top: var(--usx-border-width) solid var(--usx-color-border); }
 }
 .workflow-publish-drawer__header { display: flex; align-items: center; justify-content: space-between; gap: var(--usx-spacing-sm); padding: var(--usx-spacing-md); border-bottom: var(--usx-border-width) solid var(--usx-color-border); }

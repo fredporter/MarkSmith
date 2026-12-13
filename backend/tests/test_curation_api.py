@@ -132,6 +132,70 @@ async def test_curation_api_retry_endpoint(queue, monkeypatch):
         assert (await retried.json())["state"] == "queued"
 
 
+@pytest.mark.asyncio
+async def test_curation_api_human_roles_pass(queue, monkeypatch):
+    """K10 qualification CP1: every K09 human role may run the dry-run legs.
+
+    Wizard, Sorcerer, Knight and the ``sorceror`` migration alias resolve
+    to a canonical human role with no needs-attention flag, so enqueue and
+    list succeed for each (the dry-run pipeline is not Wizard-gated).
+    """
+    from aiohttp.test_utils import TestClient, TestServer
+
+    for role in ("wizard", "sorcerer", "knight", "sorceror"):
+        app = _api_app(queue, monkeypatch, identity=_identity(role=role))
+        async with TestClient(TestServer(app)) as client:
+            created = await client.post("/api/curation", json={"refs": REFS})
+            assert created.status == 202, role
+            listed = await client.get("/api/curation")
+            assert listed.status == 200, role
+
+
+@pytest.mark.asyncio
+async def test_curation_api_unknown_and_device_roles_refused(queue, monkeypatch):
+    """K10 qualification CP1: unknown and device-profile strings are refused.
+
+    ``crypt``/``drone``/``tomb`` are K14 device profiles, not human roles;
+    an unknown stored string resolves to knight with needs-attention in the
+    K09 matrix and must never be treated as an authenticated human here.
+    """
+    from aiohttp.test_utils import TestClient, TestServer
+
+    for role in ("crypt", "drone", "tomb", "ghost", "wizard2"):
+        app = _api_app(queue, monkeypatch, identity=_identity(role=role))
+        async with TestClient(TestServer(app)) as client:
+            resp = await client.post("/api/curation", json={"refs": REFS})
+            assert resp.status == 403, role
+            listed = await client.get("/api/curation")
+            assert listed.status == 403, role
+    assert queue.list_jobs() == []
+
+
+def test_curate_canon_gate_is_wizard_only(monkeypatch):
+    """K10 qualification CP1: the future canon gate refuses non-Wizards.
+
+    Dry-run review stays open to every human role, but promoting content
+    into canon would require the Wizard-only ``curate_canon`` capability.
+    This pin keeps that boundary honest while no apply leg exists.
+    """
+    from aiohttp import web
+
+    from app.api import curation_api as api
+
+    for role in ("knight", "sorcerer", "sorceror", "guest", "crypt"):
+        monkeypatch.setattr(
+            "app.services.identity.get_full_identity",
+            lambda role=role: _identity(role=role),
+        )
+        with pytest.raises(web.HTTPForbidden):
+            api._require_curate_canon(None)  # type: ignore[arg-type]
+    monkeypatch.setattr(
+        "app.services.identity.get_full_identity",
+        lambda: _identity(role="wizard"),
+    )
+    api._require_curate_canon(None)  # type: ignore[arg-type]  # Wizard passes
+
+
 def test_ai_seam_off_vs_fake_on_same_digest(vaults):
     """S4: adviser is trace-only; content digest must not move."""
     from app.services import curation_pipeline as cur

@@ -2,9 +2,12 @@
 
 ``POST /api/curation`` (202 + job_id) enqueues a dry-run job over explicit
 server-resolved refs; list/status/diff are reads; cancel/retry are the only
-other writes. Every handler requires an authenticated non-guest profile
-(D4, today's predicates only -- K09 owns the closure permission matrix).
+other writes. Every handler requires an authenticated profile whose K09
+canonical role is not the guest residue (qualification pass, CP1).
 ``dry_run: false`` is refused in pass 1. ``mission_id`` is explicit-UUID only.
+Canon destinations stay refused outright; a future apply leg must pass the
+``curate_canon`` capability gate in :func:`_require_curate_canon` (Wizard-only
+in the K09 matrix) -- it is never derived from the display preference.
 """
 from __future__ import annotations
 
@@ -30,12 +33,45 @@ def _queue(request: web.Request) -> CurationQueue:
 
 
 def _require_authenticated(request: web.Request) -> None:
-    """Authenticated non-guest gate reusing today's predicates (D4).
+    """Authenticated non-guest gate on the K09 canonical role matrix.
 
-    Refuses unauthenticated, empty-profile and guest-role identities.
-    Wizard/canon authority is deliberately NOT required or claimed in
-    pass 1; closure permission qualification waits on K09 (``a46e5``).
+    Refuses unauthenticated, empty-profile and guest-residue identities.
+    The raw stored string is crossed through
+    :mod:`app.services.human_roles` (K09, shipped ``a46e5``): wizard,
+    sorcerer and knight -- including the ``sorceror`` alias and legacy
+    WordPress strings -- resolve to a human role and pass; the ``guest``
+    residue, unknown strings and device-profile strings (``crypt``,
+    ``drone``, ``tomb``, ...) resolve with needs-attention and are refused.
+    Header/display state is never consulted, so no spoofing or
+    ``advancedView`` toggle can elevate a caller. Wizard/canon authority
+    is deliberately NOT required for the dry-run review legs; it gates
+    only a future apply leg via :func:`_require_curate_canon`.
     """
+    from app.services.human_roles import canonical_role
+    from app.services.identity import get_full_identity
+
+    identity = get_full_identity()
+    profile = identity.get("active_profile") or {}
+    role = str(profile.get("role") or "").strip().casefold()
+    _canonical, needs_attention, _reason = canonical_role(role)
+    if (not identity.get("authenticated")
+            or not str(identity.get("active_profile_id") or "").strip()
+            or not role
+            or role == "guest"
+            or needs_attention):
+        raise web.HTTPForbidden(text=FORBIDDEN)
+
+
+def _require_curate_canon(request: web.Request) -> None:
+    """Wizard-only gate for a future canon apply leg (not wired in pass 1).
+
+    The K09 matrix marks ``curate_canon`` (and ``manage_knowledge_canon``)
+    Wizard-only. This helper exists so the qualification pin in
+    ``test_curation_api.py`` can prove the gate refuses knight/sorcerer/
+    guest principals today; no route calls it while pass 1 is dry-run only
+    and the ``public`` root stays refused in the pipeline core.
+    """
+    from app.services.human_roles import has_capability
     from app.services.identity import get_full_identity
 
     identity = get_full_identity()
@@ -43,7 +79,7 @@ def _require_authenticated(request: web.Request) -> None:
     role = str(profile.get("role") or "").strip().casefold()
     if (not identity.get("authenticated")
             or not str(identity.get("active_profile_id") or "").strip()
-            or role in ("", "guest")):
+            or not has_capability(role, "curate_canon", authenticated=True)):
         raise web.HTTPForbidden(text=FORBIDDEN)
 
 

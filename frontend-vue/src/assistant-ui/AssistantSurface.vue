@@ -37,8 +37,8 @@
               <MessagePrimitiveRoot class="aui-surface__message" :class="`aui-surface__message--${messageRole}`">
                 <div class="aui-surface__message-body">
                   <MessagePrimitiveParts>
-                    <template #text="{ part }">
-                      <div class="aui-surface__text" v-html="renderText(part.text)" />
+                    <template #text>
+                      <AssistantTextPart />
                     </template>
                   </MessagePrimitiveParts>
                 </div>
@@ -133,7 +133,7 @@ import { RuntimeAdapter } from "@assistant-ui/core/store";
 import { Tools } from "@assistant-ui/core/react";
 import type { AssistantRuntime } from "@assistant-ui/core";
 import type { Toolkit } from "@assistant-ui/core/store";
-import { renderMarkdown } from "@/composables/useMarkdown";
+import AssistantTextPart from "./AssistantTextPart.vue";
 import UIcon from "@/skills/atoms/UIcon.vue";
 
 const props = withDefaults(
@@ -165,10 +165,6 @@ const messageCount = useAuiState((s) => s.thread.messages.length);
 const isEmpty = computed(() => messageCount.value === 0);
 const messageRole = useAuiState((s) => s.message.role);
 const suggestions = useAuiState((s) => s.thread.suggestions);
-
-function renderText(text: string): string {
-  return renderMarkdown(text);
-}
 
 // Per-surface model context: system instructions scoped to this mount.
 const aui = useAui();
@@ -271,22 +267,6 @@ onScopeDispose(unregister);
 }
 .aui-surface__message--user .aui-surface__message-body {
   background: color-mix(in srgb, var(--usx-color-primary) 12%, var(--usx-color-surface));
-}
-.aui-surface__text :deep(p) {
-  margin: 0 0 var(--usx-spacing-xs);
-}
-.aui-surface__text :deep(p:last-child) {
-  margin-bottom: 0;
-}
-.aui-surface__text :deep(pre) {
-  overflow-x: auto;
-  background: var(--usx-color-surface-hover);
-  border-radius: var(--usx-radius-sm);
-  padding: var(--usx-spacing-sm);
-}
-.aui-surface__text :deep(code) {
-  font-family: var(--usx-font-mono, monospace);
-  font-size: var(--usx-font-size-sm);
 }
 .aui-surface__message-actions {
   display: flex;

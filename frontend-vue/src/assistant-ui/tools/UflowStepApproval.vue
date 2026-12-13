@@ -25,7 +25,7 @@ const props = defineProps({
   tool: { type: Object as PropType<ToolUIProps>, required: true },
 });
 
-const args = computed(() => props.tool.part.args as UflowStepApprovalArgs);
+const args = computed(() => props.tool.part.args as unknown as UflowStepApprovalArgs);
 const result = computed(() => props.tool.part.result as { approved: boolean } | undefined);
 const resultText = computed(() => (result.value?.approved ? "Approved." : "Not approved."));
 const isRunning = computed(() => props.tool.part.status?.type === "running" || props.tool.part.status?.type === "requires-action");

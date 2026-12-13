@@ -26,7 +26,7 @@ const props = defineProps({
   tool: { type: Object as PropType<ToolUIProps>, required: true },
 });
 
-const args = computed(() => props.tool.part.args as UflowTaskProposalArgs);
+const args = computed(() => props.tool.part.args as unknown as UflowTaskProposalArgs);
 const result = computed(() => props.tool.part.result as { ok: boolean; taskId?: string; error?: string } | undefined);
 const resultError = computed(() => result.value?.ok === false);
 const resultText = computed(() =>

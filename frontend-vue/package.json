@@ -3,7 +3,7 @@
   "version": "3.0.1",
   "private": true,
   "type": "module",
-  "description": "uDosConnect UI Hub \u2014 Vue 3 Skills-First rewrite of the Developer Surface",
+  "description": "uDosConnect UI Hub — Vue 3 Skills-First rewrite of the Developer Surface",
   "scripts": {
     "dev": "vite",
     "dev:clean": "vite --force",
@@ -23,6 +23,8 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@assistant-ui/core": "0.3.41",
+    "@assistant-ui/vue": "0.0.8",
     "@bangle.dev/base-components": "^0.32.1",
     "@bangle.dev/core": "^0.32.1",
     "@bangle.dev/pm": "^0.32.1",
@@ -63,6 +65,7 @@
     "pinia-plugin-persistedstate": "^3.2.0",
     "prosemirror-markdown": "^1.13.5",
     "prosemirror-view": "1.31.6",
+    "react": "19.3.1",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0",
     "workbox-window": "^7.4.1"
@@ -75,6 +78,7 @@
     "@types/dompurify": "^3.2.0",
     "@types/katex": "^0.16.8",
     "@types/node": "^25.9.3",
+    "@types/react": "19.3.3",
     "@vitejs/plugin-vue": "^5.2.0",
     "@vitest/ui": "^3.0.0",
     "@vue/test-utils": "^2.4.6",

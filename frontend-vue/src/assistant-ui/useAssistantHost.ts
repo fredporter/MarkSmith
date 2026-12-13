@@ -33,7 +33,7 @@ function toThreads(conversations: unknown): AssistantThread[] {
             .filter((m) => m && typeof m === "object")
             .map((m) => ({
               id: String(m.id ?? ""),
-              role: m.role === "assistant" ? "assistant" : "user",
+              role: (m.role === "assistant" ? "assistant" : "user") as "user" | "assistant",
               content: String(m.content ?? ""),
               createdAt: String(m.timestamp ?? m.createdAt ?? new Date().toISOString()),
             }))

@@ -617,7 +617,11 @@ class WorkflowManager:
                     """
                     UPDATE workflow_runs
                     SET finished_at = ?, status = ?, steps = ?, workflow_name = ?,
-                        cancel_reason = COALESCE(?, cancel_reason)
+                        cancel_reason = COALESCE(?, cancel_reason),
+                        -- A terminal receipt clears the pending-cancel flag so it
+                        -- never reads as a live request after the run settles.
+                        cancel_requested = CASE WHEN ? IN ('cancelled', 'timed_out')
+                            THEN cancel_requested ELSE 0 END
                     WHERE run_id = ? AND owner = ?
                     """,
                     (
@@ -626,6 +630,7 @@ class WorkflowManager:
                         steps_json,
                         workflow_name,
                         cancel_reason,
+                        status,
                         run_id,
                         owner,
                     ),

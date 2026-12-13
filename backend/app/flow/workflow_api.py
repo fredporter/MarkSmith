@@ -11,7 +11,7 @@ import re
 import time
 import uuid
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +40,14 @@ _manager: Any = None
 
 # Bounded overall budget for one run (Gate A step 3); checked between steps.
 RUN_BUDGET_SECONDS = 300
+
+#: Grant window stamped into every admission snapshot (791b3 gap closure):
+#: the server-derived authority a run carries expires this long after
+#: admission, and manual runs recheck it before each step. It defaults to
+#: the run budget so today's behaviour is unchanged, but the expiry is
+#: persisted (``admission.grant_expires_at``) so a later gate can shorten
+#: it per recipe without changing the receipt shape.
+GRANT_EXPIRY_SECONDS = 300
 
 #: Manual (HTTP) runs apply a single-flight guard per (owner, workflow):
 #: one admitted ``running`` row at a time. Trusted timing/transition callers
@@ -161,17 +169,50 @@ def _active_role() -> str:
     return role
 
 
-def _manual_access_still_valid(owner: str) -> bool:
+def _manual_access_still_valid(owner: str, admitted_scope: str | None = None) -> bool:
     """Re-check manual-run authority before a step (revocation, Q7).
 
     A manual run continues only while the server-resolved active profile is
-    still the admitted owner and authenticated. Profile switch/logout
-    mid-run revokes the remaining steps. Trusted runs never call this.
+    still the admitted owner, authenticated, and holding at least the scope
+    admitted. Profile switch/logout mid-run — or a role downgrade that drops
+    the scope below the admitted one — revokes the remaining steps. Trusted
+    runs never call this.
     """
     try:
-        return _active_owner() == owner
+        if _active_owner() != owner:
+            return False
     except Exception:  # noqa: BLE001 - any identity failure revokes
         return False
+    if admitted_scope is not None:
+        try:
+            from app.services.execution_authority import active_profile
+
+            _current_owner, role = active_profile()
+            granted = _scope_for_role(role)
+        except Exception:  # noqa: BLE001 - any identity failure revokes
+            return False
+        # developer scope subsumes user scope; never the reverse.
+        if admitted_scope == "developer" and granted != "developer":
+            return False
+    return True
+
+
+def _grant_expired(admission: dict[str, Any]) -> bool:
+    """True when the persisted admission grant window has elapsed.
+
+    Legacy/foreign snapshots without ``grant_expires_at`` never expire here:
+    the bounded ``RUN_BUDGET_SECONDS`` deadline still caps the run.
+    """
+    raw = (admission or {}).get("grant_expires_at")
+    if not raw:
+        return False
+    try:
+        expires = datetime.fromisoformat(str(raw))
+    except ValueError:
+        return False
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=UTC)
+    return datetime.now(UTC) >= expires
 
 
 def _execution_context(owner: str):
@@ -721,9 +762,25 @@ async def _execute_steps(
     # each skill (owner from context metadata).
     env: dict[str, Any] = {}
     run_row = manager.get_run(run_id, owner=owner) or {}
-    run_input = (run_row.get("admission") or {}).get("input") or {}
-    if isinstance(run_input, dict):
-        env.update({str(k).upper(): v for k, v in run_input.items() if isinstance(k, str)})
+    run_admission = run_row.get("admission") if isinstance(run_row.get("admission"), dict) else {}
+    # Resume claims (791b3 gap closure): a resumed run admits a fresh row whose
+    # snapshot carries no record of the prior run. Restore the prior run's
+    # input env and checkpointed $ outputs through resumed_from so chained
+    # refs survive; the restored claims are receipts, not authority — scope
+    # is still re-derived from the server identity below.
+    if run_row.get("resumed_from"):
+        prior = manager.get_run(run_row["resumed_from"], owner=owner) or {}
+        prior_input = ((prior.get("admission") or {}).get("input") or {})
+        if isinstance(prior_input, dict):
+            env.update({str(k).upper(): v for k, v in prior_input.items() if isinstance(k, str)})
+        for done in prior.get("steps") or []:
+            into = (done.get("step") or {}).get("into") if isinstance(done.get("step"), dict) else None
+            if into and isinstance(done.get("result"), dict):
+                r = done["result"]
+                env[str(into).upper()] = r.get("validated_ref") or r.get("preview_ref") or r
+    own_input = run_admission.get("input") or {}
+    if isinstance(own_input, dict):
+        env.update({str(k).upper(): v for k, v in own_input.items() if isinstance(k, str)})
     for done in run_row.get("steps") or []:
         into = (done.get("step") or {}).get("into") if isinstance(done.get("step"), dict) else None
         if into and isinstance(done.get("result"), dict):
@@ -733,6 +790,7 @@ async def _execute_steps(
     for done in run_row.get("steps") or []:
         if isinstance(done, dict) and done.get("index"):
             rows.append(done)
+    admitted_scope = run_admission.get("scope") if isinstance(run_admission.get("scope"), str) else None
     for idx, step in enumerate(workflow.get("steps", []), start=1):
         if idx <= start_index:
             continue
@@ -740,7 +798,9 @@ async def _execute_steps(
             return rows, "cancelled", "user_cancelled"
         if time.monotonic() > deadline:
             return rows, "timed_out", None
-        if source not in TRUSTED_SOURCES and not _manual_access_still_valid(owner):
+        if source not in TRUSTED_SOURCES and _grant_expired(run_admission):
+            return rows, "timed_out", "grant_expired"
+        if source not in TRUSTED_SOURCES and not _manual_access_still_valid(owner, admitted_scope):
             return rows, "cancelled", "access_revoked"
         skill_id = step.get("skill_id", "")
         raw_params = step.get("params") or {}
@@ -842,13 +902,18 @@ def _admission_snapshot(owner: str, *, source: str, run_input: dict[str, Any] | 
     from app.services.execution_authority import active_profile
 
     profile_id, role = active_profile()
+    admitted_at = datetime.now(UTC)
     return {
         "profile": owner,
         "active_profile": profile_id,
         "role": role,
         "scope": _scope_for_role(role),
         "source": source,
-        "admitted_at": datetime.now(UTC).isoformat(),
+        "admitted_at": admitted_at.isoformat(),
+        # Persisted grant window (791b3 gap closure): manual runs recheck
+        # this before each step; expiry stops the run as timed_out with
+        # cancel_reason=grant_expired.
+        "grant_expires_at": (admitted_at + timedelta(seconds=GRANT_EXPIRY_SECONDS)).isoformat(),
         "input": run_input or {},
     }
 
@@ -1090,34 +1155,68 @@ async def _execute_admitted(
     start_index: int = 0,
     resumed_from: str | None = None,
 ) -> None:
-    """Execute an already-admitted run to completion (background task body)."""
+    """Execute an already-admitted run to completion (background task body).
+
+    Any unexpected failure before a terminal receipt exists persists a
+    ``failed`` row (``execution_error``) instead of stranding the admitted
+    row in ``running`` until the next restart (791b3 gap closure): adapters
+    poll the receipt, so a crash must still leave one.
+    """
     from app.services import run_control
 
-    _append_workflow_log(
-        manager,
-        workflow_id,
-        {
-            "level": "info",
-            "event": "workflow-run-started",
-            "run_id": run_id,
-            "message": (
-                f"Run started ({len(workflow.get('steps', []))} steps)"
-                + (f", resumed from {resumed_from} at step {start_index}" if resumed_from else "")
-            ),
-        },
-    )
-    context = _execution_context(owner)
-    rows, status, cancel_reason = await _execute_steps(
-        manager=manager,
-        context=context,
-        workflow=workflow,
-        workflow_id=workflow_id,
-        run_id=run_id,
-        owner=owner,
-        start_index=start_index,
-        deadline=time.monotonic() + RUN_BUDGET_SECONDS,
-        source="manual",
-    )
+    started_at = datetime.now(UTC).isoformat()
+    try:
+        _append_workflow_log(
+            manager,
+            workflow_id,
+            {
+                "level": "info",
+                "event": "workflow-run-started",
+                "run_id": run_id,
+                "message": (
+                    f"Run started ({len(workflow.get('steps', []))} steps)"
+                    + (f", resumed from {resumed_from} at step {start_index}" if resumed_from else "")
+                ),
+            },
+        )
+        context = _execution_context(owner)
+        rows, status, cancel_reason = await _execute_steps(
+            manager=manager,
+            context=context,
+            workflow=workflow,
+            workflow_id=workflow_id,
+            run_id=run_id,
+            owner=owner,
+            start_index=start_index,
+            deadline=time.monotonic() + RUN_BUDGET_SECONDS,
+            source="manual",
+        )
+    except Exception as exc:  # noqa: BLE001 - a background crash must still receipt
+        if not isinstance(exc, asyncio.CancelledError):  # defensive; CancelledError is BaseException
+            log.exception("workflow run %s crashed before a terminal receipt", run_id)
+        try:
+            admitted = manager.get_run(run_id, owner=owner) or {}
+            checkpointed = admitted.get("steps") or []
+            manager.save_run(
+                run_id=run_id,
+                workflow_id=workflow_id,
+                workflow_name=workflow.get("name", ""),
+                started_at=admitted.get("started_at") or started_at,
+                finished_at=datetime.now(UTC).isoformat(),
+                status="failed",
+                steps=[*checkpointed, {
+                    "index": 0,
+                    "type": "skill",
+                    "skill_id": "",
+                    "success": False,
+                    "result": {"success": False, "reason": "execution_error", "error": str(exc)},
+                }] if not checkpointed else checkpointed,
+                owner=owner,
+                mission_id=mission_id,
+            )
+        except Exception:  # noqa: BLE001 - receipt is best-effort; row recovery covers the rest
+            log.exception("workflow run %s: could not persist execution_error receipt", run_id)
+        return
     admitted = manager.get_run(run_id, owner=owner) or {}
     manager.save_run(
         run_id=run_id,
@@ -1298,6 +1397,10 @@ async def handle_resume_run(request: web.Request) -> web.Response:
             mission_id=previous.get("mission_id"),
         )
         return web.json_response(receipt, status=200)
+    # Carry the original run input into the resumed admission snapshot so the
+    # new row is self-describing; _execute_steps also restores prior outputs
+    # through resumed_from (791b3 gap closure).
+    prior_input = ((previous.get("admission") or {}).get("input") or {})
     resumed = manager.start_run(
         run_id=f"run-{uuid.uuid4().hex[:10]}",
         workflow_id=previous["workflow_id"],
@@ -1307,7 +1410,10 @@ async def handle_resume_run(request: web.Request) -> web.Response:
         mission_id=previous.get("mission_id"),
         source="manual",
         resumed_from=run_id,
-        admission=_admission_snapshot(owner, source="manual"),
+        admission=_admission_snapshot(
+            owner, source="manual",
+            run_input=prior_input if isinstance(prior_input, dict) else {},
+        ),
     )[0]
     _schedule_background(
         _execute_admitted(

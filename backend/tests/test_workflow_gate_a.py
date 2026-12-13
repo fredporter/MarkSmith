@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import Any
 
 from app.core.settings import settings
 from app.services.workflow_manager import WorkflowManager
@@ -472,3 +473,202 @@ async def test_trusted_engineering_reconcile_still_refused_by_name(tmp_path, mon
     )
     assert result["status"] == "failed"
     assert result["steps"][0]["result"]["reason"] == "maintenance_scheduled_only"
+
+
+# ─── 791b3 gap closure (2026-12-13): audit of expiry / claims / orphan / race ──
+
+
+@_pytest.mark.asyncio
+async def test_same_key_concurrent_requests_execute_once(tmp_path, monkeypatch):
+    """Audit proof: two in-flight same-key HTTP submissions admit one run.
+
+    The handler's post-body section has no awaits, so admission is atomic on
+    the event loop; the store's unique index is the second wall. Either way
+    exactly one execution and one row must result.
+    """
+    from app.skills import registry as skill_registry
+
+    _setup_api(tmp_path, monkeypatch, [_AUDITED, dict(_AUDITED)])
+    calls = []
+
+    async def fake_run(skill_id, **_kwargs):
+        calls.append(skill_id)
+        return {"success": True}
+
+    monkeypatch.setattr(skill_registry, "run_skill_by_id", fake_run)
+    results = await _asyncio.gather(
+        _api.handle_run_workflow(_run_request("race-1")),
+        _api.handle_run_workflow(_run_request("race-1")),
+    )
+    assert sorted(r.status for r in results) == [200, 202]
+    run_ids = {_json.loads(r.text)["run_id"] for r in results}
+    assert len(run_ids) == 1
+    await _drain(run_ids.pop())
+    assert calls == ["ollama_health", "ollama_health"]  # one execution of 2 steps
+
+
+def test_start_run_thread_race_admits_one_row(tmp_path, monkeypatch):
+    """Store-level race: concurrent start_run with one key admits one row."""
+    import threading
+
+    manager = _manager(tmp_path, monkeypatch)
+    manager.create_workflow("wf-1", "W", [], owner="alice")
+    barrier = threading.Barrier(6)
+    outcomes: list[tuple[str, bool]] = []
+
+    def attempt(index: int) -> None:
+        barrier.wait(timeout=10)
+        row, created = manager.start_run(
+            run_id=f"run-t{index}", workflow_id="wf-1", workflow_name="W",
+            started_at="t0", owner="alice", idempotency_key="thread-key",
+        )
+        outcomes.append((row["run_id"], created))
+
+    threads = [threading.Thread(target=attempt, args=(i,)) for i in range(6)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+
+    assert sorted(created for _run_id, created in outcomes) == [False] * 5 + [True]
+    assert len({run_id for run_id, _created in outcomes}) == 1
+    assert len(manager.get_all_runs(owner="alice")) == 1
+
+
+@_pytest.mark.asyncio
+async def test_resume_restores_prior_outputs_and_input(tmp_path, monkeypatch):
+    """Claims beyond the new admission snapshot: a resumed run must see the
+    prior run's checkpointed $ outputs and its original input env."""
+    from app.skills import registry as skill_registry
+
+    steps = [
+        {"type": "skill", "skill_id": "inbox_validate",
+         "params": {"item": {"$ref": "FILE"}}, "into": "VALIDATED"},
+        {"type": "skill", "skill_id": "inbox_preview",
+         "params": {"item": {"$ref": "VALIDATED"}}},
+    ]
+    manager, _state = _setup_api(tmp_path, monkeypatch, steps)
+    manager.start_run(
+        run_id="run-chain", workflow_id="wf-1", workflow_name="Workflow", started_at="t0",
+        owner="alice", admission={"input": {"FILE": "item-42"}},
+    )
+    manager.checkpoint_run(
+        run_id="run-chain",
+        steps=[{
+            "index": 1, "type": "skill", "skill_id": "inbox_validate", "success": True,
+            "step": {"into": "VALIDATED"},
+            "result": {"success": True, "validated_ref": "validated-42"},
+        }],
+        owner="alice",
+    )
+    assert manager.recover_interrupted_runs(now="t9") == 1
+
+    seen: dict[str, Any] = {}
+
+    async def fake_run(skill_id, **kwargs):
+        seen.update(kwargs)
+        return {"success": True, "preview_ref": "preview-1"}
+
+    monkeypatch.setattr(skill_registry, "run_skill_by_id", fake_run)
+    resumed_resp = await _api.handle_resume_run(
+        _mocked_request("POST", "/api/workflows/runs/run-chain/resume", match_info={"run_id": "run-chain"})
+    )
+    assert resumed_resp.status == 202
+    await _drain(_json.loads(resumed_resp.text)["run_id"])
+
+    resumed = manager.get_run(_json.loads(resumed_resp.text)["run_id"], owner="alice")
+    assert resumed["status"] == "completed"
+    assert seen.get("item") == "validated-42"  # prior step output, not unresolved
+    assert resumed["admission"]["input"] == {"FILE": "item-42"}  # original input carried over
+
+
+@_pytest.mark.asyncio
+async def test_background_failure_leaves_terminal_receipt(tmp_path, monkeypatch):
+    """A crashed background execution must not strand the row in 'running':
+    it persists a failed receipt (execution_error) other adapters can poll."""
+    manager, _state = _setup_api(tmp_path, monkeypatch, [_AUDITED])
+
+    def boom(_owner):
+        raise RuntimeError("identity exploded")
+
+    monkeypatch.setattr(_api, "_execution_context", boom)
+    response = await _api.handle_run_workflow(_run_request("crash-1"))
+    assert response.status == 202
+    run_id = _json.loads(response.text)["run_id"]
+    await _drain(run_id)  # must not propagate the crash out of the task
+
+    final = manager.get_run(run_id, owner="alice")
+    assert final["status"] == "failed"
+    assert final["steps"][0]["result"]["reason"] == "execution_error"
+
+
+@_pytest.mark.asyncio
+async def test_role_downgrade_mid_run_revokes_remaining_steps(tmp_path, monkeypatch):
+    """Grant scope is rechecked per step: developer->user mid-run revokes."""
+    from app.skills import registry as skill_registry
+
+    manager, state = _setup_api(tmp_path, monkeypatch, [_AUDITED, dict(_AUDITED)])
+    role_state = {"role": "developer"}
+    monkeypatch.setattr(
+        _identity, "get_full_identity",
+        lambda: {
+            "authenticated": True,
+            "active_profile_id": state["owner"],
+            "active_profile": {"id": state["owner"], "role": role_state["role"]},
+        },
+    )
+    calls = []
+    entered = _asyncio.Event()
+    proceed = _asyncio.Event()
+
+    async def first_blocks(skill_id, **_kwargs):
+        calls.append(skill_id)
+        if len(calls) == 1:
+            entered.set()
+            await proceed.wait()
+        return {"success": True}
+
+    monkeypatch.setattr(skill_registry, "run_skill_by_id", first_blocks)
+    response = await _api.handle_run_workflow(_run_request("downgrade-1"))
+    run_id = _json.loads(response.text)["run_id"]
+    await entered.wait()
+    role_state["role"] = "user"  # same profile, lesser scope - still a revocation
+    proceed.set()
+    await _drain(run_id)
+
+    final = manager.get_run(run_id, owner="alice")
+    assert final["status"] == "cancelled"
+    assert final["cancel_reason"] == "access_revoked"
+    assert len(calls) == 1  # step 2 never started under the downgraded grant
+
+
+@_pytest.mark.asyncio
+async def test_grant_expiry_stops_before_next_step(tmp_path, monkeypatch):
+    """Persisted grant expiry: admission carries grant_expires_at; a run that
+    overruns it stops before the next step as timed_out/grant_expired."""
+    from datetime import datetime as _dt
+
+    from app.skills import registry as skill_registry
+
+    manager, _state = _setup_api(tmp_path, monkeypatch, [_AUDITED, dict(_AUDITED)])
+    monkeypatch.setattr(_api, "GRANT_EXPIRY_SECONDS", 0.25, raising=False)
+    calls = []
+
+    async def slow_first(skill_id, **_kwargs):
+        calls.append(skill_id)
+        if len(calls) == 1:
+            await _asyncio.sleep(0.35)  # overrun the 0.25s grant window
+        return {"success": True}
+
+    monkeypatch.setattr(skill_registry, "run_skill_by_id", slow_first)
+    response = await _api.handle_run_workflow(_run_request("expiry-1"))
+    assert response.status == 202
+    run_id = _json.loads(response.text)["run_id"]
+    await _drain(run_id)
+
+    final = manager.get_run(run_id, owner="alice")
+    admission = final["admission"]
+    assert _dt.fromisoformat(admission["grant_expires_at"]) > _dt.fromisoformat(admission["admitted_at"])
+    assert final["status"] == "timed_out"
+    assert final["cancel_reason"] == "grant_expired"
+    assert len(calls) == 1  # step 2 refused after expiry

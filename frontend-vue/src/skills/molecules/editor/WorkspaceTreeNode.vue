@@ -9,6 +9,8 @@
     draggable="true"
     :aria-selected="selectedId === node.id"
     @click="emit('select', node)"
+    @dblclick.stop="emit('open', node)"
+    @keydown="onKeydown"
     @contextmenu.prevent="showMenu($event)"
     @pointerdown="startLongPress"
     @pointerup="cancelLongPress"
@@ -28,6 +30,7 @@
       draggable="true"
       :aria-expanded="isExpanded"
       @click="emit('toggle', node.id)"
+      @keydown="onKeydown"
       @contextmenu.prevent="showMenu($event)"
       @pointerdown="startLongPress"
       @pointerup="cancelLongPress"
@@ -53,6 +56,7 @@
         :depth="depth + 1"
         :selected-id="selectedId"
         :expanded-ids="expandedIds"
+        @open="emit('open', $event)"
         @select="emit('select', $event)"
         @toggle="emit('toggle', $event)"
         @delete="emit('delete', $event)"
@@ -128,6 +132,7 @@ const props = defineProps<Props>();
 
 const emit = defineEmits<{
   select: [node: FileNode];
+  open: [node: FileNode];
   toggle: [id: string];
   delete: [id: string];
   rename: [node: FileNode];
@@ -228,6 +233,16 @@ function onDelete() {
   closeMenu();
   if (window.confirm(`Delete "${props.node.name}"?`)) {
     emit("delete", props.node.id);
+  }
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+    event.preventDefault();
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    menuX.value = rect.left + rect.width / 2;
+    menuY.value = rect.bottom;
+    menuVisible.value = true;
   }
 }
 

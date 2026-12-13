@@ -140,6 +140,21 @@ it('opens a file selected in the workspace tree in the editor', async () => {
   wrapper.unmount();
 });
 
+it('toggles the mobile workspace drawer and closes it when a file is selected', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}')));
+  const wrapper = shallowMount(WorkflowSurface);
+  await flushPromises();
+  const toggle = wrapper.get('button[aria-label="Browse files"]');
+  expect(toggle.attributes('aria-expanded')).toBe('false');
+  await toggle.trigger('click');
+  expect(toggle.attributes('aria-expanded')).toBe('true');
+  expect(wrapper.findComponent({ name: 'WorkspaceTree' }).props('mobileOpen')).toBe(true);
+  await wrapper.findComponent({ name: 'WorkspaceTree' }).vm.$emit('file-selected');
+  await flushPromises();
+  expect(wrapper.get('button[aria-label="Browse files"]').attributes('aria-expanded')).toBe('false');
+  wrapper.unmount();
+});
+
 it('restores a Binder research link into the quick Mission Control story', async () => {
   Object.assign(routeQuery, { tab: 'binder', binder: 'garden', view: 'research' });
   const wrapper = shallowMount(WorkflowSurface);

@@ -1,5 +1,11 @@
 <template>
-  <div class="workspace-tree">
+  <div class="workspace-tree" :class="{ 'workspace-tree--mobile-open': mobileOpen }">
+    <button
+      v-if="mobileOpen"
+      class="workspace-tree__scrim"
+      aria-label="Close file browser"
+      @click="emit('close-mobile')"
+    />
     <!-- Header with new-file / new-folder buttons -->
     <div class="workspace-tree__header">
       <span class="workspace-tree__heading">Files</span>
@@ -17,6 +23,15 @@
           @click="promptCreate('folder')"
         >
           <UIcon name="create_new_folder" />
+        </button>
+        <button
+          v-if="mobileOpen"
+          class="workspace-tree__action-btn workspace-tree__close-btn"
+          title="Close file browser"
+          aria-label="Close file browser"
+          @click="emit('close-mobile')"
+        >
+          <UIcon name="close" />
         </button>
       </div>
     </div>
@@ -51,6 +66,7 @@
         :selected-id="ws.selectedId"
         :expanded-ids="ws.expandedIds"
         @select="openFile"
+        @open="openFile"
         @toggle="ws.toggleFolder"
         @delete="ws.deleteNode"
         @rename="handleRename"
@@ -80,6 +96,9 @@
 
 <script setup lang="ts">
 import { computed, ref, nextTick } from "vue";
+
+defineProps<{ mobileOpen?: boolean }>();
+const emit = defineEmits<{ "file-selected": []; "close-mobile": [] }>();
 import { useWorkspaceStore, type FileNode } from "../../../stores/workspace";
 import OfficeFileActions from "./OfficeFileActions.vue";
 import { officeEditor } from "../../../utils/officeFiles";
@@ -93,6 +112,7 @@ const destination = computed(() => officeFile.value && officeEditor(officeFile.v
 async function openFile(node: FileNode) {
   officeFile.value = officeEditor(node.name) ? node : null;
   if (!officeFile.value) await ws.selectFile(node);
+  if (ws.selectedId === node.id) emit("file-selected");
 }
 
 async function openImported(file: { path: string; name: string }) {
@@ -172,12 +192,40 @@ function handleCreate(payload: {
 
 <style scoped>
 .workspace-tree {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   background-color: var(--usx-color-surface-variant);
   border-right: 1px solid var(--usx-color-border);
   overflow: hidden;
+}
+
+.workspace-tree__scrim {
+  display: none;
+}
+
+/* Below 48rem the tree is a modal drawer, toggled by the editor-tab
+   "Files" button and closed when a file is selected (subtask 3). */
+@media (max-width: 48rem) {
+  .workspace-tree--mobile-open {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(20rem, 85vw);
+    z-index: var(--usx-z-index-modal);
+    box-shadow: var(--usx-shadow-lg);
+  }
+
+  .workspace-tree--mobile-open .workspace-tree__scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: color-mix(in srgb, var(--usx-color-scrim) 45%, transparent);
+    z-index: -1;
+  }
 }
 
 /* ─── Header ──────────────────────────────────────────────────── */

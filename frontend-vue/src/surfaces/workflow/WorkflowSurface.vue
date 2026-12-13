@@ -93,8 +93,10 @@
           class="workflow-panel workflow-panel--editor"
         >
           <div class="task-desk">
-            <div class="workflow-workspace-tree">
-              <WorkspaceTree />
+            <button type="button" class="usx-btn workflow-workspace-toggle" aria-label="Browse files"
+              :aria-expanded="workspaceDrawerOpen" @click="workspaceDrawerOpen = !workspaceDrawerOpen"><UIcon name="folder_open" aria-hidden="true" /></button>
+            <div class="workflow-workspace-tree" :class="{ 'workflow-workspace-tree--open': workspaceDrawerOpen }">
+              <WorkspaceTree :mobile-open="workspaceDrawerOpen" @file-selected="workspaceDrawerOpen = false" @close-mobile="workspaceDrawerOpen = false" />
             </div>
             <div class="task-desk__artifact" @click="openBinderNotebookLink">
               <TaskEvidencePanel
@@ -254,6 +256,8 @@ const authoringWorkbenchRecipe = computed<AuthoringWorkbenchRecipe>(() => {
   };
 });
 const workspace = useWorkspaceStore();
+const workspaceDrawerOpen = ref(false);
+watch(() => wf.activeTab, () => { workspaceDrawerOpen.value = false; });
 let restoringLocation = true;
 const publishOpen = ref(false);
 
@@ -718,6 +722,13 @@ function onRetryPreflight() {
 /* Task editor, evidence and delegator */
 .workflow-workspace-tree { flex: 0 0 clamp(14rem, 20vw, 20rem); min-width: 0; min-height: 0; display: flex; }
 .workflow-workspace-tree > * { flex: 1; min-width: 0; min-height: 0; }
+.workflow-workspace-toggle { display: none; }
+/* Below 48rem the tree is a modal drawer (WorkspaceTree), opened by the toggle. */
+@media (max-width: 48rem) {
+  .workflow-workspace-toggle { display: inline-flex; align-self: flex-start; margin: var(--usx-spacing-xs); }
+  .workflow-workspace-tree { display: none; }
+  .workflow-workspace-tree--open { display: flex; flex: 0 0 auto; }
+}
 .task-desk { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .task-desk__artifact {
   position: relative;

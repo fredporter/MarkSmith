@@ -1511,3 +1511,56 @@ Row 5; in-tree fixture retirement; sibling package-version alignment;
 branch protection (`05a9a`). No board rows were moved by this
 amendment; the edges above are the record the board takes, and the
 handover edge list is ≡ this amendment.
+
+Amendment 2026-12-13 (`5bf4a` workspace completion disposition, bounded
+verification-and-gap-closure pass S0–S4): `5bf4a` keeps its physical Act
+row; **no rows moved** (edges-only precedent, incl. `38478`/`c843c`/`233d0`).
+Semantic class: **Done/Reference after `f1185`** (board operator creates
+that state; `38478` precedent verbatim — "`f1185` is the follower of
+`38478`'s work; `38478` closes after `f1185`"). It is already listed under
+"References, not work" (line 356, broad umbrella plans) and remains there
+as source evidence; this round does not dispatch it as fresh Act-16 work.
+Why Act 16 is wrong: constituents shipped before it (`9a836` N01,
+`a80a9` C04 via N06, `7e8b4` C02 disposition-only, `ec4f6` K03); closing
+evidence sits after it (`6d43c` N06 Review → `dff49` N07 Plan → `f1185`
+C08 Plan; `dff49` converges only at `f1185`, no direct C04 edge). Evidence
+at pinned `f22c275…` (handover
+`docs/handovers/5BF4A_WORKSPACE_COMPLETION_DISPOSITION_2026-12-13.md`;
+CP1 `606832cb` spec repair, CP2 `7229483b` CI wiring): S1 map classifies
+N01–N06 shipped, N07 open-owned, Rounds 1–2 satisfied-by-code, Rounds 3–4
+open-owned; S2 counts — capability-matrix/home-path/documentation-guides/
+backend-environment exit 0, focused backend set 125 passed, `vue-tsc`
+exit 0, full frontend suite 524 passed, `qualified: False` unchanged;
+the 19-case matrix failed pre-repair on locator drift from the
+2026-12-09 rework (never in CI), re-pointed fixture-only and passing
+20/20 with `vault-n01`, now wired into `ci.yml` mirroring Format Smith
+(supersedes the sprint doc's "still not wired into CI" / "Twelve
+Chromium cases" prose via dated addendum; history untouched). Edges
+recorded (board operator creates; confirm live position/full IDs first —
+Act 16 supplied vs Act 17/21 drift stands, and confirm whether
+`e3da7`/`d903f`/`13473`/`efaca` still name cards before any edge to them;
+no rows moved): `5bf4a` **After `f1185`** (hard, final, closure only);
+evidence predecessors satisfied-by-code `9a836` N01, `a80a9` C04 (via
+N06), `7e8b4` C02, `ec4f6` K03; soft coordinates only `55528` AV-03 /
+`a7e78` AV-04 (live-pilot evidence owed to K04/K05/AV-03) and `a46e5` K09
+/ `2c647` K14 (hard only for live/Drone claims). Followers: none — no card
+gains a hard After on `5bf4a`. Explicit non-edges: not After `38478`
+(parallel narrative); not hard-After `55528`/`a7e78`/`98110`; not a
+predecessor of `ec4f6`/`90aa6`/`2c647`/`fb070`/`22c21`/`40b08`/`791b3`
+(the `38478` non-edge list). Operator decisions recorded as
+recommendations (D1–D6, none taken on the board here): D1 Done/Reference
+after `dff49`+`f1185`; D2 live-board verification before any edge;
+D3 CI wiring taken this round; D4 Rounds 3–4 deferred (fixtures
+unidentified, no live calls); D5 WordPress section deferred to
+`60bc8`/`98110`/`ec4f6`; D6 Apple Mail key migration deferred to
+recovery qualification. Deferred to owners: live Rounds 3–4 (`55528`/
+`a7e78`); remote Drone enrollment / independent profile auth (K09/K14);
+Linux adapters (truthful unsupported); Apple Mail Message-ID key
+migration; per-field round-trip fixtures; WordPress task endpoint/
+Forminator/HubSpot (`60bc8`/`98110`/`ec4f6`); Contacts/VIP/Binder-link
+panel (verify-by-K05 `ae2f0`); seed plates (`fb070`), content migration
+(`90aa6`), installed canon (`7e8b4`), branch protection (`05a9a`).
+Fallback if an Act umbrella row must be retained: after `60bc8`, closeout
+audit only — not recommended. No board rows were moved by this amendment;
+the edges above are the record the board takes, and the handover edge
+list is ≡ this amendment.

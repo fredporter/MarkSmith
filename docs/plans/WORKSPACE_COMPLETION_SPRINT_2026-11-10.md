@@ -135,3 +135,24 @@ Reference: [Forminator forms and HubSpot integration](https://wpmudev.com/docs/c
 The User Vault layout, existing Binder compatibility, import and starter task behavior are covered by the backend suite (787 passed, one skipped). The frontend suite passed 168 tests on Node 22, and the production build completed. The local preview opened the Recipe Gallery from Engineering's Recipes tab. Planning governance, documentation routes, home path policy, and validation of six companion extension manifests passed. The uCore-Publish suite passed 19 tests.
 
 The release checks still require disposable Google, Apple and WordPress fixtures, the confirmed WordPress form and task API origin, and the destination HubSpot field mapping. Independent profile authentication, remote Drone enrollment, Linux platform checks, and staging edition recovery remain open. The reviewed Global Knowledge proposal is on upstream main at `3451afd`. The historical corpus remains on the recovery branch pending provenance and distribution review.
+
+## Addendum — 5bf4a verification pass, 13 December 2026
+
+Bounded verification-and-gap-closure pass at pinned `f22c275…` (handover:
+`docs/handovers/5BF4A_WORKSPACE_COMPLETION_DISPOSITION_2026-12-13.md`).
+Evidence map (S1): N01–N06 shipped, N07 (`dff49`) open-owned, Rounds 1–2
+satisfied-by-code (re-run below), Rounds 3–4 open-owned by
+`55528`/`a7e78`. Gate re-run (S2): capability-matrix, home-path,
+documentation-guides and backend-environment checks exit 0; focused
+backend set 125 passed; `vue-tsc` exit 0; full frontend suite 524 passed;
+`qualified: False` unchanged. The N02 Chromium matrix had rotted against
+the 2026-12-09 surface rework (never in CI): re-pointed at the current
+flows and passing 19/19 plus `vault-n01` 1/1 (S3, `606832cb`), then wired
+into `ci.yml` (S3a, `7229483b`), superseding the N02 checkpoint's "The
+matrix is still not wired into CI" and §Qualification follow-up's
+"Twelve Chromium fixture cases" (history above untouched). Placement:
+`5bf4a` stays Reference, closing Done/Reference after `f1185` (edges in
+the delivery-order amendment; no rows moved). Live Google/Apple/
+WordPress qualification, Linux adapters, remote Drone enrollment and
+the Apple Mail identity-key migration remain deferred to their owners
+as recorded in the handover.

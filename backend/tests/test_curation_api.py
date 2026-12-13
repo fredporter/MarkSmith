@@ -215,3 +215,46 @@ def test_ai_seam_off_vs_fake_on_same_digest(vaults):
     suggestion = on["ai"]["suggestions"][0]
     assert suggestion["applied"] is False and suggestion["output_kind"] == "draft"
     assert suggestion["suggestion"] == "rename title"
+
+
+def test_ai_seam_adviser_failure_is_trace_only(vaults):
+    """K10 qualification CP2: a raising adviser cannot fail the pipeline.
+
+    AI is optional and traceable: the failure lands in the non-digest
+    ``ai`` block as ``status: \"failed\"`` with the exception recorded, and
+    the deterministic digest/items are identical to the adviser-off run.
+    """
+    import json
+
+    from app.services import curation_pipeline as cur
+
+    def boom(items):
+        raise RuntimeError("model exploded")
+
+    off = cur.run_pipeline(REFS, roots=vaults)
+    failed = cur.run_pipeline(REFS, roots=vaults, adviser=boom)
+    assert failed["digest"] == off["digest"] and failed["items"] == off["items"]
+    assert failed["ai"]["status"] == "failed"
+    assert "model exploded" in failed["ai"]["error"]
+    assert failed["ai"]["suggestions"] == []
+    json.dumps(failed, allow_nan=False)
+
+
+def test_ai_seam_suggestions_are_json_safe_and_capped(vaults):
+    """K10 qualification CP2: non-finite adviser values are sanitized.
+
+    A suggestion carrying ``.nan`` must not break strict-JSON persistence of
+    the report, and the suggestion list is capped so a verbose adviser
+    cannot bloat the stored job.
+    """
+    import json
+
+    from app.services import curation_pipeline as cur
+
+    def noisy(items):
+        return [{"ref": items[0]["ref"], "score": float("nan")} for _ in range(80)]
+
+    report = cur.run_pipeline(REFS, roots=vaults, adviser=noisy)
+    json.dumps(report, allow_nan=False)
+    assert len(report["ai"]["suggestions"]) == 50
+    assert report["ai"]["suggestions"][0]["score"] == "nan"

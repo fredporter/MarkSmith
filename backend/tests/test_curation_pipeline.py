@@ -198,6 +198,31 @@ def test_batch_caps_refused(vaults):
         cur.stage_inventory(many, roots=vaults)
 
 
+WEIRD_FRONTMATTER = (
+    "---\ntitle: Weird\nlicence: CC-BY-4.0\nintake:\n"
+    "  source_kind: web\n  captured_at: 2026-12-01\n  score: .nan\n"
+    "  source: https://example.com/x\n---\n\n# Weird\n\nBody.\n"
+)
+
+
+def test_yaml_typed_frontmatter_is_json_safe_and_deterministic(vaults):
+    """K10 qualification CP2: dates/.nan in frontmatter cannot crash the core.
+
+    YAML loads ``captured_at`` as a date and ``score`` as ``.nan``; both
+    previously raised ``TypeError``/``ValueError`` in the canonical digest.
+    The sanitized digest must be stable across runs and the report must
+    survive strict-JSON serialization (``allow_nan=False``).
+    """
+    import json
+
+    _write(vaults["user"], "weird.md", WEIRD_FRONTMATTER)
+    refs = [{"root": "user", "path": "weird.md"}]
+    first = cur.run_pipeline(refs, roots=vaults)
+    second = cur.run_pipeline(refs, roots=vaults)
+    assert first["digest"] == second["digest"]
+    json.dumps(first, allow_nan=False)  # strict-JSON round trip must not raise
+
+
 def test_stage_functions_match_pipeline_items(vaults):
     refs = _batch(vaults)
     inventory = cur.stage_inventory(refs, roots=vaults)

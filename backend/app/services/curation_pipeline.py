@@ -15,7 +15,13 @@ never accepted.
 Determinism: the report (``ucore.curation/1``) is canonical-sorted JSON;
 its content digest covers schema + items only -- never timestamps, the job
 envelope or the optional-AI block -- so the same batch always produces the
-same digest and diff, with an adviser on or off.
+ same digest and diff, with an adviser on or off. Frontmatter values are
+YAML-typed (dates, ``.nan``/``.inf`` floats, sets) and are sanitized to
+strict-JSON shapes before they enter the digest or a persisted report, so
+an odd-but-valid document can never crash serialization or make two runs
+of the same batch differ. An adviser that raises is recorded as
+``status: \"failed\"`` trace in the non-digest ``ai`` block; it can never
+fail the deterministic stages.
 
 Classify labels (D7, the K11 content contract): ``personal`` / ``shared``
 are the item's layer; a licence-allowed item is promoted to ``seed``
@@ -26,10 +32,12 @@ unknown licence is never guessed -- the item is ``needs-attention``.
 from __future__ import annotations
 
 import asyncio
+import datetime as _dt
 import difflib
 import hashlib
 import json
 import logging
+import math
 import re
 import sqlite3
 import time
@@ -74,8 +82,34 @@ class CurationRefused(ValueError):
     """A batch ref or the requested mode was refused before any work ran."""
 
 
+def _json_safe(value: Any) -> Any:
+    """Coerce YAML/JSON-unsafe values to strict-JSON shapes, deterministically.
+
+    YAML loads dates as ``datetime.date``/``datetime``, ``.nan``/``.inf``
+    as non-finite floats and groups as sets; none of those survive
+    ``json.dumps(..., allow_nan=False)`` or a SQLite round-trip unchanged.
+    Dates become ISO strings, non-finite floats become their string names,
+    sets become sorted lists and mapping keys are stringified, so the same
+    source batch always canonicalizes to the same bytes.
+    """
+    if value is None or isinstance(value, (str, bool, int)):
+        return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else str(value)
+    if isinstance(value, (_dt.datetime, _dt.date)) and not isinstance(value, bool):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, (set, frozenset)):
+        return [_json_safe(item) for item in sorted(value, key=repr)]
+    return str(value)
+
+
 def _canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return json.dumps(_json_safe(value), sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=True, allow_nan=False)
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -402,13 +436,19 @@ def build_report(
         "suggestions": [],
     }
     if adviser is not None:
-        suggestions = adviser([dict(item) for item in items]) or []
+        try:
+            suggestions = adviser([dict(item) for item in items]) or []
+        except Exception as exc:  # noqa: BLE001 - AI is optional; never fail the pipeline
+            ai["status"] = "failed"
+            ai["error"] = f"{type(exc).__name__}: {exc}"
+            suggestions = []
         cleaned: list[dict[str, Any]] = []
-        for suggestion in suggestions:
+        for suggestion in list(suggestions)[:50] if isinstance(suggestions, (list, tuple)) else []:
             if not isinstance(suggestion, dict):
                 continue
             cleaned.append({
-                **{key: value for key, value in suggestion.items() if key not in ("applied", "output_kind")},
+                **{str(key): _json_safe(value) for key, value in suggestion.items()
+                   if key not in ("applied", "output_kind")},
                 "applied": False,
                 "output_kind": "draft",
             })
@@ -427,8 +467,10 @@ def build_report(
     }
     core = {"schema": REPORT_SCHEMA, "dry_run": True, "items": items}
     digest = _sha256_bytes(_canonical(core).encode("utf-8"))
+    # Items are returned as stored; the queue persists the report through
+    # _json_safe so a YAML-typed frontmatter value cannot crash that write.
     return {"schema": REPORT_SCHEMA, "dry_run": True, "digest": digest,
-            "items": items, "summary": summary, "ai": ai}
+            "items": items, "summary": summary, "ai": _json_safe(ai)}
 
 
 def run_pipeline(
@@ -757,13 +799,13 @@ class CurationQueue:
             except Exception as exc:  # noqa: BLE001 - record honestly, keep partials
                 self._set(job_id, state="failed", error=str(exc), completed=_now())
                 return
-            self._set(job_id, stage_outputs=json.dumps(outputs))
+            self._set(job_id, stage_outputs=json.dumps(_json_safe(outputs)))
         current = self.get(job_id)
         if current is None or current["state"] == "cancelled":
             return
         report = build_report(outputs)
         diff = "\n".join(item.get("diff", "") for item in report["items"] if item.get("diff"))
-        self._set(job_id, state="completed", progress=100, report=json.dumps(report),
+        self._set(job_id, state="completed", progress=100, report=json.dumps(_json_safe(report)),
                   diff=diff, error=None, completed=_now())
 
 

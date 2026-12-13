@@ -344,6 +344,72 @@ def test_input_path_boundaries(home: Path, tmp_path: Path):
 
 
 @pytest.mark.asyncio
+async def test_offset_reads_and_follow_stream(home: Path, tmp_path: Path):
+    runner = FakeRunner(log_lines=["one", "two", "three"])
+    queue = _queue(tmp_path, runner)
+    source = _input_file(home)
+    job = await queue.enqueue("demo-app", inputs=[{"mount": "input", "path": str(source)}])
+    done = await queue.process_next()
+    assert done["state"] == "completed"
+    whole = queue.read_logs(job["id"], offset=0)
+    assert whole["total_lines"] == 3 and whole["lines"] == ["one", "two", "three"]
+    tail = queue.read_logs(job["id"], offset=2)
+    assert tail["lines"] == ["three"] and tail["offset"] == 2
+    clamped = queue.read_logs(job["id"], offset=999)
+    assert clamped["lines"] == [] and clamped["offset"] == 3
+    # Long-poll returns immediately with the new lines + resume offset.
+    followed = await queue.follow_logs(job["id"], offset=1, timeout=2)
+    assert followed["lines"] == ["two", "three"] and followed["next_offset"] == 3
+
+
+@pytest.mark.asyncio
+async def test_follow_waits_for_running_run_then_cancel(home: Path, tmp_path: Path):
+    runner = FakeRunner(hang=True, log_lines=["working"])
+    queue = _queue(tmp_path, runner)
+    source = _input_file(home)
+    job = await queue.enqueue("demo-app", inputs=[{"mount": "input", "path": str(source)}])
+    task = asyncio.create_task(queue.process_next())
+    try:
+        await asyncio.sleep(0.4)
+        snap = await queue.follow_logs(job["id"], offset=0, timeout=2)
+        assert snap["lines"] == ["working"] and snap["next_offset"] == 1
+        idle = await queue.follow_logs(job["id"], offset=1, timeout=0.6)
+        assert idle["lines"] == [] and idle["next_offset"] == 1
+    finally:
+        await queue.cancel(job["id"])
+        done = await task
+    assert done["state"] == "cancelled"
+
+
+@pytest.mark.asyncio
+async def test_retention_prunes_old_terminal_dirs_only(home: Path, tmp_path: Path):
+    runner = FakeRunner()
+    queue = _queue(tmp_path, runner)
+    source = _input_file(home)
+    ids: list[str] = []
+    for _ in range(3):
+        job = await queue.enqueue("demo-app", inputs=[{"mount": "input", "path": str(source)}])
+        await queue.process_next()
+        ids.append(job["id"])
+    queued = await queue.enqueue("demo-app", inputs=[{"mount": "input", "path": str(source)}])
+    # Backdate the two oldest terminal runs; keep the newest fresh.
+    queue._set(ids[0], completed="2020-01-01T00:00:00+00:00")
+    queue._set(ids[1], completed="2020-06-01T00:00:00+00:00")
+    removed = queue.prune_run_dirs(max_runs=1, max_age_days=30)
+    assert set(removed) == {ids[0], ids[1]}
+    runs_root = home / "runtime" / "apps" / "runs"
+    assert not (runs_root / ids[0]).exists() and not (runs_root / ids[1]).exists()
+    assert (runs_root / ids[2]).is_dir(), "newest terminal run dir is kept"
+    assert (runs_root / queued["id"]).is_dir(), "active run dir is never pruned"
+    # Rows stay queryable after their dir is gone; receipt reads as None.
+    pruned = queue.get(ids[0])
+    assert pruned is not None and pruned["state"] == "completed" and pruned["receipt"] is None
+    # Disabling both legs disables pruning entirely (dirs already gone are
+    # re-reported on a fresh sweep, so only the disabled case asserts []).
+    assert queue.prune_run_dirs(max_runs=0, max_age_days=0) == []
+
+
+@pytest.mark.asyncio
 async def test_undeclared_or_unknown_input_mount_refused(home: Path, tmp_path: Path):
     queue = _queue(tmp_path, FakeRunner())
     source = _input_file(home)

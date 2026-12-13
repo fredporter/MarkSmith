@@ -80,6 +80,23 @@ async def test_create_list_get_logs_cancel_retry_lifecycle(queue: AppRunQueue, h
 
 
 @pytest.mark.asyncio
+async def test_logs_offset_and_follow_params(queue: AppRunQueue, home: Path, monkeypatch: pytest.MonkeyPatch):
+    source = _input_file(home)
+    app = _app(queue, monkeypatch)
+    async with TestClient(TestServer(app)) as client:
+        created = await client.post("/api/catalogue/demo-app/runs", json={"inputs": [{"mount": "input", "path": str(source)}]})
+        assert created.status == 202
+        run_id = (await created.json())["run_id"]
+        await queue.process_next()
+        bad = await client.get(f"/api/catalogue/demo-app/runs/{run_id}/logs?wait=soon")
+        assert bad.status == 400
+        offset = await (await client.get(f"/api/catalogue/demo-app/runs/{run_id}/logs?offset=1")).json()
+        assert offset["offset"] == 1 and offset["total_lines"] >= 2
+        followed = await (await client.get(f"/api/catalogue/demo-app/runs/{run_id}/logs?offset=0&wait=2")).json()
+        assert followed["lines"] and followed["next_offset"] == followed["total_lines"]
+
+
+@pytest.mark.asyncio
 async def test_non_admin_forbidden_and_not_ready_conflict(queue: AppRunQueue, home: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     source = _input_file(home)
     app = _app(queue, monkeypatch, capability=False)

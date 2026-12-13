@@ -18,10 +18,12 @@ import contextlib
 import hashlib
 import json
 import logging
+import os
+import shutil
 import sqlite3
 import time
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +38,13 @@ TERMINAL = ("completed", "failed", "cancelled", "timed_out")
 ACTIVE = ("queued", "preparing", "running", "cancelling")
 RECEIPT_NAME = "receipt.json"
 RUNS_SCHEMA = "ucore-app-run/1"
+# Run-dir retention (A02 step 3): terminal runs are pruned at service start
+# (and on explicit call) once BOTH limits are passed — age first, then count.
+# Operator-overridable via env; ``0`` disables that leg. Active runs and the
+# runs table itself are never pruned here: receipts stay queryable even
+# after their run dir is gone (job_dict tolerates a missing receipt).
+RETENTION_MAX_RUNS = int(os.environ.get("UCORE_APP_RUN_MAX_RUNS", "200"))
+RETENTION_MAX_AGE_DAYS = float(os.environ.get("UCORE_APP_RUN_MAX_AGE_DAYS", "30"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS app_runs (
@@ -73,6 +82,17 @@ class AppRunRefused(ValueError):
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _parse_dt(value: str | None) -> datetime:
+    """Parse a stored ISO timestamp; unparseable values read as epoch (oldest)."""
+    if not value:
+        return datetime.fromtimestamp(0, tz=UTC)
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.fromtimestamp(0, tz=UTC)
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 def runs_db_path() -> Path:
@@ -432,16 +452,83 @@ class AppRunQueue:
         self._conn.execute(f"UPDATE app_runs SET {assignments} WHERE id=?", (*fields.values(), run_id))
         self._conn.commit()
 
-    def read_logs(self, run_id: str, *, tail: int = 200) -> dict[str, Any]:
+    def read_logs(self, run_id: str, *, tail: int = 200, offset: int | None = None) -> dict[str, Any]:
+        """Bounded scrubbed-log read.
+
+        ``offset`` (line index) turns this into an incremental follow read for
+        streaming clients: returns only lines at/after ``offset`` plus the new
+        total so the caller can resume exactly where it left off. Without an
+        offset the historic behaviour stands (last ``tail`` lines). Logs are
+        already secret-scrubbed at write time and capped by the run's
+        ``log_bytes`` limit, so no per-read scrubbing is needed.
+        """
         job = self.get(run_id)
         if job is None:
             raise KeyError(run_id)
         log_path = run_dir(run_id) / "logs.txt"
         text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
         lines = text.splitlines()
-        safe_tail = max(1, min(int(tail or 200), 2000))
         receipt = job.get("receipt") or {}
-        return {"run_id": run_id, "app_id": job["app_id"], "state": job["state"], "lines": lines[-safe_tail:], "total_lines": len(lines), "truncated": bool(receipt.get("log_truncated")), "path": str(log_path)}
+        total = len(lines)
+        if offset is not None:
+            start = max(0, min(int(offset), total))
+            return {"run_id": run_id, "app_id": job["app_id"], "state": job["state"],
+                    "lines": lines[start:], "total_lines": total, "offset": start,
+                    "truncated": bool(receipt.get("log_truncated")), "path": str(log_path)}
+        safe_tail = max(1, min(int(tail or 200), 2000))
+        return {"run_id": run_id, "app_id": job["app_id"], "state": job["state"], "lines": lines[-safe_tail:], "total_lines": total, "offset": max(0, total - safe_tail), "truncated": bool(receipt.get("log_truncated")), "path": str(log_path)}
+
+    async def follow_logs(self, run_id: str, *, offset: int = 0, timeout: float = 25.0) -> dict[str, Any]:
+        """Long-poll follow: wait briefly for new lines or a terminal state.
+
+        Returns immediately when new lines appear, the run turns terminal, or
+        the wait elapses — the response always carries the next ``offset``.
+        A poll cadence of ~0.25s keeps this cheap on the single-flight queue.
+        """
+        deadline = time.monotonic() + max(0.0, min(float(timeout or 0), 60.0))
+        while True:
+            snapshot = self.read_logs(run_id, offset=offset)
+            job = self.get(run_id)
+            state = (job or {}).get("state", "")
+            if snapshot["lines"] or state in TERMINAL or time.monotonic() >= deadline:
+                snapshot["next_offset"] = snapshot["total_lines"]
+                return snapshot
+            await asyncio.sleep(0.25)
+
+    def prune_run_dirs(self, *, max_runs: int | None = None, max_age_days: float | None = None,
+                       now: datetime | None = None) -> list[str]:
+        """Delete run dirs past the retention policy; returns removed ids.
+
+        Policy (step-3 default): a terminal run dir is removed only when it is
+        BOTH older than ``max_age_days`` AND beyond the newest ``max_runs``
+        terminal dirs. Active runs are never touched, and DB rows/receipts
+        metadata stay (the dir removal is the visible ``runs/<id>`` tree only).
+        A leg set to 0 disables that leg (age-only or count-only pruning);
+        both legs at 0 disables pruning entirely.
+        """
+        max_runs = RETENTION_MAX_RUNS if max_runs is None else int(max_runs)
+        max_age_days = RETENTION_MAX_AGE_DAYS if max_age_days is None else float(max_age_days)
+        if max_runs <= 0 and max_age_days <= 0:
+            return []
+        moment = now or datetime.now(UTC)
+        cutoff = moment - timedelta(days=max_age_days) if max_age_days > 0 else None
+        rows = self._conn.execute(
+            "SELECT id, completed, created FROM app_runs WHERE state IN ('completed','failed','cancelled','timed_out') "
+            "ORDER BY COALESCE(completed, created) DESC"
+        ).fetchall()
+        removed: list[str] = []
+        for index, row in enumerate(rows):
+            aged_out = cutoff is None or _parse_dt(row["completed"] or row["created"]) < cutoff
+            counted_out = max_runs <= 0 or index >= max_runs
+            if aged_out and counted_out:
+                target = run_dir(row["id"])
+                if target.is_dir():
+                    with contextlib.suppress(OSError):
+                        shutil.rmtree(target)
+                removed.append(row["id"])
+        if removed:
+            log.info("App run retention pruned %d run dir(s)", len(removed))
+        return removed
 
     async def cancel(self, run_id: str) -> dict[str, Any]:
         job = self.get(run_id)
@@ -474,6 +561,11 @@ class AppRunQueue:
     async def start(self) -> None:
         if self._worker and not self._worker.done():
             return
+        # Retention sweep at service start: prune terminal run dirs past the
+        # count+age policy before any new work lands. Never blocks startup
+        # (failures are logged, not raised) and never touches active runs.
+        with contextlib.suppress(Exception):
+            self.prune_run_dirs()
         runner = self._get_runner()
         with contextlib.suppress(Exception):
             leftovers = await runner.list_run_containers()
@@ -634,10 +726,14 @@ class AppRunQueue:
                     if log_cap and log_bytes_written + len(encoded) > log_cap:
                         room = max(0, log_cap - log_bytes_written)
                         log_handle.write(encoded[:room].decode("utf-8", errors="ignore"))
+                        log_handle.flush()
                         log_bytes_written = log_cap
                         log_truncated = True
                         continue
                     log_handle.write(text)
+                    # Flush per chunk so follow_logs()/offset reads stream
+                    # live instead of seeing output only at run end.
+                    log_handle.flush()
                     log_bytes_written += len(encoded)
             collect_task = asyncio.create_task(_collect())
             wait_task = asyncio.create_task(runner.wait(container_id))

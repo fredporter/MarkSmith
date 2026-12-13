@@ -107,7 +107,13 @@ async def handle_get_run(request: web.Request) -> web.Response:
 
 
 async def handle_run_logs(request: web.Request) -> web.Response:
-    """GET /api/catalogue/{id}/runs/{run_id}/logs?tail= — bounded scrubbed tail."""
+    """GET /api/catalogue/{id}/runs/{run_id}/logs?tail=|offset=&wait= — scrubbed logs.
+
+    Plain read: last ``tail`` lines (bounded). Streaming read: ``offset``
+    returns every line from that index onward; adding ``wait=<seconds>``
+    long-polls until new lines arrive, the run turns terminal, or the wait
+    elapses. Responses carry ``total_lines``/``next_offset`` for resume.
+    """
     app_id = request.match_info.get("id", "").strip()
     run_id = request.match_info.get("run_id", "").strip()
     if _entry(app_id) is None:
@@ -118,9 +124,13 @@ async def handle_run_logs(request: web.Request) -> web.Response:
         return _unknown_run(run_id)
     try:
         tail = int(request.query.get("tail", "200"))
+        offset = int(request.query["offset"]) if "offset" in request.query else None
+        wait = float(request.query.get("wait", "0"))
     except ValueError:
-        return web.json_response({"error": "tail must be an integer"}, status=400)
-    return web.json_response(queue.read_logs(run_id, tail=tail))
+        return web.json_response({"error": "tail, offset and wait must be numbers"}, status=400)
+    if offset is not None and wait > 0:
+        return web.json_response(await queue.follow_logs(run_id, offset=offset, timeout=wait))
+    return web.json_response(queue.read_logs(run_id, tail=tail, offset=offset))
 
 
 async def handle_cancel_run(request: web.Request) -> web.Response:

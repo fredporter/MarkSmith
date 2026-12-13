@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import EditorPanel from "./EditorPanel.vue";
 import FrontmatterPills from "../molecules/editor/FrontmatterPills.vue";
+import { parseDocument } from "../../utils/frontmatterParser";
 import { useToast } from "../../composables/useToast";
 import { useWorkspaceStore } from "../../stores/workspace";
 
@@ -69,6 +70,39 @@ describe("EditorPanel Bangle wiring", () => {
     const last = String(updates.at(-1)?.[0] ?? "");
     expect(last).toContain("title: Renamed Doc");
     expect(last).toContain("Body text.");
+  });
+
+  it("round-trips a pill reorder into update:content with the body unchanged", async () => {
+    const wrapper = mountPanel();
+    // Fields are title, tags, status — move status (index 2) up once.
+    await wrapper.findAll('button[title="Move field up"]')[2].trigger("click");
+
+    const updates = wrapper.emitted("update:content") ?? [];
+    const last = String(updates.at(-1)?.[0] ?? "");
+    const parsed = parseDocument(last);
+    expect(Object.keys(parsed.frontmatter)).toEqual(["title", "status", "tags"]);
+    expect(parsed.frontmatter).toMatchObject({ title: "Test Doc", status: "draft" });
+    // Body is untouched by the reorder.
+    expect(parsed.body).toContain("# Heading");
+    expect(parsed.body).toContain("Body text.");
+    expect(wrapper.findComponent(FrontmatterPills).props("modelValue")).toMatchObject({
+      status: "draft",
+    });
+  });
+
+  it("re-renders pills from external content changes", async () => {
+    const wrapper = mountPanel();
+    expect(wrapper.findComponent(FrontmatterPills).props("modelValue")).toMatchObject({
+      title: "Test Doc",
+    });
+
+    await wrapper.setProps({
+      content: "---\ntitle: External Doc\nauthor: Someone\n---\n\n# Heading\n\nExternal body.",
+    });
+    const pills = wrapper.findComponent(FrontmatterPills);
+    expect(pills.props("modelValue")).toEqual({ title: "External Doc", author: "Someone" });
+    expect(wrapper.text()).toContain("External Doc");
+    expect(wrapper.text()).toContain("External body.");
   });
 
   it("posts the serialized document for copy-binder instead of a generic toast", async () => {

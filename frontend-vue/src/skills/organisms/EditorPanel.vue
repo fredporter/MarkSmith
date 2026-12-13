@@ -346,7 +346,10 @@ const readingPills = computed(() => {
 
 const hasKnowledgeMetadata = computed(() => {
   const meta = previewDocument.value;
-  return Boolean(meta.topic || meta.tags.length || meta.difficulty || meta.status || meta.needs.length || originFields.value.length);
+  return Boolean(
+    Object.keys(frontmatter.value).length ||
+    meta.topic || meta.tags.length || meta.difficulty || meta.status || meta.needs.length || originFields.value.length,
+  );
 });
 
 function onFrontmatterChange(updated: Frontmatter) {

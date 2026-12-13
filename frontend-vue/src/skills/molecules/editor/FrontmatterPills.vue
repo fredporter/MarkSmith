@@ -378,4 +378,10 @@ function onDrop(event: DragEvent, row: Row) {
   font-family: var(--usx-font-family-mono);
   outline: none;
 }
+
+@media (max-width: 40rem) {
+  .frontmatter-pills__grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

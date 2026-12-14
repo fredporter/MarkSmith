@@ -1,11 +1,12 @@
 <template>
-  <SystemPageRecipeView :recipe="systemPageRecipe" />
+  <SystemPageRecipeView :recipe="systemPageRecipe" @action="handleAction" />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import SystemPageRecipeView from '../../recipes/components/SystemPageRecipeView.vue';
 import type { SystemPageRecipe } from '../../recipes/recipes';
+import { useToast } from '../../composables/useToast';
 import { useSnackbarOpsStore } from '../../stores/snackbarOps';
 
 const props = defineProps<{
@@ -13,6 +14,7 @@ const props = defineProps<{
 }>();
 
 const srv = props.srv;
+const { toast } = useToast();
 
 const systemPageRecipe = computed<SystemPageRecipe>(() => {
   const healthPct = srv.healthPct;
@@ -38,6 +40,18 @@ const systemPageRecipe = computed<SystemPageRecipe>(() => {
     code = 'S101';
     heading = 'System Partially Healthy';
     summary = 'Most services operational with minor issues.';
+  }
+
+  const unhealthy = srv.services.filter((service) => service.status !== 'up');
+  const actions: SystemPageRecipe['actions'] = [
+    { label: 'Refresh Health', variant: 'primary', action: 'refresh' },
+  ];
+  if (unhealthy.length) {
+    actions.push({
+      label: `Restart ${unhealthy.length} unhealthy service${unhealthy.length === 1 ? '' : 's'}`,
+      variant: 'danger',
+      action: 'restart-unhealthy',
+    });
   }
 
   return {
@@ -69,21 +83,35 @@ const systemPageRecipe = computed<SystemPageRecipe>(() => {
       { label: 'View Logs', to: '/server?tab=logs' },
       { label: 'Open Dashboard', to: '/server?tab=dashboard' },
     ],
-    actions: [
-      { label: 'Refresh Health', variant: 'primary', action: 'refresh' },
-      { label: 'Restart All Services', variant: 'danger', action: 'restart-all' },
-    ],
+    actions,
     footnote: 'System health is polled every 15 seconds. Data reflects last successful probe.',
   };
 });
 
-function handleAction(action: string) {
+async function handleAction(action: string) {
   if (action === 'refresh') {
-    srv.fetchHealth();
-    srv.fetchUnifiedServices();
-  } else if (action === 'restart-all') {
-    // This would call an API to restart services
-    alert('Restart functionality would be implemented via API call');
+    await Promise.all([srv.fetchHealth(), srv.fetchUnifiedServices()]);
+    toast('Health refreshed.', 'info');
+    return;
+  }
+  if (action === 'restart-unhealthy') {
+    const unhealthy = srv.services.filter((service) => service.status !== 'up');
+    if (!unhealthy.length) {
+      toast('Every service is already up; nothing was restarted.', 'info');
+      return;
+    }
+    const restarted: string[] = [];
+    const failed: string[] = [];
+    for (const service of unhealthy) {
+      const ok = await srv.restartService(service.name);
+      (ok ? restarted : failed).push(service.name);
+    }
+    await Promise.all([srv.fetchHealth(), srv.fetchUnifiedServices()]);
+    if (failed.length) {
+      toast(`Restart failed for ${failed.join(', ')}.`, 'error');
+    } else {
+      toast(`Restarted ${restarted.join(', ')}.`, 'success');
+    }
   }
 }
 </script>

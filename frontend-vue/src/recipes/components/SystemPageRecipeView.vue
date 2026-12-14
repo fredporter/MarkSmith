@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import type { SystemPageRecipe } from '../recipes'
 import UIcon from '../../skills/atoms/UIcon.vue'
 import UBadge from '../../skills/atoms/UBadge.vue'
@@ -68,13 +69,20 @@ defineProps<{
   recipe: SystemPageRecipe
 }>()
 
+const emit = defineEmits<{
+  action: [action: string]
+}>()
+
+const router = useRouter()
+
 function handleAction(action: string) {
-  if (action === 'retry') {
-    alert('Retrying system diagnostic check: All local health endpoints responding.')
-  } else if (action === 'back') {
-    window.history.back()
+  // Local navigation stays here; service effects belong to the owner panel.
+  if (action === 'back') {
+    router.back()
   } else if (action === 'home') {
-    window.location.href = '/'
+    void router.push('/')
+  } else {
+    emit('action', action)
   }
 }
 </script>

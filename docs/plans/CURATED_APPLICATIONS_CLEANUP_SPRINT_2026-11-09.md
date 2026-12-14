@@ -320,7 +320,7 @@ The cleanup checkpoint is merged with green post-merge CI in both repositories. 
 | F04 runtime development | Audited mutation/execution entry points retired; read-only MCP/history and cancellation preserved and tested |
 | F05 native language | Native language/transport acceptance and truthful bridge inventory passed; no registered Vault/workflow language bridges |
 | F06 recipe disposition | Ordinary gallery routes retired and destinations tested; no claim that every historical preview is a production feature |
-| F07 user polish | Setup/preferences tests and Workflow keyboard/narrow checks passed; reader fullscreen/keyboard and broader cross-surface parity remain open |
+| F07 user polish | Setup/preferences tests and Workflow keyboard/narrow checks passed; F07/C08 continuation (card `15a98`) closed the bounded reader remainder: drawer reader gained the same `aria-pressed` metadata/contents toggles as the Knowledge reader (`b40f1650`), the wiki reader returns focus on Escape-exit, consumes `--usx-font-family-reading` and stacks its sidebar at ≤48rem (`025affeb`), setup offers the shared reading font with resume/finish wiring and plain-language settings/setup copy (`3b829551`), and a source-level parity regression pins font/toggles/keyboard/narrow rules across both readers (`5fd96232`). Verified: 551 frontend tests, `vue-tsc`, and production build all green. Editor/Binder parity (F03/F11) and live-device narrow/keyboard evidence remain with their owning cards |
 | F08 publication | uCode #13 and uCore #42 merged; both post-merge CI runs passed. Versioned artifact, clean-install/platform and remaining reader qualification remain open |
 
 ## Release and rollback gates

@@ -14,9 +14,10 @@ the 303 Location notice is returned to the caller as JSON.
 """
 from __future__ import annotations
 
+from urllib.parse import parse_qs, urlparse
+
 import httpx
 from aiohttp import web
-from urllib.parse import parse_qs, urlparse
 
 from app.api.local_assistant_api import active_assistant_profile, read_body
 from app.services.kanban_control import ENG_BOARD_ORIGIN

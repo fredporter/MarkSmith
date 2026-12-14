@@ -19,13 +19,13 @@ from pathlib import Path
 import pytest
 
 from app.services.archive_sync import (
+    MODE_SYNC,
+    MODE_SYNC_ARCHIVE,
     ArchiveSyncEngine,
     ArchiveSyncError,
     ArchiveSyncStore,
     SyncPolicy,
     backoff_seconds,
-    MODE_SYNC,
-    MODE_SYNC_ARCHIVE,
 )
 from app.services.system_notifications import SystemNotificationStore, allowlisted_link
 
@@ -245,7 +245,11 @@ def test_dirty_git_paths_block_eviction_and_are_preserved(tmp_path):
 
 
 def test_space_recovery_preview_and_explicit_remove_download(tmp_path):
-    from app.services.space_recovery import preview_space_recovery, remove_download, SpaceRecoveryError
+    from app.services.space_recovery import (
+        SpaceRecoveryError,
+        preview_space_recovery,
+        remove_download,
+    )
 
     root = tmp_path / "icloud"
     root.mkdir()

@@ -292,8 +292,8 @@ after simulated eviction (source files removed), restore from the package
     fixture-only removal inside a disposable copy.
     """
     repo = Path(repo).expanduser()
-    from app.services.vault_history import VaultHistoryStore
     from app.services.spool_package import export_receipt as _unused  # placeholder removed below
+    from app.services.vault_history import VaultHistoryStore
     raise ArchiveIndexError("use restore_pilot below")
 
 def pilot_binder_restore(repo: Path, destination: Path | str, *, source_id: str, run_id: str = "",

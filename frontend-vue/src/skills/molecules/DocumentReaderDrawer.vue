@@ -12,6 +12,26 @@
       </button>
       <span class="doc-sidepanel__title">{{ doc.title }}</span>
       <button
+        v-if="hasProperties"
+        class="usx-btn"
+        :aria-pressed="showProperties"
+        aria-label="Document properties"
+        title="Show or hide document properties"
+        @click="showProperties = !showProperties"
+      >
+        <UIcon name="label" />
+      </button>
+      <button
+        v-if="hasContents"
+        class="usx-btn"
+        :aria-pressed="showContents"
+        aria-label="Table of contents"
+        title="Show or hide table of contents"
+        @click="showContents = !showContents"
+      >
+        <UIcon name="format_list_bulleted" />
+      </button>
+      <button
         ref="fullscreenButton"
         class="usx-btn"
         :aria-label="fullscreen ? 'Exit full screen' : 'Full screen'"
@@ -89,10 +109,18 @@
         @navigate="onOpenRelative"
       >
         <template #header="{ frontmatter }">
-          <details v-if="Object.keys(frontmatter).length" class="reading-properties">
-            <summary>Document properties</summary>
-            <DocumentProperties :frontmatter="frontmatter" />
-          </details>
+          <DocumentProperties v-if="showProperties && Object.keys(frontmatter).length" :frontmatter="frontmatter" />
+          <nav v-if="showContents && contents.length > 2" class="reading-contents" aria-label="Document contents">
+            <button
+              v-for="heading in contents"
+              :key="heading.id"
+              class="usx-btn"
+              :class="`reading-contents__item--l${heading.level}`"
+              @click="renderer?.scrollToHeading(heading.id)"
+            >
+              {{ heading.text }}
+            </button>
+          </nav>
         </template>
       </DocumentRenderer>
     </div>
@@ -141,6 +169,10 @@ const readerBody = ref<HTMLElement | null>(null);
 const fullscreenButton = ref<HTMLElement | null>(null);
 const renderer = ref<InstanceType<typeof DocumentRenderer> | null>(null);
 const fullscreen = ref(false);
+const showProperties = ref(false), showContents = ref(false);
+const hasProperties = computed(() => Object.keys(renderer.value?.parsed?.frontmatter ?? {}).length > 0);
+const hasContents = computed(() => (renderer.value?.headings?.length ?? 0) > 2);
+const contents = computed(() => renderer.value?.headings ?? []);
 const queue = computed(() => props.queue ?? []);
 const position = computed(() => props.position ?? -1);
 const parentPath = computed(() =>
@@ -343,6 +375,26 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
   color: var(--usx-color-on-surface-muted);
   font-size: var(--usx-font-size-sm);
 }
+
+.reading-contents {
+  display: grid;
+  justify-items: start;
+  gap: var(--usx-spacing-xs);
+  margin-bottom: var(--usx-spacing-lg);
+  font-family: var(--usx-font-family-sans);
+}
+
+.reading-contents .usx-btn {
+  text-align: left;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  white-space: normal;
+}
+
+.reading-contents__item--l2 { padding-inline-start: var(--usx-spacing-md); }
+.reading-contents__item--l3 { padding-inline-start: var(--usx-spacing-lg); }
 
 .doc-empty {
   padding: var(--usx-spacing-xl);

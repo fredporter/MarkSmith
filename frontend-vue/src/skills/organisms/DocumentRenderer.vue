@@ -254,6 +254,7 @@ function onLink(event: MouseEvent) {
 }
 
 defineExpose({
+  parsed,
   update,
   scrollToHeading: (id: string) => {
     const el = rootRef.value?.querySelector(`[id="${id}"]`);

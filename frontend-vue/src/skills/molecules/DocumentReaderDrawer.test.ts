@@ -9,6 +9,12 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "scrollTo");
 });
 
+const contentsDoc = {
+  title: "Guide",
+  content: "---\ntitle: Guide\ntags:\n  - learning\n---\n# Guide\n\n## First\n\nBody.\n\n## Second\n\nMore.\n\n## Third\n\nEnd.",
+  source: "manual",
+  path: "guide.md",
+};
 const proseDoc = {
   title: "Part 1: First Steps",
   content: "# First Steps\n\nWelcome to uCode.",
@@ -44,6 +50,27 @@ describe("DocumentReaderDrawer", () => {
     expect(wrapper.emitted("navigate")).toEqual([[1]]);
     await wrapper.get('[aria-label="Return to library"]').trigger("click");
     expect(wrapper.emitted("close")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("toggles document properties and contents like the Knowledge reader", async () => {
+    Object.defineProperty(Element.prototype, "scrollTo", { configurable: true, value: vi.fn() });
+    const wrapper = mount(DocumentReaderDrawer, {
+      props: { doc: contentsDoc, sourceLabel: "uCode User Guide" },
+      attachTo: document.body,
+    });
+    await flushPromises();
+
+    expect(wrapper.find('[aria-label="Document properties"]').exists()).toBe(true);
+    expect(wrapper.find('[aria-label="Table of contents"]').exists()).toBe(true);
+    expect(wrapper.find(".document-properties").exists()).toBe(false);
+    expect(wrapper.find(".reading-contents").exists()).toBe(false);
+
+    await wrapper.get('[aria-label="Document properties"]').trigger("click");
+    expect(wrapper.get(".document-properties").text()).toContain("learning");
+    await wrapper.get('[aria-label="Table of contents"]').trigger("click");
+    expect(wrapper.get(".reading-contents").text()).toContain("First");
+    expect(wrapper.get('[aria-label="Table of contents"]').attributes("aria-pressed")).toBe("true");
     wrapper.unmount();
   });
 

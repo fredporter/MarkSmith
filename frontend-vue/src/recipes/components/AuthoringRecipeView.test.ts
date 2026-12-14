@@ -92,6 +92,39 @@ describe("AuthoringRecipeView", () => {
     expect(wrapper.text()).toContain("[^1]: [Local-First Software: You own your data, in spite of the cloud]");
   });
 
+  it("renders the live draft through the shared reader, never sample prose", () => {
+    const wrapper = mount(AuthoringRecipeView, {
+      props: {
+        recipe: TEST_AUTHORING_WORKBENCH,
+      },
+    });
+
+    // The shared DocumentArticle renders `recipe.document.content`.
+    expect(wrapper.findComponent({ name: "DocumentArticle" }).props("content")).toContain(
+      "Modern autonomous agent runtimes require deterministic execution boundaries.",
+    );
+    // The citation card renders the caller's own source metadata, which is
+    // legitimate input — but the hardcoded sample prose/callout is gone.
+    expect(wrapper.find(".prose-content").text()).not.toContain("Ink & Switch");
+    expect(wrapper.find(".prose-content").text()).not.toContain("You own your data");
+    expect(wrapper.find(".prose-content").text()).not.toContain("document-footnotes");
+  });
+
+  it("applies toolbar formatting to the draft instead of announcing it", async () => {
+    const wrapper = mount(AuthoringRecipeView, {
+      props: {
+        recipe: TEST_AUTHORING_WORKBENCH,
+      },
+    });
+
+    await wrapper.find('[title="Bold"]').trigger("click");
+    await wrapper.vm.$nextTick();
+
+    const textarea = wrapper.get(".markdown-textarea");
+    expect(textarea).toBeTruthy();
+    expect((textarea.element as HTMLTextAreaElement).value).toContain("**bold text**");
+  });
+
   it("allows switching between rendered prose and markdown source mode", async () => {
     const wrapper = mount(AuthoringRecipeView, {
       props: {

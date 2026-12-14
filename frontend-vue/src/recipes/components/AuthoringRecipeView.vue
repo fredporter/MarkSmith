@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
+import DocumentArticle from '../../skills/molecules/DocumentArticle.vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
 import type { AuthoringWorkbenchRecipe, CitationSourceItem } from '../recipes'
 import { citationGenerator, type CitationFormat } from '../../utils/citationGenerator'
@@ -19,6 +20,9 @@ const documentContent = ref<string>(props.recipe.document.content)
 
 // Selected citations for combination
 const selectedCitationIds = ref<string[]>(props.recipe.citations.map((c) => c.id))
+
+const markdownTextarea = ref<HTMLTextAreaElement | null>(null)
+const provenancePane = ref<HTMLElement | null>(null)
 
 // Copy / Action Feedback
 const copiedMessage = ref<string | null>(null)
@@ -46,18 +50,64 @@ function getCitationString(source: CitationSourceItem, format: CitationFormat): 
   )
 }
 
-function copyCitation(source: CitationSourceItem) {
-  const text = getCitationString(source, activeFormat.value)
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(text)
+async function copyText(text: string, message: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    showNotification(message)
+  } catch {
+    showNotification('Copy failed — select the citation text and copy it manually.')
   }
-  showNotification(`Copied ${activeFormat.value} citation for "${source.title.slice(0, 30)}..."`)
+}
+
+function copyCitation(source: CitationSourceItem) {
+  void copyText(
+    getCitationString(source, activeFormat.value),
+    `Copied ${activeFormat.value} citation for "${source.title.slice(0, 30)}..."`,
+  )
+}
+
+async function applyInsertion(text: string, message: string) {
+  documentContent.value += `${documentContent.value && !documentContent.value.endsWith('\n') ? '\n\n' : '\n'}${text}`
+  editorMode.value = 'source'
+  await nextTick()
+  const textarea = markdownTextarea.value
+  if (textarea) {
+    textarea.focus()
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length)
+  }
+  showNotification(message)
 }
 
 function insertCitationToDocument(source: CitationSourceItem) {
   const citationText = getCitationString(source, activeFormat.value)
-  documentContent.value += `\n\n${citationText}`
-  showNotification(`Inserted ${activeFormat.value} citation into document!`)
+  void applyInsertion(citationText, `Inserted ${activeFormat.value} citation into the draft below.`)
+}
+
+async function applyFormat(action: 'bold' | 'italic' | 'code' | 'h1' | 'h2' | 'bullet' | 'quote') {
+  editorMode.value = 'source'
+  await nextTick()
+  const textarea = markdownTextarea.value
+  if (!textarea) return
+  const start = textarea.selectionStart ?? documentContent.value.length
+  const end = textarea.selectionEnd ?? start
+  const selected = documentContent.value.slice(start, end)
+  const snippets: Record<typeof action, { prefix: string; suffix: string; placeholder: string }> = {
+    bold: { prefix: '**', suffix: '**', placeholder: 'bold text' },
+    italic: { prefix: '*', suffix: '*', placeholder: 'italic text' },
+    code: { prefix: '```\n', suffix: '\n```', placeholder: 'code' },
+    h1: { prefix: '# ', suffix: '', placeholder: 'Heading 1' },
+    h2: { prefix: '## ', suffix: '', placeholder: 'Heading 2' },
+    bullet: { prefix: '- ', suffix: '', placeholder: 'List item' },
+    quote: { prefix: '> ', suffix: '', placeholder: 'Blockquote' },
+  }
+  const snippet = snippets[action]
+  const replacement = `${snippet.prefix}${selected || snippet.placeholder}${snippet.suffix}`
+  documentContent.value =
+    documentContent.value.slice(0, start) + replacement + documentContent.value.slice(end)
+  await nextTick()
+  textarea.focus()
+  textarea.setSelectionRange(start, start + replacement.length)
+  showNotification('Applied Markdown formatting to the draft below.')
 }
 
 function toggleCitationSelection(id: string) {
@@ -80,8 +130,14 @@ const combinedSynthesisPreview = computed(() => {
 })
 
 function insertSynthesis() {
-  documentContent.value += `\n\n${combinedSynthesisPreview.value}`
-  showNotification('Appended multi-source synthesis brief to document!')
+  void applyInsertion(combinedSynthesisPreview.value, 'Appended multi-source synthesis brief to the draft below.')
+}
+
+async function openProvenancePalette() {
+  editorMode.value = 'source'
+  await nextTick()
+  provenancePane.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  provenancePane.value?.querySelector<HTMLElement>('.format-pill-btn')?.focus()
 }
 
 // Icon helper for provenance types
@@ -113,25 +169,25 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
     <!-- Enhanced Bangle Authoring Toolbar -->
     <div class="authoring-toolbar">
       <div class="toolbar-section format-group">
-        <button type="button" class="usx-btn tb-btn" title="Bold" @click="showNotification('Format: Bold applied')">
+        <button type="button" class="usx-btn tb-btn" title="Bold" @click="applyFormat('bold')">
           <UIcon name="format_bold" />
         </button>
-        <button type="button" class="usx-btn tb-btn" title="Italic" @click="showNotification('Format: Italic applied')">
+        <button type="button" class="usx-btn tb-btn" title="Italic" @click="applyFormat('italic')">
           <UIcon name="format_italic" />
         </button>
-        <button type="button" class="usx-btn tb-btn" title="Code snippet" @click="showNotification('Format: Code block inserted')">
+        <button type="button" class="usx-btn tb-btn" title="Code snippet" @click="applyFormat('code')">
           <UIcon name="code" />
         </button>
-        <button type="button" class="usx-btn tb-btn" title="Heading 1" @click="showNotification('Heading 1 toggled')">
+        <button type="button" class="usx-btn tb-btn" title="Heading 1" @click="applyFormat('h1')">
           <UIcon name="format_h1" />
         </button>
-        <button type="button" class="usx-btn tb-btn" title="Heading 2" @click="showNotification('Heading 2 toggled')">
+        <button type="button" class="usx-btn tb-btn" title="Heading 2" @click="applyFormat('h2')">
           <UIcon name="format_h2" />
         </button>
-        <button type="button" class="usx-btn tb-btn" title="Bullet List" @click="showNotification('Bullet list toggled')">
+        <button type="button" class="usx-btn tb-btn" title="Bullet List" @click="applyFormat('bullet')">
           <UIcon name="format_list_bulleted" />
         </button>
-        <button type="button" class="usx-btn tb-btn" title="Blockquote" @click="showNotification('Blockquote toggled')">
+        <button type="button" class="usx-btn tb-btn" title="Blockquote" @click="applyFormat('quote')">
           <UIcon name="format_quote" />
         </button>
       </div>
@@ -141,7 +197,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
         <button
           type="button" class="usx-btn tb-btn tb-accent"
           title="Insert Citation"
-          @click="showNotification('Citation provenance palette ready in sidebar')"
+          @click="openProvenancePalette()"
         >
           <UIcon name="bookmark_add" />
           <span class="tb-label">Cite</span>
@@ -149,7 +205,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
         <button
           type="button" class="usx-btn tb-btn tb-accent"
           title="Combine Research Sources"
-          @click="showNotification('Research Synthesis drawer opened')"
+          @click="insertSynthesis()"
         >
           <UIcon name="join_inner" />
           <span class="tb-label">Combine Research</span>
@@ -195,64 +251,14 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
       <section class="document-pane">
         <!-- Rendered USX Prose View -->
         <div v-if="editorMode === 'preview'" class="prose-content usx-prose">
-          <!-- Static Rendered Sample Document -->
-          <h1>{{ recipe.document.title }}</h1>
-          <p>
-            Modern autonomous agent runtimes require deterministic execution boundaries,
-            reproducible artifact trees, and strict isolation between zero-cost local inference and
-            metered frontier APIs<sup class="footnote-ref">[1]</sup>.
-          </p>
-
-          <!-- uKnowledge Citation Callout -->
-          <div class="usx-callout usx-callout-note">
-            <div class="usx-callout-header">
-              <UIcon name="bookmark" />
-              <span>Citation: Local-First Software: You own your data, in spite of the cloud</span>
-            </div>
-            <div class="callout-provenance-meta">
-              <span><strong>Provenance:</strong> <a href="https://www.inkandswitch.com/local-first/" target="_blank" rel="noopener">Ink & Switch</a></span>
-              <span class="sep">•</span>
-              <span><strong>Authors:</strong> Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan</span>
-              <span class="sep">•</span>
-              <span><strong>Published:</strong> April 1, 2019</span>
-            </div>
-          </div>
-
-          <h2>1. Storage</h2>
-          <p>
-            Application state lives in <code>UDOS_HOME</code>.
-            Your documents stay in your vault.
-          </p>
-
-          <h3>Verification and Citation Provenance</h3>
-          <p>
-            Every knowledge synthesis operation tracks original provenance. Combining research
-            fragments produces auditable attribution graphs without cloud leakage<sup class="footnote-ref">[2]</sup>.
-          </p>
-
-          <!-- Footnotes Section -->
-          <div class="document-footnotes">
-            <h4>Attribution & Footnotes</h4>
-            <ol>
-              <li id="fn1">
-                <a href="https://www.inkandswitch.com/local-first/" target="_blank" rel="noopener">
-                  Local-First Software: You own your data, in spite of the cloud
-                </a>
-                by Martin Kleppmann et al. — Ink & Switch, accessed 2026-09-09.
-              </li>
-              <li id="fn2">
-                <a href="https://ar.al/2020/08/07/the-small-web/" target="_blank" rel="noopener">
-                  The Small Web Manifesto
-                </a>
-                by Aral Balkan — ar.al, accessed 2026-09-09.
-              </li>
-            </ol>
-          </div>
+          <!-- Shared reader contract: the live draft, never sample prose. -->
+          <DocumentArticle :content="documentContent" />
         </div>
 
         <!-- Raw Markdown Source Mode -->
         <div v-else class="source-content">
           <textarea
+            ref="markdownTextarea"
             v-model="documentContent"
             class="markdown-textarea"
             rows="22"
@@ -262,7 +268,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
       </section>
 
       <!-- Right Sidebar: uKnowledge Citation Provenance & Synthesis Graph -->
-      <aside class="provenance-pane">
+      <aside ref="provenancePane" class="provenance-pane">
         <div class="provenance-header">
           <div class="provenance-title-row">
             <UIcon name="history_edu" class="provenance-icon" />
@@ -542,15 +548,6 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   margin-block: 0;
 }
 
-.prose-content :deep(h1) {
-  font-size: var(--usx-font-size-xl);
-}
-
-.prose-content :deep(h2) {
-  border-block-end: 0;
-  padding-block-end: 0;
-  font-size: var(--usx-font-size-lg);
-}
 .source-content {
   width: 100%;
 }
@@ -568,45 +565,12 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   resize: vertical;
 }
 
-/* Callout Provenance Meta */
-.callout-provenance-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.82rem;
-  color: var(--usx-color-on-surface-muted);
-  margin-top: 0.35rem;
-}
-.callout-provenance-meta a {
-  color: var(--usx-color-primary);
-}
-.sep {
-  color: var(--usx-color-on-surface-muted);
-}
 .footnote-ref {
   font-size: 0.75rem;
   color: var(--usx-color-primary);
   font-weight: bold;
   cursor: pointer;
 }
-.document-footnotes {
-  display: grid;
-  gap: var(--usx-spacing-sm);
-  font-size: var(--usx-font-size-sm);
-}
-.document-footnotes h4,
-.document-footnotes ol,
-.document-footnotes li {
-  margin: 0;
-}
-.document-footnotes ol {
-  display: grid;
-  gap: var(--usx-spacing-xs);
-  padding-inline-start: var(--usx-spacing-lg);
-  color: var(--usx-color-on-surface-muted);
-}
-
 /* Right Provenance Sidebar */
 .provenance-pane {
   display: flex;

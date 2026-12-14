@@ -229,9 +229,9 @@ const authoringWorkbenchRecipe = computed<AuthoringWorkbenchRecipe>(() => {
     return citations;
   };
 
-  const docContent = binderDoc?.path 
-    ? `# ${binderDoc.path.split('/').pop()?.replace(/\.md$/, '') || 'Document'}\n\n${binderDoc.path}`
-    : `# Welcome to Authoring Workbench\n\nOpen a task or binder draft to continue, or choose a file from the sidebar.`;
+  const docContent = binderDoc?.content
+    || (binderDoc?.path ? `# ${binderDoc.path.split('/').pop()?.replace(/\.md$/, '') || 'Document'}` : '')
+    || `# Welcome to Authoring Workbench\n\nOpen a task or binder draft to continue, or choose a file from the sidebar.`;
 
   return {
     id: 'authoring-workbench-recipe',
@@ -250,7 +250,7 @@ const authoringWorkbenchRecipe = computed<AuthoringWorkbenchRecipe>(() => {
       },
       content: docContent,
     },
-    citations: binderDoc ? extractCitations(binderDoc.path) : [],
+    citations: binderDoc ? extractCitations(binderDoc.content || '') : [],
     activeCitationFormat: 'uKnowledge',
     toolbarFeatures: ['bold', 'italic', 'headings', 'code', 'quote', 'citation', 'combine', 'export'],
   };

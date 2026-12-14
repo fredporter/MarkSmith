@@ -69,7 +69,13 @@ ALLOW_LITERAL_PATHS = (
     "frontend-vue/src/surfaces/browserui/panels/BananaStudio.vue",
     # GridCore renderer palette and raster constants are rendering behaviour,
     # not CSS chrome (GRIDCORE_VARIABLEIZATION_SPEC.md §2, out of scope).
-    "frontend-vue/src/grid-core/",
+    # The renderer moved from grid-core/ into the uCode surface in 79cd1; the
+    # allowlist follows the code so the exemption survives the relocation.
+    "frontend-vue/src/surfaces/ucode/g0-renderer.ts",
+    "frontend-vue/src/surfaces/ucode/glyph-atlas.ts",
+    "frontend-vue/src/surfaces/ucode/gridui-canvas.ts",
+    "frontend-vue/src/surfaces/ucode/mosaic-bitmap.ts",
+    "frontend-vue/src/surfaces/ucode/gridAlgebra.ts",
     # gridcore.css defines the GridCore contract itself, including its canon
     # palette; the gridcore.palette rule verifies those values instead.
     "frontend-vue/src/styles/gridcore.css",

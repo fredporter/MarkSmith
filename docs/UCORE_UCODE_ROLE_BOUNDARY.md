@@ -20,7 +20,7 @@ uCore is the platform daemon + extension registry + UI hub. It never executes gr
 | Concern | Location (uCore) |
 |---------|------------------|
 | **uCode surface UI** (tabs, chrome, controls) | `frontend-vue/src/surfaces/ucode/UCodeSurface.vue` |
-| **Grid render/data layer** (buffer, algebra, palette, G0 renderer, `<gridui-canvas>` Web Component) | `frontend-vue/src/grid-core/` |
+| **Grid render/data layer** (buffer, palette — canonical `@udos/gridcore`; G0 renderer, `<gridui-canvas>` Web Component — surface-local pending the viewport-renderer port) | `frontend-vue/src/surfaces/ucode/` (79cd1: `frontend-vue/src/grid-core/` deleted; see `docs/handovers/79CD1_GRIDCORE_CANONICAL_MIGRATION_2026-12-14.md`) |
 | **GridCore styles** (`--gridcore-*` variables) | `frontend-vue/src/styles/gridcore.css` |
 | **GridCore settings store** | `frontend-vue/src/stores/gridcoreSettings.ts` |
 | **Runtime route adapters** (thin, delegate to uCode) | `backend/app/extensions/adapters/ucode_runtime_adapter.py` |
@@ -72,7 +72,7 @@ flowchart LR
     subgraph UCORE["uCore (host)"]
         AD["ucode_runtime_adapter.py"]
         SURF["UCodeSurface.vue"]
-        GRID["grid-core/ (render layer)"]
+        GRID["surfaces/ucode/ (render layer, 79cd1)"]
     end
     RT -->|"produces GridBuffer"| PY
     PY -->|"WS/REST via adapter"| AD

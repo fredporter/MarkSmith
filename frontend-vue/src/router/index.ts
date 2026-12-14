@@ -246,6 +246,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Document Editor", layout: "standalone" },
   },
   {
+    path: "/embedded/assistant",
+    name: "embedded-assistant",
+    component: () => import("../surfaces/assistant/EngineeringEmbedSurface.vue"),
+    meta: { title: "Engineering Assistant", layout: "standalone" },
+  },
+  {
     path: "/:pathMatch(.*)*",
     name: "not-found",
     component: RecoverySurface,

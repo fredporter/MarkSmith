@@ -259,8 +259,16 @@ export function createAssistantRuntime(options: AssistantRuntimeOptions = {}) {
     let accumulated = "";
     const alive = () => !cancelled && runSeq === runId && currentId === replyThreadId;
     try {
-      const cloudModel = options.getCloudModel?.() ?? "";
-      if (cloudModel) {
+      if (options.replyTransport) {
+        const history = current()
+          .messages.filter((m) => m.id !== assistantId)
+          .map(({ role, content }) => ({ role, content }));
+        await options.replyTransport(text, history, (chunk) => {
+          if (!alive()) return;
+          accumulated += chunk;
+          setAssistantText(assistantId, accumulated);
+        });
+      } else if ((options.getCloudModel?.() ?? "")) {
         const history = current()
           .messages.filter((m) => m.id !== assistantId)
           .map(({ role, content }) => ({ role, content }));

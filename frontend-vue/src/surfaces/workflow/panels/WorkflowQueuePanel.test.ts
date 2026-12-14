@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { shallowMount } from '@vue/test-utils';
+import { flushPromises, mount, shallowMount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { expect, it, vi } from 'vitest';
 import { useWorkflowStore, type WorkflowRun } from '../../../stores/workflow';
@@ -100,4 +100,33 @@ it('renders roundtable receipts and resolves mission titles for the badge', asyn
   // Title resolved from wf.missions; unknown mission falls back to the raw ID.
   expect(queued.text()).toContain('Garden Plan');
   expect(queued.text()).toContain('mission-unknown');
+});
+
+it('shows the curtain for failed runs added after mount and hides it when dismissed', async () => {
+  const pinia = createPinia();
+  setActivePinia(pinia);
+  const store = useWorkflowStore();
+  vi.spyOn(store, 'fetchWorkflowRuns').mockResolvedValue();
+  vi.spyOn(store, 'fetchSchedules').mockResolvedValue();
+  vi.spyOn(store, 'fetchQueue').mockResolvedValue();
+  store.workflowRuns = [];
+  const wrapper = mount(WorkflowQueuePanel, {
+    global: { plugins: [pinia], stubs: { RouterLink: true, BrowserUISurface: { template: '<div />', methods: { refreshQueue() {} } } } },
+  });
+  await flushPromises();
+  expect(wrapper.find('[aria-label="System alert"]').exists()).toBe(false);
+
+  // Runs arrive after mount (the normal async load) — the alert follows them.
+  store.workflowRuns = [
+    { run_id: 'failed-1', workflow_id: 'archive', workflow_name: 'Archive', started_at: '', finished_at: '', status: 'failed', steps: [] },
+  ] as never;
+  await flushPromises();
+  // The curtain alert follows the loaded runs (previously a mount-time snapshot).
+  expect(wrapper.text()).toContain('1 workflow run(s) have failed');
+  expect(wrapper.text()).toContain('View failed runs');
+
+  await wrapper.get('[aria-label="Dismiss alert"]').trigger('click');
+  await flushPromises();
+  expect(wrapper.text()).not.toContain('View failed runs');
+  wrapper.unmount();
 });

@@ -233,7 +233,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useWorkflowStore } from '../../../stores/workflow';
 import BrowserUISurface from '../../browserui/BrowserUISurface.vue';
 import UIcon from '../../../skills/atoms/UIcon.vue';
@@ -251,36 +251,34 @@ const overlay = useOverlay();
 
 // Curtain banner for critical system alerts
 const curtainAlert = ref<{ severity: 'info' | 'warning' | 'critical' | 'success'; title: string; message: string; actionLabel?: string } | null>(null);
+const curtainDismissed = ref(false);
 
-// Check for system alerts on mount
-onMounted(() => {
-  checkSystemAlerts();
-});
+// Curtain reflects the loaded runs, not a mount-time snapshot: recompute
+// whenever the runs change so a burst of failures added (or cleared) after
+// mount is shown (or hidden) without remounting the panel.
+watch(() => wf.workflowRuns, (runs) => {
+  if (curtainDismissed.value) return;
+  const failedRuns = runs.filter(r => r.status === 'failed' || r.status === 'error');
+  curtainAlert.value = failedRuns.length > 0
+    ? {
+        severity: 'warning',
+        title: 'Workflow Runs Failed',
+        message: `${failedRuns.length} workflow run(s) have failed. Review them below.`,
+        actionLabel: 'View failed runs',
+      }
+    : null;
+}, { immediate: true });
 
-function checkSystemAlerts() {
-  // Check budget cap
-  // Check Ollama offline
-  // Check capability blocked
-  // For now, show a demo curtain if there are failed workflow runs
-  const failedRuns = wf.workflowRuns.filter(r => r.status === 'failed' || r.status === 'error');
-  if (failedRuns.length > 0) {
-    curtainAlert.value = {
-      severity: 'warning',
-      title: 'Workflow Runs Failed',
-      message: `${failedRuns.length} workflow run(s) have failed. Check the Logs tab for details.`,
-      actionLabel: 'View Logs',
-    };
-  }
-}
 
 function dismissCurtain() {
+  curtainDismissed.value = true;
   curtainAlert.value = null;
 }
 
 function onCurtainAction() {
-  // Navigate to logs tab
-  // This would require router access
-  toast('Navigate to Logs tab to view failed runs', 'info');
+  // The failed runs are already listed in the Workflow runs section below;
+  // the curtain is an alert, not a navigation promise.
+  toast('Failed runs are listed under Workflow runs below.', 'info');
   dismissCurtain();
 }
 

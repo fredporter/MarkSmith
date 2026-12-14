@@ -6,6 +6,10 @@
  * all 64 patterns). `placeSeed` has no canonical equivalent yet; it stays
  * here pending the uCode-side port (Phase B of the canonical migration) and
  * must not be dropped.
+ *
+ * Relocated from grid-core/seeds/render-seed.ts in the 79cd1 round: until the
+ * canonical port lands, this surface-local placement helper lives beside the
+ * uCode surface that consumes it, not under grid-core/.
  */
 
 import type { GridBuffer } from "@udos/gridcore/buffer/cell";

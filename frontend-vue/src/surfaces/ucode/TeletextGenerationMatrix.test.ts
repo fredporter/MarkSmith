@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import TeletextGenerationMatrix from "./TeletextGenerationMatrix.vue";
 
-vi.mock("../../grid-core/gridui-canvas", () => ({
+vi.mock("./gridui-canvas", () => ({
   createGridUICanvas: () => Object.assign(document.createElement("div"), {
     setBuffer: vi.fn(),
     refit: vi.fn(),

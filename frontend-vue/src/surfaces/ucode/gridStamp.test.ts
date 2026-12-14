@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createBuffer } from "@udos/gridcore/buffer/cell";
-import { intersectingStamps, stampBuffer, stampFits } from "../stamp";
+import { intersectingStamps, stampBuffer, stampFits } from "./gridStamp";
 
 const brush = { char: "█", fg: 3, bg: 0, assetId: "glyph-42" };
 

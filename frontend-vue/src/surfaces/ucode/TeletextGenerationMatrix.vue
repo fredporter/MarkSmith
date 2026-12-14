@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from "vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
-import { createGridUICanvas } from "../../grid-core/gridui-canvas";
+import { createGridUICanvas } from "./gridui-canvas";
 import {
   composeTeletextGeneration,
   runTeletextGeneration,

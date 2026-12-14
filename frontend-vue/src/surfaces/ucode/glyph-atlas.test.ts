@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GlyphAtlas } from "../glyph-atlas";
+import { GlyphAtlas } from "./glyph-atlas";
 import bedsteadAtlasJson from "@ucode-seeds/glyph-atlas.bedstead.json";
 import terminalAtlasJson from "@ucode-seeds/glyph-atlas.terminal.json";
 

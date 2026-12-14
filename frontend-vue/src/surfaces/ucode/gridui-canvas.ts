@@ -24,7 +24,7 @@ import {
 } from "@udos/gridcore/palette";
 import { BitmapGlyphRenderer } from "./g0-renderer";
 import { GlyphAtlas } from "./glyph-atlas";
-import type { GridStampCell } from "./stamp";
+import type { GridStampCell } from "./gridStamp";
 import bedsteadAtlasJson from "@ucode-seeds/glyph-atlas.bedstead.json";
 import terminalAtlasJson from "@ucode-seeds/glyph-atlas.terminal.json";
 // Grid Cell Algebra — canonical source of truth is @udos/gridcore/coordinates/dot.

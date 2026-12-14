@@ -777,15 +777,15 @@ import {
   terminalGlyphRenderer,
   type GridUICanvasElement,
   type GlyphPreview,
-} from "../../grid-core/gridui-canvas";
+} from "./gridui-canvas";
 import { createBuffer, cloneBuffer } from "@udos/gridcore/buffer/cell";
 import {
   writeString,
   fill,
   scroll as scrollBuffer,
 } from "@udos/gridcore/buffer/transform";
-import { scaleBuffer, GRID_PRESETS, DEFAULT_GRID_EDITOR_COLS, DEFAULT_GRID_EDITOR_ROWS } from "../../grid-core/algebra";
-import { intersectingStamps, stampBuffer, type GridStampCell } from "../../grid-core/stamp";
+import { scaleBuffer, GRID_PRESETS, DEFAULT_GRID_EDITOR_COLS, DEFAULT_GRID_EDITOR_ROWS } from "./gridAlgebra";
+import { intersectingStamps, stampBuffer, type GridStampCell } from "./gridStamp";
 import { PALETTE_DARK, PALETTE_PIXEL_32 } from "@udos/gridcore/palette";
 import { GridEditor } from "@udos/gridcore/editor";
 import {
@@ -798,8 +798,8 @@ import {
   type EdgeLink,
   type LayerProjectDocument,
 } from "@udos/gridcore/layers";
-import type { BitmapGlyphRenderer } from "../../grid-core/g0-renderer";
-import { rasterizeMosaic } from "../../grid-core/mosaic-bitmap";
+import type { BitmapGlyphRenderer } from "./g0-renderer";
+import { rasterizeMosaic } from "./mosaic-bitmap";
 import type { GridBuffer, GridCell } from "@udos/gridcore/buffer/cell";
 import {
   CHARACTER_CATALOGUE,
@@ -882,11 +882,11 @@ import {
   patternToChar,
   charToPattern,
 } from "@udos/gridcore/seeds/render-seed";
-import { placeSeed } from "../../grid-core/seeds/render-seed";
+import { placeSeed } from "./render-seed";
 import type { GridSeed } from "@udos/gridcore/seeds/grid-seed";
 import uCodeWordmarkSeed from "@ucode-seeds/grids/uCode-wordmark.json";
 import panelFrameSeed from "@ucode-seeds/grids/panel-frame.json";
-import { loadLayerMap, loadLayerMapBuffers, renderLayerMapResolution } from "../../grid-core/seeds/load-layer-map";
+import { loadLayerMap, loadLayerMapBuffers, renderLayerMapResolution } from "./load-layer-map";
 import {
   childWorldAddresses,
   parentWorldAddress,
@@ -900,7 +900,7 @@ import {
   type WorldStackDocument,
   type WorldGridDocument,
 } from "@udos/gridcore/world";
-import { worldQuadrant } from "../../grid-core/seeds/world-quadrant";
+import { worldQuadrant } from "./world-quadrant";
 import type { LayerMap } from "@udos/gridcore/seeds/layer-map";
 import worldMapSeed from "@ucode-seeds/layers/world-map.json";
 import moonMapSeed from "@ucode-seeds/layers/moon.json";

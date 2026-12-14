@@ -10,7 +10,11 @@
  * the canonical loader ignores `cell.char` (entities/glyphs like ◆ become
  * spaces) and maps single-bit patterns to sextant chars instead of the solid
  * █ block an occupied dot cell needs here. Until the canonical loader honours
- * `char` and the expanded-map pattern-63 mapping, this local loader stays.
+ * `char` and the expanded-map pattern-63 mapping, this surface-local loader stays.
+ *
+ * Relocated from grid-core/seeds/load-layer-map.ts in the 79cd1 round: the
+ * loader semantics above are uCore surface behaviour (no canonical home yet),
+ * so the module lives beside the surface that owns it, not under grid-core/.
  *
  * @see @udos/gridcore/seeds/load-layer-map
  */
@@ -19,7 +23,7 @@ import type { GridBuffer, GridCell } from "@udos/gridcore/buffer/cell";
 import { createBuffer } from "@udos/gridcore/buffer/cell";
 import { isExpandedLayerMap, type LayerMap } from "@udos/gridcore/seeds/layer-map";
 import { patternToChar } from "@udos/gridcore/seeds/render-seed";
-import type { GridStampCell, StampSize } from "../stamp";
+import type { GridStampCell, StampSize } from "./gridStamp";
 
 /** Compose all layers of a map into a GridBuffer. */
 export function loadLayerMap(map: LayerMap): GridBuffer {

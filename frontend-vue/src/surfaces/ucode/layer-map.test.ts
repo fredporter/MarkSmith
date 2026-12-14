@@ -10,7 +10,7 @@ import {
 import moonMapSeed from "@ucode-seeds/layers/moon.json";
 import regionMapSeed from "@ucode-seeds/layers/region.json";
 import worldMapSeed from "@ucode-seeds/layers/world-map.json";
-import { loadLayerMap, loadLayerMapBuffers, renderLayerMapResolution } from "../seeds/load-layer-map";
+import { loadLayerMap, loadLayerMapBuffers, renderLayerMapResolution } from "./load-layer-map";
 
 describe("layer maps (Sprint C)", () => {
   it.each([

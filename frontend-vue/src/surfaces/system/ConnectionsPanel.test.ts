@@ -228,3 +228,46 @@ it('names a stopped sync and states that disconnect keeps local records', async 
   expect(stopControl(wrapper)).toBeUndefined();
   wrapper.unmount();
 });
+
+it('keeps binder setup separate from All Contacts and saves only flagged reminders', async () => {
+  const connections: any[] = [{
+    id: 'general', provider: 'apple', health: {state: 'connected'},
+    config: {enabled: true, collections: {contacts: {lists: ['all']}}},
+  }];
+  const providers = {apple: {available: true, capabilities: {adapter_available: true}}};
+  const requests: any[] = [];
+  const fetchMock = vi.fn(async (url: string, options?: RequestInit) => {
+    const response = (data: any) => ({ok: true, json: async () => structuredClone(data)});
+    if (url.endsWith('/discover')) return response({collections:{tasks:[{id:'tour-list',title:'Tour list'}]}});
+    if (options?.method === 'POST') {
+      const body = JSON.parse(String(options.body));
+      requests.push(body);
+      connections[1] = {...body, id:'dedicated', health:{state:'setup_required'}};
+      return response(connections[1]);
+    }
+    return response({providers, setup:{}, connections});
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  const wrapper = mount(ConnectionsPanel, {
+    props: {binderScope:'tour', connectionsOnly:true, providerMode:'local'},
+    global:{plugins:[createPinia()]},
+  });
+  const click = async (label: string) => {
+    await wrapper.findAll('button').find(b=>b.text().includes(label))!.trigger('click');
+    await flushPromises();
+  };
+  await flushPromises();
+  expect(wrapper.find('#connection-general').exists()).toBe(false);
+  await click('Set up Apple sync');
+  expect(requests[0].config).toEqual({apple_binder:'tour',enabled:false,collections:{}});
+  await wrapper.get('fieldset input').setValue(true);
+  await click('Choose groups, lists and folders');
+  await wrapper.get('input[value="tour-list"]').setValue(true);
+  await wrapper.get('.connection-scope select').setValue('flagged');
+  await click('Save');
+  expect(requests.at(-1)).toMatchObject({id:'dedicated', config:{enabled:false,collections:{
+    tasks:{lists:['tour-list'],filter:'flagged',binder_id:'tour',direction:'pull'},
+  }}});
+  expect(fetchMock.mock.calls.every(([url])=>!url.endsWith('/sync'))).toBe(true);
+  wrapper.unmount();
+});

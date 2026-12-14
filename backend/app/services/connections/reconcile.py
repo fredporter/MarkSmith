@@ -30,7 +30,7 @@ def selected(data, scope, remote_id):
     mode = scope.get("filter", "all")
     return (
         mode == "all"
-        or (mode == "flagged" and bool(data.get("flags")))
+        or (mode == "flagged" and (bool(data.get("flags")) or data.get("flagged") is True))
         or (mode == "starred" and data.get("starred") is True)
         or (mode == "vip" and data.get("vip") is True)
     )

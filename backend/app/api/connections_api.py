@@ -18,7 +18,7 @@ from app.services.connections.google_auth import (
     start,
 )
 from app.services.connections.providers import provider_capabilities
-from app.services.connections.reconcile import duplicate_candidates
+from app.services.connections.reconcile import duplicate_candidates, selected
 from app.services.connections.store import CollectionStore
 from app.services.identity import get_full_identity
 
@@ -275,6 +275,29 @@ async def setup(request):
         raise web.HTTPBadRequest(text=str(exc)) from None
 
 
+async def binder_links(request):
+    from pathlib import Path
+
+    from app.flow.binder_engine import get_binder_documents_dir
+    from app.services.binder_links import linked_records, sheet_links
+
+    owner = profile(request)
+    binder = request.match_info["binder"]
+    try:
+        docs = get_binder_documents_dir(binder)
+    except (ValueError, FileNotFoundError):
+        raise web.HTTPNotFound() from None
+    store = CollectionStore()
+    links = linked_records(store, owner, binder)
+    accounts = {c["health"]["account"] for c in store.connections(owner)
+                if c["provider"] == "google" and c["health"].get("account")}
+    links["sheets"] = await asyncio.to_thread(
+        sheet_links, docs, Path.home() / "Documents", request.app.get("google_office_open"),
+        next(iter(accounts)) if len(accounts) == 1 else "",
+    )
+    return web.json_response(links, headers={"Cache-Control": "no-store"})
+
+
 async def configure(request):
     owner, body = profile(request), await request.json()
     try:
@@ -343,7 +366,11 @@ async def action(request):
             result = await asyncio.to_thread(
                 engine.adapters[connection["provider"]].pull, connection, kind, scope
             )
-            return web.json_response({"records": result})
+            # Preview possible choices, including records not yet ticked.
+            preview = {**scope, "selection": "all"}
+            return web.json_response({"records": [
+                row for row in result if selected(row["data"], preview, row["id"])
+            ]})
         if command == "sync":
             from app.services.snackbar_sync import sync_connection
 
@@ -732,6 +759,7 @@ def register(app):
     app.router.add_get("/api/connections/oauth-settings", oauth_settings)
     app.router.add_post("/api/connections/oauth-settings", oauth_settings)
     app.router.add_get("/api/connections", state)
+    app.router.add_get("/api/connections/binders/{binder}", binder_links)
     app.router.add_post("/api/connections", configure)
     app.router.add_post("/api/connections/setup", setup)
     app.router.add_get("/api/connections/setup/locations", setup_locations)

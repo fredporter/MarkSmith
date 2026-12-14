@@ -9,7 +9,7 @@
     <SystemCatalogue v-if="feedCatalogue" v-model:query="feedQuery" :items="feedItems" :selected-id="selectedFeedId"
       filter-label="Filter feeds" view-label="Feeds view"
       empty-message="No feeds match your filter." @select="selectFeed" />
-    <component :is="feedCatalogue ? 'details' : 'div'" v-if="setupProviders.length"
+    <component :is="feedCatalogue ? 'details' : 'div'" v-if="setupProviders.length && !binderScope"
       :class="{ 'feed-setup': feedCatalogue }">
       <summary v-if="feedCatalogue">Add a feed</summary>
       <div class="connection-grid">
@@ -35,11 +35,18 @@
       </section>
       </div>
     </component>
+    <div v-if="binderScope && !visibleConnections.length" class="connection-actions">
+      <button v-if="state.providers?.apple?.available" class="usx-btn" :disabled="busy" @click="addBinderApple">
+        <UIcon name="add" /> Set up Apple sync
+      </button>
+      <small v-else>Apple sync requires a Mac host.</small>
+    </div>
     <div v-if="visibleConnections.length" v-show="!feedCatalogue || hasSelectedFeed" class="connection-grid">
     <article v-for="connection in visibleConnections" v-show="!feedCatalogue || selectedFeedId === connection.id"
       :key="connection.id" :id="'connection-'+connection.id" class="connection-feed__entry connection-card">
 
       <header><h3 tabindex="-1">{{ connection.provider === 'apple' ? 'Apple on this Mac' : (connection.health.account || (isGmailConnection(connection) ? 'Gmail account' : 'Google account')) }} </h3><span>{{ healthLabel(connection.health.state) }}</span></header>
+      <p v-if="connection.config.apple_binder">Binder · {{ connection.config.apple_binder }}</p>
       <p v-if="connection.health.error" role="status">{{ connection.health.error }}</p>
       <small v-if="connection.health.last_success">Last successful sync: {{ new Date(connection.health.last_success).toLocaleString() }} · {{ connection.health.pulled || 0 }} new · {{ connection.health.updated || 0 }} updated · {{ connection.health.pushed || 0 }} pushed</small>
       <div class="connection-actions">
@@ -47,14 +54,14 @@
           <UIcon name="folder_open" aria-hidden="true" /> Records
         </button>
       </div>
-      <details class="connection-feed__settings"><summary>Connection settings</summary>
-      <p v-if="connection.provider==='apple'">Connects to the apps on this Mac. Google accounts configured in macOS Internet Accounts can be included. macOS manages iCloud and account sync.</p><fieldset :disabled="busy || !adapterAvailable(connection)"><legend>Collections</legend><label v-for="kind in connectionKinds(connection)" :key="kind" class="inline"><input type="checkbox" :checked="!!connection.config.collections[kind]" @change="toggleKind(connection,kind,($event.target as HTMLInputElement).checked)" />{{ names[kind] }}</label></fieldset>
+      <details class="connection-feed__settings" :open="!!binderScope"><summary>Connection settings</summary>
+      <p v-if="connection.provider==='apple'">Connects to the apps on this Mac. Google accounts configured in macOS Internet Accounts can be included. macOS manages iCloud and account sync.</p><fieldset :disabled="busy || !adapterAvailable(connection)"><legend>Collections</legend><label v-for="kind in connectionKinds(connection)" :key="kind" class="inline"><input type="checkbox" :checked="!!connection.config.collections[kind]" @change="toggleKind(connection,kind,($event.target as HTMLInputElement).checked)" />{{ connection.config.apple_binder ? appleNames[kind] : names[kind] }}</label></fieldset>
       <p v-if="connection.provider === 'google' && (isGmailConnection(connection) ? state.gmail_auth_configured === false : state.google_auth_configured === false)">Direct Google sign-in needs a one-time device setup. Local Mac app connections do not require it.</p>
       <p v-if="connection.provider === 'google'">Google Apps connections run when you select Sync now. Use Snackbar file handoff for Drive documents and notes.</p>
-      <div class="connection-actions"><button v-if="connection.provider === 'google'" class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="authorize(connection)">Choose Google account</button><button class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="discover(connection)">Choose lists and folders</button></div>
+      <div class="connection-actions"><button v-if="connection.provider === 'google'" class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="authorize(connection)">Choose Google account</button><button class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="discover(connection)">{{ connection.config.apple_binder ? 'Choose groups, lists and folders' : 'Choose lists and folders' }}</button></div>
       <div v-for="(scope,kind) in eligibleCollections(connection)" :key="kind" class="connection-scope">
-        <h4>{{ names[String(kind)] }}</h4>
-        <label>Sync group
+        <h4>{{ connection.config.apple_binder ? appleNames[String(kind)] : names[String(kind)] }}</h4>
+        <label v-if="!connection.config.apple_binder">Sync group
           <select v-model="scope.binder_id" @focus="loadBinderChoices">
             <option value="">No binder</option>
             <option v-if="scope.binder_id && !binderChoices.some(b => b.id === scope.binder_id)" :value="scope.binder_id">{{ scope.binder_id }}</option>
@@ -65,7 +72,7 @@
         <label v-for="list in discoveries[connection.id]?.[kind] || []" :key="list.id" class="inline"><input type="checkbox" v-model="scope.lists" :value="list.id" />{{ list.title }}</label>
         <p v-if="!discoveries[connection.id]?.[kind]">{{ scope.lists.length }} lists selected. Use “Choose lists and folders” to change them.</p>
 <label v-if="String(kind) === 'tasks'">Local task list (optional)<input v-model="scope.local_list" placeholder="Keep source list names" /></label>
-        <label>Records<select v-model="scope.filter"><option value="all">All in selected lists</option><option v-if="String(kind) === 'mail'" value="flagged">Colour-flagged only</option><option v-if="connection.provider === 'google' && ['contacts','notes','mail'].includes(String(kind))" value="starred">Starred only</option><option v-if="connection.provider === 'apple' && String(kind) === 'contacts'" value="vip">VIP group only</option></select></label>
+        <label>Records<select v-model="scope.filter"><option value="all">All in selected lists</option><option v-if="connection.provider === 'apple' && String(kind) === 'tasks'" value="flagged">Flagged reminders only</option><option v-if="String(kind) === 'mail'" value="flagged">Colour-flagged only</option><option v-if="connection.provider === 'google' && ['contacts','notes','mail'].includes(String(kind))" value="starred">Starred only</option><option v-if="connection.provider === 'apple' && String(kind) === 'contacts'" value="vip">VIP group only</option></select></label>
         <label v-if="scope.filter === 'vip'">VIP group<select v-model="scope.vip_group"><option value="">Choose a group</option><option v-for="list in discoveries[connection.id]?.contacts || []" :key="list.id" :value="list.id">{{ list.title }}</option></select></label>
         <p v-if="scope.filter === 'vip'">Choose the Contacts group you use for VIPs. Apple Mail VIP is separate from a coloured flag and is not inferred.</p>
         <label v-if="String(kind)!=='tasks'">Flag automation<select v-model="scope.flag_action"><option value="">Keep flags as information</option><option value="create-task">Create one linked task when flagged, starred, or VIP</option></select></label><label v-if="scope.flag_action==='create-task'">Task list for flagged items<input v-model="scope.flag_task_list" placeholder="inbox" /></label>
@@ -78,7 +85,7 @@
         <p class="connection-plan">{{ planLine(connection,String(kind)) }}</p>
         <div v-if="previews[connection.id]?.[kind]" class="connection-preview"><label v-for="item in previews[connection.id][kind]" :key="item.id" class="inline"><input type="checkbox" v-model="scope.records" :value="item.id" />{{ item.data.title }}</label></div>
       </div>
-      <div class="connection-actions"><label v-if="connection.provider === 'apple'" class="inline"><input type="checkbox" v-model="connection.config.enabled" />Schedule local intake</label><label v-if="connection.provider === 'apple'">Every <input type="number" min="60" max="86400" v-model.number="connection.config.interval" /> seconds</label><button class="usx-btn" :disabled="busy" @click="saveConnection(connection)" aria-label="Save connection"><UIcon name="save" aria-hidden="true" />Save</button><button class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="sync(connection)"><UIcon name="sync" aria-hidden="true" />Sync now</button><button v-if="syncing === connection.id || connection.health.state === 'running'" class="usx-btn" :disabled="cancelling === connection.id" aria-label="Stop sync" @click="stopSync(connection)"><UIcon name="stop_circle" aria-hidden="true" />Cancel</button><button class="usx-btn" :disabled="busy" @click="disconnect(connection)"><UIcon name="link_off" aria-hidden="true" />Disconnect</button></div>
+      <div class="connection-actions"><label v-if="connection.provider === 'apple'" class="inline"><input type="checkbox" v-model="connection.config.enabled" />Schedule local intake</label><label v-if="connection.provider === 'apple'">Every <input type="number" min="60" max="86400" v-model.number="connection.config.interval" /> seconds</label><button class="usx-btn" :disabled="busy" @click="work(() => saveConnection(connection))" aria-label="Save connection"><UIcon name="save" aria-hidden="true" />Save</button><button class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="sync(connection)"><UIcon name="sync" aria-hidden="true" />Sync now</button><button v-if="syncing === connection.id || connection.health.state === 'running'" class="usx-btn" :disabled="cancelling === connection.id" aria-label="Stop sync" @click="stopSync(connection)"><UIcon name="stop_circle" aria-hidden="true" />Cancel</button><button class="usx-btn" :disabled="busy" @click="disconnect(connection)"><UIcon name="link_off" aria-hidden="true" />Disconnect</button></div>
       </details>
     </article>
     </div>
@@ -126,7 +133,8 @@ import { useWorkflowStore } from '../../stores/workflow';
 import { getEditorSurface } from '../../composables/useEditorSurface';
 import UIcon from '../../skills/atoms/UIcon.vue';
 import SystemCatalogue from './SystemCatalogue.vue';
-const props=withDefaults(defineProps<{collectionOnly?:boolean;connectionsOnly?:boolean;feedCatalogue?:boolean;vaultFeedTo?:RouteLocationRaw;initialKind?:string;providerMode?:'all'|'local'|'cloud'|'linux';browsePath?:string}>(),{collectionOnly:false,connectionsOnly:false,initialKind:'tasks',providerMode:'all',browsePath:'/vault'});
+const emit = defineEmits<{ changed: [] }>();
+const props=withDefaults(defineProps<{binderScope?:string;collectionOnly?:boolean;connectionsOnly?:boolean;feedCatalogue?:boolean;vaultFeedTo?:RouteLocationRaw;initialKind?:string;providerMode?:'all'|'local'|'cloud'|'linux';browsePath?:string}>(),{collectionOnly:false,connectionsOnly:false,initialKind:'tasks',providerMode:'all',browsePath:'/vault'});
 const identity=useIdentityStore();
 const binderChoices = ref<{id:string; title:string}[]>([]);
 async function loadBinderChoices() {
@@ -147,6 +155,7 @@ function isGmailConnection(connection: any) {
   return connection.config.oauth_purpose === "gmail";
 }
 function connectionKinds(connection: any) {
+  if (connection.config.apple_binder) return ["tasks", "contacts", "notes"];
   if (connection.provider !== "google") return kinds;
   if (isGmailConnection(connection)) return ["mail"];
   return kinds.filter(kind => kind !== "notes" && (kind !== "mail" || !connection.config.oauth_purpose));
@@ -156,6 +165,7 @@ function eligibleCollections(connection: any): Record<string, any> {
     connection.provider !== "google" || kind !== "notes"));
 }
 const kinds=['tasks','contacts','notes','calendar','mail'];
+const appleNames:Record<string,string> = {tasks:"Reminders lists",contacts:"Contacts groups",notes:"Notes folders"};
 const names:Record<string,string>={tasks:'Tasks',contacts:'uContact cards',notes:'Notes',calendar:'Calendar',mail:'Mail'};
 const colours=['red','orange','yellow','green','blue','purple','grey'];
 const state=ref<any>({connections:[],setup:{},counts:{}}), records=ref<any[]>([]), allRecords=ref<any[]>([]);
@@ -201,7 +211,9 @@ const setupProviders = computed(() => (['apple', 'google'] as const).filter(id =
     ? props.providerMode !== 'cloud' && props.providerMode !== 'linux' && (state.value.providers?.apple?.available || visibleProviders.value.apple)
     : props.providerMode !== 'local' && props.providerMode !== 'linux',
 ));
-const visibleConnections=computed(()=>state.value.connections.filter((c:any)=>props.providerMode==='all'||c.provider===modeProvider.value));
+const visibleConnections = computed(() => state.value.connections.filter((c:any) => props.binderScope
+  ? c.provider === 'apple' && c.config.apple_binder === props.binderScope
+  : props.providerMode === 'all' || c.provider === modeProvider.value));
 const feedQuery = ref('');
 const selectedFeedId = ref('');
 const hasSelectedFeed = computed(() => visibleConnections.value.some((connection: any) =>
@@ -270,6 +282,7 @@ async function api(path='',body?:any){const profile=identity.activeProfileId; co
 async function work(action:()=>Promise<void>){busy.value=true;error.value='';try{await action();}catch(e){error.value=e instanceof Error?e.message:'Connection unavailable';}finally{busy.value=false;}}
 const account = computed(() => props.collectionOnly && typeof route.query.account === 'string' ? route.query.account : '');
 function accountTitle(connection:any):string {
+  if (connection?.config?.apple_binder) return "Apple · " + connection.config.apple_binder;
   return connection?.health?.account || (connection?.provider === 'apple' ? 'Apple on this Mac' : isGmailConnection(connection) ? 'Gmail account' : 'Google account');
 }
 const accountLabel = computed(() => {
@@ -335,22 +348,32 @@ async function loadRecords(){
 }
 async function load(){await work(async()=>{state.value=await api(); displayName.value=state.value.setup.display_name || identity.displayName; if(!props.connectionsOnly)await loadRecords();});}
 async function completeSetup(){await work(async()=>{await api('/setup',{display_name:displayName.value,completed:true,self_contact:state.value.setup.self_contact || ''});await identity.load();state.value=await api();});}
+async function addBinderApple() {
+  if (!props.binderScope || visibleConnections.value.length) return;
+  await work(async () => {
+    await api('', { provider: 'apple', config: {
+      apple_binder: props.binderScope, enabled: false, collections: {},
+    }});
+    state.value = await api();
+    notice.value = 'Open connection settings, select apps, then choose groups, lists or folders.';
+  });
+}
 async function add(provider:string, collection = 'tasks'){await work(async()=>{
  if(provider==='apple'&&!state.value.providers?.apple?.available)throw Error('Local Apple apps require a Mac host');
- let connection=provider==='apple'?state.value.connections.find((c:any)=>c.provider==='apple'):null;
+ let connection=provider==='apple'?state.value.connections.find((c:any)=>c.provider==='apple' && !c.config.apple_binder):null;
  if(!connection){connection=await api('',{provider,config:{enabled:false,...(provider==='google'?{oauth_purpose:collection==='mail'?'gmail':'workspace'}:{}),collections:{[collection]:{lists:[],direction:'pull',filter:'all',selection:'all',records:[],flag_labels:{}}}}});state.value=await api();}
  await nextTick();document.getElementById('connection-'+connection.id)?.scrollIntoView?.({block:'nearest',behavior:'smooth'});
  if(provider==='apple'){notice.value='Choose the native apps and lists below. macOS manages their cloud accounts.';}
 });}
-function toggleKind(c:any,kind:string,enabled:boolean){if(enabled)c.config.collections[kind]={lists:[],direction:'pull',filter:'all',selection:'all',records:[],flag_labels:{}};else delete c.config.collections[kind];}
-async function saveConnection(c:any){await api('',{id:c.id,provider:c.provider,config:c.config});notice.value='Connection saved';}
+function toggleKind(c:any,kind:string,enabled:boolean){if(enabled)c.config.collections[kind]={...(c.config.apple_binder ? {binder_id:c.config.apple_binder}:{}),lists:[],direction:'pull',filter:'all',selection:'all',records:[],flag_labels:{}};else delete c.config.collections[kind];}
+async function saveConnection(c:any){await api('',{id:c.id,provider:c.provider,config:c.config});notice.value='Connection saved';emit('changed');}
 async function discover(c:any){await work(async()=>{await saveConnection(c);discoveries.value[c.id]=(await api(`/${c.id}/discover`,{})).collections;for(const [kind,lists] of Object.entries(discoveries.value[c.id]))c.config.collections[kind].list_titles=Object.fromEntries((lists as any[]).map(list=>[list.id,list.title]));});}
 async function authorize(c:any){await work(async()=>{await saveConnection(c);const result=await api(`/${c.id}/authorize`,{open_browser:true});notice.value='Open this sign-in link in your system browser, then return and choose lists.';authUrl.value=result.url;});}
 const authUrl=ref('');
-async function sync(c:any){await work(async()=>{syncing.value=c.id;try{await saveConnection(c);const missionId=typeof route.query.mission==='string'&&route.query.mission.trim()?route.query.mission.trim():'';const result=await api(`/${c.id}/sync`,missionId?{mission_id:missionId}:{});notice.value=result.state==='error'?result.error:result.state==='cancelled'?'Sync stopped before it finished. Records already imported are kept.':`Sync: ${result.state}`;state.value=await api();await loadRecords();}finally{syncing.value='';}});}
+async function sync(c:any){await work(async()=>{syncing.value=c.id;try{await saveConnection(c);const missionId=typeof route.query.mission==='string'&&route.query.mission.trim()?route.query.mission.trim():'';const result=await api(`/${c.id}/sync`,missionId?{mission_id:missionId}:{});notice.value=result.state==='error'?result.error:result.state==='cancelled'?'Sync stopped before it finished. Records already imported are kept.':`Sync: ${result.state}`;state.value=await api();if(!props.connectionsOnly)await loadRecords();emit('changed');}finally{syncing.value='';}});}
 // A stop is its own request: it never re-saves the scope, so the cause stays clear.
 async function stopSync(c:any){if(cancelling.value)return;cancelling.value=c.id;error.value='';try{await api(`/${c.id}/cancel`,{});notice.value='Stopping sync after the current step. Imported records are kept.';}catch(e){error.value=e instanceof Error?e.message:'Connection unavailable';}finally{cancelling.value='';}}
-async function disconnect(c:any){await work(async()=>{await api(`/${c.id}/disconnect`,{});notice.value='Disconnected. Local records and source links are kept.';state.value=await api();});}
+async function disconnect(c:any){await work(async()=>{await api(`/${c.id}/disconnect`,{});notice.value='Disconnected. Local records and source links are kept.';state.value=await api();emit('changed');});}
 async function preview(c:any,kind:string){await work(async()=>{await saveConnection(c);previews.value[c.id]||={};previews.value[c.id][kind]=(await api(`/${c.id}/preview`,{kind})).records;});}
 function parseIncoming(value:string){try{return JSON.parse(value);}catch{return {};}}
 function displayValue(value:any):string{return Array.isArray(value)?value.map(displayValue).join(' · '):value && typeof value==='object'?Object.values(value).map(displayValue).join(' · '):String(value ?? '');}

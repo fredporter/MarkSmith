@@ -399,7 +399,7 @@ async function triggerRemindersSync() {
     const connections = state.connections.filter((item: any) => binderId
       ? Object.values(item.config.collections).some((scope: any) =>
           scope.binder_id === binderId && scope.lists?.length)
-      : item.config.collections.tasks);
+      : !item.config.apple_binder && item.config.collections.tasks);
     if (!connections.length) { syncFeedback.value = binderId ? 'Assign collections to this binder in Settings → Feeds.' : 'Choose Apple or Google lists in Settings → Feeds.'; return; }
     const results = [];
     // F10/A07: the Tasks panel is mission-scoped (Mission line above), so the

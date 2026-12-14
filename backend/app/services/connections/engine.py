@@ -90,6 +90,13 @@ class SyncEngine:
             return {"state": "disconnected"}
         if not manual and not connection["config"]["enabled"]:
             return {"state": "disabled"}
+        dedicated = connection["config"].get("apple_binder")
+        if dedicated:
+            from app.flow.binder_engine import get_binder_documents_dir
+            try:
+                get_binder_documents_dir(dedicated)
+            except (ValueError, FileNotFoundError):
+                return {"state": "scope_required", "error": "Binder is unavailable"}
         from .providers import provider_capabilities
 
         capabilities = provider_capabilities(connection["provider"], host_platform=platform.system())
@@ -235,6 +242,7 @@ class SyncEngine:
             incoming = adapter.pull(connection, kind, scope)
             if stopped := self._interruption(connection):
                 return {"state": stopped}
+            linked = set()
             seen = set()
             present = {kind + ":" + item["id"] for item in incoming}
             unresolved = {
@@ -251,7 +259,11 @@ class SyncEngine:
                     continue
                 seen.add(remote_id)
                 replica = self.store.replica(cid, remote_id)
+                if not replica and connection["provider"] == "apple" and kind in {"contacts", "notes"}:
+                    replica = self.store.apple_replica(profile, remote_id)
                 record = self.store.record(profile, replica["record"]) if replica else None
+                if record:
+                    linked.add(record["id"])
                 if record and remote_id in unresolved:
                     self.store.conflict(
                         cid, remote_id, record["id"], data, remote.get("version", "")
@@ -276,6 +288,7 @@ class SyncEngine:
                 else:
                     record = self.store.save(profile, kind, data)
                     pulled += 1
+                    linked.add(record["id"])
                 # Baseline is the last remote representation, not pending local edits.
                 self.store.acknowledge(
                     cid, remote_id, record["id"], data, remote.get("version", "")
@@ -294,6 +307,10 @@ class SyncEngine:
                     )
                 ):
                     automated += self.flag_task(profile, cid, record, scope)
+            if scope.get("binder_id") and kind in {"contacts", "notes"}:
+                if stopped := self._interruption(connection):
+                    return {"state": stopped}
+                self.store.replace_binder_links(connection, kind, scope, linked)
             if scope.get("direction") != "both":
                 continue
             blocked = {
@@ -406,7 +423,7 @@ class SyncEngine:
         }
         task = self.store.save(profile, "tasks", data)
         self.store.acknowledge(rule_id, source["id"], task["id"], source["data"])
-        self.project(profile, task)
+        self.project(profile, task, binder_id=scope.get("binder_id"))
         return 1
 
     def project_feed(self, profile):
@@ -649,6 +666,7 @@ class SyncEngine:
                         "body": data.get("body", ""),
                         "status": data.get("status", "todo"),
                         "due": data.get("due", ""),
+                        **({"binder": binder_id} if binder_id and not task.get("binder") else {}),
                     },
                 )
                 return

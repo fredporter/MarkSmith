@@ -31,6 +31,9 @@ class CollectionStore:
             CREATE TABLE IF NOT EXISTS replicas(connection TEXT NOT NULL, remote TEXT NOT NULL,
                 record TEXT NOT NULL, base TEXT NOT NULL, version TEXT NOT NULL,
                 PRIMARY KEY(connection,remote));
+            CREATE TABLE IF NOT EXISTS binder_links(
+                connection TEXT NOT NULL, binder TEXT NOT NULL, kind TEXT NOT NULL,
+                record TEXT NOT NULL, PRIMARY KEY(connection,binder,kind,record));
             CREATE TABLE IF NOT EXISTS conflicts(connection TEXT NOT NULL, remote TEXT NOT NULL,
                 record TEXT NOT NULL, incoming TEXT NOT NULL, version TEXT NOT NULL,
                 PRIMARY KEY(connection,remote));
@@ -87,6 +90,13 @@ class CollectionStore:
         if provider == "google" and "notes" in scopes:
             # No Drive notes adapter exists; a stored scope would only sit inert.
             raise ValueError("Use Snackbar file handoff for Drive notes")
+        dedicated = config.get("apple_binder")
+        if dedicated is not None and (
+            provider != "apple" or not isinstance(dedicated, str)
+            or not re.fullmatch(r"[\w-]{1,200}", dedicated)
+            or not set(scopes) <= {"contacts", "tasks", "notes"}
+        ):
+            raise ValueError("Invalid Apple binder connection")
         for kind, scope in scopes.items():
             if not isinstance(scope, dict) or scope.get("direction", "pull") not in {
                 "pull",
@@ -99,6 +109,12 @@ class CollectionStore:
                 or binder != binder.strip() or binder == "*" or not binder.isprintable()
             ):
                 raise ValueError("Invalid binder ID")
+            if dedicated and binder != dedicated:
+                raise ValueError("Choose the assigned Apple binder")
+            if scope.get("filter") == "flagged" and not (
+                kind == "mail" or (provider == "apple" and kind == "tasks")
+            ):
+                raise ValueError("Flag filtering requires mail or Apple Reminders")
             if scope.get("flag_action", "") not in {"", "create-task"}:
                 raise ValueError("Unknown flag automation")
             if scope.get("filter", "all") not in {"all", "starred", "vip", "flagged"}:
@@ -154,6 +170,8 @@ class CollectionStore:
         existing = self.connection(profile, cid) if cid else None
         if cid and (not existing or existing["provider"] != provider):
             raise ValueError("Connection not found")
+        if existing and existing["config"].get("apple_binder") != dedicated:
+            raise ValueError("Cannot change the owner of an Apple binder connection")
         purpose = existing["config"].get("oauth_purpose") if existing else config.get("oauth_purpose")
         if purpose is not None:
             if provider != "google" or purpose not in ("gmail", "workspace"):
@@ -168,9 +186,22 @@ class CollectionStore:
             "collections": scopes,
             "interval": max(60, min(int(config.get("interval", 300)), 86400)),
         }
+        if dedicated:
+            clean["apple_binder"] = dedicated
         if purpose is not None:
             clean["oauth_purpose"] = purpose
         with self.db() as db:
+            if dedicated and db.execute(
+                "SELECT 1 FROM connections WHERE profile=? AND id!=? AND provider='apple' "
+                "AND json_extract(config,'$.apple_binder')=?",
+                (profile, cid, dedicated),
+            ).fetchone():
+                raise ValueError("This binder already has Apple settings. Refresh connections.")
+            if existing:
+                for kind, old in existing["config"]["collections"].items():
+                    fields = ("binder_id", "lists", "filter", "vip_group", "selection", "records")
+                    if kind not in scopes or any(old.get(k) != scopes[kind].get(k) for k in fields):
+                        db.execute("DELETE FROM binder_links WHERE connection=? AND kind=?", (cid, kind))
             db.execute(
                 "INSERT INTO connections VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET config=excluded.config",
                 (
@@ -323,6 +354,39 @@ class CollectionStore:
                 (rid, profile, kind, json.dumps(data), row["revision"] + 1 if row else 1, now()),
             )
         return self.record(profile, rid)
+
+    def apple_replica(self, profile, remote):
+        """A native ID is shared by group selections on this Mac, within one profile."""
+        with self.db() as db:
+            row = db.execute(
+                "SELECT r.* FROM replicas r JOIN connections c ON c.id=r.connection "
+                "WHERE c.profile=? AND c.provider='apple' AND r.remote=? LIMIT 1",
+                (profile, remote),
+            ).fetchone()
+        return {**dict(row), "base": json.loads(row["base"])} if row else None
+
+    def replace_binder_links(self, connection, kind, scope, ids):
+        cid = connection["id"]
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT config FROM connections WHERE id=? AND profile=?",
+                             (cid, connection["profile"])).fetchone()
+            if not row or json.loads(row["config"])["collections"].get(kind) != scope:
+                return
+            db.execute("DELETE FROM binder_links WHERE connection=? AND kind=?", (cid, kind))
+            db.executemany("INSERT INTO binder_links VALUES(?,?,?,?)",
+                           [(cid, scope["binder_id"], kind, rid) for rid in ids])
+
+    def binder_records(self, profile, binder):
+        with self.db() as db:
+            rows = db.execute(
+                "SELECT DISTINCT r.id,r.kind,r.data FROM binder_links l "
+                "JOIN connections c ON c.id=l.connection JOIN collection r ON r.id=l.record "
+                "WHERE c.profile=? AND r.profile=? AND l.binder=? AND r.kind=l.kind "
+                "AND json_extract(c.health,'$.state') != 'disconnected' ORDER BY r.id",
+                (profile, profile, binder),
+            ).fetchall()
+        return [{**dict(row), "data": json.loads(row["data"])} for row in rows]
 
     def replica(self, cid, remote):
         with self.db() as db:

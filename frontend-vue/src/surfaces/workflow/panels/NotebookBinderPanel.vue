@@ -191,6 +191,7 @@
       </section>
       <section v-if="activeBinder && !loading" class="binder-card" aria-label="Binder documents">
         <h3><UIcon name="description" aria-hidden="true" /> Documents</h3>
+        <BinderConnections :key="selectedBinderId" :binder="selectedBinderId" @open-note="openSavedDocument" />
         <p>Stored in the host vault and accessible from any local uCore profile.</p>
         <p v-if="!activeBinder.documents?.length">No saved documents yet.</p>
         <button v-for="document in activeBinder.documents || []" :key="document.path" class="usx-btn" @click="openSavedDocument(document)">
@@ -869,6 +870,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch, toRefs } from "vue";
+import BinderConnections from "./BinderConnections.vue";
 import BinderActions from "../../../skills/molecules/BinderActions.vue";
 import SurfaceToolbar from "../../../skills/organisms/SurfaceToolbar.vue";
 import { useWorkflowStore } from "@/stores/workflow";

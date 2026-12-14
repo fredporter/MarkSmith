@@ -43,6 +43,16 @@ export interface AssistantRuntimeOptions {
   getCloudModel?: () => string;
   /** Specialist forwarded to /api/assistant/chat (e.g. "format-smith"). */
   getSpecialist?: () => string;
+  /**
+   * Custom reply transport. When supplied it replaces the built-in uCore
+   * chat calls; `onChunk` receives streamed text. Used by the uEngineering
+   * embed, whose backend contract differs from /api/assistant/chat.
+   */
+  replyTransport?: (
+    text: string,
+    history: { role: string; content: string }[],
+    onChunk: (chunk: string) => void,
+  ) => Promise<void>;
   /** Called after every mutation so the host can persist history. */
   onChange?: (threads: AssistantThread[], activeThreadId: string) => void;
   /** Initial threads (e.g. restored history). A fresh thread is added if empty. */

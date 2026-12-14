@@ -265,6 +265,12 @@ def register_routes(app: web.Application) -> None:
     from .local_assistant_api import register as register_local_assistant
 
     register_local_assistant(app)
+
+    # Embedded assistant: forward human approval decisions to uEngineering,
+    # which re-validates and records them.
+    from .engineering_assistant_api import register as register_engineering_assistant
+
+    register_engineering_assistant(app)
     app.router.add_get("/api/ollama/status", handle_ollama_status)
     app.router.add_get("/api/ollama/models/available", handle_ollama_models_available)
     app.router.add_get("/api/ollama/performance", handle_ollama_performance)

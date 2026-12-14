@@ -33,12 +33,20 @@ async def get_ollama_status() -> dict:
                     "details": m.get("details") or {},
                     "context_length": m.get("context_length"),
                     "capabilities": m.get("capabilities") or [],
+                    "capable": m.get("capable"),
+                    "fits_memory": m.get("fits_memory"),
+                    "fits_disk": m.get("fits_disk"),
+                    "active_slot": bool(m.get("active_slot")),
+                    "depot_managed": bool(m.get("depot_managed")),
+                    "depot_pack_id": m.get("depot_pack_id"),
                 }
                 for m in models
             ],
             "model_count": len(models),
             "storage": state.get("storage"),
             "policy": state.get("policy"),
+            "curated": state.get("curated", []),
+            "capability": state.get("capability", {}),
         }
     except Exception as e:
         log.error(f"Failed to get Ollama status: {e}")

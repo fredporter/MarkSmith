@@ -80,9 +80,32 @@ def _unknown(app_id: str) -> web.Response:
     )
 
 
-async def _described(entry: dict[str, Any]) -> dict[str, Any]:
+async def _installed_ollama_models() -> list[dict[str, Any]] | None:
+    """Installed Ollama models for the resolver, or None when Ollama is down.
+
+    ``None`` is the resolver's "no evidence" signal (missing-runtime); an
+    empty list would falsely read as "Ollama up, model absent". Discovery
+    goes through the one read model (``local_assistant.inventory``) so the
+    catalogue, the library and the status endpoint never disagree.
+    """
+    try:
+        from app.services.local_assistant import inventory
+
+        state = await inventory()
+    except Exception:  # noqa: BLE001 - Ollama down is a state, not an error here
+        return None
+    return [
+        {"name": str(m.get("name", "")), "digest": m.get("digest")}
+        for m in state.get("models", [])
+        if m.get("name")
+    ]
+
+
+async def _described(entry: dict[str, Any], installed_models: Any = None) -> dict[str, Any]:
     """One entry with what this host reports about it."""
-    evaluation = await asyncio.to_thread(resolver.evaluate, entry)
+    evaluation = await asyncio.to_thread(
+        resolver.evaluate, entry, installed_models=installed_models
+    )
     return {**entry, **evaluation}
 
 
@@ -105,8 +128,9 @@ async def handle_catalogue(request: web.Request) -> web.Response:
                 )
             entries = [entry for entry in entries if entry["type"] == app_type]
         rows = []
+        installed_models = await _installed_ollama_models()
         for entry in entries:
-            rows.append(await _described(entry))
+            rows.append(await _described(entry, installed_models))
     except AppCatalogueError as exc:
         return _error(exc)
     return web.json_response(
@@ -127,7 +151,7 @@ async def handle_catalogue_entry(request: web.Request) -> web.Response:
         entry = _entry(app_id)
         if entry is None:
             return _unknown(app_id)
-        described = await _described(entry)
+        described = await _described(entry, await _installed_ollama_models())
         described["installed"] = await asyncio.to_thread(installer.status, entry)
     except AppCatalogueError as exc:
         return _error(exc)

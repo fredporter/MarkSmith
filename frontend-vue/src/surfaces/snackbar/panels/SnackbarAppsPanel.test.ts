@@ -76,7 +76,7 @@ it('shows a tool the host already provides and does not offer to install it', as
   const wrapper = mount(SnackbarAppsPanel)
   await flushPromises()
   const text = wrapper.text()
-  const button = wrapper.find('button')
+  const button = wrapper.find('[aria-label="Install Ollama"]')
 
   expect(text).toContain('provided-by-host')
   expect(text).toContain('licence MIT')
@@ -100,7 +100,7 @@ it('names the missing runtime and keeps Install disabled', async () => {
 
   expect(text).toContain('missing-runtime')
   expect(text).toContain("host tool 'ollama' is not installed")
-  expect(wrapper.find('button').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('[aria-label="Install Demo App"]').attributes('disabled')).toBeDefined()
 })
 
 it('shows a platform refusal and keeps Install disabled', async () => {
@@ -118,7 +118,7 @@ it('shows a platform refusal and keeps Install disabled', async () => {
 
   expect(text).toContain('unavailable')
   expect(text).toContain('this host is linux/x86_64')
-  expect(wrapper.find('button').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('[aria-label="Install Demo App"]').attributes('disabled')).toBeDefined()
 })
 
 it('offers Install for a row the resolver marked installable', async () => {
@@ -127,7 +127,7 @@ it('offers Install for a row the resolver marked installable', async () => {
   const wrapper = mount(SnackbarAppsPanel)
   await flushPromises()
 
-  expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
+  expect(wrapper.find('[aria-label="Install Demo App"]').attributes('disabled')).toBeUndefined()
 })
 
 it('renders the returned steps after a successful install', async () => {
@@ -145,7 +145,7 @@ it('renders the returned steps after a successful install', async () => {
 
   const wrapper = mount(SnackbarAppsPanel)
   await flushPromises()
-  await wrapper.find('button').trigger('click')
+  await wrapper.find('[aria-label="Install Demo App"]').trigger('click')
   await flushPromises()
   const text = wrapper.text()
 
@@ -161,7 +161,7 @@ it('shows a refusal from the API instead of a success', async () => {
 
   const wrapper = mount(SnackbarAppsPanel)
   await flushPromises()
-  await wrapper.find('button').trigger('click')
+  await wrapper.find('[aria-label="Install Demo App"]').trigger('click')
   await flushPromises()
 
   expect(wrapper.text()).toContain('provided by the host')
@@ -184,7 +184,7 @@ it('sends mission_id on install only when an explicit mission prop is given', as
 
   const withMission = mount(SnackbarAppsPanel, { props: { missionId: MISSION } })
   await flushPromises()
-  await withMission.find('button').trigger('click')
+  await withMission.find('[aria-label="Install Demo App"]').trigger('click')
   await flushPromises()
   expect(bodies).toHaveLength(1)
   expect(JSON.parse(bodies[0].body!)).toEqual({ mission_id: MISSION })
@@ -194,7 +194,7 @@ it('sends mission_id on install only when an explicit mission prop is given', as
   bodies.length = 0
   const withoutMission = mount(SnackbarAppsPanel)
   await flushPromises()
-  await withoutMission.find('button').trigger('click')
+  await withoutMission.find('[aria-label="Install Demo App"]').trigger('click')
   await flushPromises()
   expect(bodies).toHaveLength(1)
   expect(bodies[0].body).toBeUndefined()
@@ -359,4 +359,43 @@ it('shows a verbatim run refusal from the API', async () => {
   await flushPromises()
   expect(wrapper.text()).toContain('Docker daemon is not reachable')
   wrapper.unmount()
+})
+
+it('separates Ollama model packs into their own Depot section', async () => {
+  respond([
+    row({
+      id: 'ollama-gemma4-12b',
+      name: 'Gemma 4 12B',
+      type: 'model',
+      state: 'available',
+      installable: false,
+      release: { source: 'ollama', model_ref: 'gemma4:12b' },
+      requirements: { host_tools: ['ollama'], runtime: 'native-binary', disk_bytes: 8021618941 },
+    }),
+    row({ id: 'demo-app', name: 'Demo App' }),
+  ])
+
+  const wrapper = mount(SnackbarAppsPanel, {
+    global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+  })
+  await flushPromises()
+  const text = wrapper.text()
+
+  expect(text).toContain('Ollama · local models')
+  expect(text).toContain('Available to download')
+  expect(text).toContain('Reviewed pack')
+  expect(wrapper.find('[aria-label="Download Gemma 4 12B via Depot"]').exists()).toBe(true)
+  // The application row keeps its own Install affordance.
+  expect(wrapper.find('[aria-label="Install Demo App"]').exists()).toBe(true)
+})
+
+it('toggles between cards and list views', async () => {
+  respond([row()])
+  const wrapper = mount(SnackbarAppsPanel)
+  await flushPromises()
+
+  const listButton = wrapper.findAll('button').find((b) => b.text().includes('List'))
+  expect(listButton).toBeDefined()
+  await listButton!.trigger('click')
+  expect(wrapper.find('.catalogue--list').exists()).toBe(true)
 })

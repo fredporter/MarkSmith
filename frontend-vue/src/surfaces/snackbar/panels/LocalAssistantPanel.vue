@@ -107,6 +107,18 @@
       <button v-if="roundtableJob.state === 'failed' || roundtableJob.state === 'cancelled'" type="button" class="usx-btn" @click="retryRoundtable"><UIcon name="refresh" aria-hidden="true" /> Retry from saved passes</button>
     </section>
     <p v-if="modelsOnly && capabilities.local_models && checking" role="status">Checking installed models…</p>
+    <section v-if="modelsOnly && capabilities.local_models && online" class="ollama-status-section" aria-labelledby="ollama-status-heading">
+      <h3 id="ollama-status-heading">Ollama status</h3>
+      <p role="status">
+        {{ ollamaStatusLine }}
+      </p>
+      <p v-if="capabilitySummary" role="status">{{ capabilitySummary }}</p>
+      <p v-if="curatedRows.length" role="status">
+        Curated set: {{ curatedRows.filter(r => r.installed).length }} of {{ curatedRows.length }} installed ·
+        {{ curatedRows.filter(r => r.capable === true).length }} capable on this Mac ·
+        {{ curatedRows.filter(r => r.depot_managed).length }} Depot-managed
+      </p>
+    </section>
     <section v-if="modelsOnly && capabilities.local_models && online" class="model-library-section" aria-labelledby="installed-ollama-models">
       <h3 id="installed-ollama-models">Installed models · {{ models.length }}</h3>
       <p v-if="!models.length && !checking">No Ollama models are installed.</p>
@@ -116,6 +128,19 @@
           <p>{{ modelDescription(item) }}</p>
           <p>{{ item.running === true ? 'Loaded in Ollama' : item.running === false ? 'Installed · not loaded' : 'Runtime status unknown' }} · {{ healthLabel(item.health) }}</p>
           <p>{{ fitsMemory(item) }}<template v-if="item.calls"> · {{ item.calls }} calls</template><template v-if="item.last_used"> · last used {{ new Date(item.last_used).toLocaleDateString() }}</template></p>
+          <p class="model-badges" role="status">
+            <UBadge pill size="sm" :type="item.capable === true ? 'success' : item.capable === false ? 'warning' : 'neutral'">
+              {{ item.capable === true ? 'Capable' : item.capable === false ? 'Exceeds host' : 'Capability unknown' }}
+            </UBadge>
+            <UBadge pill size="sm" type="info">Installed</UBadge>
+            <UBadge v-if="item.active_slot || item.running" pill size="sm" type="success">Active slot</UBadge>
+            <UBadge v-if="item.depot_managed" pill size="sm" type="success">Depot-managed</UBadge>
+            <UBadge v-else pill size="sm" type="neutral">Not in Depot</UBadge>
+            <UBadge v-if="item.supports_tools" pill size="sm" type="info">Tools</UBadge>
+          </p>
+          <p v-if="benchmarkFor(item.name)" role="status">
+            Benchmark: {{ benchmarkFor(item.name) }}
+          </p>
           <p v-if="blockersFor(item).length" role="alert">Removal blocked: {{ blockersFor(item).join(" ") }}</p>
           <small v-if="item.modified_at">Last changed locally {{ new Date(item.modified_at).toLocaleDateString() }}</small>
           <div class="model-actions">
@@ -157,16 +182,49 @@
         <li v-for="item in availableModels" :key="item.model_ref" class="model-card">
           <h4>{{ item.name }}</h4>
           <p>Reviewed pack · {{ item.model_ref }}<template v-if="item.disk_bytes"> · {{ (item.disk_bytes / 1e9).toFixed(1) }} GB download</template></p>
+          <p class="model-badges" role="status">
+            <UBadge pill size="sm" :type="capableForRef(item.model_ref) === true ? 'success' : capableForRef(item.model_ref) === false ? 'warning' : 'neutral'">
+              {{ capableForRef(item.model_ref) === true ? 'Capable on this Mac' : capableForRef(item.model_ref) === false ? 'Exceeds host' : 'Capability unknown' }}
+            </UBadge>
+            <UBadge pill size="sm" type="neutral">Not installed</UBadge>
+            <UBadge v-if="depotManagedForRef(item.model_ref)" pill size="sm" type="success">In Depot</UBadge>
+            <UBadge v-else pill size="sm" type="neutral">Fetched into Depot on download</UBadge>
+          </p>
           <div class="model-actions">
             <button type="button" class="usx-btn" :disabled="busy || checking || !online"
               :aria-label="`Download ${item.model_ref}`" @click="pull(item.model_ref, item.id)">
-              <UIcon name="download" aria-hidden="true" /> Download
+              <UIcon name="download" aria-hidden="true" /> Download via Depot
             </button>
             <a class="usx-btn model-action" :href="`https://ollama.com/library/${item.model_ref.split(':')[0]}`"
               target="_blank" rel="noopener noreferrer" title="View Ollama listing" :aria-label="`View Ollama listing for ${item.model_ref}`">
               <UIcon name="open_in_new" aria-hidden="true" />
             </a>
           </div>
+        </li>
+      </ul>
+    </section>
+    <section v-if="modelsOnly && curatedRows.length" class="model-library-section" aria-labelledby="curated-ollama-models">
+      <h3 id="curated-ollama-models">Curated set · {{ curatedRows.length }}</h3>
+      <p>Wizard-curated local models for this Mac. Capability is measured against this host; Depot packs are the offline-restorable copies.</p>
+      <ul class="model-grid" role="list">
+        <li v-for="row in curatedRows" :key="row.model_ref" class="model-card">
+          <h4>{{ row.model_ref }}</h4>
+          <p>{{ row.role }}<template v-if="row.purpose"> · {{ row.purpose }}</template></p>
+          <p class="model-badges" role="status">
+            <UBadge pill size="sm" :type="row.capable === true ? 'success' : row.capable === false ? 'warning' : 'neutral'">
+              {{ row.capable === true ? 'Capable' : row.capable === false ? 'Exceeds host' : 'Capability unknown' }}
+            </UBadge>
+            <UBadge pill size="sm" :type="row.installed ? 'info' : 'neutral'">{{ row.installed ? 'Installed' : 'Not installed' }}</UBadge>
+            <UBadge v-if="row.active_slot" pill size="sm" type="success">Active slot</UBadge>
+            <UBadge v-if="row.depot_managed" pill size="sm" type="success">Depot-managed</UBadge>
+            <UBadge v-else pill size="sm" type="neutral">Not in Depot</UBadge>
+            <UBadge v-if="row.review_status === 'reviewed'" pill size="sm" type="success">Reviewed</UBadge>
+            <UBadge v-else-if="row.review_status" pill size="sm" type="warning">Unqualified</UBadge>
+          </p>
+          <p v-if="row.installed_as && row.installed_as !== row.model_ref" role="status">Installed as {{ row.installed_as }}</p>
+          <p v-if="benchmarkFor(row.model_ref) || benchmarkFor(row.installed_as || '')" role="status">
+            Benchmark: {{ benchmarkFor(row.model_ref) || benchmarkFor(row.installed_as || '') }}
+          </p>
         </li>
       </ul>
     </section>
@@ -180,6 +238,7 @@ import {computed,ref,watch} from 'vue';
 import { useRoute } from 'vue-router';
 import {UCORE_BASE} from '../../../api/base';
 import { useIdentityStore } from '../../../stores/identity';
+import UBadge from '../../../skills/atoms/UBadge.vue';
 import UIcon from '../../../skills/atoms/UIcon.vue';
 import USelectChevron from '../../../skills/atoms/USelectChevron.vue';
 const props = defineProps<{ settingsOnly?: boolean; modelsOnly?: boolean; missionId?: string }>();
@@ -202,6 +261,48 @@ interface LocalModel {
   digest?: string;
   context_length?: number | null;
   blockers?: string[];
+  capable?: boolean | null;
+  fits_memory?: boolean | null;
+  fits_disk?: boolean | null;
+  active_slot?: boolean;
+  depot_managed?: boolean;
+  depot_pack_id?: string | null;
+  supports_tools?: boolean;
+}
+interface CuratedRow {
+  model_ref: string;
+  role: string;
+  purpose: string;
+  installed: boolean;
+  installed_as?: string | null;
+  active_slot: boolean;
+  capable?: boolean | null;
+  fits_memory?: boolean | null;
+  fits_disk?: boolean | null;
+  size_bytes?: number | null;
+  depot_managed: boolean;
+  depot_pack_id?: string | null;
+  review_status?: string | null;
+  pack_id?: string | null;
+}
+interface CapabilitySummary {
+  host_memory_bytes?: number | null;
+  free_disk_bytes?: number | null;
+  installed_count?: number;
+  capable_installed_count?: number;
+  capable_installed?: string[];
+  curated_count?: number;
+  capable_curated_count?: number;
+  capable_curated?: string[];
+  active_slot?: string | null;
+  depot_managed_count?: number;
+}
+interface BenchmarkRow {
+  model: string;
+  passed?: number;
+  checks?: Array<{ passed: boolean; latency_ms?: number; error?: string }>;
+  median_ms?: number | null;
+  quality_score?: number;
 }
 interface ReviewedPack {
   id: string;
@@ -363,6 +464,9 @@ async function saveSettings() {
 // Reviewed offline packs come from the catalogue via the unified inventory
 // (`library`); there is deliberately no embedded shopping list here (D1).
 const packs = ref<ReviewedPack[]>([]);
+const curatedRows = ref<CuratedRow[]>([]);
+const capability = ref<CapabilitySummary | null>(null);
+const benchmarks = ref<BenchmarkRow[]>([]);
 const downloadJobs = ref<DownloadJob[]>([]);
 const hostMemoryBytes = ref<number | null>(null);
 const availableModels = computed(() =>
@@ -418,6 +522,9 @@ async function load() {
     online.value = response.ok && data?.online === true;
     models.value = online.value && Array.isArray(data.models) ? data.models : [];
     packs.value = online.value && Array.isArray(data.library) ? data.library : [];
+    curatedRows.value = online.value && Array.isArray(data.curated) ? data.curated : [];
+    capability.value = online.value && data.capability && typeof data.capability === "object" ? data.capability : null;
+    benchmarks.value = online.value && Array.isArray(data.benchmarks) ? data.benchmarks : [];
     hostMemoryBytes.value = typeof data?.host_memory_bytes === "number" ? data.host_memory_bytes : null;
     await loadDownloadJobs();
     if (activeDownload.value) void pollDownload(activeDownload.value.id || activeDownload.value.job_id || "");
@@ -673,6 +780,59 @@ function fitsMemory(item: LocalModel): string {
   return (item.size + 512 * 1024 * 1024) <= hostMemoryBytes.value ? "Fits host memory" : "Larger than host memory (Ollama will page)";
 }
 
+const ollamaStatusLine = computed(() => {
+  const active = capability.value?.active_slot || models.value.find(m => m.running)?.name || "";
+  const capable = capability.value?.capable_installed_count;
+  const total = capability.value?.installed_count ?? models.value.length;
+  const depot = capability.value?.depot_managed_count;
+  const parts = [
+    `Ollama online · ${total} installed`,
+    capable !== undefined ? `${capable} capable on this Mac` : "",
+    active ? `active slot: ${active}` : "no model loaded",
+    depot !== undefined ? `${depot} Depot-managed` : "",
+  ].filter(Boolean);
+  return parts.join(" · ");
+});
+
+const capabilitySummary = computed(() => {
+  const cap = capability.value;
+  if (!cap) return "";
+  const parts: string[] = [];
+  if (typeof cap.capable_installed_count === "number") {
+    parts.push(`${cap.capable_installed_count} of ${cap.installed_count ?? models.value.length} installed models can run on this Mac`);
+  }
+  if (typeof cap.capable_curated_count === "number" && cap.curated_count) {
+    parts.push(`${cap.capable_curated_count} of ${cap.curated_count} curated models are capable`);
+  }
+  if (cap.active_slot) parts.push(`active slot: ${cap.active_slot}`);
+  return parts.join(" · ");
+});
+
+function capableForRef(ref: string): boolean | null | undefined {
+  const row = curatedRows.value.find(r => r.model_ref === ref);
+  if (row) return row.capable;
+  const installed = models.value.find(m => m.name === ref);
+  return installed?.capable;
+}
+
+function depotManagedForRef(ref: string): boolean {
+  const row = curatedRows.value.find(r => r.model_ref === ref);
+  if (row) return row.depot_managed;
+  return Boolean(models.value.find(m => m.name === ref)?.depot_managed);
+}
+
+function benchmarkFor(name: string): string {
+  if (!name) return "";
+  const row = benchmarks.value.find(b => b.model === name);
+  if (!row) return "";
+  const checks = Array.isArray(row.checks) ? row.checks : [];
+  const passed = typeof row.passed === "number" ? row.passed : checks.filter(c => c.passed).length;
+  const total = checks.length || 2;
+  const latency = typeof row.median_ms === "number" ? ` · ${Math.round(row.median_ms)} ms median` : "";
+  const score = typeof row.quality_score === "number" ? ` · score ${row.quality_score}` : "";
+  return `${passed}/${total} checks passed${latency}${score}`;
+}
+
 function blockersFor(item: LocalModel): string[] {
   return Array.isArray(item.blockers) ? item.blockers : [];
 }
@@ -718,6 +878,9 @@ header h2 { font-size: var(--usx-font-size-xl); }
 .local-assistant form label { display: grid; gap: 4px; min-width: 0; font-size: var(--usx-font-size-sm); }
 .local-assistant form :is(input, select, textarea) { margin: 0; min-width: 0; }
 .model-card[tabindex="-1"] { scroll-margin-block-start: var(--usx-spacing-lg); }
+.model-badges { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-xs); }
+.ollama-status-section { display: grid; gap: var(--usx-spacing-xs); }
+.ollama-status-section h3 { margin: 0; font-size: var(--usx-font-size-sm); }
 .local-assistant form textarea { resize: vertical; }
 @media (max-width: 420px) {
   .assistant-options { grid-template-columns: minmax(0, 1fr); }

@@ -120,7 +120,10 @@ def fetch_ollama() -> list[dict[str, Any]]:
         context, tools = _ollama_show_context_tools(item["name"])
         rows.append({"id": item["name"], "provider": "ollama", "name": item["name"], "free": True,
                      "prompt_per_million": 0.0, "completion_per_million": 0.0,
-                     "context": context, "tools": tools})
+                     "context": context, "tools": tools,
+                     "size_bytes": item.get("size") if isinstance(item.get("size"), (int, float)) else None,
+                     "digest": item.get("digest") if isinstance(item.get("digest"), str) else None,
+                     "capabilities": item.get("capabilities") if isinstance(item.get("capabilities"), list) else None})
     return rows
 
 
@@ -144,7 +147,7 @@ def fetch_cline() -> list[dict[str, Any]]:
 SOURCES: dict[str, Callable[[], list[dict[str, Any]]]] = {
     "openrouter": fetch_openrouter, "ollama": fetch_ollama, "cline": fetch_cline,
 }
-_TRACKED = ("free", "prompt_per_million", "completion_per_million", "context", "tools")
+_TRACKED = ("free", "prompt_per_million", "completion_per_million", "context", "tools", "size_bytes", "digest")
 
 
 def load() -> dict[str, Any]:

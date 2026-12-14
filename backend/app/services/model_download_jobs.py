@@ -284,30 +284,48 @@ class ModelDownloadQueue:
         return self.get(job_id)
 
     async def _pull(self, job_id: str) -> None:
-        from app.services import local_assistant as service
+        from app.services import depot_models, local_assistant as service
 
         job = self.get(job_id)
         model_ref = job["model_ref"]
         self._last_persist[job_id] = (0, 0.0)
         ok = False
         try:
-            async for line in service.pull_events(model_ref):
-                try:
-                    event = json.loads(line)
-                except (TypeError, ValueError):
-                    continue
-                if event.get("error"):
-                    raise ValueError(str(event["error"]))
-                if event.get("status") == "success":
-                    ok = True
-                completed, total = event.get("completed"), event.get("total")
-                if isinstance(completed, (int, float)) and isinstance(total, (int, float)) and total > 0:
-                    pct = min(100, int(100 * completed / total))
-                    last_pct, last_at = self._last_persist.get(job_id, (0, 0.0))
-                    now_t = time.monotonic()
-                    if pct - last_pct >= 1 or now_t - last_at >= 2:
-                        self._set(job_id, progress_pct=pct, bytes_done=int(completed), bytes_total=int(total))
-                        self._last_persist[job_id] = (pct, now_t)
+            # Depot-first: a reviewed pack is fetched into Depot, verified and
+            # registered there, then installed into the Ollama store from the
+            # pack. Only an unreviewed by-tag pull goes straight through
+            # Ollama (and is then packed from the store so it becomes
+            # Depot-managed too). Nothing large lands outside Depot.
+            status = await asyncio.to_thread(depot_models.depot_pack_status, model_ref)
+            if status["pack_present"]:
+                await asyncio.to_thread(depot_models.install_pack, model_ref)
+                ok = True
+                self._set(job_id, progress_pct=100)
+            else:
+                async for line in service.pull_events(model_ref):
+                    try:
+                        event = json.loads(line)
+                    except (TypeError, ValueError):
+                        continue
+                    if event.get("error"):
+                        raise ValueError(str(event["error"]))
+                    if event.get("status") == "success":
+                        ok = True
+                    completed, total = event.get("completed"), event.get("total")
+                    if isinstance(completed, (int, float)) and isinstance(total, (int, float)) and total > 0:
+                        pct = min(100, int(100 * completed / total))
+                        last_pct, last_at = self._last_persist.get(job_id, (0, 0.0))
+                        now_t = time.monotonic()
+                        if pct - last_pct >= 1 or now_t - last_at >= 2:
+                            self._set(job_id, progress_pct=pct, bytes_done=int(completed), bytes_total=int(total))
+                            self._last_persist[job_id] = (pct, now_t)
+                if ok:
+                    # Adopt the just-pulled weights into Depot (hardlinked
+                    # blobs, no second copy) so every download ends managed.
+                    try:
+                        await asyncio.to_thread(depot_models.pack_from_installed, model_ref)
+                    except Exception:  # noqa: BLE001 - adoption failure must not fail a good pull
+                        log.warning("Depot adoption failed for %s", model_ref, exc_info=True)
         except ValueError as exc:
             await self._retry_or_fail(job_id, str(exc))
             return

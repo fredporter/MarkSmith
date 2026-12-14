@@ -5,6 +5,16 @@
         <h3><UIcon name="apps" aria-hidden="true" /> Applications</h3>
         <p v-if="loaded && apps.length" class="summary">{{ summary }}</p>
       </div>
+      <div v-if="loaded && apps.length" class="matrix-views" role="group" aria-label="Catalogue view">
+        <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
+          :aria-pressed="view === 'cards'" @click="view = 'cards'">
+          <UIcon name="grid_view" aria-hidden="true" /> Cards
+        </button>
+        <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
+          :aria-pressed="view === 'list'" @click="view = 'list'">
+          <UIcon name="view_list" aria-hidden="true" /> List
+        </button>
+      </div>
     </header>
 
     <p v-if="error" role="alert">{{ error }}</p>
@@ -12,8 +22,69 @@
     <p v-else-if="!apps.length" class="empty" role="status">No applications are catalogued.</p>
 
     <template v-else>
-      <ul class="catalogue">
-        <li v-for="row in apps" :key="row.id" class="app" :class="`app--${row.state}`">
+      <section v-if="ollamaRows.length" class="ollama-section" aria-labelledby="ollama-catalogue-heading">
+        <h4 id="ollama-catalogue-heading"><UIcon name="smart_toy" aria-hidden="true" /> Ollama · local models</h4>
+        <p class="summary">
+          {{ ollamaSummary }} · packs are fetched into Depot, verified, then installed into Ollama from there.
+        </p>
+        <ul class="catalogue" :class="{ 'catalogue--list': view === 'list' }">
+          <li v-for="row in ollamaRows" :key="row.id" class="app matrix-card" :class="`app--${row.state}`">
+            <header class="app-head">
+              <strong>{{ row.name }}</strong>
+              <span class="state">{{ row.state }}</span>
+            </header>
+            <p class="meta">
+              {{ row.owner }} · licence {{ row.licence }} · {{ formatBytes(row.requirements.disk_bytes) }}
+            </p>
+            <p class="meta">
+              {{ row.type }} · {{ row.platform.os.join('/') }} {{ row.platform.cpu.join('/') }} ·
+              review {{ row.review_status }} · source {{ row.release_source || 'ollama' }}
+            </p>
+            <p v-if="row.description" class="description">{{ row.description }}</p>
+            <p class="meta" role="status">
+              <UBadge pill size="sm" :type="row.state === 'ready' ? 'success' : row.state === 'available' ? 'info' : 'neutral'">
+                {{ row.state === 'ready' ? 'Installed' : row.state === 'available' ? 'Available to download' : row.state }}
+              </UBadge>
+              <UBadge v-if="row.review_status === 'reviewed'" pill size="sm" type="success">Reviewed pack</UBadge>
+              <UBadge v-else pill size="sm" type="warning">Unqualified</UBadge>
+            </p>
+            <ul v-if="row.blocking.length" class="blocking">
+              <li v-for="reason in row.blocking" :key="`${row.id}-${reason.kind}`">
+                <small>{{ reason.kind }}</small> {{ reason.detail }}
+              </li>
+            </ul>
+            <div class="actions">
+              <button
+                v-if="row.state !== 'ready'"
+                type="button"
+                class="usx-btn"
+                :disabled="busy === row.id"
+                :aria-label="`Download ${row.name} via Depot`"
+                @click="downloadModel(row)"
+              >
+                {{ busy === row.id ? 'Downloading…' : 'Download via Depot' }}
+              </button>
+              <RouterLink class="usx-btn" to="/snackbar?tab=assistant&amp;models=1">
+                <UIcon name="smart_toy" aria-hidden="true" /> Model library
+              </RouterLink>
+              <small v-if="row.requirements.host_tools.length" class="hosts">
+                needs {{ row.requirements.host_tools.join(', ') }}
+              </small>
+            </div>
+            <p v-if="installError[row.id]" class="install-error" role="alert">
+              {{ installError[row.id] }}
+            </p>
+            <ol v-if="receipts[row.id]" class="steps">
+              <li v-for="step in receipts[row.id]" :key="`${row.id}-${step.step}`">
+                <small>{{ step.step }}</small> {{ step.detail }}
+              </li>
+            </ol>
+          </li>
+        </ul>
+      </section>
+
+      <ul v-if="appRows.length" class="catalogue" :class="{ 'catalogue--list': view === 'list' }">
+        <li v-for="row in appRows" :key="row.id" class="app matrix-card" :class="`app--${row.state}`">
           <header class="app-head">
             <strong>{{ row.name }}</strong>
             <span class="state">{{ row.state }}</span>
@@ -206,8 +277,10 @@
  * log tail plus the receipt's output list. The explicit `missionId` prop is
  * forwarded exactly like install — never guessed.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { UCORE_BASE } from '../../../api/base'
+import UBadge from '../../../skills/atoms/UBadge.vue'
 import UIcon from '../../../skills/atoms/UIcon.vue'
 
 interface BlockingReason {
@@ -253,9 +326,10 @@ interface AppRow {
   installable: boolean
   blocking: BlockingReason[]
   platform: { os: string[]; cpu: string[] }
-  requirements: { host_tools: string[]; runtime: string; disk_bytes: number }
+  requirements: { host_tools: string[]; runtime: string; disk_bytes: number; memory_bytes?: number }
   execution?: ExecutionBlock
   release_source?: string
+  release?: { source?: string; model_ref?: string }
 }
 
 interface PreviewState {
@@ -300,6 +374,61 @@ const summary = computed(() => {
   parts.push(`${installable} installable`, `${provided} provided by the host`)
   return parts.join(' · ')
 })
+
+// USX Recipe cards/list view (CardMatrix pattern): persisted per surface.
+const VIEW_KEY = 'ucore:snackbar-apps:view'
+const view = ref<'cards' | 'list'>('cards')
+try {
+  view.value = localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'cards'
+} catch { /* storage unavailable; cards remain the default */ }
+watch(view, (value) => {
+  try { localStorage.setItem(VIEW_KEY, value) } catch { /* keep the in-memory view */ }
+})
+
+const isOllamaRow = (row: AppRow) =>
+  row.type === 'model' || row.release_source === 'ollama' || row.release?.source === 'ollama'
+const ollamaRows = computed(() => apps.value.filter(isOllamaRow))
+const appRows = computed(() => apps.value.filter((row) => !isOllamaRow(row)))
+const ollamaSummary = computed(() => {
+  const ready = ollamaRows.value.filter((row) => row.state === 'ready').length
+  return `${ollamaRows.value.length} model pack${ollamaRows.value.length === 1 ? '' : 's'} · ${ready} installed`
+})
+
+async function downloadModel(row: AppRow) {
+  const ref = row.release?.model_ref
+  if (!ref) {
+    installError.value = { ...installError.value, [row.id]: 'No model reference is recorded for this pack.' }
+    return
+  }
+  if (!window.confirm(`Download ${ref} into Depot and install it into Ollama from there? This uses internet data and local disk space.`)) return
+  busy.value = row.id
+  installError.value = { ...installError.value, [row.id]: '' }
+  try {
+    const response = await fetch(`${UCORE_BASE}/api/assistant/models/pull`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: ref, confirm: true, pack_id: row.id,
+        ...(explicitMissionId.value ? { mission_id: explicitMissionId.value } : {}),
+      }),
+      signal: AbortSignal.timeout(30000),
+    })
+    const data = await response.json().catch(() => null)
+    if (!response.ok) {
+      installError.value = { ...installError.value, [row.id]: String(data?.error ?? 'The Depot download was refused.') }
+      return
+    }
+    receipts.value = {
+      ...receipts.value,
+      [row.id]: [{ step: 'depot-download', state: 'queued', detail: `${ref} queued — fetched into Depot, verified, then installed from the pack.` }],
+    }
+    await load()
+  } catch {
+    installError.value = { ...installError.value, [row.id]: 'Could not reach uCore to start the Depot download.' }
+  } finally {
+    busy.value = ''
+  }
+}
 
 function formatBytes(bytes: number) {
   if (!Number.isFinite(bytes) || bytes <= 0) return 'size not declared'
@@ -379,9 +508,16 @@ function normalize(row: Partial<AppRow>): AppRow {
         : [],
       runtime: String(requirements.runtime ?? 'undeclared'),
       disk_bytes: Number(requirements.disk_bytes ?? 0),
+      memory_bytes: requirements.memory_bytes !== undefined ? Number(requirements.memory_bytes) : undefined,
     },
     execution: normalizeExecution((row as AppRow).execution),
     release_source: String((row as { release?: { source?: string } }).release?.source ?? ''),
+    release: (row as AppRow).release
+      ? {
+          source: String((row as AppRow).release?.source ?? ''),
+          model_ref: (row as AppRow).release?.model_ref ? String((row as AppRow).release?.model_ref) : undefined,
+        }
+      : undefined,
   }
 }
 
@@ -659,8 +795,27 @@ onBeforeUnmount(() => {
 .apps h3 { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); margin: 0; font-size: var(--usx-font-size-sm); }
 .apps p { margin: 0; }
 .summary, .meta { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); }
-.catalogue { display: grid; gap: var(--usx-spacing-sm); list-style: none; margin: 0; padding: 0; }
-.app { display: grid; gap: 4px; padding: var(--usx-spacing-sm) 0; border-bottom: 1px solid var(--usx-color-border); min-width: 0; }
+.matrix-views { display: flex; gap: var(--usx-spacing-xs); }
+.matrix-views > .usx-btn { flex: 1; margin: 0; }
+.ollama-section { display: grid; gap: var(--usx-spacing-xs); }
+.ollama-section h4 { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); margin: 0; font-size: var(--usx-font-size-sm); }
+.catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.catalogue--list { grid-template-columns: minmax(0, 1fr); }
+.catalogue--list .matrix-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--usx-spacing-sm); padding: var(--usx-spacing-sm) var(--usx-spacing-md); }
+.catalogue--list .app-head { grid-column: 1 / -1; }
+.matrix-card {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  padding: 1.25rem; border-radius: 12px;
+  background: var(--usx-color-surface-container, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--usx-color-outline-variant, rgba(255, 255, 255, 0.08));
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.matrix-card:hover {
+  background: var(--usx-color-surface-container-high, rgba(255, 255, 255, 0.07));
+  border-color: var(--usx-color-outline, rgba(255, 255, 255, 0.2));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
 .app-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--usx-spacing-sm); }
 .app-head strong { font-size: var(--usx-font-size-sm); overflow-wrap: anywhere; }
 .state { font-size: var(--usx-font-size-xs); }

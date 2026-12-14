@@ -89,6 +89,62 @@ def model_policy() -> dict:
     return _read_json(model_policy_path()).get("ollama") or {}
 
 
+def curated_models() -> list[dict]:
+    """The Wizard-curated local set from policy (``ollama.curated``); [] when absent.
+
+    Each entry names a model ref and its role. The curated set is the answer
+    to "which local models should this host be able to run?" — capability,
+    installation and Depot state are then measured against it, never guessed
+    from a model's name.
+    """
+    curated = model_policy().get("curated")
+    if not isinstance(curated, list):
+        return []
+    rows: list[dict] = []
+    for entry in curated:
+        if isinstance(entry, dict) and isinstance(entry.get("model_ref"), str) and entry["model_ref"]:
+            rows.append({
+                "model_ref": entry["model_ref"],
+                "role": str(entry.get("role") or ""),
+                "purpose": str(entry.get("purpose") or ""),
+            })
+    return rows
+
+
+def _capability_for(
+    model_ref: str,
+    *,
+    size_bytes: int | None,
+    host_bytes: int | None,
+    free_bytes: int | None,
+    min_free_bytes: int | None,
+) -> dict:
+    """Whether this host can run ``model_ref``: fits RAM, fits disk, honest unknowns.
+
+    ``capable`` is True only when the model (plus the shared context
+    allowance) fits host memory *and* the download fits free disk above the
+    policy floor. Unknown measurements yield ``capable: None`` — never a
+    guess dressed as a verdict. Ollama pages when a model exceeds RAM, so
+    ``fits_memory`` is labelled separately and never refuses a run.
+    """
+    fits_memory = _fits_memory({"size": size_bytes}, host_bytes) if size_bytes is not None else None
+    fits_disk: bool | None = None
+    if size_bytes is not None and free_bytes is not None:
+        floor = min_free_bytes or 0
+        fits_disk = (free_bytes - size_bytes) >= floor
+    if fits_memory is None or fits_disk is None:
+        capable: bool | None = None
+    else:
+        capable = bool(fits_memory and fits_disk)
+    return {
+        "model_ref": model_ref,
+        "size_bytes": size_bytes,
+        "fits_memory": fits_memory,
+        "fits_disk": fits_disk,
+        "capable": capable,
+    }
+
+
 def usage_records() -> dict[str, dict]:
     """Per-model usage evidence keyed by model name ({} when never recorded)."""
     models = _read_json(usage_file()).get("models")
@@ -98,6 +154,56 @@ def usage_records() -> dict[str, dict]:
 def last_evaluation() -> dict:
     """Most recent roundtable ranking ({} when no evaluation was recorded)."""
     return _read_json(ranking_file())
+
+
+def benchmark_results() -> list[dict]:
+    """Latest smoke/benchmark rows per model, newest evidence first.
+
+    Two evidence sources, merged honestly: the daily-probe benchmark file
+    (``benchmarks.json``, written by the smoke+benchmark sweep — plain-answer
+    + tool-call checks with latency, same depth as the uEngineering daily
+    ranking) and the roundtable ranking (``ranking.json``). Benchmark rows
+    win where both exist; roundtable-only models still surface with their
+    measured seconds. Unknown models simply have no row — never a guess.
+    """
+    rows: dict[str, dict] = {}
+    ranking = last_evaluation()
+    ran_at = str(ranking.get("at") or "")
+    for run in ranking.get("runs") or []:
+        if not isinstance(run, dict) or not isinstance(run.get("model"), str):
+            continue
+        rows[run["model"]] = {
+            "model": run["model"],
+            "source": "roundtable",
+            "at": ran_at or None,
+            "ok": bool(run.get("ok")),
+            "seconds": run.get("seconds"),
+            "chars": run.get("chars"),
+            "passed": 1 if run.get("ok") else 0,
+            "checks": [],
+            "median_ms": int(run["seconds"] * 1000) if isinstance(run.get("seconds"), (int, float)) else None,
+            "quality_score": 50 if run.get("ok") else 0,
+        }
+    bench_file = _ollama_runtime_dir() / "benchmarks.json"
+    bench = _read_json(bench_file)
+    bench_at = str(bench.get("at") or "")
+    for run in bench.get("results") or []:
+        if not isinstance(run, dict) or not isinstance(run.get("model"), str):
+            continue
+        checks = run.get("checks") if isinstance(run.get("checks"), list) else []
+        rows[run["model"]] = {
+            "model": run["model"],
+            "source": "daily-probe",
+            "at": bench_at or None,
+            "ok": bool(run.get("passed")),
+            "passed": run.get("passed"),
+            "checks": checks,
+            "median_ms": run.get("median_ms"),
+            "quality_score": run.get("quality_score"),
+            "seconds": run.get("seconds"),
+            "chars": run.get("chars"),
+        }
+    return sorted(rows.values(), key=lambda r: str(r.get("model", "")))
 
 
 def evaluation_times() -> dict[str, str]:
@@ -273,6 +379,15 @@ async def inventory() -> dict:
 
     ``/api/assistant/library``, ``/api/ollama/status`` and ``/api/server/models``
     all delegate here, so consumers never re-implement Ollama discovery.
+
+    Capability layer: every installed model gains ``capable`` /
+    ``fits_memory`` / ``fits_disk`` (measured against this host), an
+    ``active_slot`` (resident in Ollama right now — the single active slot),
+    and ``depot_managed`` (a verified Depot pack exists). The curated set
+    from policy is reported separately under ``curated`` with the same
+    capability verdicts plus installed/Depot state, and ``capability``
+    summarises how many local models this host can run at once — the count
+    the library UI and uEngineering both read.
     """
     async with httpx.AsyncClient(timeout=5, trust_env=False) as client:
         response = await client.get(f"{local_url()}/api/tags")
@@ -282,10 +397,102 @@ async def inventory() -> dict:
     await _enrich_models(models)
     policy = model_policy()
     total_bytes = sum(int(m.get("size") or 0) for m in models)
+    host_bytes = host_memory_bytes()
+    free_bytes = free_disk_bytes()
+    floor_gb = policy.get("min_free_disk_gb")
+    floor_bytes = int(float(floor_gb) * 1024**3) if isinstance(floor_gb, (int, float)) else None
+
+    def _depot_state(name: str) -> dict:
+        try:
+            from app.services import depot_models
+
+            return depot_models.depot_pack_status(name)
+        except Exception:  # noqa: BLE001 - Depot state is enrichment, never fatal
+            return {"depot_managed": False, "pack_present": False, "pack_registered": False}
+
+    for model in models:
+        size = model.get("size")
+        size_bytes = int(size) if isinstance(size, (int, float)) else None
+        verdict = _capability_for(
+            str(model.get("name", "")),
+            size_bytes=size_bytes,
+            host_bytes=host_bytes,
+            free_bytes=free_bytes,
+            min_free_bytes=floor_bytes,
+        )
+        model["capable"] = verdict["capable"]
+        model["fits_memory"] = verdict["fits_memory"]
+        model["fits_disk"] = verdict["fits_disk"]
+        model["active_slot"] = bool(model.get("running"))
+        depot = _depot_state(str(model.get("name", "")))
+        model["depot_managed"] = bool(depot.get("depot_managed"))
+        model["depot_pack_id"] = depot.get("pack_id")
+
+    installed_names = {str(m.get("name", "")) for m in models}
+    installed_by_name = {str(m.get("name", "")): m for m in models}
+    packs = reviewed_packs()
+    pack_by_ref = {str(p.get("model_ref")): p for p in packs if p.get("model_ref")}
+    curated_rows: list[dict] = []
+    for entry in curated_models():
+        ref = entry["model_ref"]
+        installed_model = installed_by_name.get(ref)
+        # The coder 7B default tag and the installed instruct tag are the
+        # same weights (identical config digest); report the alias honestly.
+        alias_of = None
+        if installed_model is None and ref == "qwen2.5-coder:7b":
+            alias_of = "qwen2.5-coder:7b-instruct-q4_K_M" if "qwen2.5-coder:7b-instruct-q4_K_M" in installed_by_name else None
+            installed_model = installed_by_name.get(alias_of or "")
+        size_bytes = None
+        if installed_model is not None and isinstance(installed_model.get("size"), (int, float)):
+            size_bytes = int(installed_model["size"])
+        elif ref in pack_by_ref:
+            size_bytes = int(pack_by_ref[ref].get("disk_bytes") or 0) or None
+        verdict = _capability_for(
+            ref,
+            size_bytes=size_bytes,
+            host_bytes=host_bytes,
+            free_bytes=free_bytes,
+            min_free_bytes=floor_bytes,
+        )
+        depot = _depot_state(ref)
+        pack = pack_by_ref.get(ref)
+        curated_rows.append({
+            **entry,
+            "installed": installed_model is not None,
+            "installed_as": str(installed_model.get("name")) if installed_model else None,
+            "alias_of": alias_of,
+            "active_slot": bool(installed_model.get("running")) if installed_model else False,
+            "capable": verdict["capable"],
+            "fits_memory": verdict["fits_memory"],
+            "fits_disk": verdict["fits_disk"],
+            "size_bytes": size_bytes,
+            "depot_managed": bool(depot.get("depot_managed")),
+            "depot_pack_id": depot.get("pack_id"),
+            "review_status": pack.get("review_status") if pack else None,
+            "pack_id": pack.get("id") if pack else None,
+        })
+
+    capable_installed = [m for m in models if m.get("capable") is True]
+    capable_curated = [row for row in curated_rows if row.get("capable") is True]
     return {
         "online": True,
         "models": models,
-        "library": reviewed_packs(),
+        "library": packs,
+        "curated": curated_rows,
+        "benchmarks": benchmark_results(),
+        "capability": {
+            "host_memory_bytes": host_bytes,
+            "free_disk_bytes": free_bytes,
+            "min_free_disk_bytes": floor_bytes,
+            "installed_count": len(models),
+            "capable_installed_count": len(capable_installed),
+            "capable_installed": [str(m.get("name", "")) for m in capable_installed],
+            "curated_count": len(curated_rows),
+            "capable_curated_count": len(capable_curated),
+            "capable_curated": [str(row.get("model_ref", "")) for row in capable_curated],
+            "active_slot": next((str(m.get("name", "")) for m in models if m.get("running")), None),
+            "depot_managed_count": sum(1 for m in models if m.get("depot_managed")),
+        },
         "roles": [{k: v for k, v in role.items() if k != "instruction"} for role in ROLES],
         "specialists": [
             {
@@ -309,17 +516,17 @@ async def inventory() -> dict:
         "storage": {
             "total_bytes": total_bytes,
             "total_gb": round(total_bytes / 1024**3, 2),
-            "free_disk_bytes": free_disk_bytes(),
+            "free_disk_bytes": free_bytes,
             "max_library_gb": policy.get("max_library_gb"),
             "min_free_disk_gb": policy.get("min_free_disk_gb"),
             "owner": "ollama",
         },
-        "host_memory_bytes": host_memory_bytes(),
+        "host_memory_bytes": host_bytes,
         "mode": "local-only",
         "roundtable": "selected-content-preview",
-        "downloads": "explicit-official-model-reference",
+        "downloads": "depot-first-official-model-reference",
         "storage_owner": "ollama",
-        "note": "Installed models are discovered from Ollama. Reviewed offline packs will come from application manifests; no fixed model recommendations are embedded.",
+        "note": "Installed models are discovered from Ollama. Capability is measured against this host (RAM + disk floor); Depot packs are the offline-restorable copies and Ollama holds the installed links.",
     }
 
 

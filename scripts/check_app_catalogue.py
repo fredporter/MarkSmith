@@ -13,7 +13,10 @@ only make sense across files:
 - every ``depot:`` release resolves in the Depot manifest *when the Depot is
   present* — an absent Depot is a skip, matching ``depot_coverage.py``;
 - a tool whose ``config/host-tools.json`` provider is ``os`` or ``depot:`` is
-  never offered for installation; it is reported as provided by the host;
+  never offered for installation; it is reported as provided by the host.
+  Model packs (``type: model``, ``release.source: ollama``) are the one
+  exception: they *require* the host-provided engine without staging a
+  second copy of it — their bytes are Ollama-owned and Depot-packed;
 - a ``type: skill`` entry's ``skill.skill_id`` exists in the skills registry,
   and its release version / provenance agree with the registry projection
   (the A06 drift check): publishing is two files that must not disagree.
@@ -120,10 +123,14 @@ def check(
                 problems.append(f"{app_id}: a reviewed entry must record its review date")
 
         if entry["review_status"] == "discovered-unqualified" and release["source"] != "host-tool":
-            problems.append(
-                f"{app_id}: a discovered-unqualified entry may not stage its own bytes; "
-                "review the release before it becomes installable"
-            )
+            # Model packs stage no bytes through the app installer either
+            # (install() refuses ollama-source entries); an unqualified
+            # model entry is visibility only, exactly like a host-tool row.
+            if not (entry["type"] == "model" and release["source"] == "ollama"):
+                problems.append(
+                    f"{app_id}: a discovered-unqualified entry may not stage its own bytes; "
+                    "review the release before it becomes installable"
+                )
 
         if release["source"] == "depot" and depot is not None:
             artifact = release.get("artifact")
@@ -141,6 +148,12 @@ def check(
                 continue
             provider = str(declared.get("provider") or "")
             if not provider.startswith(HOST_PROVIDER_PREFIXES):
+                continue
+            # A model pack requires the host-provided engine; it never
+            # stages a second copy of the engine itself. The refusal is
+            # about offering the *tool* for installation, not about
+            # depending on it.
+            if entry["type"] == "model" and release["source"] == "ollama":
                 continue
             if release["source"] != "host-tool":
                 problems.append(

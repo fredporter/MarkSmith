@@ -1,7 +1,7 @@
 {
   "schema": "ucore-app-catalogue/1",
   "schema_version": 1,
-  "reviewed": "2026-12-10",
+  "reviewed": "2026-12-14",
   "owner": "uCore Engineering",
   "description": "The one catalogue uCore offers an application from. Every entry records who owns it, where its bytes come from, what licence they carry and which host tools must already be present. A 'reviewed' entry has been checked; a 'discovered-unqualified' entry exists so its owner is visible and is never installable. A host-provided tool is reported as provided-by-host: uCore does not stage a second copy beside it.",
   "entries": [
@@ -2486,6 +2486,331 @@
         },
         "uninstall_effects": "Disabling hides this builtin skill from the run paths; its source stays in the checkout and stored preferences are retained. Packaged skills are not removed here: data-preserving uninstall is A03/C06."
       }
+    },
+    {
+      "id": "ollama-gemma4-12b",
+      "name": "Gemma 4 12B",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "reviewed",
+      "licence": "Apache-2.0",
+      "description": "General knowledge model for this MacBook Air: the default local chat and drafting model.",
+      "homepage": "https://ollama.com/library/gemma4",
+      "provenance": {
+        "source": "https://ollama.com/library/gemma4:12b",
+        "attribution": "Ollama library model gemma4:12b; licence Apache-2.0 (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "12b",
+        "signature": null,
+        "model_ref": "gemma4:12b",
+        "expected_digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b"
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 8021618941,
+        "memory_bytes": 12884901888
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-gemma4-12b.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks. Capability (fits 24 GB RAM + disk floor) is measured live in the model library.",
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": "ollama-qwen3-5-9b",
+      "name": "Qwen 3.5 9B",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "reviewed",
+      "licence": "Apache-2.0",
+      "description": "Balanced general model with tool calling for Cline Act work.",
+      "homepage": "https://ollama.com/library/qwen3.5",
+      "provenance": {
+        "source": "https://ollama.com/library/qwen3.5:9b",
+        "attribution": "Ollama library model qwen3.5:9b; licence Apache-2.0 (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "9b",
+        "signature": null,
+        "model_ref": "qwen3.5:9b",
+        "expected_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90"
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 6550825550,
+        "memory_bytes": 10737418240
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-qwen3-5-9b.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks.",
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": "ollama-deepseek-r1-8b",
+      "name": "DeepSeek R1 Distill 8B",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "reviewed",
+      "licence": "MIT",
+      "description": "Reasoning model for math and logic.",
+      "homepage": "https://ollama.com/library/deepseek-r1",
+      "provenance": {
+        "source": "https://ollama.com/library/deepseek-r1:8b",
+        "attribution": "Ollama library model deepseek-r1:8b; licence MIT (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "8b",
+        "signature": null,
+        "model_ref": "deepseek-r1:8b",
+        "expected_digest": "6995872bfe4c521a67b32da386cd21d5c6e819b6e0d62f79f64ec83be99f5763"
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 5225376047,
+        "memory_bytes": 9663676416
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-deepseek-r1-8b.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks.",
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": "ollama-qwen3-14b",
+      "name": "Qwen3 14B",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "reviewed",
+      "licence": "Apache-2.0",
+      "description": "Larger local general/reasoning slot for this host.",
+      "homepage": "https://ollama.com/library/qwen3",
+      "provenance": {
+        "source": "https://ollama.com/library/qwen3:14b",
+        "attribution": "Ollama library model qwen3:14b; licence Apache-2.0 (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "14b",
+        "signature": null,
+        "model_ref": "qwen3:14b",
+        "expected_digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8"
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 9276198565,
+        "memory_bytes": 16106127360
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-qwen3-14b.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks.",
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": "ollama-qwen2-5-coder-7b",
+      "name": "Qwen2.5 Coder 7B",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "reviewed",
+      "licence": "Apache-2.0",
+      "description": "Coding model with tool calling for Cline Act and uCode work. Installed locally as qwen2.5-coder:7b-instruct-q4_K_M (same weights, same digest).",
+      "homepage": "https://ollama.com/library/qwen2.5-coder",
+      "provenance": {
+        "source": "https://ollama.com/library/qwen2.5-coder:7b",
+        "attribution": "Ollama library model qwen2.5-coder:7b; licence Apache-2.0 (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "7b",
+        "signature": null,
+        "model_ref": "qwen2.5-coder:7b",
+        "expected_digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 4683087561,
+        "memory_bytes": 8589934592
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-qwen2.5-coder-7b.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks.",
+      "reviewed_at": "2026-12-14"
+    },
+    {
+      "id": "ollama-qwen2-5-coder-3b",
+      "name": "Qwen2.5 Coder 3B",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "discovered-unqualified",
+      "licence": "Qwen Research Licence",
+      "description": "Small fast coding model. Licence is the Qwen Research Licence, outside the reviewed allow-list, so this entry stays discovered-unqualified: visible and capable, never offered as a reviewed pack.",
+      "homepage": "https://ollama.com/library/qwen2.5-coder",
+      "provenance": {
+        "source": "https://ollama.com/library/qwen2.5-coder:3b",
+        "attribution": "Ollama library model qwen2.5-coder:3b; licence Qwen Research Licence (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "3b",
+        "signature": null,
+        "model_ref": "qwen2.5-coder:3b",
+        "expected_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 1929912626,
+        "memory_bytes": 4294967296
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-qwen2-5-coder-3b.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks."
+    },
+    {
+      "id": "ollama-muse-glimmer-30b",
+      "name": "Muse Glimmer 30B (GGUF)",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "discovered-unqualified",
+      "licence": "Unrecorded",
+      "description": "Muse Glimmer 30B local GGUF build (27.9B, Q4_K_M). No licence layer in the registry manifest, so this entry stays discovered-unqualified until the Wizard records terms.",
+      "homepage": "https://ollama.com/library/muse-glimmer",
+      "provenance": {
+        "source": "https://ollama.com/library/muse-glimmer:latest",
+        "attribution": "Ollama library model muse-glimmer:latest; licence Unrecorded (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "latest",
+        "signature": null,
+        "model_ref": "muse-glimmer:latest",
+        "expected_digest": null
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 18160000000,
+        "memory_bytes": 20401094656
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-muse-glimmer-latest.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks."
+    },
+    {
+      "id": "ollama-muse-glimmer-30b-mlx",
+      "name": "Muse Glimmer 30B MLX",
+      "type": "model",
+      "owner": "uCore Engineering",
+      "review_status": "discovered-unqualified",
+      "licence": "Unrecorded",
+      "description": "Muse Glimmer 30B MLX build for Apple Silicon (completion, vision, tools, thinking). No licence layer in the registry manifest, so this entry stays discovered-unqualified until the Wizard records terms.",
+      "homepage": "https://ollama.com/library/muse-glimmer",
+      "provenance": {
+        "source": "https://ollama.com/library/muse-glimmer:30b-mlx",
+        "attribution": "Ollama library model muse-glimmer:30b-mlx; licence Unrecorded (see pack licence layer).",
+        "retrieved_at": "2026-12-14T00:00:00+00:00"
+      },
+      "release": {
+        "source": "ollama",
+        "version": "30b-mlx",
+        "signature": null,
+        "model_ref": "muse-glimmer:30b-mlx",
+        "expected_digest": null
+      },
+      "platform": {
+        "os": [
+          "macos"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      "requirements": {
+        "host_tools": [
+          "ollama"
+        ],
+        "runtime": "native-binary",
+        "disk_bytes": 19050000000,
+        "memory_bytes": 21474836480
+      },
+      "conflicts_with": [],
+      "note": "Depot pack ollama-muse-glimmer-30b-mlx.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks."
     }
   ]
 }

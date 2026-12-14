@@ -19,15 +19,29 @@
   },
   "tasks": {
     "writing": {
-      "prefer": ["ollama", "apple-intelligence", "openrouter-free", "openrouter-deepseek"],
+      "prefer": [
+        "ollama",
+        "apple-intelligence",
+        "openrouter-free",
+        "openrouter-deepseek"
+      ],
       "why": "Local first: prose leaves the machine only if the local model cannot answer."
     },
     "summarise": {
-      "prefer": ["ollama", "apple-intelligence", "openrouter-free", "openrouter-deepseek"],
+      "prefer": [
+        "ollama",
+        "apple-intelligence",
+        "openrouter-free",
+        "openrouter-deepseek"
+      ],
       "why": "Summaries are cheap locally and the canary already proves the model generates."
     },
     "code": {
-      "prefer": ["openrouter-deepseek", "ollama", "openrouter-free"],
+      "prefer": [
+        "openrouter-deepseek",
+        "ollama",
+        "openrouter-free"
+      ],
       "why": "Cheap cloud chat beats a 4B local model on code, and stays far below premium tiers."
     }
   },
@@ -35,16 +49,25 @@
     "min_free_disk_gb": 20,
     "max_library_gb": 60,
     "expire_after_days": 30,
-    "keep": ["mistral:7b", "format-smith:latest", "llama3.2:3b"],
+    "keep": [
+      "mistral:7b",
+      "format-smith:latest",
+      "llama3.2:3b"
+    ],
     "writing_model": "mistral:7b",
     "prefer": {
       "writing": "mistral:7b",
       "drafting": "llama3.2:3b"
     },
     "candidates": [
+      "gemma4:12b",
+      "qwen3.5:9b",
+      "deepseek-r1:8b",
+      "qwen3:14b",
+      "qwen2.5-coder:7b",
+      "qwen2.5-coder:3b",
       "llama3.2:3b",
       "mistral:7b",
-      "qwen2.5-coder:7b-instruct-q4_K_M",
       "codegemma:2b"
     ],
     "auto_pull": false,
@@ -53,6 +76,49 @@
     "rejected": {
       "qwen3:4b": "Removed 2026-12-01 (receipt ollama-remove-qwen3-4b-20261201T115842Z.json): returned no text for every rewrite, a reasoning model spending its budget in `thinking`. Replaced by llama3.2:3b, which answered in 1.6-2.0s."
     },
-    "why": "A model library is a cache with taste: keep what the policy names, expire what nobody used, and never fill the disk."
+    "why": "A model library is a cache with taste: keep what the policy names, expire what nobody used, and never fill the disk.",
+    "curated": [
+      {
+        "model_ref": "gemma4:12b",
+        "role": "general-knowledge",
+        "purpose": "Default local chat, drafting and knowledge work on this MacBook Air."
+      },
+      {
+        "model_ref": "qwen3.5:9b",
+        "role": "general-tools",
+        "purpose": "Balanced general model with tool calling for Cline Act."
+      },
+      {
+        "model_ref": "deepseek-r1:8b",
+        "role": "reasoning",
+        "purpose": "Math and logic."
+      },
+      {
+        "model_ref": "qwen3:14b",
+        "role": "general-large",
+        "purpose": "Larger local general/reasoning slot."
+      },
+      {
+        "model_ref": "qwen2.5-coder:7b",
+        "role": "coding",
+        "purpose": "Coding with tool calling (installed as qwen2.5-coder:7b-instruct-q4_K_M, same digest)."
+      },
+      {
+        "model_ref": "qwen2.5-coder:3b",
+        "role": "coding-small",
+        "purpose": "Small fast coding model (Qwen Research Licence; unqualified pack)."
+      },
+      {
+        "model_ref": "muse-glimmer:latest",
+        "role": "general-large-local",
+        "purpose": "Muse Glimmer 30B local GGUF build (unqualified: no licence layer recorded)."
+      },
+      {
+        "model_ref": "muse-glimmer:30b-mlx",
+        "role": "general-large-mlx",
+        "purpose": "Muse Glimmer 30B MLX build for Apple Silicon (unqualified: no licence layer recorded)."
+      }
+    ],
+    "why_curated": "The Wizard-curated local set for this host. Capability (fits RAM + disk floor), installation, active slot and Depot-pack state are measured live against this list in the model library; the list itself is policy, not code."
   }
 }

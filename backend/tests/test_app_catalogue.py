@@ -78,7 +78,7 @@ def test_committed_catalogue_validates_and_states_its_review_state():
     catalogue = load_catalogue(COMMITTED)
 
     assert catalogue["schema"] == CATALOGUE_SCHEMA
-    assert catalogue["reviewed"] == "2026-12-10"
+    assert catalogue["reviewed"] == "2026-12-14"
     # A03/C06: the first runnable reviewed application leads the catalogue.
     assert [entry["id"] for entry in catalogue["entries"]][0] == "offline-reading-pack"
     assert "ollama" in {entry["id"] for entry in catalogue["entries"]}
@@ -92,6 +92,13 @@ def test_committed_catalogue_validates_and_states_its_review_state():
     discovered = [e for e in catalogue["entries"] if e["review_status"] == "discovered-unqualified"]
     assert discovered, "the discovery rows must stay visible rather than in a second list"
     for entry in discovered:
+        # Model packs are the one unqualified shape that is not host-tool:
+        # they stage no bytes through the installer (Ollama owns them,
+        # Depot packs them), so visibility without installability holds.
+        if entry["type"] == "model":
+            assert entry["release"]["source"] == "ollama"
+            assert entry["release"]["sha256"] is None
+            continue
         assert entry["release"]["source"] == "host-tool"
         assert entry["release"]["sha256"] is None
         assert entry["requirements"]["runtime"] == "undeclared"

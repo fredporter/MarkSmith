@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parseReadingDocument, readingProperties, containReaderKeys } from './readingDocument';
 
@@ -13,6 +15,23 @@ describe('reading documents', () => {
   });
   it('keeps ordinary markdown intact', () => {
     expect(parseReadingDocument('# Heading\nBody').body).toBe('# Heading\nBody');
+  });
+  it('keeps the shared reading-font, metadata/contents toggles and narrow rules in both readers', () => {
+    const read = (relative: string) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
+    const wiki = read('../surfaces/documentation/LocalWikiReader.vue');
+    const drawer = read('../skills/molecules/DocumentReaderDrawer.vue');
+    const renderer = read('../skills/organisms/DocumentRenderer.vue');
+    for (const source of [wiki, drawer]) {
+      expect(source).toContain('aria-label="Document properties"');
+      expect(source).toContain('aria-label="Table of contents"');
+      expect(source).toContain('aria-pressed');
+    }
+    expect(wiki).toContain('containReaderKeys');
+    expect(wiki).toContain('.wiki-prose { font-family: var(--usx-font-family-reading');
+    expect(wiki).toContain('@media (max-width: 48rem)');
+    expect(renderer).toContain('font-family: var(--usx-font-family-reading');
+    expect(drawer).toContain('.doc-sidepanel--fullscreen');
+    expect(drawer).toContain('containReaderKeys');
   });
   it('exits full-screen with Escape only while reading full-screen', () => {
     let exits = 0;

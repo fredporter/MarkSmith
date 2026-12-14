@@ -1920,3 +1920,48 @@ migration joins the checkpoint release. Explicit no-edge: `55528`,
 predecessors. `79cd1` stays umbrella/reference until the uCode-side
 ports (S3/S4) land; the bounded first pass above is the dispatchable Act
 work. Handover: `docs/handovers/79CD1_GRIDCORE_CANONICAL_MIGRATION_2026-12-14.md`.
+
+Amendment 2026-12-14 (C08 `f1185` consolidation closeout,
+CI-evidence re-verification): **no rows moved** (edges-only
+precedent). `f1185` stays at its Plan-1 physical row; semantic home
+**Wave 3 — consolidation closeout**, terminal node of
+`a80a9 C04 → c68be C05 → 1a80a C06 → 6d43c N06 → f1185 C08`
+(+ `a80a9 → 2ecec C07 → 6d43c`). Bounded re-verification at pinned
+`c3d49482…` (clean `main`, one worktree, remote `main` == pinned;
+protection 404/`[]`, K07 gap owed to `05a9a`): S0/S1 every chain SHA
+present (`55e7da7`, `144e1fa`, `561e127`, `110743f`, `0ea555b`,
+`acb9065`, `a15cab9`, `eda480e6`); register/manifests/guides
+checkers exit 0; `test_docs_mirror.py` + `test_extension_register.py`
+28 passed; mirror roots uCore/uCode/uCodePlus only. S2:
+`validate_all.sh`, planning governance, home-path policy (OK, no
+path change) and backend-environment all exit 0; docs-nonregression
+exits 0 at this revision (plan ll.43/67 "two findings" superseded for
+current-state purposes by the sprint-plan dated addendum, history
+untouched). Pinned `c3d49482…` CI run `49185443617` green (all
+three jobs); frontend/full-backend not re-run locally (no such
+file touched). Edges recorded (board operator creates after
+confirming live full IDs/labels/columns): `f1185` **After `6d43c`**
+(hard, final predecessor) and **After `2a4bc`** (hard, direct);
+transitively After `a80a9`/`98110`/`7e8b4` — all
+satisfied-by-evidence on `main`, board flips owed. **Hard-for-closure
+edge adopted (D2, proposed 2026-12-14 N07 amendment): `f1185` After
+`dff49`** — evidence-satisfied: CP2 `9c96ab71…` is on remote `main`,
+CI run `49173549293` green (all three jobs); operator confirms
+adoption before creating the edge. Followers/non-edges: `55528`
+AV-03 (hard only if Final-Qualification Round 3 claimed — not
+claimed; Round 1 only, `qualified: False` intact), `15a98`
+F07/C08 (different card sharing the "C08" label — explicit
+non-edge), `05a9a` F08/C10 (branch protection/release; non-edge).
+Downstream closures After `f1185` unchanged: `38478`, `5bf4a`,
+`c843c` Done/Reference after `f1185` (operator flips; repo records
+only); `f1185` predecessor of nothing in the Act/Review lists.
+S3 not fired (no in-scope drift). Deferred unchanged: live
+Google/Apple/WordPress rounds (`55528`/`a7e78`/`98110`), Linux
+adapters, remote Drone + profile auth (K09/K14), GK
+content/edition approval + 518-path provenance, SnackMachine/uCode2
+runtime qualification, branch protection → `05a9a`, catalogue
+promotions. Handover:
+`docs/handovers/C08_CONSOLIDATION_CLOSEOUT_2026-12-14.md`.
+**Deviation:** this round forbids pushing — CP1 is committed
+locally on `main` only; the push + per-SHA CI receipt and all
+board edges/flips are owed outside the round.

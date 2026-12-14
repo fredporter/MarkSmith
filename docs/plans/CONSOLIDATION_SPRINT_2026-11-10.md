@@ -305,3 +305,50 @@ to uCorePub's remote. That proof is now recorded:
   install + K5 re-import execution (`ec4f6`), GridCore Row 5, in-tree
   fixture retirement, sibling package-version alignment, branch
   protection (`05a9a`). No sibling commit is made from this card.
+
+## Addendum, 14 December 2026 (C08 `f1185` CI-evidence re-verification)
+
+Dated addendum only; all history lines above stand unchanged. C08
+shipped as `eda480e68f5163b06a7a902d69b38eb280cb3dbc` (2026-12-05);
+this pass re-verifies the C01–C08 chain at pinned
+`c3d49482bf0f19d0c3488d9f54119262e98aec40` (clean `main`, one
+worktree, remote `main` == pinned SHA; branch protection still
+absent — 404/`[]`, owed to `05a9a`). Evidence:
+`docs/handovers/C08_CONSOLIDATION_CLOSEOUT_2026-12-14.md`.
+
+- **S0/S1 (green):** every chain SHA present in-checkout
+  (`55e7da7`, `144e1fa`, `561e127`, `110743f`, `0ea555b`, `acb9065`,
+  `a15cab9`, `eda480e6`); `check_extension_register.py`,
+  `validate_extension_manifests.py` and
+  `check_documentation_guides.py` exit 0; mirror roots
+  `("uCore","uCode","uCodePlus")` only;
+  `test_docs_mirror.py` + `test_extension_register.py` 28 passed.
+  N07 `dff49` CP2 `9c96ab71…` is on remote `main` with CI run
+  `49173549293` green — the proposed hard-for-closure edge `f1185`
+  After `dff49` is evidence-satisfied (operator confirms adoption
+  and live IDs/columns before creating any edge; no rows moved).
+- **S2 (changed-product gates):** `validate_all.sh`,
+  `validate_planning_governance.sh`, `check_home_path_policy.py`
+  (OK; no path change introduced) and
+  `check_backend_environment.py` all exit 0; `git diff --check`
+  clean. Pinned `c3d49482…` CI run `49185443617` is green (all
+  three jobs). Frontend/full-backend suites not re-run locally
+  (no such file touched; N06/`a80a9` precedent).
+- **S3 (gap closure):** not fired — no in-scope docs drift.
+  `qualified: False` intact; this closeout claims Round 1 only.
+
+This addendum supersedes the "two pre-existing runbook findings"
+prose at ll.43/67 for current-state purposes (D5): at the pinned
+revision `python3 scripts/validate_docs_nonregression.py` exits 0
+(both owned-venv and system python3), and both required strings are
+present in `docs/specs/AUTONOMOUS_DEV_ROUNDS_RUNBOOK.md` (l.7, l.9).
+The historical record is left untouched. Placement unchanged:
+`f1185` Plan-1 physical row, Wave 3 terminal convergence node;
+`38478`/`5bf4a`/`c843c` Done/Reference After `f1185` (operator
+flips; repo records only). Deferred, unchanged: live
+Google/Apple/WordPress rounds, Linux adapters, remote Drone +
+profile auth (K09/K14), GK content/edition approval + 518-path
+provenance, SnackMachine/uCode2 runtime qualification, branch
+protection (`05a9a`), catalogue promotions. **Deviation:** this
+round forbids pushing — CP1 is committed locally on `main` only;
+the push + per-SHA CI receipt are owed outside the round.

@@ -201,3 +201,54 @@ reviewed acceptance, the title-only divergence stays as shipped, and the live
 disposable-Mac/Google pilot remains an operator-assisted follow-on coordinated
 with `55528` AV-03. No schema, capability-matrix, provider, scheduler, or merge
 engine change was made.
+
+## Re-verification addendum (2026-12-14, pinned `0db07efe`)
+
+This round re-ran the plan's verification-and-gap-closure subtasks S1–S6 against
+`0db07efe63a264faf3777f8c2e683bc0f6bc35ad` (clean at the pin; the three
+`prepare ae2f0` commits and `0db07efe` touch only the engineering-assistant
+lane, and the only post-`032fc96b` touches of the K05 surface are the
+`d378c991` per-run sync-identity addition and copy/env-alias fixes, none of
+which changed reconciliation semantics). No production or test change was
+required — every named clause was already pinned:
+
+- Backend acceptance set (`test_k05_reconciliation.py`,
+  `test_connection_collection.py`, `test_k04_snackbar_sync_proof.py`,
+  `test_contact_taxonomy.py`, `test_contacts_actions.py`): **71 passed**.
+  `scripts/check_connection_capability_matrix.py --check` exit 0; both global
+  `qualified` flags in `capabilities.py` remain `False`.
+- Contacts UI: `vue-tsc` exit 0; `SnackbarContactsPanel.test.ts` +
+  `snackbarOps.test.ts` 5 passed; full frontend suite 113 files / 545 tests
+  passed.
+- Repository gates: `scripts/validate_all.sh` exit 0 (capability, docs
+  non-regression, route contract, extension manifests/register, app
+  catalogue, corpus reconciliation, seed vault, documentation guides,
+  duplicate-route audit, legacy-settings cleanup) and
+  `scripts/check_home_path_policy.py` OK.
+- Full backend suite (`pytest tests/ -q`): 2527 passed, 2 skipped, **7
+  failed — all pre-existing and outside K05 scope** (none touches
+  connections/contacts/reconciliation; each re-runs to the same failure in
+  isolation): `test_app_executor_docker` ×2 (a stale exited
+  `ucore-apprun-…` container left on the operator machine breaks the
+  `_containers_left() == ""` assertion; removing that one container makes
+  the file pass 3/3), `test_knowledge_lint::test_the_real_corpus_passes`
+  (live `~/Code/global-knowledge` corpus drift),
+  `test_maintenance_shadow_api::test_ops_summary_reports_the_drone_role`
+  (host shadow-session counts), `test_snackbar_standalone_contract::
+  test_launcher_discovery_hides_absent` (test allowlist missing `homenook`,
+  a catalogue/launcher drift from before this pin),
+  `test_software_library::test_the_checked_in_library_matches_its_sources`
+  (checked-in library vs sources drift), and
+  `test_ucode_runtime_adapter::test_terminal_websocket_protocol_contract`
+  (sibling uCode runtime now reports `ucode-terminal`, not
+  `ucode-bbc-basic`). These are recorded, not fixed here: they belong to
+  their owning cards (A02, K03/knowledge, maintenance, snackbar catalogue,
+  software library, uCode companion) and K05's bounded scope is
+  reconciliation semantics only.
+
+Board disposition unchanged: `ae2f0` keeps its physical row after `6efca`
+K04 in Wave 5; `1d243` K06 parallel-safe; bulk delete outside K05 acceptance
+pending its own reviewed acceptance; title-only divergence as shipped; live
+disposable-Mac/Google pilot an operator-assisted follow-on with `55528`
+AV-03. No schema, capability-matrix, provider, scheduler, or merge-engine
+change was made.

@@ -328,6 +328,9 @@
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
         <AdvancedToolsPanel />
       </div>
+      <div v-if="currentTab === 'advanced'" class="system-tab-shell">
+        <SyncHealthPanel />
+      </div>
       <LocalAssistantPanel v-if="currentTab === 'assistant'" />
       <div v-if="currentTab === 'interests'" class="system-panel system-tab-shell">
         <InterestsSettingsPanel />
@@ -545,6 +548,7 @@ export const SYSTEM_TABS: TabDef[] = [
 <script setup lang="ts">
 import { computed, ref, reactive, watch, onMounted } from "vue";
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
+import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
 import LocalAssistantPanel from "../snackbar/panels/LocalAssistantPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";

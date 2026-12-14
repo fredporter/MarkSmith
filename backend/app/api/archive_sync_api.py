@@ -189,6 +189,14 @@ async def handle_resolve_notification(request: web.Request) -> web.Response:
     return web.json_response({"notification": resolved})
 
 
+async def handle_platform_contract(request: web.Request) -> web.Response:
+    """AV-03 shared connector contract + onboarding for the active profile."""
+    from app.services.platform_sync import OnboardingState, connector_contract, evaluate_onboarding
+    owner = profile(request)
+    state = OnboardingState(gmail_account=str(request.query.get("gmail_account") or ""), github_account=str(request.query.get("github_account") or ""), github_remote_url=str(request.query.get("github_remote_url") or ""), github_remote_private=str(request.query.get("github_remote_private") or "").lower() in {"1", "true", "yes"}, github_remote_owner=str(request.query.get("github_remote_owner") or ""), icloud_available=str(request.query.get("icloud_available") or "").lower() in {"1", "true", "yes"}, icloud_plan=str(request.query.get("icloud_plan") or ""), google_drive_available=str(request.query.get("google_drive_available") or "").lower() in {"1", "true", "yes"}, offline=str(request.query.get("offline") or "").lower() in {"1", "true", "yes"}, quota_exceeded=str(request.query.get("quota_exceeded") or "").lower() in {"1", "true", "yes"})
+    return web.json_response({"contract": connector_contract(), "profile": owner, "onboarding": evaluate_onboarding(state)})
+
+
 async def handle_notification_link(request: web.Request) -> web.Response:
     """Resolve a notification deep link; expired targets fall back to /system."""
     owner = profile(request)
@@ -214,4 +222,5 @@ def register_archive_sync_routes(app: web.Application) -> None:
     app.router.add_post("/api/system/notifications/{notification_id}/acknowledge", handle_acknowledge_notification)
     app.router.add_post("/api/system/notifications/{notification_id}/resolve", handle_resolve_notification)
     app.router.add_get("/api/system/notifications/{notification_id}/link", handle_notification_link)
+    app.router.add_get("/api/platform/connector-contract", handle_platform_contract)
     log.debug("Archive-sync routes registered")

@@ -17,6 +17,9 @@ export interface EngineeringApprovalArgs {
   cardId: string;
   title: string;
   summary?: string;
+  board?: string;
+  revision?: number;
+  commit?: string;
 }
 
 export const engineeringToolkit = defineToolkit({
@@ -30,6 +33,9 @@ export const engineeringToolkit = defineToolkit({
         cardId: { type: "string", description: "uEngineering card id" },
         title: { type: "string", description: "Card title shown to the user" },
         summary: { type: "string", description: "Short summary of the work under review" },
+        board: { type: "string", description: "Board id the card belongs to" },
+        revision: { type: "number", description: "Board engineeringRevision the review was loaded at" },
+        commit: { type: "string", description: "Review commit sha" },
       },
       required: ["cardId", "title"],
       additionalProperties: false,

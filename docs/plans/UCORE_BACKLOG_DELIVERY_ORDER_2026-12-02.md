@@ -1881,3 +1881,42 @@ the board takes. Handover:
 `docs/handovers/CONSOLIDATION_38478_REVERIFICATION_2026-12-14.md`.
 **Deviation:** this round forbids pushing — CP1 is committed locally
 on `main` only; push and board actions are owed outside the round.
+**Deviation:** this round forbids pushing — CP1 is committed locally
+on `main` only; push and board actions are owed outside the round.
+
+Amendment 2026-12-14 (`79cd1` GridCore canonical migration, bounded first
+pass): pinned `a4f98472…` (clean `main`, one worktree). S0 audit: the
+card's 2026-08-14 state is stale — `types/palette/index.ts` already gone,
+buffer primitives already canonical, Vite aliases already present,
+`@uCode3` absent (grep = 0); sibling uCode at `1cc4262f…` has no
+`scaleBuffer`/`GRID_PRESETS`/`placeSeed`/stamp/quadrant/renderer-element
+equivalents and its canonical `load-layer-map` is verified divergent
+(ignores `cell.char`, no expanded pattern-63 mapping). This round is
+forbidden from editing outside this repository, so plan S3/S4 (uCode
+ports) stay owed cross-repo. Landed uCore-side only: CP1 dead
+`grid-core/buffer.ts` deleted (`f872a6e0`); CP2–CP4 live modules
+(`gridui-canvas`, `g0-renderer`, `glyph-atlas`, `mosaic-bitmap`,
+`gridStamp` ex-`stamp`, `load-layer-map`, `render-seed`, `world-quadrant`
++ tests) relocated beside the surface under `surfaces/ucode/` (Phase-A
+precedent), dead algebra exports deleted, `gridAlgebra.ts` keeps the used
+`GRID_PRESETS`/`scaleBuffer`/editor dims, `grid-core/` deleted
+(`0bf8b8ab`); CP5 `@udos/viewport-renderer` tsconfig path +
+content-contract allowlist follows the relocated renderer + boundary-doc
+correction (`80b60d8b`). `gridcore.css` kept in uCore (D4). Gates at HEAD:
+vue-tsc 0, vitest 114 files / 551 tests, build 0, audit:actions 0,
+home-path OK, content-contract 28 errors / 60 warnings unchanged vs
+pinned baseline. **Deviation:** this round forbids pushing — CP1–CP6 are
+committed locally on `main` only; push, browser/e2e verification (no
+dev-server channel this round; element byte-identical, parity asserted
+by construction not observed) and board flips are owed outside the round.
+Edges: no rows moved. Already recorded — `c66c3` After `79cd1`
+(hard-evidence), `60bc8` soft After `79cd1`, `119a9` soft (GridCore
+waypoints), `233d0` soft/satisfied (cited premise already canonical).
+New, for the operator to create after confirming live IDs/columns:
+`4f52c` soft After `79cd1` iff recipe-layout work touches
+`UCodeSurface.vue`; `b1ecd` soft After `79cd1`; `05a9a` hard only if the
+migration joins the checkpoint release. Explicit no-edge: `55528`,
+`94e2c`, `80696`; `f1185`/`dff49` are evidence consumers, never
+predecessors. `79cd1` stays umbrella/reference until the uCode-side
+ports (S3/S4) land; the bounded first pass above is the dispatchable Act
+work. Handover: `docs/handovers/79CD1_GRIDCORE_CANONICAL_MIGRATION_2026-12-14.md`.

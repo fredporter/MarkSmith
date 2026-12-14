@@ -272,7 +272,7 @@ export function createAssistantRuntime(options: AssistantRuntimeOptions = {}) {
         const history = current()
           .messages.filter((m) => m.id !== assistantId)
           .map(({ role, content }) => ({ role, content }));
-        await streamChat(text, cloudModel, history, (chunk) => {
+        await streamChat(text, options.getCloudModel?.() ?? "", history, (chunk) => {
           if (!alive()) return;
           accumulated += chunk;
           setAssistantText(assistantId, accumulated);

@@ -1964,4 +1964,50 @@ promotions. Handover:
 `docs/handovers/C08_CONSOLIDATION_CLOSEOUT_2026-12-14.md`.
 **Deviation:** this round forbids pushing — CP1 is committed
 locally on `main` only; the push + per-SHA CI receipt and all
+
+Amendment 2026-12-14 (F08/C10 `05a9a` qualification, bounded pass at
+pinned `8e0a8216…`, clean `main`, one worktree): **no rows moved**
+(edges-only precedent). `05a9a` stays at its Plan-lane physical row;
+semantically it is the **terminal gate of the Slice-1 foundation
+checkpoint** — F08 is the last Slice-1 row, Slice 2 starts after
+Slice 1 contracts stabilise, and the roadmap's "Slice 1 remains short
+of release certification" holds precisely because F08 was open.
+Physical placement reads as "first executed"; for a terminal gate
+that is false ordering, corrected semantically by edges, not by
+moving the row. Evidence read this round: `79cd1` GridCore migration
+shipped (`0bf8b8ab`), `f1185` C08 closeout re-verified, `15a98`
+F07/C08 continuation shipped — all three are the hard-After closure
+inputs below. Bounded re-qualification: Dec-08 feedback on `d48763f`
+dispositioned (inherited-red; `557ee29` fix verified operative — pin
+`154a9c1…` carries `help`/`teletext.open` `HostCommand` variants,
+`conftest.py:32-36` isolates vault env, tasker tests green); the
+three Dec-08 tests + tasker pass (6) under leaked CI env; governance /
+smoke / seed / packaging / vue-tsc / build / 551 frontend tests /
+action audit (1332 controls, 0 missing) / path policy / credential
+scan exit 0; remote CI at the pinned SHA green (49204511029). CP2
+(`df325294`) regenerated `UI_ACTION_INVENTORY.tsv` alone; CP3 is this
+evidence. Local backend 2538 passed / 5 failed / 3 skipped — the five
+classified non-CI remainders (companion-HEAD `ucode-terminal` skew vs
+pin, two out-of-repo global-knowledge drifts, snackbar `homenook`
+allowlist, env-sensitive docker test) are recorded with owners in
+the handover. Edges (operator to create after confirming live
+IDs/columns): **hard-After for closure** `79cd1`, `f1185`, `15a98`;
+**soft-After** `ae2f0` (K05/C09 evidence input). Explicit no-edge:
+`55528` AV-03, `94e2c` Cronova cutover (stale "act 2026-12-08" —
+re-date separately), `80696`, adaptive routing/Hivemind, `b8c39`,
+Act 1–5 feature cards (`7e8b4`, `a80a9`, `ec4f6`, `2bff7`, `4f52c`) —
+F08 qualifies the foundation checkpoint scope, not the whole board;
+each Act card's own handover evidence is input, not prerequisite.
+`05a9a` precedes any release claim and the versioned-artifact /
+clean-install follow-ons; AV-03 live-device qualification and Linux
+(AV-04) remain after, as recorded remainder. Deferred unchanged:
+live empty-Workflow + actual Terminal proof (operator machine),
+versioned artifact + clean-install smoke, Linux qualification,
+branch protection (K07 gap → `05a9a`), Playwright e2e evidence.
+Handover: `docs/handovers/F08_QUALIFICATION_2026-12-14.md`.
+**Deviation:** this round forbids pushing — CP2/CP3 are committed
+locally on `main` only; the push + per-SHA CI receipt, all board
+edges/flips, and the `05a9a` row disposition are owed outside the
+round.
+
 board edges/flips are owed outside the round.

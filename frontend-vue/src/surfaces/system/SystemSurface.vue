@@ -20,11 +20,11 @@
               <legend>Appearance</legend>
               <label class="settings-row settings-row--stacked settings-row--checkbox">
                 <input type="checkbox" :checked="preferences.advancedView" @change="preferences.setAdvancedView(($event.target as HTMLInputElement).checked)" />
-                <span>Show Advanced <code class="variable-code">$ADVANCED_VIEW</code></span>
-                <small>Show advanced settings, diagnostics, configuration and administration options.</small>
+                <span>Show Advanced</span>
+                <small>Show extra settings and tools for advanced use.</small>
               </label>
               <label class="settings-row settings-row--stacked">
-                <span>Color scheme <code class="variable-code">$THEME_MODE</code></span>
+                <span>Color scheme</span>
                 <USelectChevron>
                   <select :value="preferences.themeMode" @change="preferences.setThemeMode(($event.target as HTMLSelectElement).value as 'light' | 'dark' | 'auto')">
                     <option value="dark">Dark</option>
@@ -32,7 +32,7 @@
                     <option value="auto">Automatic</option>
                   </select>
                 </USelectChevron>
-                <small>Choose color scheme or follow system preference.</small>
+                <small>Choose Dark, Light, or follow your device.</small>
               </label>
               <label class="settings-row settings-row--stacked">
                 <span>Interface font</span>
@@ -45,7 +45,7 @@
                 </USelectChevron>
               </label>
               <label class="settings-row settings-row--stacked">
-                <span>Reading font <code class="variable-code">$READING_FONT</code></span>
+                <span>Reading font</span>
                 <USelectChevron>
                   <select :value="preferences.readingFont" @change="preferences.setReadingFont(($event.target as HTMLSelectElement).value as ReadingFont)">
                     <option value="serif">Serif</option>
@@ -53,21 +53,21 @@
                     <option value="mono">Mono</option>
                   </select>
                 </USelectChevron>
-                <small>Font family for standalone readers.</small>
+                <small>Used by the Knowledge reader and other reading views.</small>
               </label>
               <label class="settings-row settings-row--stacked">
-                <span>Terminology pack <code class="variable-code">$TERMINOLOGY</code></span>
+                <span>Terminology pack</span>
                 <USelectChevron>
                   <select v-model="preferences.terminologyPack">
                     <option v-for="(label, pack) in terminologyPacks" :key="pack" :value="pack">{{ label }}</option>
                   </select>
                 </USelectChevron>
-                <small>Terminology set for UI labels.</small>
+                <small>Wording style for labels around the workspace.</small>
               </label>
               <label class="settings-row settings-row--stacked">
-                <span>Text size <code class="variable-code">$FONT_SIZE</code></span>
+                <span>Text size</span>
                 <input type="number" min="12" max="24" :value="preferences.fontSize" @change="preferences.setFontSize(Number(($event.target as HTMLInputElement).value))" />
-                <small>Base font size in pixels (12-24).</small>
+                <small>Text size (12-24).</small>
               </label>
             </fieldset>
             <RouterLink class="usx-btn" to="/system?tab=preferences&section=ollama-models">
@@ -104,7 +104,7 @@
           </div>
 
           <p class="system-muted-copy" v-if="readinessLoading">
-            Running startup preflight snapshot...
+            Checking what is ready...
           </p>
           <p class="system-muted-copy" v-else-if="readinessError">
             {{ readinessError }}
@@ -112,7 +112,7 @@
 
           <div v-else-if="readinessSnapshot" class="system-readiness-summary">
             <span>Checked: {{ readinessSnapshot.count }}</span>
-            <span>Blocked: {{ readinessBlockedCount }}</span>
+            <span>Needs attention: {{ readinessBlockedCount }}</span>
           </div>
 
           <ul
@@ -1629,13 +1629,4 @@ watch(() => identityStore.authenticated, authenticated => {
   .readiness-repair label { grid-column: 1 / -1; }
 }
 
-.variable-code {
-  background: var(--usx-color-background);
-  color: var(--usx-color-on-surface-muted);
-  font-family: var(--usx-font-family-mono);
-  font-size: var(--usx-font-size-xs);
-  padding: 0 0.25em;
-  border-radius: var(--usx-radius-sm);
-  margin-left: var(--usx-spacing-xs);
-}
 </style>

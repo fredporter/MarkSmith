@@ -190,3 +190,24 @@ class SystemNotificationStore:
         if record is None or (profile is not None and record.get("profile") != profile):
             return None
         return record
+
+    def resolve_deep_link(self, notification_id: str, *, profile: str | None = None,
+                          run_exists: Callable[[str], bool] | None = None) -> str:
+        """Profile-scoped deep link with expired-target fallback (AV-03).
+
+        Returns the stored allowlisted link only when its target still
+        exists for this profile; a run/policy link whose target expired
+        (or is owned by another profile) falls back to the System page
+        instead of navigating to a dead or foreign route.
+        """
+        record = self.get(notification_id, profile=profile)
+        if record is None:
+            return SYSTEM_ROUTE
+        link = allowlisted_link(str(record.get("deep_link") or ""))
+        if link == SYSTEM_ROUTE or run_exists is None:
+            return link
+        for prefix in ("/api/archive-sync/runs/", "/api/archive-sync/policies/"):
+            if link.startswith(prefix):
+                target = link[len(prefix):].split("?", 1)[0].split("/", 1)[0]
+                return link if target and run_exists(target) else SYSTEM_ROUTE
+        return link

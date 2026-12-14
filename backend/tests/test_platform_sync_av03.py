@@ -137,3 +137,42 @@ def test_contract_advertises_both_modes_and_invariants(tmp_path):
     assert set(contract["owners"]) == {"ucoregoo", "ucorelinux", "ucoremac"}
     assert any("observation is local metadata" in line for line in contract["invariants"])
     assert any("sealed archive payloads" in line for line in contract["invariants"])
+
+
+@pytest.mark.asyncio
+async def test_platform_health_block_same_shape_and_held_reason(tmp_path, monkeypatch):
+    from app.core.settings import settings
+    from app.services.system_health import get_storage_snapshot
+
+    home = tmp_path / "udos"
+    vault = tmp_path / "Vault"
+    home.mkdir(); vault.mkdir()
+    monkeypatch.setattr(settings, "udos_home", home)
+    monkeypatch.setattr(settings, "vault_root", vault)
+    monkeypatch.setattr(settings, "data_dir", home / "data")
+    monkeypatch.setattr(settings, "storage_reserve_bytes", 1024 * 1024)
+    monkeypatch.setattr(settings, "storage_max_staging_bytes", 10 * 1024 * 1024)
+    monkeypatch.setattr(settings, "storage_max_concurrent_writes", 2)
+    monkeypatch.setattr(settings, "vault_quota_bytes", 0)
+    payload = await get_storage_snapshot(profile="alice", held_reason="free_space:device:0")
+    platform = payload["platform"]
+    assert platform["schema"] == "ucore.platform.health/1"
+    assert platform["platforms"] == ["ucoremac", "ucorelinux", "ucoregoo"]
+    assert platform["job_held"] is True and platform["held_reason"] == "free_space:device:0"
+    assert "target_free_bytes" in platform["available_space"]
+    assert "history_bytes" in platform["archive_growth"]
+    assert "fixity_status" in platform["recovery_status"]
+    assert platform["provider_quotas"]["state"] == "unsupported"
+
+
+def test_expired_deep_link_falls_back_to_system(tmp_path):
+    from app.services.system_notifications import SystemNotificationStore
+    notes = SystemNotificationStore(tmp_path / "notes.json")
+    record = notes.notify_event({"kind": "archive_sync.failed", "profile": "alice", "workflow": "p1", "run_id": "run-9", "status": "failed", "reason": "remote_offline", "deep_link": "/api/archive-sync/runs/run-9"})
+    assert record is not None
+    live = notes.resolve_deep_link(record["id"], profile="alice", run_exists=lambda t: t == "run-9")
+    assert live == "/api/archive-sync/runs/run-9"
+    expired = notes.resolve_deep_link(record["id"], profile="alice", run_exists=lambda t: False)
+    assert expired == "/system"
+    foreign = notes.resolve_deep_link(record["id"], profile="bob", run_exists=lambda t: True)
+    assert foreign == "/system"

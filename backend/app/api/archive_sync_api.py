@@ -189,6 +189,18 @@ async def handle_resolve_notification(request: web.Request) -> web.Response:
     return web.json_response({"notification": resolved})
 
 
+async def handle_notification_link(request: web.Request) -> web.Response:
+    """Resolve a notification deep link; expired targets fall back to /system."""
+    owner = profile(request)
+    nid = request.match_info.get("notification_id", "").strip()
+    store = get_notifications(request)
+    sync_store = get_store(request)
+    def exists(target: str) -> bool:
+        return sync_store.get_run(target, owner=owner) is not None or sync_store.get_policy(target, owner=owner) is not None
+    link = store.resolve_deep_link(nid, profile=owner, run_exists=exists)
+    return web.json_response({"notification_id": nid, "deep_link": link})
+
+
 def register_archive_sync_routes(app: web.Application) -> None:
     app.router.add_get("/api/archive-sync/policies", handle_list_policies)
     app.router.add_post("/api/archive-sync/policies", handle_create_policy)
@@ -201,4 +213,5 @@ def register_archive_sync_routes(app: web.Application) -> None:
     app.router.add_get("/api/system/notifications", handle_list_notifications)
     app.router.add_post("/api/system/notifications/{notification_id}/acknowledge", handle_acknowledge_notification)
     app.router.add_post("/api/system/notifications/{notification_id}/resolve", handle_resolve_notification)
+    app.router.add_get("/api/system/notifications/{notification_id}/link", handle_notification_link)
     log.debug("Archive-sync routes registered")

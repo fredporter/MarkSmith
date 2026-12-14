@@ -222,8 +222,53 @@ async def _build_storage_snapshot(
     return payload
 
 
+def _platform_health_block(storage: dict[str, Any], *, profile: str = "", held_reason: str = "") -> dict[str, Any]:
+    """Same AV-03 platform block on every host: space, archive growth,
+    recovery, and why a job is held. Host metrics, Vault preservation
+    and provider quotas stay in separate keys."""
+    from app.services.storage_admission import measure_tree_bytes
+
+    vault_used = int(storage.get("vault_used_bytes") or 0)
+    archive_bytes = 0
+    archive_detail: dict[str, Any] = {}
+    try:
+        from app.services.vault_history import VaultHistoryStore
+
+        archive_detail = VaultHistoryStore().usage()
+        archive_bytes = int(archive_detail.get("total_bytes") or 0)
+    except Exception as exc:  # noqa: BLE001 - report the gap, never guess
+        archive_detail = {"error": str(exc)}
+    recovery = dict(storage.get("recovery") or {})
+    held = held_reason or str(storage.get("binding_constraint") or "")
+    return {
+        "schema": "ucore.platform.health/1",
+        "platforms": ["ucoremac", "ucorelinux", "ucoregoo"],
+        "profile": profile,
+        "available_space": {
+            "target_free_bytes": int((storage.get("volumes") or {}).get("target", {}).get("free_bytes") or 0),
+            "staging_free_bytes": int((storage.get("volumes") or {}).get("staging", {}).get("free_bytes") or 0),
+            "reserve_bytes": int(storage.get("reserve_bytes") or 0),
+            "quota_bytes": int(storage.get("quota_bytes") or 0),
+        },
+        "archive_growth": {
+            "vault_used_bytes": vault_used,
+            "history_bytes": archive_bytes,
+            "history": archive_detail,
+            "trash_bytes": int(storage.get("trash_bytes") or 0),
+        },
+        "recovery_status": recovery,
+        "held_reason": held,
+        "job_held": bool(held),
+        "status": storage.get("status"),
+        "binding_constraint": storage.get("binding_constraint"),
+        "freshness": {"stale": bool(storage.get("stale")), "seconds": storage.get("freshness_seconds")},
+        "unsupported": list(storage.get("unsupported") or []),
+        "provider_quotas": {"state": "unsupported", "reason": "provider-reported quotas are not local capacity"},
+    }
+
+
 async def get_storage_snapshot(
-    *, projected_peak_bytes: int = 0, staging_bytes: int = 0
+    *, projected_peak_bytes: int = 0, staging_bytes: int = 0, profile: str = "", held_reason: str = ""
 ) -> dict[str, Any]:
     """Public snapshot contract used by /api/system/health/snapshot.
 
@@ -249,6 +294,7 @@ async def get_storage_snapshot(
         "binding_constraint": storage.get("binding_constraint"),
         "storage": storage,
         "preservation": storage.get("recovery") or {},
+        "platform": _platform_health_block(storage, profile=profile, held_reason=held_reason),
     }
 
 

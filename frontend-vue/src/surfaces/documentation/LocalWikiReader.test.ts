@@ -116,6 +116,30 @@ it("opens an offline Markdown link at its exact path in the current source", asy
   }
 });
 
+it("returns focus to the full-screen control when Escape exits zen mode", async () => {
+  const fetchDocument = vi.fn(async (url: string) => {
+    if (url === "/api/docs/wiki/tree") return { ok: true, json: async () => ({ vaults: [] }) };
+    if (url === "/api/system/vault-paths") return { ok: true, json: async () => ({ paths: {} }) };
+    return { ok: true, json: async () => ({ content: "# Guide" }) };
+  });
+  Object.defineProperty(Element.prototype, "scrollTo", { configurable: true, value: vi.fn() });
+  vi.stubGlobal("fetch", fetchDocument);
+  const wrapper = mount(LocalWikiReader, { global: { plugins: [createPinia()], stubs: { RouterLink: true } }, attachTo: document.body });
+  try {
+    await flushPromises();
+    const toggle = wrapper.get('[title="Full screen"]');
+    await toggle.trigger("click");
+    expect(wrapper.get(".local-wiki-reader").classes()).toContain("local-wiki-reader--zen");
+    expect(toggle.attributes("aria-pressed")).toBe("true");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flushPromises();
+    expect(wrapper.get(".local-wiki-reader").classes()).not.toContain("local-wiki-reader--zen");
+    expect(document.activeElement).toBe(toggle.element);
+  } finally {
+    wrapper.unmount();
+  }
+});
+
 it("opens a typed library result through its reader locator and rejects unsupported locators", async () => {
   const article = "global-knowledge/navigation/map_reading.md";
   const fetchDocument = vi.fn(async (url: string) => {

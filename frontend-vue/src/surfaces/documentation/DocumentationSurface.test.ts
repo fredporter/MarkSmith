@@ -40,7 +40,8 @@ describe('documentation navigation',()=>{
     const {wrapper}=await setup();
     await wrapper.findAll('.learning-card')[0].trigger('click'); await flushPromises();
     expect(wrapper.get('[aria-label="Reading location"]').text()).toContain('1 of 2');
-    expect(wrapper.get('[aria-label="Document properties"]').text()).toContain('BASIC');
+    await wrapper.get('[aria-label="Document properties"]').trigger('click');
+    expect(wrapper.get('.document-properties').text()).toContain('BASIC');
     await wrapper.get('[aria-label="Full screen"]').trigger('click'); await flushPromises();
     expect(wrapper.find('.doc-sidepanel--fullscreen').exists()).toBe(true);
     await wrapper.get('[aria-label="Next document"]').trigger('click'); await flushPromises();

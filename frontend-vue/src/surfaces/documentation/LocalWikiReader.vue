@@ -4,9 +4,11 @@
     <header class="wiki-toolbar" role="toolbar" aria-label="Knowledge reader">
       <div class="wiki-toolbar__left">
         <button
+          ref="zenToggle"
           type="button"
           class="usx-btn wiki-btn wiki-btn--icon"
           :title="zenMode ? 'Exit full screen' : 'Full screen'"
+          :aria-pressed="zenMode"
           @click="zenMode = !zenMode"
         >
           <UIcon :name="zenMode ? 'fullscreen_exit' : 'fit_screen'" />
@@ -856,7 +858,9 @@ const readingSequence = computed(() => {
 });
 const readingPosition = computed(() => readingSequence.value.findIndex(item => item.path === activePath.value));
 function navigateArticle(offset: number) { const item = readingSequence.value[readingPosition.value + offset]; if (item) void openArticle(item.source, item.path); }
-function readingKeydown(event: KeyboardEvent) { if (showSearchModal.value || showFederationModal.value || showSubmissionModal.value || showDiffModal.value) return; containReaderKeys(event, readerRoot.value, zenMode.value, () => { zenMode.value = false; }); }
+const zenToggle = ref<HTMLElement | null>(null);
+function exitZenMode() { zenMode.value = false; zenToggle.value?.focus(); }
+function readingKeydown(event: KeyboardEvent) { if (showSearchModal.value || showFederationModal.value || showSubmissionModal.value || showDiffModal.value) return; containReaderKeys(event, readerRoot.value, zenMode.value, exitZenMode); }
 
 
 const zenMode = ref(false);
@@ -2675,4 +2679,11 @@ onUnmounted(() => {
 .wiki-reader-actions__menu .usx-btn { width: 100%; height: auto; min-height: 32px; justify-content: flex-start; text-align: left; padding: 6px 8px; white-space: normal; }
 .wiki-toolbar__right > .wiki-btn { width: 32px; padding: 0; justify-content: center; }
 .wiki-toolbar [aria-pressed="true"] { color: var(--usx-color-primary); }
+.wiki-prose { font-family: var(--usx-font-family-reading, var(--usx-font-family-serif)); }
+@media (max-width: 48rem) {
+  .wiki-body { flex-direction: column; overflow-y: auto; }
+  .wiki-sidebar { flex: 0 0 auto; width: 100%; max-height: 40vh; overflow-y: auto; border-inline-end: 0; border-bottom: var(--usx-border-width) solid var(--usx-color-border); }
+  .wiki-content { flex: none; overflow-y: visible; padding: var(--usx-spacing-md); }
+  .wiki-article { padding-inline: var(--usx-spacing-xs); }
+}
 </style>

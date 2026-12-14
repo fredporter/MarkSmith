@@ -75,6 +75,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Library & Binders", icon: "book" },
   },
   {
+    path: "/recipes/assistant-ui",
+    name: "assistant-ui-recipe",
+    component: () => import("../recipes/components/AssistantRecipeView.vue"),
+    meta: { title: "Assistant style recipe", icon: "auto_awesome" },
+  },
+  {
     path: "/assistant/:pathMatch(.*)*",
     name: "assistant",
     component: () => import("../surfaces/assistant/AssistantPageSurface.vue"),

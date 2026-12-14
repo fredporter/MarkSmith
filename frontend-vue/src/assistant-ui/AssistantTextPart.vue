@@ -1,17 +1,35 @@
 <template>
-  <div class="aui-text-part" v-html="html" />
+  <article class="aui-text-part" v-html="html" />
 </template>
 
 <script setup lang="ts">
+import DOMPurify from "dompurify";
 import { computed } from "vue";
 import { useAuiState } from "@assistant-ui/vue";
 import { renderMarkdown } from "@/composables/useMarkdown";
 
 const text = useAuiState((s) => (s.part.type === "text" ? s.part.text : ""));
-const html = computed(() => renderMarkdown(text.value));
+const html = computed(() => DOMPurify.sanitize(renderMarkdown(text.value), {
+  USE_PROFILES: { html: true },
+}));
 </script>
 
 <style scoped>
+.aui-text-part {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  min-width: 0;
+}
+.aui-text-part :deep(ul), .aui-text-part :deep(ol) {
+  margin-block: var(--usx-spacing-xs);
+}
+.aui-text-part :deep(li) {
+  margin-block: 0;
+}
 .aui-text-part :deep(p) {
   margin: 0 0 var(--usx-spacing-xs);
 }

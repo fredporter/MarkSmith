@@ -194,6 +194,7 @@ import UBadge from "../../skills/atoms/UBadge.vue";
 import { listResearchGaps, listResearchJobs } from "../browserui/ApiBridge";
 import CardMatrixRecipeView from "../../recipes/components/CardMatrixRecipeView.vue";
 import SocialDashboardPanel from "./SocialDashboardPanel.vue";
+import { assistantRecipe } from "../../recipes/assistant";
 import type { CardMatrixRecipe } from "../../recipes/recipes";
 
 const router = useRouter();
@@ -303,6 +304,13 @@ const SURFACE_CARD_DATA: Record<
     color: string;
   }
 > = {
+  [assistantRecipe.id]: {
+    title: assistantRecipe.title,
+    description: assistantRecipe.description,
+    icon: "auto_awesome",
+    route: "/assistant",
+    color: "var(--usx-color-primary)",
+  },
   workflow: {
     title: "Workflow",
     description: "Tasks, missions and files",
@@ -434,7 +442,7 @@ const visibleSurfaces = computed(() => {
   // Always show core surfaces + running optional surfaces
   const seen = new Set<string>();
   for (const surface of extStore.visibleSurfaces) {
-    // Chat is a global widget, not a dedicated navigable surface.
+    // The full-page assistant has its own card. Skip the overlay manifest.
     if (surface.manifest.id === "intelligence") continue;
     const card = SURFACE_CARD_DATA[surface.manifest.id];
     if (card) {
@@ -446,7 +454,7 @@ const visibleSurfaces = computed(() => {
       seen.add(surface.manifest.id);
     }
   }
-  for (const id of ["documentation", "workflow", "system", "engineering", "browserui"]) {
+  for (const id of [assistantRecipe.id, "documentation", "workflow", "system", "engineering", "browserui"]) {
     if (!seen.has(id) && SURFACE_CARD_DATA[id]) cards.push({ id, ...SURFACE_CARD_DATA[id] });
   }
   // Built-in first-class surfaces: guard against catalogue duplicates
@@ -561,7 +569,10 @@ const cardMatrixRecipe = computed<CardMatrixRecipe>(() => ({
       icon: surface.icon,
       metric: s.status === 'running' ? 'Running' : 'Available',
       tag: s.color?.includes('primary') ? 'Core' : s.color?.includes('success') ? 'Active' : s.color?.includes('warning') ? 'Extension' : 'Service',
-      actions: [{ label: 'Open', primary: true, to: surface.route }],
+      actions: [
+        { label: 'Open', primary: true, to: surface.route },
+        ...(surface.id === assistantRecipe.id ? [{ label: 'Style recipe', to: '/recipes/assistant-ui' }] : []),
+      ],
     };
   }),
 }));

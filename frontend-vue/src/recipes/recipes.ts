@@ -229,7 +229,17 @@ export interface AuthoringWorkbenchRecipe extends BaseRecipe {
   toolbarFeatures: string[]
 }
 
+export interface AssistantRecipe extends BaseRecipe {
+  recipe: 'assistant-ui'
+  paradigm: 'usx'
+  variant: 'overlay' | 'page' | 'embed'
+  placeholder: string
+  emptyText: string
+  showThreadList: boolean
+}
+
 export type AnyRecipe =
+  | AssistantRecipe
   | TaskListRecipe
   | ProseDocumentRecipe
   | CardMatrixRecipe

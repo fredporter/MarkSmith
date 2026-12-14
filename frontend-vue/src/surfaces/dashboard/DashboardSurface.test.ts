@@ -54,7 +54,7 @@ async function mountDashboard() {
   const pinia = createPinia();
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: "/", component: DashboardSurface }],
+    routes: ["/", "/assistant", "/recipes/assistant-ui"].map(path => ({ path, component: DashboardSurface })),
   });
   await router.push("/");
   await router.isReady();
@@ -66,7 +66,7 @@ async function mountDashboard() {
   });
   await flushPromises();
   await flushPromises();
-  return { wrapper, pinia };
+  return { wrapper, pinia, router };
 }
 
 afterEach(() => {
@@ -215,4 +215,23 @@ it("never transmits anything when the advanced display mode toggles (K15 S3)", a
   expect(transmitted.some((s) => s.includes("/api/network/bitchat"))).toBe(false);
   // The only call a toggle may add is the debounced preference save.
   expect(transmitted.every((s) => s.includes("/api/user/preferences"))).toBe(true);
+});
+
+it("offers one built-in Assistant with separate chat and recipe destinations", async () => {
+  vi.mocked(fetchUiHubCards).mockResolvedValue({
+    cards: [{ ...socialCard, id: "duplicate", route: "/assistant", title: "Other assistant" }],
+    invalid: [], conflicts: [],
+  });
+  mockFetch({ setup: { completed: true } });
+  const { wrapper, router } = await mountDashboard();
+  const cards = wrapper.findAll(".matrix-card").filter(card => card.get("h3").text() === "Assistant");
+  expect(cards).toHaveLength(1);
+  expect(wrapper.text()).not.toContain("Other assistant");
+  const actions = cards[0]!.findAll(".card-actions button");
+  for (const [label, destination] of [["Open", "/assistant"], ["Style recipe", "/recipes/assistant-ui"]] as const) {
+    await actions.find(button => button.text() === label)!.trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe(destination);
+  }
+  wrapper.unmount();
 });

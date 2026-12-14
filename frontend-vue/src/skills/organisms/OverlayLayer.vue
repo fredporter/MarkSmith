@@ -110,8 +110,8 @@ const route = useRoute();
 const extStore = useExtensionStore();
 const assistChat = useChatStore();
 
-// Chat has one global entry point: the bottom bubble.
-const hideChatBubble = computed(() => false);
+// Keep the global composer out of the full-page chat and isolated recipe.
+const hideChatBubble = computed(() => route.name === "assistant" || route.name === "assistant-ui-recipe");
 
 // ─── Context strip ───────────────────────────────────────────────
 const contextLabel = computed(() => {

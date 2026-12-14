@@ -4,12 +4,15 @@
       <AssistantSurface
         :runtime="runtime"
         :toolkit="uflowToolkit"
-        variant="page"
-        placeholder="Ask the assistant…"
-        empty-text="Ask a question, draft something, or plan your next step with your local assistant."
+        v-bind="assistantProps(assistantRecipe)"
         context-system="You are the uDOS assistant. Help with vaults, tasks, planning, and knowledge. Be concise and practical."
-        show-thread-list
-      />
+      >
+        <template #composer-actions>
+          <RouterLink class="usx-btn model-settings" to="/system?tab=assistant">
+            <UIcon name="tune" /> Assistant settings
+          </RouterLink>
+        </template>
+      </AssistantSurface>
     </div>
   </div>
 </template>
@@ -20,6 +23,8 @@
  * @description Full-page assistant tab (/assistant). Shares the overlay's
  * runtime and thread list; GlobalToolbar provides navigation (no back bar).
  */
+import UIcon from "@/skills/atoms/UIcon.vue";
+import { assistantProps, assistantRecipe } from "@/recipes/assistant";
 import AssistantSurface from "@/assistant-ui/AssistantSurface.vue";
 import { useAssistantHost } from "@/assistant-ui/useAssistantHost";
 import { uflowToolkit } from "@/assistant-ui/tools/uflow";
@@ -28,6 +33,7 @@ const { runtime } = useAssistantHost();
 </script>
 
 <style scoped>
+.model-settings { align-self: center; }
 .assistant-page {
   display: flex;
   flex-direction: column;

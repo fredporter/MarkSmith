@@ -677,3 +677,32 @@ def test_relinked_task_pulls_without_duplicate(fixture):
     tasks = store.records("default", "tasks")
     assert len(tasks) == 1 and tasks[0]["id"] == local["id"]
     assert store.replica(cid, "tasks:task-remote-1")["record"] == local["id"]
+
+
+def test_binder_sync_only_reads_matching_collections(fixture):
+    store, adapter, connection, engine = fixture
+    config = connection["config"]
+    config["enabled"] = False  # Google connections are manual.
+    config["collections"]["contacts"]["binder_id"] = "marketing"
+    config["collections"]["tasks"] = {"lists": ["other"], "binder_id": "private"}
+    store.configure("default", "google", config, connection["id"])
+    calls = []
+    adapter.pull = lambda conn, kind, scope: calls.append(kind) or []
+    def run(binder):
+        return asyncio.run(engine.sync("default", connection["id"], manual=True, binder_id=binder))
+    assert run("unknown")["state"] == "scope_required"
+    assert not calls
+    assert run("marketing")["state"] == "connected"
+    assert calls == ["contacts"]
+    with pytest.raises(ValueError):
+        run("*")
+
+
+def test_new_task_projection_keeps_binder_local(tmp_path, monkeypatch):
+    monkeypatch.setenv("UFLOW_TASKS_DIR", str(tmp_path / "flow"))
+    store = CollectionStore(tmp_path / "collection.sqlite3")
+    record = store.save("default", "tasks", {"title": "Review draft"})
+    SyncEngine(store, {}).project("default", record, binder_id="marketing")
+    task, = (tmp_path / "flow").glob("*/*.md")
+    assert "marketing" in task.read_text()
+    assert "binder" not in record["data"]

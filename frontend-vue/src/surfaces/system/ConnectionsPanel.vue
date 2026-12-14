@@ -54,6 +54,14 @@
       <div class="connection-actions"><button v-if="connection.provider === 'google'" class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="authorize(connection)">Choose Google account</button><button class="usx-btn" :disabled="busy || !adapterAvailable(connection)" @click="discover(connection)">Choose lists and folders</button></div>
       <div v-for="(scope,kind) in eligibleCollections(connection)" :key="kind" class="connection-scope">
         <h4>{{ names[String(kind)] }}</h4>
+        <label>Sync group
+          <select v-model="scope.binder_id" @focus="loadBinderChoices">
+            <option value="">No binder</option>
+            <option v-if="scope.binder_id && !binderChoices.some(b => b.id === scope.binder_id)" :value="scope.binder_id">{{ scope.binder_id }}</option>
+            <option v-for="binder in binderChoices" :key="binder.id" :value="binder.id">{{ binder.title }}</option>
+          </select>
+        </label>
+        <small>Binder sync includes the selected lists and records below. Scheduled and full connection runs still use all configured collections.</small>
         <label v-for="list in discoveries[connection.id]?.[kind] || []" :key="list.id" class="inline"><input type="checkbox" v-model="scope.lists" :value="list.id" />{{ list.title }}</label>
         <p v-if="!discoveries[connection.id]?.[kind]">{{ scope.lists.length }} lists selected. Use “Choose lists and folders” to change them.</p>
 <label v-if="String(kind) === 'tasks'">Local task list (optional)<input v-model="scope.local_list" placeholder="Keep source list names" /></label>
@@ -120,6 +128,13 @@ import UIcon from '../../skills/atoms/UIcon.vue';
 import SystemCatalogue from './SystemCatalogue.vue';
 const props=withDefaults(defineProps<{collectionOnly?:boolean;connectionsOnly?:boolean;feedCatalogue?:boolean;vaultFeedTo?:RouteLocationRaw;initialKind?:string;providerMode?:'all'|'local'|'cloud'|'linux';browsePath?:string}>(),{collectionOnly:false,connectionsOnly:false,initialKind:'tasks',providerMode:'all',browsePath:'/vault'});
 const identity=useIdentityStore();
+const binderChoices = ref<{id:string; title:string}[]>([]);
+async function loadBinderChoices() {
+  const profile = identity.activeProfileId;
+  const workflow = useWorkflowStore();
+  await workflow.fetchBinders();
+  if (profile === identity.activeProfileId) binderChoices.value = workflow.binderChoices;
+}
 const router=useRouter();
 const route=useRoute();
 const contactFields = [
@@ -354,7 +369,7 @@ async function resolve(conflict:any,choice:string){await work(async()=>{await ap
 watch(()=>props.initialKind,kind=>{activeKind.value=kind;edit.value=null;void loadRecords();});
 watch(kindButtons,list=>{if(list.length && !list.includes(activeKind.value)){activeKind.value=list[0];void work(loadRecords);}});
 watch(account,()=>{allRecords.value=[];records.value=[];edit.value=null;void work(loadRecords);});
-watch(()=>identity.activeProfileId,()=>{allRecords.value=[];records.value=[];state.value={connections:[],setup:{}};edit.value=null;discoveries.value={};previews.value={};authUrl.value='';syncing.value='';cancelling.value='';void load();});
+watch(()=>identity.activeProfileId,()=>{binderChoices.value=[];allRecords.value=[];records.value=[];state.value={connections:[],setup:{}};edit.value=null;discoveries.value={};previews.value={};authUrl.value='';syncing.value='';cancelling.value='';void load();});
 onMounted(load);
 </script>
 <style scoped>

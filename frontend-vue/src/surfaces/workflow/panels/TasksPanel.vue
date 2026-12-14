@@ -45,11 +45,11 @@
             <button
               class="usx-btn usx-btn--secondary"
               :disabled="syncingReminders"
-              title="Sync enabled task connections"
+              :title="wf.activeBinderId ? 'Sync all collections assigned to this binder' : 'Sync task connections'"
               @click="triggerRemindersSync"
             >
               <UIcon :name="syncingReminders ? 'sync' : 'alarm'" :class="{ 'wf-spin': syncingReminders }" />
-              <span>{{ syncingReminders ? "Syncing..." : "Sync connections" }}</span>
+              <span>{{ syncingReminders ? "Syncing..." : wf.activeBinderId ? "Sync binder" : "Sync connections" }}</span>
             </button>
             <button class="usx-btn usx-btn--primary" type="button" @click="newTask">
               <UIcon name="add" /> <span>New Task</span>
@@ -394,16 +394,20 @@ async function triggerRemindersSync() {
   syncingReminders.value = true;
   syncFeedback.value = null;
   try {
+    const binderId = wf.activeBinderId;
     const state = await fetch('/api/connections').then(response => { if (!response.ok) throw new Error('Connections unavailable'); return response.json(); });
-    const connections = state.connections.filter((item: any) => item.config.collections.tasks);
-    if (!connections.length) { syncFeedback.value = 'Choose Apple or Google lists in Settings → Feeds.'; return; }
+    const connections = state.connections.filter((item: any) => binderId
+      ? Object.values(item.config.collections).some((scope: any) =>
+          scope.binder_id === binderId && scope.lists?.length)
+      : item.config.collections.tasks);
+    if (!connections.length) { syncFeedback.value = binderId ? 'Assign collections to this binder in Settings → Feeds.' : 'Choose Apple or Google lists in Settings → Feeds.'; return; }
     const results = [];
     // F10/A07: the Tasks panel is mission-scoped (Mission line above), so the
     // selected Mission tags these runs; with no Mission selected they stay
     // mission-free. Never inferred from a Binder or connection.
     const missionId = wf.activeMissionId?.trim() || "";
     for (const item of connections) {
-      const response = await fetch(`/api/connections/${item.id}/sync`, { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify(missionId ? { mission_id: missionId } : {}) });
+      const response = await fetch(`/api/connections/${item.id}/sync`, { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ ...(missionId ? { mission_id: missionId } : {}), ...(binderId ? { binder_id: binderId } : {}) }) });
       if (!response.ok) throw new Error('Connection sync failed');
       const result = await response.json();
       results.push(`${item.provider}: ${result.state}${result.error ? ' · ' + result.error : ''}`);

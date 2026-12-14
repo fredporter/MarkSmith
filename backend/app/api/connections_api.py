@@ -349,6 +349,10 @@ async def action(request):
 
             # F10/A07: an explicit Mission may tag *this run only*; omitted
             # means mission-free. Never inferred from the connection.
+            if "binder_id" in body:
+                binder = body["binder_id"]
+                if not isinstance(binder, str) or not binder.strip() or binder == "*":
+                    raise web.HTTPBadRequest(text="Invalid binder ID")
             mission_id = body.get("mission_id")
             if mission_id is not None:
                 if not isinstance(mission_id, str) or not mission_id.strip():
@@ -362,6 +366,7 @@ async def action(request):
                 await sync_connection(
                     owner, connection["id"], manual=True, store=store,
                     mission_id=mission_id,
+                    **({"binder_id": binder} if "binder_id" in body else {}),
                 )
             )
         if command == "authorize" and connection["provider"] == "google":

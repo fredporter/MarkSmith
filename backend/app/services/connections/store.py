@@ -93,6 +93,12 @@ class CollectionStore:
                 "both",
             }:
                 raise ValueError("Invalid sync direction")
+            binder = scope.get("binder_id", "")
+            if (
+                not isinstance(binder, str) or len(binder) > 200
+                or binder != binder.strip() or binder == "*" or not binder.isprintable()
+            ):
+                raise ValueError("Invalid binder ID")
             if scope.get("flag_action", "") not in {"", "create-task"}:
                 raise ValueError("Unknown flag automation")
             if scope.get("filter", "all") not in {"all", "starred", "vip", "flagged"}:

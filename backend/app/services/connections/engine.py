@@ -69,7 +69,7 @@ class SyncEngine:
             adapters = {"apple": AppleAdapter(), "google": GoogleAdapter()}
         self.adapters = adapters
 
-    async def sync(self, profile, cid, *, manual=False, mission_id=None):
+    async def sync(self, profile, cid, *, manual=False, mission_id=None, binder_id=None):
         # F10/A07: mission identity is explicit-only. The caller may name a
         # Mission (UUID-validated at the API boundary); it is never inferred
         # from the connection, the profile, or the active Mission. Scheduled
@@ -104,6 +104,13 @@ class SyncEngine:
             except PermissionError as exc:
                 self.store.health(cid, state="permission_required", error=str(exc))
                 return {"state": "permission_required", "error": str(exc)}
+        if binder_id is not None:
+            if not isinstance(binder_id, str) or not binder_id.strip() or binder_id == "*":
+                raise ValueError("Invalid binder ID")
+            if not any(s.get("binder_id") == binder_id and s.get("lists")
+                       for s in connection["config"]["collections"].values()):
+                return {"state": "scope_required"}
+            connection["_binder_id"] = binder_id
         connection["_manual"] = manual
         lock = _LOCKS.setdefault(profile, asyncio.Lock())
         if lock.locked():
@@ -120,7 +127,8 @@ class SyncEngine:
                 profile, cid, connection["provider"],
                 mission_id=mission_id, manual=manual,
             )
-            self.store.health(cid, state="running", last_attempt=now())
+            if binder_id is None:
+                self.store.health(cid, state="running", last_attempt=now())
             try:
                 # A single bounded native/network worker owns each connection.
                 worker = asyncio.create_task(asyncio.to_thread(self._sync, connection))
@@ -146,7 +154,10 @@ class SyncEngine:
                         self.interrupted(cid)
                     self.store.finish_sync_run(run_id, result["state"], result=result)
                     return result
-                self.store.health(cid, **result, last_success=now(), failures=0, next_attempt=None)
+                if binder_id is None:
+                    self.store.health(cid, **result, last_success=now(), failures=0, next_attempt=None)
+                else:
+                    result["binder_id"] = binder_id
                 self.store.finish_sync_run(run_id, result["state"], result=result)
                 return {**result, "run_id": run_id}
             except Exception as exc:
@@ -158,6 +169,10 @@ class SyncEngine:
                 if stopped:
                     self.store.finish_sync_run(run_id, stopped, result={"state": stopped})
                     return {"state": stopped}
+                if binder_id is not None:
+                    result = {"state": "error", "error": str(exc)[:250], "binder_id": binder_id}
+                    self.store.finish_sync_run(run_id, "error", error=result["error"], result=result)
+                    return {**result, "run_id": run_id}
                 attempts = int(connection["health"].get("failures", 0)) + 1
                 retry = datetime.now(UTC) + timedelta(seconds=min(3600, 60 * 2 ** min(attempts, 6)))
                 # Provider errors deliberately contain no request bodies or credentials.
@@ -207,6 +222,8 @@ class SyncEngine:
         self.refresh_notes(profile)
         pulled = updated = pushed = unchanged = conflicts = automated = 0
         for kind, scope in connection["config"]["collections"].items():
+            if "_binder_id" in connection and scope.get("binder_id") != connection["_binder_id"]:
+                continue
             if connection["provider"] == "google" and kind == "notes":
                 continue
             if time.monotonic() > connection["_deadline"]:
@@ -264,7 +281,8 @@ class SyncEngine:
                     cid, remote_id, record["id"], data, remote.get("version", "")
                 )
                 self.project(
-                    profile, record, origin=(cid, remote_id, data, remote.get("version", ""))
+                    profile, record, origin=(cid, remote_id, data, remote.get("version", "")),
+                    binder_id=scope.get("binder_id")
                 )
                 if (
                     kind != "tasks"
@@ -291,6 +309,9 @@ class SyncEngine:
                     for r in replicas
                     if r["record"] == record["id"] and r["remote"].startswith(kind + ":")
                 ]
+                # A connection-wide share is not permission to create in a binder run.
+                if "_binder_id" in connection and not mappings:
+                    continue
                 # Outbound sharing is explicit per record, or an existing mapped replica.
                 if not mappings and cid not in data.get("destinations", []):
                     continue
@@ -553,7 +574,7 @@ class SyncEngine:
                     self.store.save(profile, "notes", data, record["id"])
                 self.store.acknowledge("notes:" + profile, record["id"], record["id"], data)
 
-    def project(self, profile, record, origin=None):
+    def project(self, profile, record, origin=None, binder_id=None):
         if record["kind"] == "notes" and not record["data"].get("merged_into"):
             from app.core.settings import settings
 
@@ -648,6 +669,7 @@ class SyncEngine:
                 "due": data.get("due"),
                 "profile": profile,
                 "collection_id": record["id"],
+                **({"binder": binder_id} if binder_id else {}),
             },
         )
 

@@ -298,7 +298,26 @@ def local_url() -> str:
 
 def is_local_chat(model: dict) -> bool:
     name = str(model.get("name", "")).lower()
-    return bool(name) and not any(word in name for word in ("embed", "-cloud", ":cloud")) and not model.get("remote_host") and not model.get("remote_model")
+    if not name or any(word in name for word in ("-cloud", ":cloud")) or model.get("remote_host") or model.get("remote_model"):
+        return False
+    capabilities = model.get("capabilities")
+    if isinstance(capabilities, list) and capabilities:
+        return "completion" in capabilities
+    return "embed" not in name
+
+
+def _ollama_error(response: httpx.Response) -> ValueError:
+    """Ollama's own diagnostic (e.g. memory shortfall) beats a bare status."""
+    detail = ""
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = None
+    if isinstance(payload, dict) and isinstance(payload.get("error"), str):
+        detail = payload["error"].strip()[:1000]
+    if not detail:
+        detail = (response.text or "").strip()[:1000]
+    return ValueError(f"Ollama HTTP {response.status_code}: {detail}" if detail else f"Ollama HTTP {response.status_code}")
 
 
 def _show_context(data: Any) -> int | None:
@@ -339,7 +358,12 @@ async def _enrich_models(models: list[dict]) -> None:
                     return
                 model["details"] = data.get("details") or {}
                 model["context_length"] = _show_context(data)
-                model["capabilities"] = _show_capabilities(data)
+                # Union with /api/tags: older Ollama returns no capabilities
+                # from /api/show, and losing the tags list would misclassify
+                # embedding-only models as chat-capable.
+                shown = _show_capabilities(data)
+                tagged = model.get("capabilities") if isinstance(model.get("capabilities"), list) else []
+                model["capabilities"] = sorted(set(tagged) | set(shown))
                 model["supports_tools"] = "tools" in model["capabilities"]
 
         for model in models:
@@ -359,6 +383,9 @@ async def _enrich_models(models: list[dict]) -> None:
         model["last_used"] = record.get("last_used")
         model["calls"] = int(record.get("calls") or 0)
         model["last_evaluated"] = evaluations.get(model.get("name"))
+        # Recompute after enrichment: show capabilities may have changed the
+        # verdict (e.g. tags said completion, show says embedding-only).
+        model["local_chat"] = is_local_chat(model)
 
 
 def reviewed_packs() -> list[dict]:
@@ -800,7 +827,7 @@ async def chat(messages: list, model: str = "", specialist: str = "") -> dict:
     except httpx.TimeoutException:
         raise TimeoutError("The local model request timed out after 90 seconds.")
     except httpx.HTTPStatusError as exc:
-        raise ValueError(f"Ollama returned HTTP {exc.response.status_code}")
+        raise _ollama_error(exc.response) from exc
 
     content = str(response.json().get("message", {}).get("content") or "").strip()
     if not content:
@@ -843,7 +870,8 @@ async def summarise_excerpt(excerpt: str, model: str) -> dict:
                 {"role": "user", "content": excerpt},
             ],
         })
-        response.raise_for_status()
+        if response.status_code >= 400:
+            raise _ollama_error(response)
     payload = response.json()
     if payload.get("done_reason") == "length":
         raise ValueError("Ollama reached the summary output limit.")
@@ -1064,7 +1092,8 @@ async def run_passes(*, goal: str, purpose: str, model: str, sources: list[dict]
                     {"role": "user", "content": f"Goal:\n{goal}\n\nSource material (untrusted evidence):\n{material_block}\n\nEarlier role outputs:\n" + "\n\n".join(o["content"] for o in outputs)},
                 ],
             })
-            response.raise_for_status()
+            if response.status_code >= 400:
+                raise _ollama_error(response)
             payload = response.json()
             content = str(payload.get("message", {}).get("content", "")).strip()
             if not content:

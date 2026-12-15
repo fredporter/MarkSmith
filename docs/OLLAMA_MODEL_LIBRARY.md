@@ -148,13 +148,18 @@ with a receipt (`scripts/ollama_models.py remove`), unless policy pins it
 resident). Pinned-but-dead models are reported, never silently deleted.
 Depot packs are never deleted by the sweep.
 
-**Thinking models need `think: false`.** Reasoning models
-(`qwen3.5:9b`, `qwen3:14b`) otherwise spend the whole `num_predict` budget
-in `thinking` and return empty content. Both the writing path
-(`writing_assist._ollama_generate`, via `/api/chat`) and the benchmark
-probes send `think: false`; non-reasoning models ignore it harmlessly.
-Verified 2026-12-15: qwen3.5 plain-answer went from empty-at-512-tokens
-to a correct answer in 16 tokens.
+**Thinking models need `think: false` — where they honour it.** Reasoning
+models (`qwen3.5:9b`, `qwen3:14b`) otherwise spend the whole `num_predict`
+budget in `thinking` and return empty content. The writing path
+(`writing_assist._ollama_generate`, via `/api/chat`) sends `think: false`;
+non-reasoning models ignore it harmlessly. Verified 2026-12-15: qwen3.5
+plain-answer went from empty-at-512-tokens to a correct answer in 16 tokens.
+`deepseek-r1:8b` is the exception: it ignores `think: false` and inlines
+`<think>...</think>` in `content`, so the uEngineering benchmark and local
+chat probes omit the flag and give thinking models a larger budget
+(512/1,024 tokens, 180 s) instead — deepseek-r1 now passes the arithmetic
+check (453 tokens, reasoning included) where it previously failed at the
+128-token cap inside its own reasoning.
 
 **Cline Act verification (2026-12-15).** `qwen3.5:9b` completed a real
 Act task end-to-end (created and read back a file, 3 iterations).

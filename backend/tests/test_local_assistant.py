@@ -13,6 +13,12 @@ def test_local_only_model_and_endpoint_boundaries(monkeypatch):
             service.local_url()
     assert not service.is_local_chat({'name': 'nomic-embed-text:latest'})
     assert not service.is_local_chat({'name': 'model:latest', 'remote_host': 'https://example.com'})
+    # Capability-driven exclusion: an embedding-only model whose name does
+    # not contain "embed" is still not a chat model.
+    assert not service.is_local_chat({'name': 'some-encoder:latest', 'capabilities': ['embedding']})
+    assert service.is_local_chat({'name': 'some-chat:latest', 'capabilities': ['completion', 'tools']})
+    assert service.is_local_chat({'name': 'legacy:latest'})
+    assert service.is_local_chat({'name': 'legacy:latest', 'capabilities': []})
     for value in ['../bad', 'https://example.com/model', 'model:cloud', 'model;command']:
         with pytest.raises(ValueError):
             service.validate_model_reference(value)
@@ -148,6 +154,31 @@ async def test_chat_uses_installed_local_model_and_conversation(monkeypatch):
     with pytest.raises(ValueError, match="installed"):
         await service.chat(turns, "remote:cloud")
     assert sum(request.url.path == "/api/chat" for request in requests) == 1
+
+
+@pytest.mark.asyncio
+async def test_chat_surfaces_ollama_error_detail(monkeypatch):
+    """A 500 with an Ollama error body must reach the caller verbatim,
+    not collapse to a bare status code."""
+
+    def respond(request):
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": "big:model"}]})
+        return httpx.Response(
+            500,
+            json={"error": "model requires 17.7 GiB but only 17.3 GiB are available (after 512.0 MiB overhead)"},
+        )
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(service.httpx, "AsyncClient", lambda **kwargs: original(
+        transport=httpx.MockTransport(respond), **kwargs,
+    ))
+    turns = [{"role": "user", "content": "Hello"}]
+    with pytest.raises(ValueError, match="17.7 GiB"):
+        await service.chat(turns, "big:model")
+    # summarise_excerpt shares the same surfacing.
+    with pytest.raises(ValueError, match="17.7 GiB"):
+        await service.summarise_excerpt("Some excerpt text.", "big:model")
 
 
 @pytest.mark.asyncio

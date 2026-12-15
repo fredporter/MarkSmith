@@ -1,6 +1,6 @@
 <template>
   <details @toggle="openMenu">
-    <summary>Customize Popcorn menu</summary>
+    <summary><span class="panel-card__summary"><UIcon name="restaurant_menu" aria-hidden="true" /> Customize Popcorn menu</span></summary>
     <p>Choose which entries appear in the macOS menu bar, and set their names and order.</p>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="message" role="status">{{ message }}</p>
@@ -89,6 +89,7 @@ async function save() {
 </script>
 
 <style scoped>
+.panel-card__summary { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); }
 .menu-list { display: grid; gap: var(--usx-spacing-xs); list-style: none; padding: 0; margin: var(--usx-spacing-sm) 0; }
 .menu-setting { display: flex; align-items: center; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
 .menu-setting input:not([type="checkbox"]) { width: min(100%, 15rem); }

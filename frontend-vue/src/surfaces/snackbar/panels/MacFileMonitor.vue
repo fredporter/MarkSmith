@@ -1,6 +1,6 @@
 <template>
-  <section v-if="status" class="surface__panel">
-    <h3>Mac working folders</h3>
+  <section v-if="status" class="surface__panel panel-card">
+    <h3 class="panel-card__title"><UIcon name="folder_open" aria-hidden="true" /> Mac working folders</h3>
     <button class="usx-btn" type="button" :disabled="loading" @click="load">
       <UIcon name="refresh" /> Refresh observations
     </button>
@@ -106,3 +106,10 @@ watch(() => identity.activeProfileId, () => {
   void load();
 }, { immediate: true });
 </script>
+
+<style scoped>
+.panel-card__title { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); }
+.panel-card details { border-top: var(--usx-border-width) solid var(--usx-color-border); padding-top: var(--usx-spacing-sm); }
+.panel-card ul { overflow-wrap: anywhere; }
+.panel-card .monitor-hint { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
+</style>

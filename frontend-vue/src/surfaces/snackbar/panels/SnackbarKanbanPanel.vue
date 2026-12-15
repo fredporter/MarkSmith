@@ -1,6 +1,6 @@
 <template>
   <details v-if="preferences.advancedView" class="kanban-menu" @toggle="onToggle">
-    <summary>Cline Kanban</summary>
+    <summary><span class="panel-card__summary"><UIcon name="view_kanban" aria-hidden="true" /> Cline Kanban</span></summary>
     <p class="kanban-menu__note">
       Loopback board on this Mac (127.0.0.1:3484). <strong>Start</strong> starts or attaches to the
       one board and refreshes its export. <strong>Top</strong> brings the board to the foreground,
@@ -153,7 +153,8 @@ async function setAutoStart(enabled: boolean) {
 </script>
 
 <style scoped>
-.kanban-menu { margin: var(--usx-spacing-sm) 0; }
+.panel-card__summary { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); }
+.kanban-menu { margin: 0; }
 .kanban-menu__note { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
 .kanban-menu__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
 .kanban-menu__autostart { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); font-size: var(--usx-font-size-sm); }

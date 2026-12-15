@@ -1,6 +1,6 @@
 <template>
-  <section v-if="provider" class="surface__panel">
-    <h3>{{ provider }} file handoff</h3>
+  <section v-if="provider" class="surface__panel panel-card">
+    <h3 class="panel-card__title"><UIcon name="cloud_upload" aria-hidden="true" /> {{ provider }} file handoff</h3>
     <p v-if="!configured">Configure the host’s synced folder to exchange files with the Vault.</p>
     <form v-else @submit.prevent="run('intake')">
       <label>Path in synced folder <input v-model.trim="path" placeholder="Projects/Presentation.key" required /></label>
@@ -76,3 +76,10 @@ async function run(action: "intake" | "publish") {
   }
 }
 </script>
+
+<style scoped>
+.panel-card__title { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); }
+.panel-card form { display: grid; gap: var(--usx-spacing-sm); }
+.panel-card label { display: grid; gap: var(--usx-spacing-xs); font-size: var(--usx-font-size-sm); }
+.panel-card input { width: 100%; box-sizing: border-box; max-width: 100%; }
+</style>

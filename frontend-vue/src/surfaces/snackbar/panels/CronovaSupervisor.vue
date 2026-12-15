@@ -1,11 +1,16 @@
 <template>
   <section class="supervisor" aria-label="Cronova supervisor">
     <header>
-      <div>
-        <h3><UIcon name="schedule" aria-hidden="true" /> Cronova</h3>
-        <p v-if="statusText" :class="statusClass">{{ statusText }}</p>
+      <div class="supervisor__heading">
+        <span class="supervisor__icon" aria-hidden="true"><UIcon name="schedule" /></span>
+        <div class="supervisor__titles">
+          <h3>Cronova</h3>
+          <p class="supervisor__subtitle">Scheduled sync supervisor</p>
+        </div>
       </div>
+      <UBadge v-if="badgeLabel" pill size="sm" :type="badgeType">{{ badgeLabel }}</UBadge>
     </header>
+    <p v-if="statusText" :class="statusClass">{{ statusText }}</p>
 
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-else-if="!loaded" role="status">Reading supervisor…</p>
@@ -59,6 +64,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { UCORE_BASE } from '../../../api/base'
 import UIcon from '../../../skills/atoms/UIcon.vue'
+import UBadge from '../../../skills/atoms/UBadge.vue'
 
 const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 
@@ -111,6 +117,24 @@ const lastRun = computed(() => supervisor.value.last_state || 'not reported')
 
 const statusClass = computed(() => `status status--${supervisor.value.status || 'down'}`)
 
+// Pill carries the word, not just colour (USX: status meaningful without colour).
+const badgeType = computed<'success' | 'warning' | 'error' | 'neutral'>(() => {
+  switch (supervisor.value.status) {
+    case 'up': return 'success'
+    case 'degraded': return 'warning'
+    case 'down': return 'error'
+    default: return 'neutral'
+  }
+})
+const badgeLabel = computed(() => {
+  if (error.value || !loaded.value) return ''
+  const status = supervisor.value.status
+  if (status === 'not-configured') return 'Not configured'
+  if (status === 'up') return 'Up'
+  if (status === 'degraded') return supervisor.value.failing ? `Degraded · ${supervisor.value.failing} failing` : 'Degraded'
+  return status ? status[0].toUpperCase() + status.slice(1) : 'Unknown'
+})
+
 const statusText = computed(() => {
   if (error.value || !loaded.value) return ''
   if (!configured.value) return 'Cronova not configured'
@@ -157,8 +181,17 @@ onMounted(() => {
 
 <style scoped>
 .supervisor { display: grid; gap: var(--usx-spacing-sm); min-width: 0; }
-.supervisor header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--usx-spacing-sm); }
-.supervisor h3 { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); margin: 0; font-size: var(--usx-font-size-sm); }
+.supervisor header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--usx-spacing-sm); }
+.supervisor__heading { display: flex; align-items: center; gap: var(--usx-spacing-sm); min-width: 0; }
+.supervisor__icon {
+  flex: 0 0 auto; width: 2.5rem; height: 2.5rem; border-radius: var(--usx-radius-md);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--usx-color-surface-variant); color: var(--usx-color-primary);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+}
+.supervisor__titles { display: grid; gap: 2px; min-width: 0; }
+.supervisor h3 { margin: 0; font-size: var(--usx-font-size-base); font-weight: var(--usx-font-weight-semibold); }
+.supervisor__subtitle { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); margin: 0; }
 .supervisor p { margin: 0; }
 .status { font-size: var(--usx-font-size-sm); }
 .status--up { color: var(--usx-color-success); }

@@ -1,6 +1,6 @@
 <template>
-  <section v-if="available" class="surface__panel">
-    <h3>Thunderbird mail intake</h3>
+  <section v-if="available" class="surface__panel panel-card">
+    <h3 class="panel-card__title"><UIcon name="mail" aria-hidden="true" /> Thunderbird mail intake</h3>
     <form @submit.prevent="importMessage">
       <label>Saved email <input type="file" accept=".eml,message/rfc822" @change="selectFile" /></label>
       <button class="usx-btn" type="submit" :disabled="!file || busy">
@@ -73,3 +73,10 @@ async function importMessage() {
   }
 }
 </script>
+
+<style scoped>
+.panel-card__title { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); }
+.panel-card form { display: grid; gap: var(--usx-spacing-sm); }
+.panel-card label { display: grid; gap: var(--usx-spacing-xs); font-size: var(--usx-font-size-sm); }
+.panel-card input { width: 100%; box-sizing: border-box; max-width: 100%; }
+</style>

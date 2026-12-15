@@ -2737,13 +2737,13 @@
       "name": "Muse Glimmer 30B (GGUF)",
       "type": "model",
       "owner": "uCore Engineering",
-      "review_status": "discovered-unqualified",
-      "licence": "Unrecorded",
-      "description": "Muse Glimmer 30B local GGUF build (27.9B, Q4_K_M). No licence layer in the registry manifest, so this entry stays discovered-unqualified until the Wizard records terms.",
+      "review_status": "reviewed",
+      "licence": "Apache-2.0",
+      "description": "Muse Glimmer 30B local GGUF build (27.9B, Q4_K_M). Licensed Apache-2.0 per the official Ollama library listing.",
       "homepage": "https://ollama.com/library/muse-glimmer",
       "provenance": {
         "source": "https://ollama.com/library/muse-glimmer:latest",
-        "attribution": "Ollama library model muse-glimmer:latest; licence Unrecorded (see pack licence layer).",
+        "attribution": "Ollama library model muse-glimmer; licence Apache-2.0 per the official library listing (ollama.com/library/muse-glimmer), verified 2026-12-15. No licence layer in the registry manifest itself.",
         "retrieved_at": "2026-12-14T00:00:00+00:00"
       },
       "release": {
@@ -2770,20 +2770,21 @@
         "memory_bytes": 20401094656
       },
       "conflicts_with": [],
-      "note": "Depot pack ollama-muse-glimmer-latest.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks."
+      "note": "Depot pack is the offline-restorable copy; Ollama holds the installed hardlinks. Not installed on this host yet (disk): fetch via Depot when space allows.",
+      "reviewed_at": "2026-12-15"
     },
     {
       "id": "ollama-muse-glimmer-30b-mlx",
       "name": "Muse Glimmer 30B MLX",
       "type": "model",
       "owner": "uCore Engineering",
-      "review_status": "discovered-unqualified",
-      "licence": "Unrecorded",
-      "description": "Muse Glimmer 30B MLX build for Apple Silicon (completion, vision, tools, thinking). No licence layer in the registry manifest, so this entry stays discovered-unqualified until the Wizard records terms.",
+      "review_status": "reviewed",
+      "licence": "Apache-2.0",
+      "description": "Muse Glimmer 30B MLX build for Apple Silicon (completion, vision, tools, thinking). Licensed Apache-2.0 per the official Ollama library listing.",
       "homepage": "https://ollama.com/library/muse-glimmer",
       "provenance": {
         "source": "https://ollama.com/library/muse-glimmer:30b-mlx",
-        "attribution": "Ollama library model muse-glimmer:30b-mlx; licence Unrecorded (see pack licence layer).",
+        "attribution": "Ollama library model muse-glimmer; licence Apache-2.0 per the official library listing (ollama.com/library/muse-glimmer), verified 2026-12-15. No licence layer in the registry manifest itself.",
         "retrieved_at": "2026-12-14T00:00:00+00:00"
       },
       "release": {
@@ -2810,7 +2811,8 @@
         "memory_bytes": 21474836480
       },
       "conflicts_with": [],
-      "note": "Depot pack ollama-muse-glimmer-30b-mlx.tar.gz is the offline-restorable copy; Ollama holds the installed hardlinks."
+      "note": "Depot pack is the offline-restorable copy; Ollama holds the installed hardlinks. Not installed on this host yet (disk): fetch via Depot when space allows.",
+      "reviewed_at": "2026-12-15"
     }
   ]
 }

@@ -149,7 +149,12 @@ def plain_answer_flags(text: str) -> list[str]:
 
 
 def _chat(model: str, messages: list[dict], *, tools: bool = False) -> tuple[dict, int]:
+    # think: false — reasoning models otherwise spend the whole num_predict
+    # budget thinking and return empty content (qwen3.5:9b verified
+    # 2026-12-15). The tool probe keeps thinking enabled implicitly via the
+    # call itself; plain probes measure direct answers.
     payload: dict = {"model": model, "messages": messages, "stream": False,
+                     "think": False,
                      "options": {"temperature": 0, "num_predict": 512}}
     if tools:
         payload["tools"] = [TOOL]

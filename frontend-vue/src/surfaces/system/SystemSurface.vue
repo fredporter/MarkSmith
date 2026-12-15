@@ -207,6 +207,16 @@
             </div>
             <p class="system-muted-copy" role="status">{{ checkingOllama ? 'Checking Ollama…' : ollama?.online ? 'Running locally' : 'Ollama is unavailable' }}</p>
             <p v-if="ollama?.online" class="system-muted-copy">{{ ollama.models.length }} models installed</p>
+            <dl v-if="ollama?.online && ollamaCapability" class="installation-details">
+              <dt>Capable on this Mac</dt><dd>{{ ollamaCapability.capable_installed_count ?? '—' }} of {{ ollamaCapability.installed_count ?? ollama.models.length }} installed</dd>
+              <dt>Active slot</dt><dd>{{ ollamaCapability.active_slot || 'No model loaded' }}</dd>
+              <dt>Depot-managed</dt><dd>{{ ollamaCapability.depot_managed_count ?? '—' }} models</dd>
+              <dt>Free disk</dt><dd>{{ freeDiskLabel }}</dd>
+              <dt>Host memory</dt><dd>{{ hostMemoryLabel }}</dd>
+            </dl>
+            <p v-if="ollama?.online && ollamaCapability && ollamaCapability.capable_installed_count !== undefined && ollamaCapability.installed_count !== undefined && ollamaCapability.capable_installed_count < ollamaCapability.installed_count" class="system-muted-copy" role="status">
+              Some installed models exceed this host (RAM or disk floor) — see the model library for per-model verdicts.
+            </p>
             <div class="ollama-model-field">
               <label class="settings-row settings-row--stacked">
                 <span id="ollama-model-picker-label">Browse installed model</span>
@@ -546,7 +556,7 @@ export const SYSTEM_TABS: TabDef[] = [
 </script>
 
 <script setup lang="ts">
-import { computed, ref, reactive, watch, onMounted } from "vue";
+import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from "vue";
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
@@ -724,6 +734,29 @@ const vaultPathsError = ref("");
 const vaultPathsSaved = ref("");
 const ollama = ref<{ online: boolean; models: { name: string }[] } | null>(null);
 const checkingOllama = ref(false);
+interface OllamaCapability {
+  host_memory_bytes?: number | null;
+  free_disk_bytes?: number | null;
+  min_free_disk_bytes?: number | null;
+  installed_count?: number;
+  capable_installed_count?: number;
+  active_slot?: string | null;
+  depot_managed_count?: number;
+}
+const ollamaCapability = ref<OllamaCapability | null>(null);
+function formatGiB(bytes: number | null | undefined): string {
+  return typeof bytes === "number" && Number.isFinite(bytes) && bytes > 0
+    ? `${(bytes / 1024 ** 3).toFixed(1)} GiB`
+    : "Unavailable";
+}
+const freeDiskLabel = computed(() => {
+  const cap = ollamaCapability.value;
+  if (!cap) return "Unavailable";
+  const free = formatGiB(cap.free_disk_bytes);
+  const floor = cap.min_free_disk_bytes ? ` (floor ${formatGiB(cap.min_free_disk_bytes)})` : "";
+  return `${free}${floor}`;
+});
+const hostMemoryLabel = computed(() => formatGiB(ollamaCapability.value?.host_memory_bytes));
 
 // ── Secrets ──────────────────────────────────────────────────────
 interface SecretItem {
@@ -1146,8 +1179,10 @@ async function fetchOllamaStatus() {
     if (!response.ok) throw new Error("Could not check Ollama");
     const status = await response.json();
     ollama.value = { online: !!status.online, models: Array.isArray(status.models) ? status.models : [] };
+    ollamaCapability.value = status.capability && typeof status.capability === "object" ? status.capability : null;
   } catch {
     ollama.value = null;
+    ollamaCapability.value = null;
   } finally {
     checkingOllama.value = false;
   }
@@ -1211,6 +1246,23 @@ onMounted(async () => {
   }
   await identityStore.load();
   if (preferences.advancedView) loadAdvancedSettings();
+});
+
+// Continuous monitoring: machine health (CPU/memory/disk) and Ollama
+// capability refresh while this surface is open, so resource pressure
+// (e.g. disk approaching the model floor) is visible without a manual
+// refresh. The interval is cleared on unmount.
+let healthTimer: ReturnType<typeof setInterval> | undefined;
+watch(currentTab, (tab) => {
+  if (healthTimer) { clearInterval(healthTimer); healthTimer = undefined; }
+  if (tab !== "identity") return;
+  healthTimer = setInterval(() => {
+    void fetchMachineHealth();
+    void fetchOllamaStatus();
+  }, 30000);
+}, { immediate: true });
+onBeforeUnmount(() => {
+  if (healthTimer) clearInterval(healthTimer);
 });
 
 watch(() => identityStore.authenticated, authenticated => {

@@ -211,6 +211,11 @@ async def _ollama_generate(prompt: str, *, max_tokens: int = 400, attempts: int 
 
     A 4B model also cold-starts slowly and will emit reasoning before the answer, so the
     request caps output; the client waits longer than it does for the Apple gateway.
+
+    Chat endpoint with ``think: false``: reasoning models (qwen3.5:9b) otherwise spend
+    the whole ``num_predict`` budget in ``thinking`` and return empty content — verified
+    2026-12-15 (400 tokens of thinking, no answer; with ``think: false`` the same prompt
+    answers in 16 tokens). Non-reasoning models ignore the flag harmlessly.
     """
     last_error = ""
     for attempt in range(attempts):
@@ -218,11 +223,12 @@ async def _ollama_generate(prompt: str, *, max_tokens: int = 400, attempts: int 
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.post(
-                    f"{OLLAMA_URL.rstrip('/')}/api/generate",
+                    f"{OLLAMA_URL.rstrip('/')}/api/chat",
                     json={
                         "model": model or OLLAMA_MODEL,
-                        "prompt": prompt,
+                        "messages": [{"role": "user", "content": prompt}],
                         "stream": False,
+                        "think": False,
                         "keep_alive": "30m",
                         "options": {"num_predict": max_tokens, "temperature": 0.2},
                     },
@@ -234,7 +240,8 @@ async def _ollama_generate(prompt: str, *, max_tokens: int = 400, attempts: int 
         except (aiohttp.ClientError, TimeoutError) as error:
             last_error = str(error)[:120]
             continue
-        text = str(payload.get("response") or "").strip()
+        message = payload.get("message") or {}
+        text = str(message.get("content") or payload.get("response") or "").strip()
         if text:
             return text
         # Empty body: the model was loading. Wait for it and ask again.
@@ -572,7 +579,7 @@ def _ollama_prompt(mode: str, bounded: str, tone: str, style: str,
 async def _ollama(mode: str, bounded: str, tone: str, style: str, format_type: str,
                   instruction: str, model: str = "") -> tuple[str, list[str]]:
     prompt = _ollama_prompt(mode, bounded, tone, style, format_type, instruction)
-    return await _ollama_generate(prompt, model=model), ["response"]
+    return await _ollama_generate(prompt, model=model), ["message.content"]
 
 
 def _extract_text(payload: Any) -> str:

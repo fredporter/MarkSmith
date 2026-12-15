@@ -118,22 +118,31 @@ def _capability_for(
     host_bytes: int | None,
     free_bytes: int | None,
     min_free_bytes: int | None,
+    installed: bool = False,
 ) -> dict:
     """Whether this host can run ``model_ref``: fits RAM, fits disk, honest unknowns.
 
     ``capable`` is True only when the model (plus the shared context
-    allowance) fits host memory *and* the download fits free disk above the
-    policy floor. Unknown measurements yield ``capable: None`` — never a
-    guess dressed as a verdict. Ollama pages when a model exceeds RAM, so
-    ``fits_memory`` is labelled separately and never refuses a run.
+    allowance) fits host memory *and* — for a model that still needs
+    downloading — the download fits free disk above the policy floor. An
+    already-installed model needs no download space, so the floor never
+    makes installed models incapable; ``fits_disk`` still reports the
+    download verdict honestly. Unknown measurements yield
+    ``capable: None`` — never a guess dressed as a verdict. Ollama pages
+    when a model exceeds RAM, so ``fits_memory`` is labelled separately
+    and never refuses a run.
     """
     fits_memory = _fits_memory({"size": size_bytes}, host_bytes) if size_bytes is not None else None
     fits_disk: bool | None = None
     if size_bytes is not None and free_bytes is not None:
         floor = min_free_bytes or 0
         fits_disk = (free_bytes - size_bytes) >= floor
-    if fits_memory is None or fits_disk is None:
+    if fits_memory is None:
         capable: bool | None = None
+    elif installed:
+        capable = bool(fits_memory)
+    elif fits_disk is None:
+        capable = None
     else:
         capable = bool(fits_memory and fits_disk)
     return {
@@ -142,6 +151,7 @@ def _capability_for(
         "fits_memory": fits_memory,
         "fits_disk": fits_disk,
         "capable": capable,
+        "installed": installed,
     }
 
 
@@ -419,6 +429,7 @@ async def inventory() -> dict:
             host_bytes=host_bytes,
             free_bytes=free_bytes,
             min_free_bytes=floor_bytes,
+            installed=True,
         )
         model["capable"] = verdict["capable"]
         model["fits_memory"] = verdict["fits_memory"]
@@ -453,6 +464,7 @@ async def inventory() -> dict:
             host_bytes=host_bytes,
             free_bytes=free_bytes,
             min_free_bytes=floor_bytes,
+            installed=installed_model is not None,
         )
         depot = _depot_state(ref)
         pack = pack_by_ref.get(ref)

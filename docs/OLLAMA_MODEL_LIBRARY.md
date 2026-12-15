@@ -43,8 +43,8 @@ reports.
 | `qwen3:14b` | Larger local general/reasoning slot | 9.28 GB | Apache-2.0 | Reviewed pack |
 | `qwen2.5-coder:7b` | Coding + tools (Cline Act, uCode) | 4.68 GB | Apache-2.0 | Reviewed pack |
 | `qwen2.5-coder:3b` | Small fast coding | 1.93 GB | Qwen Research Licence | Discovered-unqualified |
-| `muse-glimmer:latest` | Muse Glimmer 30B local GGUF (27.9B Q4_K_M) | 18.16 GB | Unrecorded | Discovered-unqualified |
-| `muse-glimmer:30b-mlx` | Muse Glimmer 30B MLX, Apple Silicon (tools/vision/thinking) | 19.05 GB | Unrecorded | Discovered-unqualified |
+| `muse-glimmer:latest` | Muse Glimmer 30B local GGUF (27.9B Q4_K_M) | 18.16 GB | Apache-2.0 | Reviewed pack |
+| `muse-glimmer:30b-mlx` | Muse Glimmer 30B MLX, Apple Silicon (tools/vision/thinking) | 19.05 GB | Apache-2.0 | Reviewed pack |
 
 Notes:
 
@@ -54,13 +54,17 @@ Notes:
 - `qwen2.5-coder:3b` carries the Qwen Research Licence, outside uCore's
   reviewed-licence allow-list. It stays visible and capable but is never
   offered as a reviewed pack.
-- Muse Glimmer has no licence layer in its registry manifests, so both
-  local builds stay `discovered-unqualified` until the Wizard records
-  terms. A third-party Q3_K_XL quant (`fauxpaslife/muse-glimmer-30b-ud-q3-k-xl`,
-  13.36 GB) also exists locally-runnable; it is not curated (unreviewed
-  publisher, no licence layer).
+- Muse Glimmer carries no licence layer in its registry manifests, but the
+  official Ollama library listing states Apache 2.0 for both tags
+  (verified 2026-12-15), so both packs are reviewed. A third-party
+  Q3_K_XL quant (`fauxpaslife/muse-glimmer-30b-ud-q3-k-xl`, 13.36 GB) also
+  exists locally-runnable; it is not curated (unreviewed publisher, no
+  licence layer).
 - Muse Glimmer 30B also exists as a cloud model (OpenRouter
   `meta/muse-glimmer-30b`); the local builds above are the Ollama lane.
+- Disk is the binding constraint for Glimmer: one build costs ~37 GB
+  (Depot pack + Ollama store). The MLX build is the installed one on this
+  host; the GGUF build stays a reviewed pack until space allows.
 
 ## Depot pack contract
 
@@ -143,6 +147,22 @@ with a receipt (`scripts/ollama_models.py remove`), unless policy pins it
 (`keep`, `prefer`, `writing_model`, specialist preference, or currently
 resident). Pinned-but-dead models are reported, never silently deleted.
 Depot packs are never deleted by the sweep.
+
+**Thinking models need `think: false`.** Reasoning models
+(`qwen3.5:9b`, `qwen3:14b`) otherwise spend the whole `num_predict` budget
+in `thinking` and return empty content. Both the writing path
+(`writing_assist._ollama_generate`, via `/api/chat`) and the benchmark
+probes send `think: false`; non-reasoning models ignore it harmlessly.
+Verified 2026-12-15: qwen3.5 plain-answer went from empty-at-512-tokens
+to a correct answer in 16 tokens.
+
+**Cline Act verification (2026-12-15).** `qwen3.5:9b` completed a real
+Act task end-to-end (created and read back a file, 3 iterations).
+`qwen2.5-coder:7b-instruct-q4_K_M` failed the same task (47 iterations,
+tool-call JSON emitted as plain text, no file created) — it stays a
+Plan/chat model, not an Act route. uEngineering routes therefore qualify
+`qwen3.5:9b` for plan+act and the other curated models for plan only,
+with the benchmark file as evidence.
 
 Run it:
 

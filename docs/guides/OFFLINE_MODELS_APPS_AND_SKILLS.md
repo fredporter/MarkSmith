@@ -9,7 +9,7 @@ There are three different things on this page, and they behave differently:
 | Thing | Who owns the bytes | Status |
 | --- | --- | --- |
 | Ollama and its models | The host — Ollama installed on your machine | **Installed / provided by host** |
-| Applications (in the catalogue) | uCore stages a verified copy under `UDOS_HOME/apps/<id>` | **Installed** as a catalogue (54 entries); execution **Supported** for reviewed apps that declare it (A02, Docker); Offline Reading Pack shipped (A03) |
+| Applications (in the catalogue) | uCore stages a verified copy under `UDOS_HOME/apps/<id>` | **Installed** as a catalogue (62 entries); execution **Supported** for reviewed apps that declare it (A02, Docker); Offline Reading Pack shipped (A03) |
 | Skills (43 in the catalogue) | Host-provided builtin skills | **Installed / provided by host**, enable/disable gated |
 
 ## Local models: Ollama is host-provided
@@ -36,19 +36,26 @@ There are three different things on this page, and they behave differently:
   record plus Ollama's own resume**, not a uCore copy of the bytes. Jobs appear
   in the unified Queue as `model-download` work with percentage progress. A
   minimum free-disk floor can refuse a pull before it starts.
-- **Reviewed model packs: currently none.** The reviewed-pack library is
-  empty (`[]`) until a Wizard seeds reviewed packs into the catalogue. Until
-  then there is no “recommended pack” to download from uCore — only models
-  Ollama already has, or a tag you explicitly pull yourself.
+- **Catalogue model entries are reviewed Ollama tags, not staged packs.**
+  The catalogue now lists reviewed model entries (Gemma 4 12B, Qwen 3.5 9B,
+  DeepSeek R1 Distill 8B, Qwen3 14B, Qwen2.5 Coder 7B, Muse Glimmer 30B and
+  its MLX build, plus one discovered-unqualified small coder — see the count
+  breakdown below). Those entries name Ollama tags uCore can report and pull
+  through the durable job above; the model bytes themselves stay Ollama-owned
+  on the host and are never staged by the app installer. A “recommended pack”
+  still means a tag you explicitly pull yourself (or already have locally) —
+  uCore does not download a bundled pack beside Ollama.
 
 ## Applications: a reviewed catalogue, most of it not installable
 
 The catalogue (`config/app-catalogue.json`, checked by
-`scripts/check_app_catalogue.py`) holds **54 entries**: 2 reviewed
+`scripts/check_app_catalogue.py`) holds **62 entries**: 2 reviewed
 applications (Ollama, host-provided as above, and Offline Reading Pack,
 staged from the Depot with a runnable execution contract), **9 `discovered-unqualified`
 applications** (uCode Studio, uCore Publish, HomeNook, uCode+ Studio,
-Groovebox, Sonic Screwdriver, uCoreGoo Bridge, SnackMachine, uCode2), and 43 reviewed
+Groovebox, Sonic Screwdriver, uCoreGoo Bridge, SnackMachine, uCode2), 8 model
+entries (the reviewed Ollama tags named above, plus the
+discovered-unqualified Qwen2.5 Coder 3B), and 43 reviewed
 skills (below).
 
 - **Discovered-unqualified means never installable.** Those 9 entries exist so

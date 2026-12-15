@@ -1,0 +1,137 @@
+<template>
+  <section class="device-panel" aria-label="Device">
+    <div class="device-panel__switch" role="group" aria-label="Device sections">
+      <button
+        v-for="section in sections"
+        :key="section.id"
+        type="button"
+        class="usx-btn device-panel__btn"
+        :class="{ 'device-panel__btn--active': active === section.id }"
+        :aria-pressed="active === section.id"
+        :title="section.label"
+        @click="select(section.id)"
+      >
+        <UIcon :name="section.icon" aria-hidden="true" />
+        <span class="device-panel__label">{{ section.label }}</span>
+      </button>
+    </div>
+
+    <div class="device-panel__body">
+      <template v-if="active === 'lists'">
+        <p class="device-panel__intro">Your task lists live in Workflow.</p>
+        <RouterLink class="usx-btn" to="/workflow?tab=tasks">Open Lists</RouterLink>
+      </template>
+      <SnackbarContactsPanel v-else-if="active === 'contacts'" />
+      <ClipboardPanel v-else-if="active === 'clipboard'" :quick="quick" />
+      <SnackbarAppsPanel v-else-if="active === 'apps'" :mission-id="missionId" />
+      <SnackbarInstall v-else-if="active === 'install'" />
+      <SnackbarInboxPanel v-else-if="active === 'inbox'" />
+    </div>
+  </section>
+</template>
+
+<script lang="ts">
+export const DEVICE_SECTIONS = [
+  { id: 'lists', label: 'Lists', icon: 'list_alt' },
+  { id: 'inbox', label: 'Inbox', icon: 'inbox' },
+  { id: 'contacts', label: 'Contacts', icon: 'contacts' },
+  { id: 'clipboard', label: 'Clipboard', icon: 'content_paste' },
+  { id: 'apps', label: 'Applications', icon: 'apps' },
+  { id: 'install', label: 'Install', icon: 'install_desktop' },
+] as const;
+
+export type DeviceSectionId = (typeof DEVICE_SECTIONS)[number]['id'];
+</script>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import UIcon from '../../../skills/atoms/UIcon.vue';
+import ClipboardPanel from './ClipboardPanel.vue';
+import SnackbarAppsPanel from './SnackbarAppsPanel.vue';
+import SnackbarContactsPanel from './SnackbarContactsPanel.vue';
+import SnackbarInboxPanel from './SnackbarInboxPanel.vue';
+import SnackbarInstall from './SnackbarInstall.vue';
+
+const route = useRoute();
+const router = useRouter();
+
+const sections = DEVICE_SECTIONS;
+const active = computed<DeviceSectionId>(() => {
+  const section = String(route.query.section || '');
+  return DEVICE_SECTIONS.some((entry) => entry.id === section)
+    ? (section as DeviceSectionId)
+    : 'lists';
+});
+const quick = computed(() => route.query.quick === '1');
+const missionId = computed(() => {
+  const mission = String(route.query.mission || '').trim();
+  return mission || undefined;
+});
+
+function select(id: DeviceSectionId) {
+  void router.replace({ query: { ...route.query, tab: 'device', section: id } });
+}
+</script>
+
+<style scoped>
+/* Sections down the left, panel content beside them — one column of
+   icon + label switch buttons, exactly the layout the user asked for. */
+.device-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--usx-spacing-md);
+}
+.device-panel__switch {
+  flex: 0 0 10rem;
+  display: flex;
+  flex-direction: column;
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md);
+  overflow: hidden;
+  background: var(--usx-color-surface-variant);
+}
+.device-panel__btn {
+  min-height: var(--usx-touch-min);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  justify-content: flex-start;
+  gap: var(--usx-spacing-sm);
+  padding-inline: var(--usx-spacing-md);
+  font-size: var(--usx-font-size-sm);
+  white-space: nowrap;
+  background: transparent;
+  color: var(--usx-color-on-surface-muted);
+}
+.device-panel__btn:hover,
+.device-panel__btn--active {
+  background: var(--usx-color-primary);
+  color: var(--usx-color-on-primary);
+}
+.device-panel__btn:focus-visible {
+  outline: 2px solid var(--usx-color-primary);
+  outline-offset: -3px;
+}
+.device-panel__body {
+  flex: 1;
+  min-width: 0;
+}
+.device-panel__intro {
+  color: var(--usx-color-on-surface-muted);
+}
+/* Narrow shells: the column becomes a compact icon rail. */
+@media (max-width: 40rem) {
+  .device-panel__switch {
+    flex-basis: 3.5rem;
+  }
+  .device-panel__btn {
+    justify-content: center;
+    padding-inline: var(--usx-spacing-sm);
+  }
+  .device-panel__label {
+    display: none;
+  }
+}
+</style>

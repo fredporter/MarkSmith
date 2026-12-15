@@ -284,7 +284,8 @@ class ModelDownloadQueue:
         return self.get(job_id)
 
     async def _pull(self, job_id: str) -> None:
-        from app.services import depot_models, local_assistant as service
+        from app.services import depot_models
+        from app.services import local_assistant as service
 
         job = self.get(job_id)
         model_ref = job["model_ref"]

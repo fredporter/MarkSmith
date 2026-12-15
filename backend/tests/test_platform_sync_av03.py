@@ -12,12 +12,25 @@ from __future__ import annotations
 import pytest
 
 from app.services.platform_sync import (
-    CAP_UNSUPPORTED, MODE_SYNC_ARCHIVE, OBS_MISSING, OBS_REMOTE_VERIFIED,
-    ConnectorCapability, OnboardingState, PlatformSyncError, absent_record,
-    connector_contract, evaluate_onboarding, is_remote_verified,
-    linux_parity_checks, merge_record, new_record, placeholder_record,
-    preview_documents_to_binders, qualify_mac_observation,
-    scoped_source_id, verify_remote_readback,
+    CAP_UNSUPPORTED,
+    MODE_SYNC_ARCHIVE,
+    OBS_MISSING,
+    OBS_REMOTE_VERIFIED,
+    ConnectorCapability,
+    OnboardingState,
+    PlatformSyncError,
+    absent_record,
+    connector_contract,
+    evaluate_onboarding,
+    is_remote_verified,
+    linux_parity_checks,
+    merge_record,
+    new_record,
+    placeholder_record,
+    preview_documents_to_binders,
+    qualify_mac_observation,
+    scoped_source_id,
+    verify_remote_readback,
 )
 
 

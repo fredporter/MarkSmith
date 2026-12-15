@@ -5,7 +5,7 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import { beforeEach, expect, it } from 'vitest';
 import SnackbarSurface from './SnackbarSurface.vue';
 beforeEach(() => { localStorage.clear(); setActivePinia(createPinia()); });
-it.each(['tasks', 'contacts', 'notes'])('redirects legacy %s links to Vault with record/account context', async kind => {
+it.each(['tasks', 'notes'])('redirects legacy %s links to Vault with record/account context', async kind => {
   const router = createRouter({ history: createMemoryHistory(), routes: [
     { path: '/snackbar', component: SnackbarSurface }, { path: '/vault', component: { template: '<div />' } },
   ] });
@@ -15,5 +15,18 @@ it.each(['tasks', 'contacts', 'notes'])('redirects legacy %s links to Vault with
   await flushPromises();
   expect(router.currentRoute.value.path).toBe('/vault');
   expect(router.currentRoute.value.query).toEqual({ collection: kind, record: 'record-7', account: 'account-2' });
+  wrapper.unmount();
+});
+
+it.each(['lists', 'contacts', 'clipboard', 'apps', 'install', 'inbox'])('redirects legacy %s links to the Device section', async kind => {
+  const router = createRouter({ history: createMemoryHistory(), routes: [
+    { path: '/snackbar', component: SnackbarSurface }, { path: '/vault', component: { template: '<div />' } },
+  ] });
+  await router.push({ path: '/snackbar', query: { tab: kind, record: 'record-7' } });
+  await router.isReady();
+  const wrapper = shallowMount(SnackbarSurface, { global: { plugins: [router] } });
+  await flushPromises();
+  expect(router.currentRoute.value.path).toBe('/snackbar');
+  expect(router.currentRoute.value.query).toEqual({ record: 'record-7', tab: 'device', section: kind });
   wrapper.unmount();
 });

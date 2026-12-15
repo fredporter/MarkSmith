@@ -10,18 +10,62 @@
           available.
         </p>
       </div>
-      <UButton
-        variant="secondary"
-        size="sm"
-        icon="refresh"
-        @click="srv.fetchExecutables"
-      >
-        Refresh
-      </UButton>
+      <div class="snacks-tools">
+        <div class="matrix-views" role="group" aria-label="View">
+          <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': viewMode === 'cards' }"
+            :aria-pressed="viewMode === 'cards'" @click="viewMode = 'cards'">
+            <UIcon name="grid_view" aria-hidden="true" /> Cards
+          </button>
+          <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': viewMode === 'list' }"
+            :aria-pressed="viewMode === 'list'" @click="viewMode = 'list'">
+            <UIcon name="view_list" aria-hidden="true" /> List
+          </button>
+        </div>
+        <UButton
+          variant="secondary"
+          size="sm"
+          icon="refresh"
+          @click="srv.fetchExecutables"
+        >
+          Refresh
+        </UButton>
+      </div>
     </div>
 
     <div v-if="snackExecutables.length === 0" class="server-muted-text">
       No routines available.
+    </div>
+    <div v-else-if="viewMode === 'cards'" class="snacks-cards">
+      <article v-for="exe in snackExecutables" :key="exe.id" class="snack-card">
+        <div class="snack-card__top">
+          <span class="snack-card__name">
+            <UIcon name="restaurant_menu" />
+            <span>{{ exe.name }}</span>
+          </span>
+          <UBadge type="warning" size="sm">{{ exe.category }}</UBadge>
+        </div>
+        <p class="snack-card__desc">{{ exe.description }}</p>
+        <div class="snack-card__footer">
+          <label v-if="exe.requires_confirmation" class="exe-confirm">
+            <input
+              type="checkbox"
+              :checked="confirmedExes.has(exe.id)"
+              :disabled="!!runLoading"
+              @change="toggleConfirm(exe.id, $event)"
+            />
+            Confirm run
+          </label>
+          <UButton
+            variant="secondary"
+            size="sm"
+            icon="schedule"
+            :disabled="!!runLoading || (exe.requires_confirmation && !confirmedExes.has(exe.id))"
+            @click="runExe(exe)"
+          >
+            {{ runLoading === exe.id ? "Triggering..." : "Trigger Now" }}
+          </UButton>
+        </div>
+      </article>
     </div>
     <div v-else class="server-table-wrap">
       <table class="server-table">
@@ -118,13 +162,17 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted } from "vue";
+import { reactive, ref, computed, onMounted, watch } from "vue";
 import { useSnackbarOpsStore } from "../../../stores/snackbarOps";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UBadge from "../../../skills/atoms/UBadge.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
 
 const srv = useSnackbarOpsStore();
+const viewMode = ref<"cards" | "list">(
+  localStorage.getItem("snacks-view") === "list" ? "list" : "cards",
+);
+watch(viewMode, (mode) => localStorage.setItem("snacks-view", mode));
 const runLoading = ref<string | null>(null);
 const runResult = ref<unknown>(null);
 const runSnackId = ref("");
@@ -334,7 +382,71 @@ onMounted(() => {
 }
 </style>
 
+.snacks-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+}
+.matrix-views {
+  display: flex;
+  gap: var(--usx-spacing-xs);
+}
+.snacks-cards {
+  display: grid;
+  gap: var(--usx-spacing-sm);
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+.snack-card {
+  display: grid;
+  gap: var(--usx-spacing-xs);
+  align-content: start;
+  height: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--usx-spacing-sm);
+  border-radius: var(--usx-radius-md);
+  background: var(--usx-color-surface);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+}
+.snack-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--usx-spacing-sm);
+}
+.snack-card__name {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-xs);
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.snack-card__desc {
+  margin: 0;
+  font-size: var(--usx-font-size-sm);
+  line-height: var(--usx-line-height-normal);
+  color: var(--usx-color-on-surface-muted);
+  overflow-wrap: anywhere;
+}
+.snack-card__footer {
+  margin-top: auto;
+  padding-top: var(--usx-spacing-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--usx-spacing-xs);
+}
+.snack-card__footer .exe-confirm {
+  margin-bottom: 0;
+}
+.snack-card__footer :deep(.usx-btn) {
+  width: 100%;
+  justify-content: center;
+}
+
 <style scoped>
-.roundtable-snack { display: grid; gap: 8px; margin-block: 8px; }
-.roundtable-snack__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.roundtable-snack { display: grid; gap: var(--usx-spacing-sm); margin-block: var(--usx-spacing-sm); }
+.roundtable-snack__actions { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
 </style>

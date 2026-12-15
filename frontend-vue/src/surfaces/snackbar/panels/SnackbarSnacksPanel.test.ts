@@ -14,6 +14,7 @@ import SnackbarSnacksPanel from "./SnackbarSnacksPanel.vue";
 let pinia = createPinia();
 
 beforeEach(() => {
+  localStorage.clear();
   pinia = createPinia();
   setActivePinia(pinia);
 });
@@ -60,8 +61,8 @@ async function mountSnacks() {
 }
 
 function snackRow(wrapper: Awaited<ReturnType<typeof mountSnacks>>, name: string) {
-  const row = wrapper.findAll("tbody tr").find((tr) => tr.text().includes(name));
-  if (!row) throw new Error(`${name} row not rendered`);
+  const row = wrapper.findAll(".snack-card").find((card) => card.text().includes(name));
+  if (!row) throw new Error(`${name} card not rendered`);
   return row;
 }
 
@@ -70,6 +71,18 @@ function triggerButton(row: ReturnType<typeof snackRow>) {
   if (!button) throw new Error("Trigger Now button not rendered");
   return button;
 }
+
+it("renders the Cards view by default with a List alternative", async () => {
+  seedSnacks();
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200 })));
+  const wrapper = await mountSnacks();
+  expect(wrapper.findAll(".snack-card")).toHaveLength(2);
+  expect(wrapper.find(".server-table-wrap").exists()).toBe(false);
+  const listToggle = wrapper.findAll("button").find((b) => b.text().includes("List"));
+  await listToggle!.trigger("click");
+  expect(wrapper.find(".server-table-wrap").exists()).toBe(true);
+  expect(wrapper.findAll(".snack-card")).toHaveLength(0);
+});
 
 it("keeps Trigger Now disabled until the confirmation tick is set", async () => {
   seedSnacks();

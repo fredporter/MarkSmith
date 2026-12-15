@@ -1,0 +1,16 @@
+{
+  "description": "Status of every declarative recipe in recipes.ts. Read by uEngineering's Recipes tab; update when a renderer, route or fixture lands.",
+  "recipes": [
+    {"id": "task-list", "title": "Task List", "family": "prose", "status": "complete", "component": "recipes/components/TaskListRecipeView.vue", "preview": null, "notes": "Rendered inside the Workflow Tasks panel; no standalone route."},
+    {"id": "authoring-workbench", "title": "Authoring Workbench", "family": "prose", "status": "complete", "component": "recipes/components/AuthoringRecipeView.vue", "preview": null, "notes": "Rendered inside the Workflow surface; no standalone route."},
+    {"id": "prose-document", "title": "Prose Document", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
+    {"id": "card-matrix", "title": "Card Matrix", "family": "prose", "status": "complete", "component": "recipes/components/CardMatrixRecipeView.vue", "preview": null, "notes": "Rendered on the Dashboard; no standalone route."},
+    {"id": "settings-form", "title": "Settings Form", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
+    {"id": "system-page", "title": "System Page", "family": "prose", "status": "complete", "component": "recipes/components/SystemPageRecipeView.vue", "preview": null, "notes": "Rendered in the System page panel; no standalone route."},
+    {"id": "story-form", "title": "Story Form", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
+    {"id": "alerts-suite", "title": "Alerts & Notifications", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
+    {"id": "assistant-ui", "title": "Assistant UI", "family": "prose", "status": "complete", "component": "recipes/components/AssistantRecipeView.vue", "preview": "/recipes/assistant-ui", "notes": "Standalone route."},
+    {"id": "teletext-mode7", "title": "Teletext", "family": "gridcore", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer in uCore."},
+    {"id": "terminal-ansi", "title": "Terminal", "family": "gridcore", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer in uCore."}
+  ]
+}

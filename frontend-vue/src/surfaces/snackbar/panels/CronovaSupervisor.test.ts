@@ -87,7 +87,7 @@ it('names the drift and shows the failing attempt tail', async () => {
   expect(wrapper.findAll('button')).toHaveLength(0)
 })
 
-it('renders one compact line on the dashboard', async () => {
+it('renders a compact card on the dashboard', async () => {
   respond({
     status: 'up', version: '0.5.0', expected_version: '0.5.0', pin_ok: true,
     next_wakeup: 'in 1m', last_state: 'success', failing: 0, dags: 1, activity: 24,
@@ -97,7 +97,16 @@ it('renders one compact line on the dashboard', async () => {
   const wrapper = mount(CronovaSupervisor, { props: { compact: true } })
   await flushPromises()
 
-  expect(wrapper.text()).toContain('Cronova up · pinned 0.5.0 · next wakeup in 1m · last run success')
+  const text = wrapper.text()
+  expect(text).toContain('Cronova')
+  expect(text).toContain('Up')
+  expect(text).toContain('pinned 0.5.0')
+  expect(text).toContain('Next wakeup')
+  expect(text).toContain('in 1m')
+  expect(text).toContain('Last run')
+  expect(text).toContain('success')
+  expect(text).toContain('1 · 24 recent')
+  expect(text).not.toContain('Cronova up · pinned')
   expect(wrapper.findAll('pre')).toHaveLength(0)
   expect(wrapper.findAll('button')).toHaveLength(0)
 })

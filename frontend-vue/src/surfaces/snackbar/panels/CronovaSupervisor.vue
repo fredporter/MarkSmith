@@ -1,25 +1,25 @@
 <template>
-  <section class="supervisor" aria-label="Cronova supervisor">
+  <section class="supervisor" :class="{ 'supervisor--compact': compact }" aria-label="Cronova supervisor">
     <header>
       <div class="supervisor__heading">
         <span class="supervisor__icon" aria-hidden="true"><UIcon name="schedule" /></span>
         <div class="supervisor__titles">
           <h3>Cronova</h3>
-          <p class="supervisor__subtitle">Scheduled sync supervisor</p>
+          <p class="supervisor__subtitle"><span v-if="configured" class="supervisor__version">{{ supervisor.pin_ok ? `pinned ${supervisor.version || 'unknown'}` : `${supervisor.version || 'version unknown'} vs expected ${supervisor.expected_version || 'unknown'}` }} · </span>Scheduled sync supervisor</p>
         </div>
       </div>
       <UBadge v-if="badgeLabel" pill size="sm" :type="badgeType">{{ badgeLabel }}</UBadge>
     </header>
-    <p v-if="statusText" :class="statusClass">{{ statusText }}</p>
+    <p v-if="statusText && !compact" :class="statusClass">{{ statusText }}</p>
 
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-else-if="!loaded" role="status">Reading supervisor…</p>
 
     <template v-else-if="configured">
       <ul class="facts">
-        <li><small>Next wakeup</small><span>{{ nextWakeup }}</span></li>
-        <li><small>Last run</small><span>{{ lastRun }}</span></li>
-        <li><small>Dags</small><span>{{ dags }} · {{ activity }} recent</span></li>
+        <li><small>Next wakeup</small><strong>{{ nextWakeup }}</strong></li>
+        <li><small>Last run</small><strong>{{ lastRun }}</strong></li>
+        <li><small>Dags</small><strong>{{ dags }} · {{ activity }} recent</strong></li>
       </ul>
 
       <p v-if="!compact && reasons.length" class="reasons">
@@ -180,7 +180,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.supervisor { display: grid; gap: var(--usx-spacing-sm); min-width: 0; }
+.supervisor { display: grid; gap: var(--usx-spacing-sm); min-width: 0; align-content: start; }
+.supervisor--compact { gap: var(--usx-spacing-xs); }
+.supervisor--compact .supervisor__icon { width: 2rem; height: 2rem; }
+.supervisor__version { color: var(--usx-color-on-surface-muted); }
 .supervisor header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--usx-spacing-sm); }
 .supervisor__heading { display: flex; align-items: center; gap: var(--usx-spacing-sm); min-width: 0; }
 .supervisor__icon {
@@ -198,10 +201,14 @@ onMounted(() => {
 .status--degraded { color: var(--usx-color-warning); }
 .status--down { color: var(--usx-color-danger); }
 .status--not-configured { color: var(--usx-color-on-surface-muted); }
-.facts { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-md); list-style: none; margin: 0; padding: 0; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--usx-spacing-md); list-style: none; margin: 0; padding: var(--usx-spacing-sm) 0 0; border-top: var(--usx-border-width) solid var(--usx-color-border); }
 .facts li { display: grid; gap: 2px; min-width: 0; }
 .facts small, .reasons small, .notes small { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); }
-.facts span { font-size: var(--usx-font-size-sm); overflow-wrap: anywhere; }
+.facts span, .facts strong { font-size: var(--usx-font-size-sm); font-weight: var(--usx-font-weight-semibold); overflow-wrap: anywhere; }
+.supervisor--compact .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; padding-top: 0; }
+@media (max-width: 30rem) {
+  .facts, .supervisor--compact .facts { grid-template-columns: minmax(0, 1fr); }
+}
 .failures { display: grid; gap: var(--usx-spacing-sm); list-style: none; margin: 0; padding: 0; }
 .failures li { display: grid; gap: 2px; padding: var(--usx-spacing-sm) 0; border-bottom: 1px solid var(--usx-color-border); min-width: 0; }
 .failures strong { color: var(--usx-color-danger); font-size: var(--usx-font-size-sm); overflow-wrap: anywhere; }

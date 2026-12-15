@@ -22,8 +22,8 @@
         </nav>
 
         <div class="snackbar-dashboard__grid">
-          <CronovaSupervisor />
-          <SnackbarSyncPanel />
+          <CronovaSupervisor compact class="snackbar-dashboard__cronova" />
+          <SnackbarSyncPanel class="snackbar-dashboard__sync" />
           <SnackbarMenu />
           <SnackbarKanbanPanel />
           <CloudOfficeHandoff />
@@ -132,22 +132,28 @@ h2 { font-size:var(--usx-font-size-xl); margin:0; }
 .snackbar-nav-card__label { font-weight:var(--usx-font-weight-semibold); font-size:var(--usx-font-size-sm); overflow-wrap:anywhere; }
 .snackbar-nav-card__arrow { margin-inline-start:auto; color:var(--usx-color-on-surface-muted); flex:0 0 auto; }
 
-/* Panels become cards in a fluid matrix: 1 col on narrow, more as width allows */
+/* Panels become cards in a fluid matrix: 1 col on narrow, more as width allows.
+   Cards size to their content (no height:100% stretch) so short panels like
+   Cronova stay compact instead of sitting empty beside taller neighbours. */
 .snackbar-dashboard__grid {
   display:grid; gap:var(--usx-spacing-md); align-items:start;
   grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));
 }
 .snackbar-dashboard__grid > * { min-width:0; }
+/* Sync panel spans a full row so its connection cards can actually spread
+   across the row (four across on a wide shell, wrapping as space shrinks). */
+.snackbar-dashboard__grid .snackbar-dashboard__sync { grid-column:1 / -1; }
 .snackbar-dashboard__grid :deep(.supervisor),
 .snackbar-dashboard__grid :deep(.sync-panel),
 .snackbar-dashboard__grid :deep(details),
 .snackbar-dashboard__grid :deep(.surface__panel) {
-  box-sizing:border-box; height:100%; margin:0; overflow:hidden;
+  box-sizing:border-box; margin:0; overflow:hidden;
   padding:var(--usx-card-padding);
   background:var(--usx-color-surface-variant);
   border:var(--usx-border-width) solid var(--usx-color-border);
   border-radius:var(--usx-radius-lg);
 }
+.snackbar-dashboard__grid :deep(.supervisor) { padding:var(--usx-spacing-md); }
 .snackbar-dashboard__grid :deep(h3) { font-size:var(--usx-font-size-lg); margin:0; overflow-wrap:anywhere; }
 .snackbar-dashboard__grid :deep(summary) {
   cursor:pointer; font-weight:var(--usx-font-weight-semibold);

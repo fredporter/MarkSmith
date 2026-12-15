@@ -335,6 +335,8 @@ def register_routes(app: web.Application) -> None:
         handle_inventory_refresh,
     )
     app.router.add_get("/api/models/inventory", handle_inventory)
+    app.router.add_get("/api/quality/rankings", handle_quality_rankings)
+    app.router.add_get("/api/quality/stats", handle_quality_stats)
     app.router.add_get("/api/models/inventory/changes", handle_inventory_changes)
     app.router.add_post("/api/models/inventory/refresh", handle_inventory_refresh)
     app.router.add_get("/api/skills/usage", handle_skill_usage)

@@ -19,7 +19,7 @@
     <div v-else class="sync-panel__cards">
       <article v-for="item in connections" :key="item.id" class="sync-card">
         <div class="sync-card__top">
-          <strong class="sync-card__title">{{ item.health.account || (item.provider==='apple'?'Local Mac apps':'Google Apps connector') }}</strong>
+          <strong class="sync-card__title">{{ item.health.account || (item.provider==='apple'?'Local Mac apps':'Retired connector') }}</strong>
           <UBadge pill size="sm" :type="stateType(item)">{{ stateLabel(item) }}</UBadge>
         </div>
         <small class="sync-card__meta">{{ cadenceLabel(item) }}</small>
@@ -52,7 +52,6 @@ function stateType(item:any):'success'|'warning'|'error'|'neutral'{
   return 'neutral';
 }
 function cadenceLabel(item:any):string{
-  if(item.provider==='google')return 'Manual only — Advanced direct cloud';
   if(item.provider==='apple'&&item.config?.enabled)return `Scheduled local intake · every ${item.config.interval||300}s`;
   return 'Manual only';
 }
@@ -75,7 +74,7 @@ function limitationText(item:any):string{
     .map(([kind,c]:[string,any])=>`${kind}: ${c.limitations}`);
   return texts.length?texts.join(' '):'';
 }
-async function load(){busy.value=true;try{const data=await api();connections.value=data.connections||[];plans.value=data.plans||{};capabilities.value=data.capabilities||{};conflictsTotal.value=typeof data.conflicts==='number'?data.conflicts:0;pendingExports.value=Array.isArray(data.pending_exports)?data.pending_exports:[];pendingTotal.value=pendingExports.value.length;error.value='';}catch(e){error.value=e instanceof Error?e.message:'Sync status unavailable';}finally{busy.value=false;}}
+async function load(){busy.value=true;try{const data=await api();connections.value=(data.connections||[]).filter((c:any)=>c.provider==="apple");plans.value=data.plans||{};capabilities.value=data.capabilities||{};conflictsTotal.value=typeof data.conflicts==='number'?data.conflicts:0;pendingExports.value=Array.isArray(data.pending_exports)?data.pending_exports:[];pendingTotal.value=pendingExports.value.length;error.value='';}catch(e){error.value=e instanceof Error?e.message:'Sync status unavailable';}finally{busy.value=false;}}
 async function run(connection:string){busy.value=true;error.value='';try{const missionId=typeof route.query.mission==='string'&&route.query.mission.trim()?route.query.mission.trim():'';const result=await api(missionId?{connection,mission_id:missionId}:{connection});message.value=result.error||`Sync: ${result.state}`;await load();}catch(e){error.value=e instanceof Error?e.message:'Sync unavailable';}finally{busy.value=false;}}
 onMounted(load);
 </script>

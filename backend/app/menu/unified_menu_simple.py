@@ -367,12 +367,6 @@ class UnifiedMenuDelegate(NSObject):
             services_item.setTarget_(self)
             srv_submenu.addItem_(services_item)
 
-        srv_submenu.addItem_(NSMenuItem.separatorItem())
-        board_item = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
-            "Open uEngineering", "openEngineering:", "",
-        )
-        board_item.setTarget_(self)
-        srv_submenu.addItem_(board_item)
 
         item.setSubmenu_(srv_submenu)
         configurable_items["services"] = item
@@ -660,10 +654,6 @@ class UnifiedMenuDelegate(NSObject):
         log.info("Opening Snackbar services panel")
         _ensure_frontend_running()
         open_url("http://localhost:5175/server?tab=services")
-
-    def openEngineering_(self, _sender):
-        """Open the external Engineering dashboard."""
-        open_url("http://127.0.0.1:3486/")
 
     def installSnackMachine_(self, _sender):
         """Open the SnackMachine repository for installation instructions."""

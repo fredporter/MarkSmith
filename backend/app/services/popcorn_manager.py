@@ -20,7 +20,7 @@ log = logging.getLogger("popcorn-manager")
 
 UCORE_BACKEND_DIR = os.environ.get(
     "UCORE_BACKEND_DIR",
-    str(Path.home() / "Code" / "uCore" / "backend"),
+    str(Path.home() / "Code" / "MarkSmith" / "backend"),
 )
 UCORE_URL = "http://127.0.0.1:8484"
 UI_HUB_URL = "http://localhost:5175"

@@ -99,7 +99,7 @@ export default defineConfig({
       // Local src alias
       { find: "@", replacement: path.resolve(HERE, "src") },
       // Cross-repo aliases (resolve to ~/Code/<repo>)
-      { find: "@uCodePlus", replacement: path.resolve(CODE_ROOT, "uCodePlus") },
+      { find: "@uCodePlus", replacement: path.resolve(CODE_ROOT, "uCode/mode9") },
       // Seed assets have one home: uCode/seeds/gridcore. No frontend copies.
       { find: "@ucode-seeds", replacement: path.resolve(CODE_ROOT, "uCode/seeds/gridcore") },
       {
@@ -157,7 +157,7 @@ export default defineConfig({
         path.resolve(CODE_ROOT, "uCode/packages"),
         // The approvals matrix draws the shared After Hours fixtures from the
         // uCodePlus checkout, which is outside this project root.
-        path.resolve(CODE_ROOT, "uCodePlus/fixtures"),
+        path.resolve(CODE_ROOT, "uCode/mode9/fixtures"),
         // Seed assets are read from their canonical home in the uCode checkout.
         path.resolve(CODE_ROOT, "uCode/seeds/gridcore"),
         ...fontAssetRoots,

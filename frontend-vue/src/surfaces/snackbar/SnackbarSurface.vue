@@ -29,9 +29,7 @@
           <SnackbarInboxPanel />
         </div>
       </template>
-      <FeedsPanel v-else-if="tab==='feeds'" />
       <SnackbarDevicePanel v-else-if="tab==='device'" />
-      <SnackbarSnacksPanel v-else-if="tab==='snacks'" />
       <SnackbarRoutinesPanel v-else-if="tab==='automation'" />
       <SnackbarLogsPanel v-else-if="tab==='logs'" />
     </div>
@@ -50,27 +48,23 @@ import SnackbarInboxPanel from "./panels/SnackbarInboxPanel.vue";
 import MacFileMonitor from "./panels/MacFileMonitor.vue";
 import CloudOfficeHandoff from "./panels/CloudOfficeHandoff.vue";
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
-import FeedsPanel from '../workflow/panels/FeedsPanel.vue';
-import SnackbarSnacksPanel from './panels/SnackbarSnacksPanel.vue';
 import SnackbarRoutinesPanel from './panels/SnackbarRoutinesPanel.vue';
 import SnackbarLogsPanel from './panels/SnackbarLogsPanel.vue';
 const shell=useShellStore(),srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
 const tabs = [
   { id: 'dashboard', label: 'Snackbar', icon: 'storefront' },
   { id: 'device', label: 'Device', icon: 'devices' },
-  { id: 'feeds', label: 'Feeds', icon: 'rss_feed' },
-  { id: 'snacks', label: 'Snacks', icon: 'restaurant_menu' },
   { id: 'automation', label: 'Routines', icon: 'auto_mode' },
 ];
 const navCards=[
   { label:'Device', icon:'devices', to:'/snackbar?tab=device' },
-  { label:'Feeds', icon:'rss_feed', to:'/snackbar?tab=feeds' },
-  { label:'Snacks', icon:'restaurant_menu', to:'/snackbar?tab=snacks' },
+  { label:'Feeds', icon:'rss_feed', to:'/system?tab=connections' },
+  { label:'Tools', icon:'extension', to:'/system?tab=skills' },
   { label:'Routines', icon:'auto_mode', to:'/snackbar?tab=automation' },
 ];
 const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):route.query.tab==='logs'?'logs':'dashboard');
-watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='skills'||value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions')void router.replace('/snackbar?tab=snacks');},{immediate:true});
-watch(tab,value=>{if(value==='snacks')void srv.fetchExecutables();if(value==='logs')void srv.fetchLogs();},{immediate:true});
+watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='skills'||value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions'||value==='snacks')void router.replace('/system?tab=skills');if(value==='feeds')void router.replace('/system?tab=connections');},{immediate:true});
+watch(tab,value=>{if(value==='logs')void srv.fetchLogs();},{immediate:true});
 </script>
 <style scoped>
 .snackbar-content { padding:var(--usx-spacing-md); }

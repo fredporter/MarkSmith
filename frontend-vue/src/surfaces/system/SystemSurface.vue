@@ -333,6 +333,7 @@
       </div>
       <div v-if="currentTab === 'skills'" class="system-panel system-tab-shell">
         <SkillsSettingsPanel />
+        <SnackbarSnacksPanel />
         <details class="system-skill-tools"><summary>Skill tools</summary><WorkflowSkillsPanel /></details>
       </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
@@ -344,7 +345,7 @@
       <div v-if="currentTab === 'interests'" class="system-panel system-tab-shell">
         <InterestsSettingsPanel />
       </div>
-      <ConnectionSettingsPanel v-if="currentTab === 'connections'" feeds />
+      <template v-if="currentTab === 'connections'"><ConnectionSettingsPanel feeds /><FeedsPanel /></template>
       <!-- Pages Browser -->
       <div v-if="currentTab === 'pages'" class="system-panel system-tab-shell">
         <h3 class="surface__panel-title">System Pages</h3>
@@ -554,6 +555,8 @@ export const SYSTEM_TABS: TabDef[] = [
 <script setup lang="ts">
 import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from "vue";
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
+import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
+import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";

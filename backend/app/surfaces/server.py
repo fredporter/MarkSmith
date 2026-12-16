@@ -302,42 +302,6 @@ def register_server_routes(app: web.Application, store: ServerStore) -> None:  #
             log.warning("Server agents aggregation failed: %s", exc)
             return web.json_response({"agents": [], "count": 0, "error": str(exc)})
 
-    # ── Budget (flat schema) ──────────────────────────────────
-    async def handle_server_budget(request: web.Request) -> web.Response:
-        try:
-            from app.api.budget_api import handle_budget_status as _budget
-
-            resp = await _budget(request)
-            import json as _json
-
-            if hasattr(resp, "body"):
-                data = _json.loads(resp.body)
-            else:
-                data = {}
-            usage = data.get("usage", {})
-            policy = data.get("policy", {})
-            limit = float(policy.get("monthly_usd_limit", 50))
-            used = float(usage.get("total_cost", 0))
-            remaining = max(0, limit - used)
-            return web.json_response(
-                {
-                    "remaining": round(remaining, 2),
-                    "used": round(used, 2),
-                    "limit": round(limit, 2),
-                    "over_limit": used >= limit,
-                }
-            )
-        except Exception as exc:
-            log.warning("Server budget aggregation failed: %s", exc)
-            return web.json_response(
-                {
-                    "remaining": 50.00,
-                    "used": 0.00,
-                    "limit": 50.00,
-                    "over_limit": False,
-                    "error": str(exc),
-                }
-            )
 
     # ── Register routes ───────────────────────────────────────
     app.router.add_get("/api/server/health", handle_health)
@@ -348,7 +312,6 @@ def register_server_routes(app: web.Application, store: ServerStore) -> None:  #
     app.router.add_get("/api/server/logs", handle_logs)
     app.router.add_get("/api/server/models", handle_models)
     app.router.add_get("/api/server/agents", handle_server_agents)
-    app.router.add_get("/api/server/budget", handle_server_budget)
 
 
 # Needed for json import in handler closures

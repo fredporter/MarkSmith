@@ -41,7 +41,7 @@ from plate_refresh.refresh import discover_plates, load_plate, render_plates
 
 log = logging.getLogger("ucore.plate_refresh.verification")
 
-ROOT = Path(__file__).resolve().parents[2]  # /Users/fredbook/Code/uCore
+ROOT = Path(__file__).resolve().parents[2]  # /Users/fredbook/Code/MarkSmith
 PLATES_ROOT = ROOT / "plates"
 
 

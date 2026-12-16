@@ -16,7 +16,7 @@ set -euo pipefail
 
 # ─── Config ──────────────────────────────────────────────────────────
 UCORE_REPO="https://github.com/uDosGo/uCore.git"
-UCORE_DIR="${UCORE_DIR:-$HOME/Code/uCore}"
+UCORE_DIR="${UCORE_DIR:-$HOME/Code/MarkSmith}"
 BRANCH="main"
 
 # ─── Colors ──────────────────────────────────────────────────────────
@@ -43,7 +43,7 @@ Usage: curl -fsSL https://raw.githubusercontent.com/uDosGo/uCore/main/scripts/bo
 Options:
   --help            Show this help message
   --branch <name>   Git branch to clone (default: main)
-  --dir <path>      Installation directory (default: ~/Code/uCore)
+  --dir <path>      Installation directory (default: ~/Code/MarkSmith)
 
 This script installs all prerequisites on a fresh macOS system:
   1. Homebrew (package manager)

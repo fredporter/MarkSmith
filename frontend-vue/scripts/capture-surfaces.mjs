@@ -7,8 +7,8 @@
 // proxy, not as proof of Safari rendering.
 //
 // Requires a running dev server and backend (see DEV_ENGINEERING.md):
-//   cd ~/Code/uCore && pnpm dev:backend          # :8484
-//   cd ~/Code/uCore/frontend-vue && pnpm dev     # :5175
+//   cd ~/Code/MarkSmith && pnpm dev:backend          # :8484
+//   cd ~/Code/MarkSmith/frontend-vue && pnpm dev     # :5175
 //
 // Usage:
 //   node scripts/capture-surfaces.mjs
@@ -120,7 +120,7 @@ if (!routes.length) {
 if (!(await checkServer(options.base))) {
   console.error(JSON.stringify({
     error: `dev server unreachable at ${options.base}`,
-    hint: 'Start it first: cd ~/Code/uCore/frontend-vue && pnpm dev (override the port with VITE_PORT)',
+    hint: 'Start it first: cd ~/Code/MarkSmith/frontend-vue && pnpm dev (override the port with VITE_PORT)',
   }));
   process.exit(2);
 }

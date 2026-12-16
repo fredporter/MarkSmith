@@ -149,7 +149,7 @@ agents:
       - uCode coordinate logic and teletext-friendly world design
       - practical next actions for grid assets and rendering integration
 
-      Keep recommendations concrete and aligned to the live uCode/uCore workspace.
+      Keep recommendations concrete and aligned to the live uCode/MarkSmith workspace.
     capabilities: [worldbuild, grid, spatial, basic-import, amos-import]
     cost_per_task: 0.0
     timeout: 60

@@ -72,7 +72,7 @@ def ranking_file() -> Path:
 
 
 def model_policy_path() -> Path:
-    """Repo-relative policy path (script hardcodes ``~/Code/uCore``; see S4)."""
+    """Repo-relative policy path (script hardcodes ``~/Code/MarkSmith``; see S4)."""
     return _REPO_ROOT / "config" / "model-policy.json"
 
 

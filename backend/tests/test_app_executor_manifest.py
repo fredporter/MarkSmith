@@ -69,7 +69,7 @@ def _skill_entry(**overrides: object) -> dict:
         type="skill",
         release={
             "source": "host-tool",
-            "host_path": "~/Code/uCore/backend/app/skills",
+            "host_path": "~/Code/MarkSmith/backend/app/skills",
             "version": "1.0.0",
             "signature": None,
         },

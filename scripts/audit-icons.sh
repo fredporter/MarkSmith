@@ -13,7 +13,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Default path
-AUDIT_PATH="${1:-${UCORE_ROOT:-$HOME/Code/uCore}/frontend/src}"
+AUDIT_PATH="${1:-${UCORE_ROOT:-$HOME/Code/MarkSmith}/frontend/src}"
 
 echo -e "${BLUE}🔍 USX Icon System Audit${NC}"
 echo "Auditing: $AUDIT_PATH"

@@ -14,7 +14,7 @@ set -euo pipefail
 
 # ─── Config ──────────────────────────────────────────────────────────
 UCORE_REPO="https://github.com/uDosGo/uCore.git"
-UCORE_DIR="${UCORE_DIR:-$HOME/Code/uCore}"
+UCORE_DIR="${UCORE_DIR:-$HOME/Code/MarkSmith}"
 UDOS_HOME="${UDOS_HOME:-$HOME/Code/.udos}"
 BRANCH="main"
 
@@ -42,7 +42,7 @@ Options:
   --help            Show this help message
   --uninstall       Remove uCore and all components
   --branch <name>   Git branch to clone (default: main)
-  --dir <path>      Installation directory (default: ~/Code/uCore)
+  --dir <path>      Installation directory (default: ~/Code/MarkSmith)
 
 This script installs uCore for production use:
   - Clones from GitHub

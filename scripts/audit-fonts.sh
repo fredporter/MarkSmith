@@ -13,7 +13,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Default path
-AUDIT_PATH="${1:-${UCORE_ROOT:-$HOME/Code/uCore}/frontend/src/styles}"
+AUDIT_PATH="${1:-${UCORE_ROOT:-$HOME/Code/MarkSmith}/frontend/src/styles}"
 
 echo -e "${BLUE}🔍 USX Font Standards Audit${NC}"
 echo "Auditing: $AUDIT_PATH"

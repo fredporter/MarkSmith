@@ -4,7 +4,7 @@
 
 set -e
 
-UCORE_ROOT="${UCORE_ROOT:-$HOME/Code/uCore}"
+UCORE_ROOT="${UCORE_ROOT:-$HOME/Code/MarkSmith}"
 BACKEND_DIR="$UCORE_ROOT/backend"
 ROOT_VENV_DIR="$UCORE_ROOT/backend/.venv"
 "$ROOT_VENV_DIR/bin/python" "$UCORE_ROOT/scripts/check_backend_environment.py" || exit 1

@@ -34,7 +34,7 @@ RUNTIME = UDOS_HOME / "runtime/ollama"
 USAGE_FILE = RUNTIME / "usage.json"
 RANKING_FILE = RUNTIME / "ranking.json"
 RECEIPTS = UDOS_HOME / "receipts"
-# Repo-relative (S4): the old ``~/Code/uCore`` hardcode only resolved in the primary
+# Repo-relative (S4): the old ``~/Code/MarkSmith`` hardcode only resolved in the primary
 # checkout and bypassed the settings-resolved path the backend uses.
 POLICY_FILE = Path(__file__).resolve().parents[1] / "config" / "model-policy.json"
 LOCK_FILE = RUNTIME / "manager.lock"

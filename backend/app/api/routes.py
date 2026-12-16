@@ -21,16 +21,8 @@ def register_routes(app: web.Application) -> None:
     from app.extensions.registry import registry
 
     from .agents import handle_agents_stats, handle_list_agents
-    from .budget_api import (
-        handle_budget_plugin_ping,
-        handle_budget_plugin_status,
-        handle_budget_reload,
-        handle_budget_status,
-        handle_budget_usage,
-    )
     from .chat import handle_chat, handle_chat_modes, handle_chat_prompts, handle_models
     from .config_api import handle_get_config
-    from .containers import register_container_routes
     from .developer_api import (
         handle_cancel_developer_command,
         handle_cancel_developer_operation,
@@ -54,7 +46,6 @@ def register_routes(app: web.Application) -> None:
         handle_repo_status,
         handle_search_repo,
     )
-    from .docker import handle_docker_ps
     from .exec import handle_exec
     from .extensions_api import (
         handle_capabilities_readiness,
@@ -145,7 +136,6 @@ def register_routes(app: web.Application) -> None:
         handle_get_variables,
         handle_update_user_variables,
     )
-    from .wrangler_api import register_social_workspace_routes
 
     discovered = registry.discover()
     if discovered:
@@ -180,7 +170,6 @@ def register_routes(app: web.Application) -> None:
     app.router.add_post("/api/secrets/{name}", handle_set_secret)
     app.router.add_delete("/api/secrets/{name}", handle_delete_secret)
 
-    register_social_workspace_routes(app)
 
     # UI Hub cards — declared outside uCore, in the card's own repository
     from .ui_hub_cards_api import register_ui_hub_card_routes
@@ -203,11 +192,6 @@ def register_routes(app: web.Application) -> None:
     app.router.add_get("/api/variables/user", handle_get_user_variables)
     app.router.add_put("/api/variables/user", handle_update_user_variables)
     app.router.add_get("/api/variables/install", handle_get_install_variables)
-    app.router.add_get("/api/budget/status", handle_budget_status)
-    app.router.add_get("/api/budget/usage", handle_budget_usage)
-    app.router.add_post("/api/budget/reload", handle_budget_reload)
-    app.router.add_get("/api/budget/plugin/status", handle_budget_plugin_status)
-    app.router.add_get("/api/budget/plugin/ping", handle_budget_plugin_ping)
     app.router.add_get("/api/developer/repos", handle_list_repos)
     app.router.add_get("/api/developer/repos/{repo_name}/files", handle_list_repo_files)
     app.router.add_get(
@@ -302,7 +286,6 @@ def register_routes(app: web.Application) -> None:
         handle_user_workflow_publish_jekyll,
     )
     app.router.add_post("/api/exec", handle_exec)
-    app.router.add_get("/api/docker/ps", handle_docker_ps)
     app.router.add_post("/api/chat", handle_chat)
     app.router.add_get("/api/chat/modes", handle_chat_modes)
     app.router.add_get("/api/chat/prompts", handle_chat_prompts)
@@ -376,15 +359,6 @@ def register_routes(app: web.Application) -> None:
     app.router.add_delete("/api/editor/files", handle_workspace_file)
     import asyncio
 
-    from .office_api import handle_office_action, handle_office_download, handle_office_handoff
-
-    app.router.add_get("/api/editor/office/download", handle_office_download)
-
-    app["office_handoff_lock"] = asyncio.Lock()
-    app.router.add_get("/api/editor/office-handoff", handle_office_handoff)
-    app.router.add_post("/api/editor/office-handoff", handle_office_handoff)
-
-    app.router.add_post("/api/editor/office", handle_office_action)
     # ── Research Queue (BrowserUI) ──────────────────────────────
     from .research_api import (
         handle_binder_search,
@@ -463,7 +437,6 @@ def register_routes(app: web.Application) -> None:
 
     register_surface_routes(app)
     register_snack_routes(app)
-    register_container_routes(app)
 
     # ── Snackbar Launchers & Activity ──────────────────────────────
     try:

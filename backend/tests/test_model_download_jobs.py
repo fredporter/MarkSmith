@@ -115,34 +115,6 @@ async def test_verify_absent_after_success_fails_after_retries(queue, monkeypatc
     assert third["state"] == "failed" and "did not appear" in third["error"]
 
 
-@pytest.mark.asyncio
-async def test_pull_job_api_survives_without_stream(queue, monkeypatch):
-    from aiohttp import web
-    from aiohttp.test_utils import TestClient, TestServer
-
-    from app.api import local_assistant_api as api
-
-    mock_pull(monkeypatch, {"m:5b": [{"status": "success"}]})
-    mock_inventory(monkeypatch, [{"name": "m:5b", "digest": "beef"}])
-    monkeypatch.setattr(api, "active_assistant_profile", lambda request, capability="edit_preferences": ("owner", {}))
-
-    app = web.Application()
-    app["model_download_queue"] = queue
-    api.register(app)
-    async with TestClient(TestServer(app)) as client:
-        created = await client.post(
-            "/api/assistant/models/pull", json={"model": "m:5b", "confirm": True}
-        )
-        assert created.status == 202
-        job_id = (await created.json())["job_id"]
-        await queue.process_next()  # panel disconnect would not matter: job is durable
-        status = await (await client.get(f"/api/assistant/models/pull/{job_id}")).json()
-        assert status["state"] == "completed" and status["digest_after"] == "beef"
-        active = await (await client.get("/api/assistant/models/pull?active=1")).json()
-        assert active["jobs"] == []
-        assert sqlite3.connect(str(queue.db_path)).execute(
-            "SELECT count(*) FROM model_download_jobs WHERE state='completed'"
-        ).fetchone()[0] == 1
 
 
 MISSION = "b03bbc72-3588-413c-a398-4d2da1efaa2c"
@@ -165,26 +137,3 @@ async def test_mission_id_preserved_through_retry_cancel_and_restart(queue, tmp_
     assert reopened.get(job["id"])["mission_id"] == MISSION
 
 
-@pytest.mark.asyncio
-async def test_pull_job_api_validates_mission_id(queue, monkeypatch):
-    from aiohttp import web
-    from aiohttp.test_utils import TestClient, TestServer
-
-    from app.api import local_assistant_api as api
-
-    monkeypatch.setattr(api, "active_assistant_profile", lambda request, capability="edit_preferences": ("owner", {}))
-    app = web.Application()
-    app["model_download_queue"] = queue
-    api.register(app)
-    async with TestClient(TestServer(app)) as client:
-        bad = await client.post("/api/assistant/models/pull", json={
-            "model": "m:3b", "confirm": True, "mission_id": "not-a-uuid",
-        })
-        assert bad.status == 400
-        ok = await client.post("/api/assistant/models/pull", json={
-            "model": "m:3b", "confirm": True, "mission_id": MISSION,
-        })
-        assert ok.status == 202
-        assert (await ok.json())["mission_id"] == MISSION
-        listed = await (await client.get(f"/api/assistant/models/pull?mission_id={MISSION}")).json()
-        assert [j["mission_id"] for j in listed["jobs"]] == [MISSION]

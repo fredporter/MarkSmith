@@ -481,8 +481,6 @@ def create_app() -> web.Application:
     app = web.Application(middlewares=[budget_middleware, cors_middleware])
     from app.api.research_api import research_queue_ctx
     app.cleanup_ctx.append(research_queue_ctx)
-    from app.api.model_inventory_api import model_inventory_ctx
-    app.cleanup_ctx.append(model_inventory_ctx)
     from app.services.model_download_jobs import model_download_queue_ctx
     app.cleanup_ctx.append(model_download_queue_ctx)
     from app.services.roundtable_jobs import roundtable_queue_ctx

@@ -31,7 +31,6 @@ def register_routes(app: web.Application) -> None:
     from .chat import handle_chat, handle_chat_modes, handle_chat_prompts, handle_models
     from .config_api import handle_get_config
     from .containers import register_container_routes
-    from .dev_layer_api import register_dev_layer_routes
     from .developer_api import (
         handle_cancel_developer_command,
         handle_cancel_developer_operation,
@@ -95,9 +94,6 @@ def register_routes(app: web.Application) -> None:
         handle_agents_spec_list,
         handle_agents_spec_plan,
         handle_agents_spec_route,
-        handle_ollama_models_available,
-        handle_ollama_performance,
-        handle_ollama_status,
     )
     from .metadata import (
         hosts_handler,
@@ -244,7 +240,6 @@ def register_routes(app: web.Application) -> None:
     app.router.add_post(
         "/api/developer/command-runs/{run_id}/cancel", handle_cancel_developer_command
     )
-    register_dev_layer_routes(app)
 
     app.router.add_get("/api/skills", handle_list_skills)
     app.router.add_get("/api/tools", handle_list_tools)
@@ -261,19 +256,6 @@ def register_routes(app: web.Application) -> None:
     app.router.add_get("/api/agents", handle_list_agents)
     app.router.add_get("/api/agents/stats", handle_agents_stats)
 
-    # Ollama Model Management
-    from .local_assistant_api import register as register_local_assistant
-
-    register_local_assistant(app)
-
-    # Embedded assistant: forward human approval decisions to uEngineering,
-    # which re-validates and records them.
-    from .engineering_assistant_api import register as register_engineering_assistant
-
-    register_engineering_assistant(app)
-    app.router.add_get("/api/ollama/status", handle_ollama_status)
-    app.router.add_get("/api/ollama/models/available", handle_ollama_models_available)
-    app.router.add_get("/api/ollama/performance", handle_ollama_performance)
 
     # Specialized Agents
     app.router.add_get("/api/agents/spec/list", handle_agents_spec_list)
@@ -325,20 +307,8 @@ def register_routes(app: web.Application) -> None:
     app.router.add_get("/api/chat/modes", handle_chat_modes)
     app.router.add_get("/api/chat/prompts", handle_chat_prompts)
     app.router.add_get("/api/models", handle_models)
-    # Sprint 1G – OpenRouter streaming + cloud model listing
-    from .chat_openrouter import handle_chat_stream, handle_models_cloud
-    app.router.add_post("/api/chat/stream", handle_chat_stream)
-    app.router.add_get("/api/models/cloud", handle_models_cloud)
-    from .model_inventory_api import (
-        handle_inventory,
-        handle_inventory_changes,
-        handle_inventory_refresh,
-    )
-    app.router.add_get("/api/models/inventory", handle_inventory)
     app.router.add_get("/api/quality/rankings", handle_quality_rankings)
     app.router.add_get("/api/quality/stats", handle_quality_stats)
-    app.router.add_get("/api/models/inventory/changes", handle_inventory_changes)
-    app.router.add_post("/api/models/inventory/refresh", handle_inventory_refresh)
     app.router.add_get("/api/skills/usage", handle_skill_usage)
     app.router.add_post("/api/skills/{skill_id}/run", handle_run_skill)
     app.router.add_post("/api/skills/run", handle_run_named_skill)

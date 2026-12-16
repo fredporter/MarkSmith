@@ -49,14 +49,13 @@ async def handle_queue(request: web.Request) -> web.Response:
 
     # Per-source guards (D5): workflow owner + connection profile are
     # server-resolved; model receipts need the local-models capability.
-    from app.api import local_assistant_api
     from app.api.connections_api import profile as _connection_profile
     from app.flow.workflow_api import _active_owner
 
     owner = _active_owner()
     connection_profile = _connection_profile(request)
     try:
-        local_assistant_api.active_assistant_profile(request, "local_models")
+        raise RuntimeError("local models retired")
         model_queue = request.app.get("model_download_queue") if hasattr(request.app, "get") else None
     except Exception:  # noqa: BLE001 - capability denied: drop model receipts
         model_queue = _denied_model_queue()

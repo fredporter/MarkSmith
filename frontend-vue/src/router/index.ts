@@ -75,15 +75,9 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Library & Binders", icon: "book" },
   },
   {
-    path: "/recipes/assistant-ui",
-    name: "assistant-ui-recipe",
-    component: () => import("../recipes/components/AssistantRecipeView.vue"),
-    meta: { title: "Assistant style recipe", icon: "auto_awesome" },
-  },
-  {
     path: "/assistant/:pathMatch(.*)*",
     name: "assistant",
-    component: () => import("../surfaces/assistant/AssistantPageSurface.vue"),
+    redirect: "/",
     meta: { title: "Assistant", icon: "auto_awesome" },
   },
   {
@@ -254,7 +248,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: "/embedded/assistant",
     name: "embedded-assistant",
-    component: () => import("../surfaces/assistant/EngineeringEmbedSurface.vue"),
+    redirect: "/",
     meta: { title: "Engineering Assistant", layout: "standalone" },
   },
   {
@@ -307,7 +301,7 @@ router.beforeEach((to) => {
       return { name: "workflow", query: { ...to.query, tab: "mission-control", view: undefined, intake: "quick" }, replace: true };
     }
     if (to.query.tab === "ai") {
-      return { name: "assistant", replace: true };
+      return { path: "/", replace: true };
     }
   }
 

@@ -240,6 +240,10 @@ def _manifest(articles: dict[str, bytes], *, edition_id: str = "core-2026-12", v
         "released_at": "2026-12-01T00:00:00Z",
         "schema_version": 1,
         "reader_compatibility": {"modern": ">=1.0", "teletext": ">=1.0"},
+        "readers": {
+            "modern": {"topics": ["survival"], "min_version": "1.0"},
+            "teletext": {"page_map": [{"topic": "survival", "page": 200, "colour": 3}]},
+        },
         "mapping": {"topics": [{"id": "survival", "title": "Survival", "path": "survival/water-purification.md"}]},
         "packs": [
             {

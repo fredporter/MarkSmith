@@ -94,13 +94,21 @@ def _readers(topics: list[str] | None = None, *, page_map: list[dict] | None = N
     }
 
 
+_READERS_OMITTED = object()
+
+
 def _manifest(
     packs: list[dict] | None = None,
     *,
     edition: str = "core",
     topics: list[dict] | None = None,
-    readers: dict | None = None,
+    readers: object = _READERS_OMITTED,
 ) -> dict:
+    resolved_topics = (
+        topics
+        if topics is not None
+        else [{"id": "survival", "title": "Survival", "path": "survival/water-purification.md"}]
+    )
     manifest = {
         "schema": EDITION_SCHEMA,
         "edition_id": f"{edition.replace(':', '-')}-2026-12",
@@ -109,14 +117,14 @@ def _manifest(
         "released_at": "2026-12-01T00:00:00Z",
         "schema_version": 1,
         "reader_compatibility": {"modern": ">=1.0", "teletext": ">=1.0"},
-        "mapping": {
-            "topics": topics
-            if topics is not None
-            else [{"id": "survival", "title": "Survival", "path": "survival/water-purification.md"}]
-        },
+        "mapping": {"topics": resolved_topics},
         "packs": packs if packs is not None else [_pack()],
     }
-    if readers is not None:
+    if readers is _READERS_OMITTED:
+        # Default: a release-ready manifest declares both readers over the
+        # mapping topics (K03 S3 made readers mandatory for release).
+        manifest["readers"] = _readers([topic["id"] for topic in resolved_topics])
+    elif readers is not None:
         manifest["readers"] = readers
     return manifest
 
@@ -193,6 +201,16 @@ def test_rule_digest_and_byte_totals_are_recomputed():
     bad_total["packs"][0]["installed_bytes"] = 1
     with pytest.raises(EditionManifestError, match=r"packs\[0\]\.installed_bytes"):
         validate_manifest(bad_total)
+
+
+def test_rule_release_manifest_without_readers_is_refused():
+    without_readers = _manifest(readers=None)
+    with pytest.raises(EditionManifestError, match=r"^readers:"):
+        validate_manifest(without_readers)
+
+    # The candidate lane still accepts a manifest with no readers declared.
+    candidate = validate_manifest(without_readers, release=False)
+    assert "readers" not in candidate
 
 
 def test_rule_licence_must_be_in_the_pack_inventory():

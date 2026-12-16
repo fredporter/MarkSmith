@@ -89,6 +89,15 @@ def _manifest(files: dict[str, bytes], *, edition_id: str, version: str) -> dict
         "released_at": "2026-12-11T00:00:00Z",
         "schema_version": 1,
         "reader_compatibility": {"modern": ">=1.0", "teletext": ">=1.0"},
+        "readers": {
+            "modern": {"topics": ["survival", "datasets"], "min_version": "1.0"},
+            "teletext": {
+                "page_map": [
+                    {"topic": "survival", "page": 200, "colour": 3},
+                    {"topic": "datasets", "page": 300, "colour": 3},
+                ]
+            },
+        },
         "mapping": {
             "topics": [
                 {"id": "survival", "title": "Survival", "path": "survival/water-purification.md"},

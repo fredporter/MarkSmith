@@ -15,8 +15,9 @@ their licences must be on the redistribution allow-list and every file carries a
 review status.  ``release=False`` is the candidate/quarantine lane where an
 ``unknown`` redistribution state may still be recorded.
 
-An edition may declare its readers.  When it does, both readers must be present and
-must expose exactly the same ``mapping.topics`` ids: the modern reader lists them in
+A release edition must declare its readers (the candidate lane may omit them).
+Both readers must be present and must expose exactly the same
+``mapping.topics`` ids: the modern reader lists them in
 ``readers.modern.topics`` and the teletext reader maps each one to a page in
 ``readers.teletext.page_map``.  Page and colour values mirror the shipped
 ``PUBLIC_LIBRARY_DEFS`` catalogue, so a manifest never claims a page today's reader
@@ -389,9 +390,10 @@ def _check_pack_cycles(packs: list[dict[str, Any]]) -> None:
 def _validate_readers(raw: Any, topics: list[dict[str, Any]]) -> dict[str, Any]:
     """Validate the declared readers and their shared topic mapping.
 
-    ``readers`` is optional, but when an edition declares readers both must be
-    present and both must expose exactly the same ``mapping.topics`` ids: the
-    modern and teletext readers read one edition and one mapping standard.
+    ``readers`` is required for a release edition (optional only in the
+    candidate lane); when declared, both readers must be present and both
+    must expose exactly the same ``mapping.topics`` ids: the modern and
+    teletext readers read one edition and one mapping standard.
     """
     readers = _require_mapping(raw, "readers")
     if not readers:
@@ -511,6 +513,11 @@ def validate_manifest(
     readers: dict[str, Any] | None = None
     if manifest.get("readers") is not None:
         readers = _validate_readers(manifest.get("readers"), topics)
+    elif release:
+        _fail(
+            "readers",
+            "must declare both modern and teletext readers for a release edition",
+        )
 
     totals = {
         "packs": len(packs),

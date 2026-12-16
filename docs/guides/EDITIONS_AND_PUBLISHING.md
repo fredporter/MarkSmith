@@ -47,8 +47,11 @@ nothing below claims more than it states:
   (uCorePub codec present in the sibling source but not installed into
   this checkout's import path, so the feed lanes skip here — see
   `docs/handovers/C01_UCOREPUB_TRACKING_2026-12-13.md`), a three-layer
-  *browser* overlay walkthrough is not claimed, and the reader consuming
-  `active.json` is not implemented.
+  *browser* overlay walkthrough is not claimed. (K03 `ec4f6`, 2026-12-16:
+  the `active.json` consumer now ships in `global_knowledge_root()` —
+  verified pointers resolve, unverified pointers fail closed — and
+  release manifests must declare both readers; see
+  `docs/handovers/K03_EDITION_CONTRACT_2026-12-16.md`.)
 - **Runtime docs deploy: Unavailable (410).** The retired docs-publish
   endpoints stay retired; there is no in-app deployment path.
 - **No branch protection.** uCore `main` currently has no branch-protection

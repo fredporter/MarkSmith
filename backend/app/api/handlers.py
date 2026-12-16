@@ -1,4 +1,4 @@
-"""Ollama and Specialized Agents aiohttp handlers."""
+"""Specialized Agents aiohttp handlers."""
 from __future__ import annotations
 
 import logging
@@ -6,39 +6,6 @@ import logging
 from aiohttp import web
 
 log = logging.getLogger("ucore")
-
-
-async def handle_ollama_status(request: web.Request) -> web.Response:
-    """GET /api/ollama/status — Get Ollama instance status and model list."""
-    try:
-        from app.api.ollama import get_ollama_status
-        status = await get_ollama_status()
-        return web.json_response(status)
-    except Exception as e:
-        log.error(f"Failed to get Ollama status: {e}")
-        return web.json_response({"error": str(e)}, status=500)
-
-
-async def handle_ollama_models_available(request: web.Request) -> web.Response:
-    """GET /api/ollama/models/available — List models available to pull."""
-    try:
-        from app.api.ollama import get_available_models
-        models = await get_available_models()
-        return web.json_response(models)
-    except Exception as e:
-        log.error(f"Failed to get available models: {e}")
-        return web.json_response({"error": str(e)}, status=500)
-
-
-async def handle_ollama_performance(request: web.Request) -> web.Response:
-    """GET /api/ollama/performance — Get model performance stats."""
-    try:
-        from app.api.ollama import get_ollama_model_performance
-        stats = await get_ollama_model_performance()
-        return web.json_response(stats)
-    except Exception as e:
-        log.error(f"Failed to get model performance: {e}")
-        return web.json_response({"error": str(e)}, status=500)
 
 
 async def handle_agents_spec_list(request: web.Request) -> web.Response:

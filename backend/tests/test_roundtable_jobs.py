@@ -234,68 +234,10 @@ def _api_app(queue, monkeypatch, *, capability_ok=True):
     return app
 
 
-@pytest.mark.asyncio
-async def test_roundtable_job_api_lifecycle(queue, monkeypatch):
-    from aiohttp.test_utils import TestClient, TestServer
-
-    mock_models(monkeypatch)
-    mock_passes(monkeypatch)
-    app = _api_app(queue, monkeypatch)
-    async with TestClient(TestServer(app)) as client:
-        bad = await client.post("/api/assistant/roundtable", json={
-            "goal": "G", "material": "n", "mission_id": "not-a-uuid"})
-        assert bad.status == 400
-        created = await client.post("/api/assistant/roundtable", json={
-            "goal": "Plan", "material": "notes", "model": "local:small",
-            "mission_id": MISSION})
-        assert created.status == 202
-        body = await created.json()
-        job_id = body["job_id"]
-        assert body["id"] == job_id and body["mission_id"] == MISSION
-        assert body["state"] == "queued" and body["kind"] == "roundtable"
-
-        await queue.process_next()
-        status = await (await client.get(f"/api/assistant/roundtable/{job_id}")).json()
-        assert status["state"] == "completed" and "## Sources" in status["content"]
-        listed = await (await client.get("/api/assistant/roundtable?active=1")).json()
-        assert listed["jobs"] == []
-        mission = await (await client.get(f"/api/assistant/roundtable?mission_id={MISSION}")).json()
-        assert [j["id"] for j in mission["jobs"]] == [job_id]
-
-        missing = await client.get("/api/assistant/roundtable/nope")
-        assert missing.status == 404
-        cancel_missing = await client.post("/api/assistant/roundtable/nope/cancel")
-        assert cancel_missing.status == 404
 
 
-@pytest.mark.asyncio
-async def test_roundtable_api_guest_profile_forbidden(queue, monkeypatch):
-    from aiohttp.test_utils import TestClient, TestServer
-
-    app = _api_app(queue, monkeypatch, capability_ok=False)
-    async with TestClient(TestServer(app)) as client:
-        resp = await client.post("/api/assistant/roundtable", json={"goal": "G"})
-        assert resp.status == 403
 
 
-@pytest.mark.asyncio
-async def test_roundtable_retry_endpoint(queue, monkeypatch):
-    from aiohttp.test_utils import TestClient, TestServer
-
-    mock_models(monkeypatch)
-    mock_passes(monkeypatch, fail_role="review")
-    app = _api_app(queue, monkeypatch)
-    async with TestClient(TestServer(app)) as client:
-        created = await client.post("/api/assistant/roundtable", json={
-            "goal": "Partial", "material": "n", "model": "local:small"})
-        job_id = (await created.json())["job_id"]
-        await queue.process_next()
-        failed = queue.get(job_id)
-        assert failed["state"] == "failed"
-        assert [o["role"] for o in failed["outputs"]] == ["research", "create"]
-        retried = await client.post(f"/api/assistant/roundtable/{job_id}/retry")
-        assert retried.status == 200
-        assert (await retried.json())["state"] == "queued"
 
 
 

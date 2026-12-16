@@ -66,7 +66,7 @@ def test_sync_status_includes_plans_capabilities_and_counts(store, monkeypatch):
     for caps in payload["capabilities"].values():
         assert caps["qualified"] is False
     assert payload["capabilities"]["apple"]["mode"] == "local-apps"
-    assert payload["capabilities"]["google"]["mode"] == "direct-cloud"
+    assert payload["capabilities"]["google"]["readiness"] == "unsupported_provider"
     assert payload["capabilities"]["apple"]["collections"]["tasks"]["limitations"]
     assert payload["counts"] == {
         "tasks": 0, "contacts": 0, "notes": 0, "calendar": 0, "mail": 0,

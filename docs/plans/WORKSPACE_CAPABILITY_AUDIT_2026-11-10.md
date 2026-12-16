@@ -12,25 +12,19 @@ and the declared adapter contract disagree (`--write` regenerates it).
 
 | Provider | Mode | Adapter | Platforms | Requires | Account identity |
 | --- | --- | --- | --- | --- | --- |
-| Google | direct-cloud | GoogleAdapter | Darwin, Linux, Windows | `connection_and_permissions` | `oauth_profile_email_and_subject` — health.account records the profile email; the stored credentials keep the OpenID subject (sub) and it is re-checked at every token use |
 | Apple | local-apps | AppleAdapter | Darwin | `macos_automation_permission` | `host_local_account_not_recorded` — the adapter is scoped to the apps on this Mac and stores no account identity |
 
 | Provider | Collection | Native identity | Discover | Read | Create | Update | Delete | macOS | Linux | Writable fields | Recorded limitation |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Google | tasks | TaskList.id + '/' + Task.id | yes | yes | yes | yes | no | read-write | read-write | title, body, status, due | Native field round-trip qualification pending. |
-| Google | contacts | People API resourceName (people/<id>) | yes | yes | yes | yes | no | read-write | read-write | title, body, emails, phones, starred | A new contact joins the selected group; people/me means no group change. An update sends the remote etag and is rejected when the contact changed. Starred is the Google starred contact group; native field round-trip qualification pending. |
-| Google | notes | none: no adapter path | no | no | no | no | no | unsupported | unsupported | none | No Drive notes adapter exists. Use Snackbar file handoff for Drive notes. |
-| Google | calendar | CalendarListEntry.id + '/' + Event.id | yes | yes | yes | yes | no | read-write | read-write | title, body, start, end | Start and end are required for create and update. An update sends the remote etag and is rejected when the event changed. Native field round-trip qualification pending. |
-| Google | mail | Gmail message id (users/me/messages/<id>) | yes | yes | no | yes | no | read-write | read-write | read, starred, flags | Update needs an existing linked message; a new message is never created. Colour flags map through labels configured for this connection. Existing message flags and read state only: no sending and no copying. Read is capped at 200 messages per label. |
 | Apple | tasks | Reminders list id + '/' + reminder id | yes | yes | yes | yes | no | read-write | unavailable | title, body, status, due | A missing mapped reminder is reported, never recreated or deleted. Native field round-trip qualification pending. |
 | Apple | contacts | Contacts person id | yes | yes | yes | yes | no | read-write | unavailable | title, body, emails, phones | A new contact needs an explicit Contacts group; 'all' is rejected. Existing addresses are preserved; only absent values are appended. VIP membership is a scoped group outside the writable fields. |
 | Apple | notes | Notes folder id + '/' + note id | yes | yes | yes | yes | no | read-write | unavailable | title, body | Only plain notes can be updated; attachments or rich HTML are rejected. Rich Apple Notes stay read-only here: edit the original to preserve formatting and attachments. |
 | Apple | calendar | calendarIdentifier + '/' + event uid | yes | yes | yes | yes | no | read-write | unavailable | title, body, start, end | Start and end are required for create and update. An update is rejected when the event stamp changed. Native field round-trip qualification pending. |
 | Apple | mail | RFC Message-ID header of the message (not mailbox-unique) | yes | yes | no | yes | no | read-write | unavailable | read, flags | Update needs an existing linked message; a new message is never created. At most one colour flag; more than one is rejected before any write. Inbox only, first 200 messages. Existing messages only: no sending or copying. Message-ID is not guaranteed unique across mailboxes, so two messages can produce the same replica key. |
 
-Account selection: `explicit`. No account is selected automatically. Browsing needs an explicit ?account= connection id and an unknown id is rejected; the combined view attaches the provider, account label and connection id to every record; push targets only the replicas of this connection or an explicit data.destinations entry; Google sign-in asks for prompt=select_account with one-use profile-bound state.
+Account selection: `explicit`. No account is selected automatically. Browsing needs an explicit ?account= connection id and an unknown id is rejected; the combined view attaches the provider, account label and connection id to every record; push targets only the replicas of this connection or an explicit data.destinations entry; Apple connections are scoped to this Mac.
 
-Caveat: health.account is a display label, not a uniqueness constraint: two Google connections can record the same email address.
+Caveat: health.account is a display label, not a uniqueness constraint: legacy records may share labels.
 
 <!-- capabilities:end -->
 

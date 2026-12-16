@@ -14,7 +14,6 @@ import re
 import pytest
 
 from app.services.connections.apple import AppleAdapter
-from app.services.connections.providers import GoogleAdapter
 from app.services.connections.reconcile import merge_fields
 
 
@@ -34,18 +33,6 @@ def test_apple_contact_representation_drops_local_only_fields():
     assert data["company"] == "Acme" and data["firstname"] == "Alice"
 
 
-def test_google_contact_representation_uses_its_writable_set():
-    adapter = GoogleAdapter()
-    data = {
-        "title": "Alice", "body": "Note", "emails": ["a@example.invalid"],
-        "phones": [], "starred": True, "firstname": "Alice", "lastname": "Example",
-        "company": "Acme", "jobtitle": "Engineer", "groups": ["people/me"],
-        "flags": ["red"],
-    }
-    rep = adapter.representation("contacts", data, {})
-    assert set(rep) == {"title", "body", "emails", "phones", "starred"}
-    assert "company" not in rep and "firstname" not in rep and "lastname" not in rep
-    assert data["company"] == "Acme"
 
 
 def test_unsupported_fields_survive_merge_fields_local_only():

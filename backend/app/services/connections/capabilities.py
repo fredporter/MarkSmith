@@ -22,21 +22,10 @@ OPERATIONS = ("discover", "read", "create", "update", "delete")
 WRITE_OPERATIONS = ("create", "update", "delete")
 ALL_PLATFORMS = ("Darwin", "Linux", "Windows")
 
-DISPLAY_NAMES = {"google": "Google", "apple": "Apple"}
+DISPLAY_NAMES = {"apple": "Apple"}
+
 
 PROVIDERS = {
-    "google": {
-        "mode": "direct-cloud",
-        "adapter": "GoogleAdapter",
-        "platforms": ALL_PLATFORMS,
-        "account_identity": "oauth_profile_email_and_subject",
-        "account_identity_detail": (
-            "health.account records the profile email; the stored credentials keep the "
-            "OpenID subject (sub) and it is re-checked at every token use"
-        ),
-        "readiness": "requires_connection_and_permissions",
-        "requires": "connection_and_permissions",
-    },
     "apple": {
         "mode": "local-apps",
         "adapter": "AppleAdapter",
@@ -53,87 +42,6 @@ PROVIDERS = {
 #: One entry per provider and collection. ``supported: False`` records a collection that
 #: has no adapter path at all, which a write map alone could never express.
 COLLECTIONS = {
-    "google": {
-        "tasks": {
-            "supported": True,
-            "native_identity": "TaskList.id + '/' + Task.id",
-            "operations": {
-                "discover": True,
-                "read": True,
-                "create": True,
-                "update": True,
-                "delete": False,
-            },
-            "writable_fields": ("title", "body", "status", "due"),
-            "preconditions": (),
-            "limitations": "Native field round-trip qualification pending.",
-        },
-        "contacts": {
-            "supported": True,
-            "native_identity": "People API resourceName (people/<id>)",
-            "operations": {
-                "discover": True,
-                "read": True,
-                "create": True,
-                "update": True,
-                "delete": False,
-            },
-            "writable_fields": ("title", "body", "emails", "phones", "starred"),
-            "preconditions": (
-                "A new contact joins the selected group; people/me means no group change.",
-                "An update sends the remote etag and is rejected when the contact changed.",
-            ),
-            "limitations": "Starred is the Google starred contact group; native field round-trip qualification pending.",
-        },
-        "notes": {
-            "supported": False,
-            "native_identity": "none: no adapter path",
-            "operations": {
-                "discover": False,
-                "read": False,
-                "create": False,
-                "update": False,
-                "delete": False,
-            },
-            "writable_fields": (),
-            "preconditions": (),
-            "limitations": "No Drive notes adapter exists. Use Snackbar file handoff for Drive notes.",
-        },
-        "calendar": {
-            "supported": True,
-            "native_identity": "CalendarListEntry.id + '/' + Event.id",
-            "operations": {
-                "discover": True,
-                "read": True,
-                "create": True,
-                "update": True,
-                "delete": False,
-            },
-            "writable_fields": ("title", "body", "start", "end"),
-            "preconditions": (
-                "Start and end are required for create and update.",
-                "An update sends the remote etag and is rejected when the event changed.",
-            ),
-            "limitations": "Native field round-trip qualification pending.",
-        },
-        "mail": {
-            "supported": True,
-            "native_identity": "Gmail message id (users/me/messages/<id>)",
-            "operations": {
-                "discover": True,
-                "read": True,
-                "create": False,
-                "update": True,
-                "delete": False,
-            },
-            "writable_fields": ("read", "starred", "flags"),
-            "preconditions": (
-                "Update needs an existing linked message; a new message is never created.",
-                "Colour flags map through labels configured for this connection.",
-            ),
-            "limitations": "Existing message flags and read state only: no sending and no copying. Read is capped at 200 messages per label.",
-        },
-    },
     "apple": {
         "tasks": {
             "supported": True,
@@ -244,16 +152,14 @@ ACCOUNT_SELECTION = {
         "No account is selected automatically. Browsing needs an explicit ?account= "
         "connection id and an unknown id is rejected; the combined view attaches the "
         "provider, account label and connection id to every record; push targets only the "
-        "replicas of this connection or an explicit data.destinations entry; Google sign-in "
-        "asks for prompt=select_account with one-use profile-bound state."
+        "replicas of this connection or an explicit data.destinations entry; Apple connections are scoped to this Mac."
     ),
     "caveat": (
-        "health.account is a display label, not a uniqueness constraint: two Google "
-        "connections can record the same email address."
+        "health.account is a display label, not a uniqueness constraint: legacy records may share labels."
     ),
     "source": (
         "connections_api.py records(); engine.py SyncEngine._sync(); "
-        "google_auth.py start()/finish()"
+        "connections_api.py state()"
     ),
 }
 

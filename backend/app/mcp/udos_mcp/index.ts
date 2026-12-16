@@ -170,6 +170,16 @@ export function createServer(): McpServer {
     async () => read("/api/gridsmith/tools"),
   );
 
+
+  server.registerTool(
+    "snackbar.sync.get",
+    {
+      description: "Read Snackbar sync state: plans, capabilities, counts, conflicts and pending exports.",
+      inputSchema: z.object({}),
+    },
+    async () => read("/api/snackbar/sync"),
+  );
+
   const workspaceName = z.string().min(1).max(32).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
 
   server.registerTool(

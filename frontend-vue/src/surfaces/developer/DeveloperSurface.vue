@@ -39,7 +39,6 @@
       </aside>
       <div class="surface__content">
         <div v-if="activeTab==='code'" class="dev-repo-grid">
-          <DeveloperKanbanPanel />
           <div class="dev-lane-bar">
             <button class="usx-btn usx-btn--ghost" :class="{active:devLane==='core'}" @click="devLane='core'">Code</button>
             <button class="usx-btn usx-btn--ghost" :class="{active:devLane==='extension'}" @click="devLane='extension'">Extensions</button>
@@ -115,7 +114,6 @@ import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import UCodeEditor from "../../skills/molecules/editor/UCodeEditor.vue";
 import ProseCodeReader from "../../skills/molecules/editor/ProseCodeReader.vue";
 import DeveloperOperationsPanel from "./DeveloperOperationsPanel.vue";
-import DeveloperKanbanPanel from "./DeveloperKanbanPanel.vue";
 import DeveloperCommandPalette from "./DeveloperCommandPalette.vue";
 import DeveloperReviewPanel from "./DeveloperReviewPanel.vue";
 import DeveloperFileDialog from "./DeveloperFileDialog.vue";

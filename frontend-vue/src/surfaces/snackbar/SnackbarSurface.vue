@@ -22,10 +22,8 @@
         </nav>
 
         <div class="snackbar-dashboard__grid">
-          <CronovaSupervisor compact class="snackbar-dashboard__cronova" />
           <SnackbarSyncPanel class="snackbar-dashboard__sync" />
           <SnackbarMenu />
-          <SnackbarKanbanPanel />
           <CloudOfficeHandoff />
           <MacFileMonitor />
           <ThunderbirdIntake />
@@ -53,13 +51,11 @@ import StandardHandoffIntake from "./panels/StandardHandoffIntake.vue";
 import MacFileMonitor from "./panels/MacFileMonitor.vue";
 import CloudOfficeHandoff from "./panels/CloudOfficeHandoff.vue";
 import SnackbarMenu from './panels/SnackbarMenu.vue';
-import SnackbarKanbanPanel from './panels/SnackbarKanbanPanel.vue';
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
 import FeedsPanel from '../workflow/panels/FeedsPanel.vue';
 import SnackbarSnacksPanel from './panels/SnackbarSnacksPanel.vue';
 import SnackbarRoutinesPanel from './panels/SnackbarRoutinesPanel.vue';
 import SnackbarLogsPanel from './panels/SnackbarLogsPanel.vue';
-import CronovaSupervisor from './panels/CronovaSupervisor.vue';
 const shell=useShellStore(),srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
 const tabs = [
   { id: 'dashboard', label: 'Snackbar', icon: 'storefront' },

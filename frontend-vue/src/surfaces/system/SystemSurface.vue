@@ -341,12 +341,10 @@
       <div v-if="currentTab === 'advanced'" class="system-tab-shell">
         <SyncHealthPanel />
       </div>
-      <LocalAssistantPanel v-if="currentTab === 'assistant'" />
       <div v-if="currentTab === 'interests'" class="system-panel system-tab-shell">
         <InterestsSettingsPanel />
       </div>
       <ConnectionSettingsPanel v-if="currentTab === 'connections'" feeds />
-      <SocialConnectPanel v-if="currentTab === 'social-connect'" />
       <!-- Pages Browser -->
       <div v-if="currentTab === 'pages'" class="system-panel system-tab-shell">
         <h3 class="surface__panel-title">System Pages</h3>
@@ -548,10 +546,8 @@ export const SYSTEM_TABS: TabDef[] = [
   { id: "connections", label: "Feeds", icon: "rss_feed" },
   { id: "skills", label: "Skills", icon: "extension" },
   { id: "advanced", label: "Advanced tools", icon: "hub" },
-  { id: "assistant", label: "Assistant", icon: "chat" },
   { id: "pages", label: "Pages", icon: "dashboard" },
   { id: "identity", label: "Profiles", icon: "person" },
-  { id: "social-connect", label: "uSocial", icon: "share" },
 ];
 </script>
 
@@ -560,7 +556,6 @@ import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from "vue"
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
-import LocalAssistantPanel from "../snackbar/panels/LocalAssistantPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
 import GitHubCIPanel from "./GitHubCIPanel.vue";
 import OAuthSettingsPanel from "./OAuthSettingsPanel.vue";

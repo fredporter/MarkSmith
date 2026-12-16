@@ -189,7 +189,7 @@ const pendingChoices=ref<Record<string,any[]>>({}), pendingRemote=ref<Record<str
 const busy=ref(false), error=ref(''), notice=ref(''), mergePair=ref<any>(null);
 // The connection whose /sync request is in flight, and the one being stopped.
 const syncing=ref(''), cancelling=ref('');
-const visibleProviders=computed(()=>Object.fromEntries(Object.entries(state.value.providers || {}).filter(([id,provider]:[string,any])=>provider.capabilities && (props.providerMode==='all'||(props.providerMode==='local'?id==='apple':props.providerMode==='cloud'?id==='google':false))))) as import('vue').ComputedRef<Record<string,any>>;
+const visibleProviders=computed(()=>Object.fromEntries(Object.entries(state.value.providers || {}).filter(([id,provider]:[string,any])=>provider.capabilities && id==='apple'))) as import('vue').ComputedRef<Record<string,any>>;
 const modeProvider=computed(()=>props.providerMode==='cloud'?'google':props.providerMode==='local'?'apple':'');
 const providerLabel=computed(()=>({google:'Google',apple:'Apple',linux:'Linux'} as Record<string,string>)[modeProvider.value] || '');
 const providerArticle=computed(()=>modeProvider.value==='apple'?'an':'a');

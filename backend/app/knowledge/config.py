@@ -42,13 +42,56 @@ def shared_root() -> Path:
     return Path(explicit).expanduser() if explicit else settings.shared_vault_root
 
 
+def _verified_active_root(default: Path) -> Path:
+    """Return ``default`` if its ``active.json`` pointer verifies (K03 S5).
+
+    The pointer is trusted only after ``editions.status()`` re-hashes every
+    recorded file. A present-but-unverified pointer fails closed with
+    ``EditionVerificationFailed`` (named field path) instead of silently
+    serving tampered canon; no pointer at all returns the default root, so
+    an untouched Public tree resolves exactly as before. Lazy import avoids
+    the ``config`` -> ``editions`` cycle (`editions.py` imports
+    :func:`is_within` from this module).
+    """
+    from app.knowledge.editions import (
+        ACTIVE_POINTER_NAME,
+        EditionVerificationFailed,
+        status,
+    )
+
+    root = Path(default).expanduser()
+    if not (root / ACTIVE_POINTER_NAME).is_file():
+        return root
+    try:
+        report = status(root)
+    except Exception as exc:  # unreadable/malformed pointer: fail closed
+        raise EditionVerificationFailed(f"{ACTIVE_POINTER_NAME}: unverifiable: {exc}") from exc
+    active = report.get("active") if isinstance(report.get("active"), dict) else {}
+    entries = active.get("files") if isinstance(active.get("files"), list) else []
+    totals = active.get("totals") if isinstance(active.get("totals"), dict) else {}
+    expected_bytes = sum(
+        entry.get("bytes", 0)
+        for entry in entries
+        if isinstance(entry, dict) and isinstance(entry.get("bytes"), int)
+    )
+    shape_ok = (
+        bool(entries)
+        and totals.get("files") == len(entries)
+        and totals.get("bytes") == expected_bytes
+    )
+    if not active or report.get("verified") is not True or not shape_ok:
+        unverified = ", ".join(report.get("unverified_paths") or []) or "(no active edition)"
+        raise EditionVerificationFailed(
+            f"{ACTIVE_POINTER_NAME}: pointer does not verify ({unverified})"
+        )
+    return root
+
+
 def global_knowledge_root() -> Path:
     explicit = os.environ.get("UKNOWLEDGE_GLOBAL_ROOT")
-    return (
-        Path(explicit).expanduser()
-        if explicit
-        else public_root() / "global-knowledge"
-    )
+    if explicit:
+        return Path(explicit).expanduser()
+    return _verified_active_root(public_root() / "global-knowledge")
 
 
 def workspace_registry_path() -> Path:

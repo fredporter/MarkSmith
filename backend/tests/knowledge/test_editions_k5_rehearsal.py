@@ -153,6 +153,11 @@ def test_k5_rehearsal_stage_activate_read_rollback(tmp_path: Path, monkeypatch: 
     activated = activate(v1, public_root)
     assert activated["active"]["digest"] == v1["source_manifest_digest"]
     assert activated["active"]["previous"] is None
+    # K03 S5: with the env override unset, the verified active.json pointer
+    # at the default Public root resolves through the overlay lane.
+    monkeypatch.delenv("UKNOWLEDGE_GLOBAL_ROOT", raising=False)
+    assert global_knowledge_root() == public_root
+    assert KnowledgeOverlayResolver().canon_root == public_root.resolve()
     monkeypatch.setenv("UKNOWLEDGE_GLOBAL_ROOT", str(public_root))
     assert global_knowledge_root() == public_root
     assert (public_root / "datasets" / "length-conversion.json").read_bytes() == DATASET_V1

@@ -215,7 +215,7 @@ def get_frontend_plist_content() -> str:
     <string>pnpm --filter @udos/ui-hub-vue run dev --host 127.0.0.1 --port 5175</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>{os.path.expanduser('~/Code/uCore')}</string>
+  <string>{os.path.expanduser('~/Code/MarkSmith')}</string>
   <key>RunAtLoad</key>
 
   <true/>

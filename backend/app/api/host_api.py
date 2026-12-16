@@ -11,7 +11,7 @@ Provides endpoints for:
 
 macOS-specific PIM and automation features (this module and
 ``app/services/host_pim.py``) are being migrated to the ``uCoreMac``
-platform addon repository (``/Users/fredbook/Code/uCoreMac``), following
+platform addon repository (``/Users/fredbook/Code/ARCHIVED/uCoreMac``), following
 the same optional-plugin pattern as ``uCoreGoo`` for Google services.
 
 uCore core remains cross-platform. Platform-native features live in

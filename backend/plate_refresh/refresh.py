@@ -34,7 +34,7 @@ from plate_refresh.models import (
 
 log = logging.getLogger("ucore.plate_refresh")
 
-ROOT = Path(__file__).resolve().parents[2]  # /Users/fredbook/Code/uCore
+ROOT = Path(__file__).resolve().parents[2]  # /Users/fredbook/Code/MarkSmith
 PLATES_ROOT = ROOT / "plates"
 BACKUP_ROOT = ROOT / "plates" / ".backups"
 EXCLUDE_DIRS = {

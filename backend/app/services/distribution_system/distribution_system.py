@@ -21,7 +21,7 @@ from .models import DistributionOperationResult, ModuleInfo, ModuleStatus, Syste
 
 log = logging.getLogger("distribution_system")
 
-ROOT = Path(__file__).resolve().parents[4]  # /Users/fredbook/Code/uCore
+ROOT = Path(__file__).resolve().parents[4]  # /Users/fredbook/Code/MarkSmith
 VENDOR_DIR = ROOT / "vendor"
 SOURCES_FILE = VENDOR_DIR / "sources.yaml"
 DIST_DIR = VENDOR_DIR / "dist"

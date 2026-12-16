@@ -120,3 +120,38 @@ above are unchanged. Evidence:
   only; directory mtime 2026-12-01, not a Git repository). No corpus
   files are approved for a release; the 518/1/1 comparison and the
   three holds above stand unchanged.
+
+## Addendum, 16 December 2026 (C02 re-verification pass `7e8b4`, S3–S4)
+
+Dated addendum only; the 2026-11-10 record and the 11/12 December
+addenda above are unchanged. Evidence:
+`docs/handovers/C02_GLOBAL_KNOWLEDGE_TRACKING_2026-12-11.md`
+(16 December addendum, live read-only verification
+2026-12-16T03:26:46Z, resumed at pinned
+`77abbb6a4ca50c8ccd2944c1edff8c610413f6b7`).
+
+- GK `main` moved after the 12 December pass:
+  `f93e696384cdb27500dc85a3ace715532390cd5c` →
+  `7296d7ea4efab8647274ff6f42ae55738e52a757` (local = remote;
+  `pushedAt 2026-12-15T07:40:51Z`). 15 commits / 291 files; unlike
+  the 12 December drift, the range touches tracked C02 files and
+  held specs narrowly — `personal: false` frontmatter plus the
+  privacy/feed-gate section (`81040e9`, `61face1`; 7 files, 17
+  insertions, 2 deletions). All ten preserve/archive tags are
+  still present locally at the same peeled commits (spot-checked
+  tags match remotely), the proposal chain (`1b19557` →
+  `5ef7c6b…`, merge base `c69c46c…`) is still not merged to
+  `main`, and there is still no common ancestor with the local
+  line (routine pull/merge remains forbidden).
+- No blind reset/pull, no canon writes (S4): this pass performed
+  read-only inspection only in `~/Code/global-knowledge` — no
+  `fetch`/push/pull/merge/reset/delete and no GK edit — and made
+  no installed-canon write (`~/Public/global-knowledge` was
+  stat-checked only; directory mtime 2026-12-01, not a Git
+  repository). No corpus files are approved for a release; the
+  518/1/1 comparison and the three holds
+  (`CONTAINER-STANDARDS` Tomb/Crypt semantics,
+  `KNOWLEDGE_LAYERING_AND_CONTRIBUTION_SPEC` model/cloud claims,
+  `SOVEREIGN_HOST_REFERENCE` wording) stand unchanged on
+  current-tree evidence — the changed lines do not revise the
+  held prose.

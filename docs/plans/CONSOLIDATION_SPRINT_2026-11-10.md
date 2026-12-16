@@ -352,3 +352,33 @@ provenance, SnackMachine/uCode2 runtime qualification, branch
 protection (`05a9a`), catalogue promotions. **Deviation:** this
 round forbids pushing — CP1 is committed locally on `main` only;
 the push + per-SHA CI receipt are owed outside the round.
+
+## Addendum, 16 December 2026 (C02 re-verification pass `7e8b4`, S3–S4)
+
+Dated addendum only; the 11/12 December `7e8b4` addenda above
+already superseded the stale "remain local" line (l.62) and the
+proposal record, and stand unchanged. Evidence:
+`docs/handovers/C02_GLOBAL_KNOWLEDGE_TRACKING_2026-12-11.md`
+(16 December addendum, live read-only verification
+2026-12-16T03:26:46Z).
+
+- GK `main` advanced after the 12 December pass to
+  `7296d7ea4efab8647274ff6f42ae55738e52a757` (local = remote,
+  `pushedAt 2026-12-15T07:40:51Z`): 15 commits touching
+  software-library rebuilds, the privacy/feed gate, devices,
+  revival and release provenance. The tracked C02 files and the
+  three held specs changed narrowly (`personal: false`
+  frontmatter + privacy-gate section only); the held prose itself
+  is unchanged. Recovery/proposal tags are unchanged and still
+  remote-checked; the proposal (`1b19557` → `5ef7c6b…`) is still
+  not merged to GK `main`, and there is still no common ancestor
+  with the local line.
+- No blind reset/pull, no installed-canon writes (S4): this pass
+  was read-only toward global-knowledge (no fetch/push/pull/
+  merge/reset/delete, no GK edit) and wrote no installed canon;
+  the installed baseline under `~/Public/global-knowledge` was
+  stat-checked only. Content/edition approval, 518-path
+  provenance review, revision of the three held specs, and the
+  K1–K5 production gate remain open elsewhere and are not
+  claimed by C02. K1 (`fdf6b`, GK-owned) remains linked to C02,
+  not identical to it.

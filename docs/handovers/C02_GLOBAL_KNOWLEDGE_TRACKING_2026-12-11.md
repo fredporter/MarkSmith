@@ -277,3 +277,149 @@ peeled commits; the recovery reference is therefore still off the
 Selective canon delivery, the 518-path provenance review, and the
 K1–K5 gate remain open and are **not claimed** here. S4/S5 follow at
 Checkpoint 2.
+
+## Addendum, 16 December 2026 (C02 re-verification pass `7e8b4`, S0–S5)
+
+Resumed at pinned uCore `77abbb6a4ca50c8ccd2944c1edff8c610413f6b7`
+(clean `main`, one worktree; `origin/main` = pinned SHA by
+`ls-remote`). Bounded docs-only re-verification per the plan-mode
+S0–S5 (D6 scope: re-verification only; no closure claim is taken
+from uCore docs — D1/D3 remain operator decisions on the board).
+This addendum does not rewrite the 11/12 December records above;
+it re-verifies them live and records the drift found since. Method
+unchanged: `gh repo view` / `gh api`, `ls-remote` parity, and local
+read-only git inspection in `~/Code/global-knowledge` (`status`,
+`rev-parse`, `for-each-ref`, `merge-base`, `ls-tree`, `cat-file`,
+`diff --stat`, `shasum`/`wc -c`). No `fetch`, push, pull, merge,
+reset, or deletion was performed in GK, and no GK file was edited;
+`~/Public/global-knowledge` was only stat-checked (not a Git
+repository; directory mtime 2026-12-01T16:12:02Z).
+
+Verification timestamp: 2026-12-16T03:26:46Z.
+
+### S0 — operator-decision gate (recorded, not taken)
+
+D1 (closure standard) and D3 (live board IDs/columns/Act position)
+stay with the board operator; this pass claims neither Done nor a
+board flip. D2 unchanged: C01→C02 table order is sequence, not a
+proven dependency. D4/D5/D6 as in the 12 December amendment
+(record-edges-only; held-spec ownership and live position are the
+operator's). The plan-mode drift stop ("if S1 finds drift, stop
+before S3/S4 and escalate") was evaluated against the evidence
+below: the only drift is GK-side content movement explained in
+S1–S3, with preservation tags, the unmerged proposal, and the
+no-merge-base fact all intact — recorded and proceeded **without**
+loosening any hold, approving any corpus file, or claiming
+closure. No code is touched (`editions.py`, `canon_guard.py`,
+`knowledge_overlay.py` already shipped; this pass proposes no
+change to them).
+
+### S1 — live read-only re-verification (drift listed, not fixed)
+
+| GK ref | Local (2026-12-16) | Remote (`gh api` / `ls-remote`) | vs 12 Dec record |
+| --- | --- | --- | --- |
+| `main` (HEAD) | `7296d7ea4efab8647274ff6f42ae55738e52a757`, branch `main`, clean, 1 worktree | `7296d7ea4efab8647274ff6f42ae55738e52a757`, `pushedAt 2026-12-15T07:40:51Z`, not archived, not a fork; sole remote branch | **Moved** (see below); local = remote |
+| `preserve/canon-local-main-2026-11-24` | tag `ec4dddc346a0dea7c47cc7951556b306c2551a48` → `1a64f69613d7d8eec379816c3f4fddf7f5a44e96` | same (tag object; peeled `1a64f696…`) | Unchanged |
+| `preserve/contributor-corpus-2026-11-26` | tag `83042ae5b2514d4ed634d3d0f04700578f317959` → `5bb1c457dc9f21c61b5f231f6b3437946b4b3297` | same (peeled) | Unchanged |
+| `archive/branches/2026-12-02/plan/selective-canon-reconciliation` | `5ef7c6b09bae522000424a12457ae42ae50e1e7a` | same | Unchanged |
+| `archive/branches/2026-12-02/recovery/consolidation-2026-11-10` | `f45573ca4f36b9b4c2efbd2eadd52db3ff85c114` | same | Unchanged |
+| `archive/branches/2026-12-02/preserve/local-2026-11-10` | `5e6abf3327b56f8902d25fcb0f2a263339d00bf8` | same (local `for-each-ref`) | Unchanged |
+| `archive/branches/2026-12-02/preserved/installed-baseline-2026-11-09` | `5e6abf3327b56f8902d25fcb0f2a263339d00bf8` | same (local `for-each-ref`) | Unchanged |
+| `archive/branches/2026-12-02/plan/c02-divergence-record-2026-11-24` | `090f158d1abf79eef4c06caf0fd67f09074649dd` | same (local `for-each-ref`) | Unchanged |
+| `archive/branches/2026-12-02/canon/curation-tranche-1-2026-11-26` | `4b8db7c5aed592af3a1b831ccd8d9663c4b84d64` | same (local `for-each-ref`) | Unchanged |
+| `archive/branches/2026-12-02/canon/tranche-2-2026-11-27` | `9c8571342e679c1aa19f82b26ab0ff68e25610f9` | same (local `for-each-ref`) | Unchanged |
+| `archive/branches/2026-12-02/candidate/contributor-corpus-2026-11-26` | `5bb1c457dc9f21c61b5f231f6b3437946b4b3297` | same (local `for-each-ref`) | Unchanged |
+
+Discrepancy vs the 12 December record — listed, not silently
+"fixed": GK `main` advanced **after** that pass by 15 commits
+(`f93e6963…` → `7296d7ea…`; 291 files changed, 2495 insertions,
+775 deletions). The commits are: software-library unknowns/
+regeneration/checks (`0766177`, `de0dd4b`, `ba1c6c7`), the privacy
+& feed gate spec + corpus-wide application (`81040e9`, `45206d4`,
+`61face1`, `c546794`, `e595c89`, `3d075de`), device deferral +
+package catalogue (`8e0595e`, `04b73ab`), revival rung audit
+(`1634c28`), bytecode untracking (`886bd31`), software-library
+rebuild (`9ce40d7`), and locally-retained release provenance
+(`7296d7e`). Unlike the 12 December drift (revival-only), this
+range **does** touch tracked C02 files and held specs — narrowly:
+`EDITION_PLAN.md`, `README.md`,
+`KNOWLEDGE_LAYERING_AND_CONTRIBUTION_SPEC.md` (+9 lines: the
+privacy/feed-gate section), and one `personal: false` frontmatter
+line each in `datasets/SOVEREIGN_HOST_REFERENCE.md`,
+`standards/CONTAINER-STANDARDS.md`,
+`standards/COMMUNICATIONS-LOOP-SPEC.md`, and
+`standards/GRIDCORE-LATTICE-SPEC.md` (7 files, 17 insertions,
+2 deletions; commits `81040e9` + `61face1`). No other held-spec
+prose changed (S3). No other drift: all ten tags above are intact
+locally, spot-checked tags match remotely, the proposal chain is
+still unmerged, and there is still no common ancestor with the
+local line (S1b below).
+
+### S1b — recorded SHAs re-confirmed
+
+- Local tip at divergence:
+  `5e6abf3327b56f8902d25fcb0f2a263339d00bf8` — unchanged.
+- Fetched upstream tip:
+  `c69c46c5491cddf186b8fe4519fdfe447bee4568` — unchanged; still
+  the merge base of both `1b19557` and
+  `5ef7c6b09bae522000424a12457ae42ae50e1e7a` with `main`
+  (verified 2026-12-16: both `merge-base` calls return it).
+- GK `main`: was `f93e696384cdb27500dc85a3ace715532390cd5c` on
+  12 Dec; is now `7296d7ea4efab8647274ff6f42ae55738e52a757`
+  (local = remote, 2026-12-16T03:26:46Z). `f93e6963` is an
+  ancestor of current `main`.
+- Proposal `1b19557` → archived tip
+  `5ef7c6b09bae522000424a12457ae42ae50e1e7a`
+  ("Record Core knowledge candidate and source evidence", via
+  `c3d69e2`); recovery
+  `f45573ca4f36b9b4c2efbd2eadd52db3ff85c114` — both unchanged.
+  `1b19557` is still an ancestor of `5ef7c6b`; `5ef7c6b` is still
+  **not** an ancestor of `main`; `merge-base main
+  preserve/canon-local-main-2026-11-24` still exits 1 (no merge
+  base). A routine pull/merge remains forbidden; there is nothing
+  to merge.
+
+### S2 — untracked inventory / checksums re-hashed
+
+Recovery blobs in `f45573c…` unchanged (`EDITION_PLAN.md`
+`fc5eeac3…`, GIF `4924d7e6…`, `COMMUNICATIONS-LOOP-SPEC.md`
+`b34c00b6…`, `GRIDCORE-LATTICE-SPEC.md` `2ccd9ea6…`). Current GK
+working tree re-hashed read-only on 2026-12-16 — **drift vs the
+11/12 December values**, caused by the `81040e9`/`61face1`
+privacy-gate frontmatter (S1 above), recorded not reconciled:
+`EDITION_PLAN.md` 2130 bytes (was 1855),
+`cdacb8e793101a58781585d73d6619cfad2c877bd657d2fc31e9074e3489017d`;
+`standards/COMMUNICATIONS-LOOP-SPEC.md` 3583 bytes (was 3567),
+`15551b2aa27c99135df5800c10eb907b15e4da3e66c666223764cb8a013465f8`;
+`standards/GRIDCORE-LATTICE-SPEC.md` 6100 bytes (was 6084),
+`54a66cdf5b1b210ced32bb9df5d2c309f018f91d4a7d710daa9e361511390e6c`;
+the GIF remains **absent** from the working tree and HEAD
+(preserved in the recovery commit). The underlying 2026-11-10 →
+current drift is still recorded, not reconciled.
+
+### S3 — content decisions reaffirmed (holds stand)
+
+Decisions unchanged: 518 local-only, 1 upstream-only (`VERSION`),
+1 differing (`README.md`); "No corpus files approved for a release
+in this pass." The three holds stand on current-tree evidence:
+
+- `CONTAINER-STANDARDS` (Tomb/Crypt): current text still defines
+  Tomb as a public published collection distinct from a deletion
+  tombstone and Crypt as an encrypted Tomb requiring
+  qualification (ll.15–16, 20) — the held semantics were not
+  revised in `81040e9`/`61face1` (frontmatter only).
+- `KNOWLEDGE_LAYERING_AND_CONTRIBUTION_SPEC` (model/cloud): still
+  "Do not embed fixed model recommendations" and "promises no
+  automatic peer synchronization or in-app developer review panel"
+  (l.18 and closing section); the only addition is the new
+  privacy/feed-gate section, which loosens no claim.
+- `SOVEREIGN_HOST_REFERENCE` (wording, at `datasets/`): still
+  "do not claim automatic location inheritance" and "does not
+  demonstrate complete offline mapping support" (ll.12, 14);
+  frontmatter-only change.
+
+K1 (`fdf6b`) ≠ C02 (`7e8b4`) stands. Selective canon delivery,
+the 518-path provenance review, revision of the three held specs
+beyond the privacy-gate frontmatter, Wizard content/edition
+approval, and the K1–K5 production gate remain open and are **not
+claimed** here. S4/S5 follow at Checkpoint 2.

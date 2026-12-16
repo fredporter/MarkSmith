@@ -1013,6 +1013,66 @@ D7 confirm dependent IDs before creating closeout edges. No board rows
 were moved by this amendment; the edges above are the record the board
 takes.
 
+Amendment 2026-12-16 (7e8b4 C02 re-verification round): re-verification
+only — the bounded first pass and the 12 December re-verification
+above stand; no re-implementation and no closure claim taken from
+uCore docs. Live read-only GK verification at 2026-12-16T03:26:46Z
+(resumed at pinned `77abbb6a4ca50c8ccd2944c1edff8c610413f6b7`, clean
+`main`, one worktree, `origin/main` = pinned SHA): GK `main` is
+`7296d7ea4efab8647274ff6f42ae55738e52a757` (local = remote,
+`pushedAt 2026-12-15T07:40:51Z`, sole remote branch), advanced
+after the 12 Dec pass from `f93e696…` by 15 commits (291 files).
+Unlike the 12 Dec drift, the range touches tracked C02 files and
+the three held specs narrowly — `personal: false` frontmatter plus
+the privacy/feed-gate section (`81040e9`, `61face1`; 7 files, 17
+insertions, 2 deletions); the held prose is unchanged on
+current-tree evidence (Tomb/Crypt definitions, no fixed model
+recommendations / no developer-review-panel promise, no automatic
+location inheritance / no complete-offline-mapping claim). All ten
+preserve/archive tags unchanged locally (spot-checked remotely);
+proposal `1b19557` → `5ef7c6b…` still not merged to `main` (merge
+base `c69c46c…`); still no common ancestor with the local line
+(`merge-base main preserve/canon-local-main-2026-11-24` exits 1).
+The three Markdown hashes drifted again (frontmatter, recorded in
+the handover); the GIF remains absent from tree/HEAD and preserved
+in recovery `f45573c…`. Evidence: 16 December addendum in
+`docs/handovers/C02_GLOBAL_KNOWLEDGE_TRACKING_2026-12-11.md`, plus
+dated addenda in `GLOBAL_KNOWLEDGE_RECONCILIATION_2026-11-10.md`
+and `CONSOLIDATION_SPRINT_2026-11-10.md` asserting no blind
+reset/pull and no installed-canon writes (installed baseline
+stat-checked only). No GK edit, fetch/push/pull/merge, or K1–K5
+gate closure is claimed. Placement (unchanged, recorded here per
+precedent): `7e8b4` keeps its physical Act slot between `f919b`
+and `a80a9`; semantically it is a Wave-3 cross-board evidence
+gate, parallel-safe — **no physical move, record edges only**;
+Act-number drift stands (dispatch Act 5 vs the 11 Dec amendment's
+Act-7) and the operator confirms the live position — do not move
+rows on either number alone. Edges into `7e8b4`: **none** — no
+hard predecessor; `98110` C01 is parallel evidence (consolidation
+table order C01→C02 is sequence, not dependency). Explicit
+non-edges into `7e8b4`: not After `4a28b`, `f919b`, `a80a9`, or any
+Act 1–4 card. Edges out of `7e8b4` (board operator creates; confirm
+downstream IDs first): `ec4f6` K03 **After `98110` + `7e8b4` +
+`fdf6b`** (hard-evidence); `90aa6` K12 **After `7e8b4`** (hard);
+`fb070` K11 **soft After `7e8b4`**; `4a28b` closes only after
+`98110` + `7e8b4` + `ec4f6` (reference, not dispatchable); `a80a9`
+C04 **After `7e8b4`** disposition-only, satisfied-by-physical-
+order; `38478` Done/Reference After `f1185` (soft/satisfied After
+`7e8b4`); `6579c` K07 consumed C02's inventory —
+satisfied-by-consumption. Explicit non-edges: no edge to/from
+`791b3`, `22c21`, `40b08`, `1d243`, `f919b`, `9a836`, `2c647`.
+Disambiguation: consolidation C02 `7e8b4` only — not `[4f52c]`
+F06/C02, not `fdf6b` K01 (linked to C02, not identical). Operator
+decisions still with the board (none taken here): D1 close on
+tracking evidence vs Wizard approval + 518-path provenance; D2
+`98110` parallel, not predecessor; D3 live IDs/columns/Act
+position and the `90aa6`/`fb070` edge shapes; D4 record-edges-only
+vs physical move (precedent: edges-only); D5 owner for revising the
+three held specs in GK; D6 confirm GK `main` has not advanced past
+`7296d7e…` since this verification; D7 confirm dependent IDs
+before creating closeout edges. No board rows were moved by this
+amendment; the edges above are the record the board takes.
+
 Amendment 2026-12-12 (C04 re-verification round, resumed): re-verification
 only — the bounded first pass above (11 December C04 round) stands; no
 re-implementation and no S1–S3 drift found. Resumed at pinned

@@ -82,7 +82,10 @@ function select(id: DeviceSectionId) {
   gap: var(--usx-spacing-md);
 }
 .device-panel__switch {
+  position: sticky;
+  top: var(--usx-spacing-md);
   flex: 0 0 10rem;
+  text-align: left;
   display: flex;
   flex-direction: column;
   border: var(--usx-border-width) solid var(--usx-color-border);
@@ -116,6 +119,9 @@ function select(id: DeviceSectionId) {
 .device-panel__body {
   flex: 1;
   min-width: 0;
+  max-width: 56rem;
+  margin-inline: auto;
+  width: 100%;
 }
 .device-panel__intro {
   color: var(--usx-color-on-surface-muted);

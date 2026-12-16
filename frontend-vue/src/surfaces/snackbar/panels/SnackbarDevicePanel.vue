@@ -18,24 +18,26 @@
 
     <div class="device-panel__body">
       <template v-if="active === 'lists'">
-        <p class="device-panel__intro">Your task lists live in Workflow.</p>
-        <RouterLink class="usx-btn" to="/workflow?tab=tasks">Open Lists</RouterLink>
+        <p class="device-panel__intro">Apple Reminders synced into your User Vault. Binder lists appear in Workflow.</p>
+        <RouterLink class="usx-btn" to="/workflow?tab=tasks">Open binder tasks</RouterLink>
       </template>
       <SnackbarContactsPanel v-else-if="active === 'contacts'" />
-      <ClipboardPanel v-else-if="active === 'clipboard'" :quick="quick" />
+      <p v-else-if="active === 'notes'" class="device-panel__intro">Apple Notes synced into your User Vault live here.</p>
+      <p v-else-if="active === 'mail'" class="device-panel__intro">Apple Mail records synced into your User Vault live here.</p>
+      <p v-else-if="active === 'calendar'" class="device-panel__intro">Apple Calendar records synced into your User Vault live here.</p>
       <SnackbarAppsPanel v-else-if="active === 'apps'" :mission-id="missionId" />
       <SnackbarInstall v-else-if="active === 'install'" />
-      <SnackbarInboxPanel v-else-if="active === 'inbox'" />
     </div>
   </section>
 </template>
 
 <script lang="ts">
 export const DEVICE_SECTIONS = [
-  { id: 'lists', label: 'Lists', icon: 'list_alt' },
-  { id: 'inbox', label: 'Inbox', icon: 'inbox' },
+  { id: 'lists', label: 'Reminders', icon: 'list_alt' },
   { id: 'contacts', label: 'Contacts', icon: 'contacts' },
-  { id: 'clipboard', label: 'Clipboard', icon: 'content_paste' },
+  { id: 'notes', label: 'Notes', icon: 'note' },
+  { id: 'mail', label: 'Mail', icon: 'mail' },
+  { id: 'calendar', label: 'Calendar', icon: 'calendar_month' },
   { id: 'apps', label: 'Applications', icon: 'apps' },
   { id: 'install', label: 'Install', icon: 'install_desktop' },
 ] as const;
@@ -47,10 +49,8 @@ export type DeviceSectionId = (typeof DEVICE_SECTIONS)[number]['id'];
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UIcon from '../../../skills/atoms/UIcon.vue';
-import ClipboardPanel from './ClipboardPanel.vue';
 import SnackbarAppsPanel from './SnackbarAppsPanel.vue';
 import SnackbarContactsPanel from './SnackbarContactsPanel.vue';
-import SnackbarInboxPanel from './SnackbarInboxPanel.vue';
 import SnackbarInstall from './SnackbarInstall.vue';
 
 const route = useRoute();
@@ -63,7 +63,6 @@ const active = computed<DeviceSectionId>(() => {
     ? (section as DeviceSectionId)
     : 'lists';
 });
-const quick = computed(() => route.query.quick === '1');
 const missionId = computed(() => {
   const mission = String(route.query.mission || '').trim();
   return mission || undefined;

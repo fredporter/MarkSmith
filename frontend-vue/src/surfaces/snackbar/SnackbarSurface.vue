@@ -23,11 +23,10 @@
 
         <div class="snackbar-dashboard__grid">
           <SnackbarSyncPanel class="snackbar-dashboard__sync" />
-          <SnackbarMenu />
           <CloudOfficeHandoff />
           <MacFileMonitor />
           <ThunderbirdIntake />
-          <StandardHandoffIntake />
+          <SnackbarInboxPanel />
         </div>
       </template>
       <FeedsPanel v-else-if="tab==='feeds'" />
@@ -47,10 +46,9 @@ import UIcon from '../../skills/atoms/UIcon.vue';
 import SurfaceTabNav from '../../skills/molecules/SurfaceTabNav.vue';
 import SnackbarDevicePanel from './panels/SnackbarDevicePanel.vue';
 import ThunderbirdIntake from "./panels/ThunderbirdIntake.vue";
-import StandardHandoffIntake from "./panels/StandardHandoffIntake.vue";
+import SnackbarInboxPanel from "./panels/SnackbarInboxPanel.vue";
 import MacFileMonitor from "./panels/MacFileMonitor.vue";
 import CloudOfficeHandoff from "./panels/CloudOfficeHandoff.vue";
-import SnackbarMenu from './panels/SnackbarMenu.vue';
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
 import FeedsPanel from '../workflow/panels/FeedsPanel.vue';
 import SnackbarSnacksPanel from './panels/SnackbarSnacksPanel.vue';

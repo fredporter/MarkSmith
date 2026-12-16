@@ -724,9 +724,18 @@ class UnifiedMenuDelegate(NSObject):
             log.warning("Could not capture the current clipboard text")
 
     def showClipboardPopover_(self, _sender):
-        """Open the shared clipboard history with keyboard navigation ready."""
-        if _ensure_frontend_running():
-            open_url(f"{UI_HUB_URL}/snackbar?tab=clipboard&quick=1")
+        """Cycle previous copy entries: each hotkey press steps back
+        through the copy buffer and loads that entry for pasting."""
+        items = get_recent_items(limit=50)
+        if not items:
+            return
+        index = getattr(self, "_clipboard_cycle_index", -1) + 1
+        if index >= len(items):
+            index = 0
+        self._clipboard_cycle_index = index
+        content = items[index].get("content")
+        if isinstance(content, str):
+            copy_text_to_clipboard(content)
 
     def selectClipboardItem_(self, sender):
         """Use an existing entry for the next paste without adding a new copy."""

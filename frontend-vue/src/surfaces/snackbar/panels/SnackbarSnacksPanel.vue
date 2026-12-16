@@ -7,7 +7,7 @@
           {{ snackExecutables.length }} snack{{
             snackExecutables.length !== 1 ? "s" : ""
           }}
-          available.
+          installed snacks. Catalogue and install live in SnackMachine.
         </p>
       </div>
       <div class="snacks-tools">
@@ -33,7 +33,7 @@
     </div>
 
     <div v-if="snackExecutables.length === 0" class="server-muted-text">
-      No routines available.
+      No snacks installed.
     </div>
     <div v-else-if="viewMode === 'cards'" class="snacks-cards">
       <article v-for="exe in snackExecutables" :key="exe.id" class="snack-card">

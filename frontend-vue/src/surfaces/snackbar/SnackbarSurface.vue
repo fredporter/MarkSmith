@@ -22,7 +22,7 @@
         </nav>
 
         <div class="snackbar-dashboard__grid">
-          <SnackbarSyncPanel class="snackbar-dashboard__sync" />
+          <SnackbarSyncPanel class="snackbar-dashboard__sync snackbar-dashboard__sync--wide" />
           <CloudOfficeHandoff />
           <MacFileMonitor />
           <ThunderbirdIntake />
@@ -141,4 +141,5 @@ h2 { font-size:var(--usx-font-size-xl); margin:0; }
 @media (max-width:480px) {
   .snackbar-dashboard__grid { grid-template-columns:minmax(0,1fr); }
 }
+.snackbar-dashboard__sync--wide{grid-column:1/-1}
 </style>

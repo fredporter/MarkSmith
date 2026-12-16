@@ -9,14 +9,7 @@ import uuid
 
 from aiohttp import web
 
-from app.services.connections import drone
 from app.services.connections.engine import SyncEngine, cancel_key, sync_plan
-from app.services.connections.google_auth import (
-    disconnect_credentials,
-    finish,
-    require_direct_google,
-    start,
-)
 from app.services.connections.providers import provider_capabilities
 from app.services.connections.reconcile import duplicate_candidates, selected
 from app.services.connections.store import CollectionStore
@@ -51,29 +44,8 @@ async def state(request):
         if setup_state.get("story_id")
         else None
     )
-    from app.services.connections.google_auth import AESGCM, client
-
-    try:
-        google_configured = bool(client()) and AESGCM is not None
-    except ValueError:
-        google_configured = False
-    try:
-        gmail_configured = bool(client("gmail")) and AESGCM is not None
-    except ValueError:
-        gmail_configured = False
-    try:
-        require_direct_google(owner)
-        google_direct_allowed = True
-    except PermissionError:
-        google_direct_allowed = False
-    try:
-        require_direct_google(owner, administrator=True)
-        drone_admin = True
-    except PermissionError:
-        drone_admin = False
     host_platform = platform.system()
     apple_capabilities = provider_capabilities("apple", host_platform=host_platform)
-    google_capabilities = provider_capabilities("google", host_platform=host_platform)
     connections = store.connections(owner)
     return web.json_response(
         {
@@ -83,20 +55,11 @@ async def state(request):
                     "mode": apple_capabilities["mode"],
                     "capabilities": apple_capabilities,
                 },
-                "google": {
-                    "available": google_capabilities["adapter_available"],
-                    "mode": google_capabilities["mode"],
-                    "direct_access_allowed": google_direct_allowed,
-                    "capabilities": google_capabilities,
-                },
             },
             "coordinator": "snackbar",
-            "drone_admin": drone_admin,
             "setup": setup_state,
             "user_profile": identity_store.get_variables(),
             "setup_story": story,
-            "google_auth_configured": google_configured,
-            "gmail_auth_configured": gmail_configured,
             "connections": connections,
             # What each direction would do, from local state only: no adapter, no provider call.
             "plans": {connection["id"]: sync_plan(store, connection) for connection in connections},
@@ -301,8 +264,8 @@ async def binder_links(request):
 async def configure(request):
     owner, body = profile(request), await request.json()
     try:
-        if body.get("provider") == "google" and body.get("config", {}).get("enabled"):
-            require_direct_google(owner)
+        if body.get("provider") == "google":
+            raise ValueError("Google connections are retired; Muse connectors own cloud Google access")
         if (
             body.get("provider") == "apple"
             and platform.system() != "Darwin"
@@ -330,11 +293,6 @@ async def action(request):
     if command == "cancel":
         # Cooperative stop only: no adapter, no engine and no provider dispatch, so a
         # run can be stopped on the same terms that disconnect is available.
-        if connection["provider"] == "google":
-            try:
-                require_direct_google(owner)
-            except PermissionError as exc:
-                raise web.HTTPForbidden(text=str(exc)) from None
         if connection["health"].get("state") != "running":
             raise web.HTTPConflict(text="Sync is not running")
         from app.services import run_control
@@ -342,11 +300,6 @@ async def action(request):
         run_control.request_cancel(cancel_key(connection["id"]))
         return web.json_response({"state": "cancelling"}, status=202)
     if command in {"discover", "preview", "sync", "authorize", "link"}:
-        if connection["provider"] == "google":
-            try:
-                require_direct_google(owner)
-            except PermissionError as exc:
-                raise web.HTTPForbidden(text=str(exc)) from None
         capabilities = provider_capabilities(connection["provider"], host_platform=platform.system())
         if not capabilities["adapter_available"]:
             raise web.HTTPBadRequest(text="Provider adapter is unavailable on this host")
@@ -396,19 +349,6 @@ async def action(request):
                     **({"binder_id": binder} if "binder_id" in body else {}),
                 )
             )
-        if command == "authorize" and connection["provider"] == "google":
-            # Fixed loopback destination: never derive OAuth redirects from Host input.
-            from app.core.settings import settings
-
-            url = start(
-                connection, f"http://127.0.0.1:{settings.port}/api/connections/google/callback"
-            )
-            opened = False
-            if body.get("open_browser"):
-                import webbrowser
-
-                opened = await asyncio.to_thread(webbrowser.open, url)
-            return web.json_response({"url": url, "opened": opened})
         if command == "disconnect":
             store.configure(
                 owner,
@@ -416,9 +356,6 @@ async def action(request):
                 {**connection["config"], "enabled": False},
                 connection["id"],
             )
-            if connection["provider"] == "google":
-                drone.revoke_connection(store, owner, connection["id"])
-                disconnect_credentials(connection)
             store.health(connection["id"], state="disconnected", error="")
             return web.json_response({"state": "disconnected"})
         if command == "link":
@@ -550,20 +487,6 @@ async def contacts_index_rebuild(request):
         raise web.HTTPBadRequest(text=str(exc)) from None
 
 
-async def callback(request):
-    # State is short-lived, one-use, and bound to a profile + connection + PKCE verifier.
-    try:
-        await asyncio.to_thread(
-            finish, request.query.get("state", ""), request.query.get("code", "")
-        )
-        return web.Response(
-            text="Google connected. Return to uCore Settings → Feeds to choose lists and enable sync."
-        )
-    except (ValueError, RuntimeError, PermissionError):
-        return web.Response(
-            text="Google connection was not completed. Return to Connections and try again.",
-            status=400,
-        )
 
 
 async def records(request):
@@ -657,98 +580,10 @@ async def setup_locations(request):
     )
 
 
-async def oauth_settings(request):
-    """Installation-owned OAuth app configuration; never return credential values."""
-    owner = profile(request)
-    from app.core.settings import settings
-    from app.services.connections import google_auth
-
-    purpose = request.query.get("purpose", "workspace")
-    if purpose not in {"gmail", "workspace"}:
-        raise web.HTTPBadRequest(text="Choose Gmail or Google Workspace OAuth")
-    id_key, secret_key_name = google_auth.oauth_keys(purpose)
-    def configured_client():
-        return google_auth.client(purpose)
-
-    if request.method == "POST":
-        try:
-            require_direct_google(owner, administrator=True)
-        except PermissionError as exc:
-            raise web.HTTPForbidden(text=str(exc)) from None
-        if google_auth.AESGCM is None:
-            raise web.HTTPBadRequest(text="Encrypted credential storage is required")
-        body = await request.json()
-        if not isinstance(body, dict):
-            raise web.HTTPBadRequest(text="Expected OAuth app settings")
-        import re
-
-        cid = str(body.get("client_id", "")).strip()
-        secret = str(body.get("client_secret", "")).strip()
-        if not re.fullmatch(r"[A-Za-z0-9_-]+[.]apps[.]googleusercontent[.]com", cid):
-            raise web.HTTPBadRequest(text="Enter a Google Desktop app client ID")
-        if len(secret) > 4096:
-            raise web.HTTPBadRequest(text="Client secret is too long")
-        vault = google_auth.get_store()
-        try:
-            previous = configured_client()
-        except ValueError:
-            previous = {}
-        if previous.get("client_id") and previous["client_id"] != cid:
-            raise web.HTTPBadRequest(
-                text="A different OAuth app is already configured. Manage replacement in Advanced Secrets and reconnect accounts."
-            )
-        vault.set(id_key, cid)
-        if secret:
-            vault.set(secret_key_name, secret)
-        vault.save()
-    try:
-        configured = configured_client()
-    except ValueError:
-        configured = {}
-    return web.json_response(
-        {
-            "configured": bool(configured) and google_auth.AESGCM is not None,
-            "client_id_present": bool(configured.get("client_id")),
-            "client_secret_present": bool(configured.get("client_secret")),
-            "encrypted_storage": google_auth.AESGCM is not None,
-            "callback": f"http://127.0.0.1:{settings.port}/api/connections/google/callback",
-        }
-    )
 
 
-async def drone_grants(request):
-    owner = profile(request)
-    store = CollectionStore()
-    if request.method == "GET":
-        return web.json_response({"grants": drone.grants(store, owner)})
-    body = await request.json()
-    if not isinstance(body, dict):
-        raise web.HTTPBadRequest(text="Expected a grant request")
-    try:
-        grant = drone.enroll(
-            store, owner, recipient=body.get("recipient"), connection_id=body.get("connection"),
-            list_id=body.get("list"), duration=body.get("duration"),
-        )
-    except PermissionError as exc:
-        raise web.HTTPForbidden(text=str(exc)) from None
-    except (ValueError, RuntimeError) as exc:
-        raise web.HTTPBadRequest(text=str(exc)) from None
-    return web.json_response({"id": grant}, status=201)
 
 
-async def drone_action(request):
-    owner = profile(request)
-    store = CollectionStore()
-    grant = request.match_info["grant"]
-    try:
-        if request.match_info["operation"] == "revoke":
-            drone.revoke(store, owner, grant)
-            return web.json_response({"revoked": True})
-        return web.json_response(await asyncio.to_thread(drone.preview, store, owner, grant))
-    except PermissionError as exc:
-        raise web.HTTPForbidden(text=str(exc)) from None
-    except (ValueError, RuntimeError) as exc:
-        raise web.HTTPBadRequest(text=str(exc)) from None
 
 
 
@@ -756,8 +591,6 @@ def register(app):
     from app.api.apps_api import register as register_apps
 
     register_apps(app)
-    app.router.add_get("/api/connections/oauth-settings", oauth_settings)
-    app.router.add_post("/api/connections/oauth-settings", oauth_settings)
     app.router.add_get("/api/connections", state)
     app.router.add_get("/api/connections/binders/{binder}", binder_links)
     app.router.add_post("/api/connections", configure)
@@ -765,10 +598,6 @@ def register(app):
     app.router.add_get("/api/connections/setup/locations", setup_locations)
     app.router.add_get("/api/connections/records", records)
     app.router.add_post("/api/connections/records", records)
-    app.router.add_get("/api/connections/google/callback", callback)
-    app.router.add_get("/api/connections/drone/grants", drone_grants)
-    app.router.add_post("/api/connections/drone/grants", drone_grants)
-    app.router.add_post("/api/connections/drone/grants/{grant}/{operation:preview|revoke}", drone_action)
     app.router.add_get("/api/connections/contacts/duplicates", contacts_duplicates)
     app.router.add_get("/api/connections/contacts/search", contacts_search)
     app.router.add_post("/api/connections/contacts/merge", contacts_merge)

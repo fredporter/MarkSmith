@@ -64,9 +64,9 @@ class SyncEngine:
     def __init__(self, store=None, adapters=None):
         self.store = store or CollectionStore()
         if adapters is None:
-            from .providers import AppleAdapter, GoogleAdapter
+            from .providers import AppleAdapter
 
-            adapters = {"apple": AppleAdapter(), "google": GoogleAdapter()}
+            adapters = {"apple": AppleAdapter()}
         self.adapters = adapters
 
     async def sync(self, profile, cid, *, manual=False, mission_id=None, binder_id=None):
@@ -103,14 +103,6 @@ class SyncEngine:
         if not capabilities["adapter_available"]:
             self.store.health(cid, state="unsupported_platform", error="Provider adapter is unavailable on this host")
             return {"state": "unsupported_platform", "error": "Provider adapter is unavailable on this host"}
-        if connection["provider"] == "google":
-            from .google_auth import require_direct_google
-
-            try:
-                require_direct_google(profile)
-            except PermissionError as exc:
-                self.store.health(cid, state="permission_required", error=str(exc))
-                return {"state": "permission_required", "error": str(exc)}
         if binder_id is not None:
             if not isinstance(binder_id, str) or not binder_id.strip() or binder_id == "*":
                 raise ValueError("Invalid binder ID")

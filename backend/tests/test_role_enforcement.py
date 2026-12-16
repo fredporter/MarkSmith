@@ -17,7 +17,6 @@ from app.api import identity_api
 from app.identity import routes as identity_routes
 from app.identity.wordpress_rbac import WordPressUserStore, get_current_user
 from app.services import identity as identity_service
-from app.services.connections.google_auth import require_direct_google
 from app.services.human_roles import has_capability, publishing_capabilities_for
 
 
@@ -160,18 +159,6 @@ def test_owner_recovery_install_id_match_only(tmp_path, monkeypatch):
     assert result["active_profile"]["role"] == "wizard"
 
 
-def test_google_and_matrix_bypass_per_role(tmp_path, monkeypatch):
-    _seed_install(tmp_path, monkeypatch)
-    require_direct_google("sorc")  # sorcerer: direct google ok
-    require_direct_google("default")
-    with pytest.raises(PermissionError):
-        require_direct_google("knight1")
-    with pytest.raises(PermissionError):
-        require_direct_google("sorc", administrator=True)
-    with pytest.raises(PermissionError):
-        require_direct_google("knight1", administrator=True)
-    assert not has_capability("knight", "manage_domains")
-    assert not has_capability("knight", "manage_knowledge_canon")
 
 
 class _Req:

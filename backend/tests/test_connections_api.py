@@ -140,68 +140,6 @@ async def test_setup_rejects_invalid_draft_without_writes(store):
     assert store.setup("alice") == {"completed": False, "display_name": ""}
 
 
-@pytest.mark.asyncio
-async def test_oauth_settings_never_returns_credentials(store, monkeypatch):
-    from app.services.connections import google_auth as auth
-    monkeypatch.setattr(api, "require_direct_google", lambda profile, **kwargs: None)
-
-    secrets = {}
-    vault = SimpleNamespace(
-        get=lambda key: secrets.get(key),
-        set=lambda key, value: secrets.update({key: value}),
-        save=lambda: None,
-    )
-    monkeypatch.setattr(auth, "get_store", lambda: vault)
-    monkeypatch.setattr(auth, "AESGCM", object())
-    for key in [
-        "GOOGLE_CLIENT_ID",
-        "GOOGLE_OAUTH_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET",
-        "GOOGLE_OAUTH_CLIENT_SECRET",
-    ]:
-        monkeypatch.delenv(key, raising=False)
-    body = {"client_id": "example.apps.googleusercontent.com", "client_secret": "private-value"}
-    response = await api.oauth_settings(request("POST", body))
-    gmail_body = {"client_id": "gmail.apps.googleusercontent.com", "client_secret": "gmail-private"}
-    gmail_request = request("POST", gmail_body)
-    gmail_request.query["purpose"] = "gmail"
-    gmail_response = await api.oauth_settings(gmail_request)
-    assert json.loads(gmail_response.text)["configured"]
-    assert gmail_body["client_secret"] not in gmail_response.text
-    assert auth.client("gmail") == gmail_body
-    assert auth.client() == body
-    result = json.loads(response.text)
-    assert result["configured"] and result["client_secret_present"]
-    assert body["client_id"] not in response.text
-    assert body["client_secret"] not in response.text
-    await api.oauth_settings(request("POST", {**body, "client_secret": ""}))
-    assert secrets["GOOGLE_OAUTH_CLIENT_SECRET"] == "private-value"
-    # Env aliases resolve symmetrically: the primary GOOGLE_OAUTH_CLIENT_SECRET
-    # env var (Nov-09 doc) must not be skipped in favour of the alias alone.
-    saved_secrets = dict(secrets)
-    secrets.clear()
-    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_ID", "env.apps.googleusercontent.com")
-    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_SECRET", "env-private")
-    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
-    monkeypatch.delenv("GOOGLE_CLIENT_SECRET", raising=False)
-    assert auth.client() == {
-        "client_id": "env.apps.googleusercontent.com",
-        "client_secret": "env-private",
-    }
-    monkeypatch.delenv("GOOGLE_OAUTH_CLIENT_ID", raising=False)
-    monkeypatch.delenv("GOOGLE_OAUTH_CLIENT_SECRET", raising=False)
-    secrets.update(saved_secrets)
-    with pytest.raises(web.HTTPBadRequest):
-        await api.oauth_settings(
-            request("POST", {**body, "client_id": "different.apps.googleusercontent.com"})
-        )
-    monkeypatch.setattr(auth, "AESGCM", None)
-    with pytest.raises(web.HTTPBadRequest):
-        await api.oauth_settings(request("POST", body))
-    with pytest.raises(web.HTTPForbidden):
-        await api.oauth_settings(
-            request("POST", body, headers={"Origin": "https://elsewhere.example"})
-        )
 
 
 @pytest.mark.asyncio
@@ -219,31 +157,15 @@ async def test_unavailable_host_rejects_effects_before_adapter_dispatch(store, m
     assert "unavailable" in rejected.value.text
 
 
-@pytest.mark.asyncio
-async def test_google_notes_scope_is_rejected_instead_of_stored(store):
-    with pytest.raises(web.HTTPBadRequest) as rejected:
-        await api.configure(
-            request("POST", {"provider": "google", "config": {"collections": {"notes": {}}}})
-        )
-    assert "handoff" in rejected.value.text
-    assert store.connections("alice") == []
-    accepted = await api.configure(
-        request("POST", {"provider": "apple", "config": {"collections": {"notes": {}}}})
-    )
-    assert "notes" in json.loads(accepted.text)["config"]["collections"]
 
 
 @pytest.mark.asyncio
 async def test_state_records_account_identity_and_native_identity(store):
     data = json.loads((await api.state(request())).text)
-    google = data["providers"]["google"]["capabilities"]
     apple = data["providers"]["apple"]["capabilities"]
-    assert google["account_identity"] == "oauth_profile_email_and_subject"
+    assert "google" not in data["providers"]
     assert apple["account_identity"] == "host_local_account_not_recorded"
     assert data["providers"]["apple"]["available"] is True  # store fixture pins Darwin
-    assert data["providers"]["google"]["available"] is True
-    assert google["collections"]["notes"]["state"] == "unsupported"
-    assert google["collections"]["mail"]["create"] is False
     assert apple["collections"]["mail"]["native_identity"].endswith("(not mailbox-unique)")
     assert apple["collections"]["contacts"]["preconditions"]
 
@@ -253,7 +175,6 @@ async def test_state_reports_apple_unavailable_off_macos(store, monkeypatch):
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     data = json.loads((await api.state(request())).text)
     assert data["providers"]["apple"]["available"] is False
-    assert data["providers"]["google"]["available"] is True
     states = {
         item["state"] for item in data["providers"]["apple"]["capabilities"]["collections"].values()
     }
@@ -300,18 +221,6 @@ async def test_records_reject_an_account_from_another_provider(store):
     assert json.loads((await api.records(req)).text)["records"] == []
 
 
-@pytest.mark.asyncio
-async def test_knight_cannot_dispatch_google_actions(store, monkeypatch):
-    from app.services import identity
-    monkeypatch.setattr(identity, "load_identity", lambda: SimpleNamespace(
-        profiles=[SimpleNamespace(id="alice", role="knight")]
-    ))
-    connection = store.configure("alice", "google", {"collections": {}})
-    for command in ("authorize", "discover", "preview", "link", "sync"):
-        req = request("POST", {}, connection=connection["id"])
-        req.match_info["action"] = command
-        with pytest.raises(web.HTTPForbidden):
-            await api.action(req)
 
 
 @pytest.mark.asyncio
@@ -350,26 +259,6 @@ async def test_cancel_reaches_a_running_connection_before_the_adapter_gate(store
         run_control.clear(cancel_key(connection["id"]))
 
 
-@pytest.mark.asyncio
-async def test_knight_cannot_cancel_a_google_sync(store, monkeypatch):
-    from app.services import identity
-    from app.services.connections.engine import cancel_key
-
-    monkeypatch.setattr(identity, "load_identity", lambda: SimpleNamespace(
-        profiles=[SimpleNamespace(id="alice", role="knight")]
-    ))
-    connection = store.configure("alice", "google", {"collections": {}})
-    store.health(connection["id"], state="running")
-    req = request("POST", {}, connection=connection["id"])
-    req.match_info["action"] = "cancel"
-    from app.services import run_control
-
-    try:
-        with pytest.raises(web.HTTPForbidden):
-            await api.action(req)
-        assert not run_control.is_cancelled(cancel_key(connection["id"]))
-    finally:
-        run_control.clear(cancel_key(connection["id"]))
 
 
 @pytest.mark.asyncio
@@ -419,15 +308,9 @@ async def test_disconnect_drops_access_and_keeps_records_links_and_exports(store
     store.acknowledge(cid, "contacts:remote-1", kept["id"], {"title": "Kept"})
     pending = store.save("alice", "contacts", {"title": "Pending", "destinations": [cid]})
     store.begin_export(cid, pending["id"], "contacts")
-    revoked, dropped = [], []
-    monkeypatch.setattr(api.drone, "revoke_connection", lambda *_a: revoked.append(cid))
-    monkeypatch.setattr(
-        api, "disconnect_credentials", lambda connection: dropped.append(connection["id"])
-    )
     req = request("POST", {}, connection=cid)
     req.match_info["action"] = "disconnect"
     assert json.loads((await api.action(req)).text) == {"state": "disconnected"}
-    assert revoked == [cid] and dropped == [cid]
     saved = store.connection("alice", cid)
     assert saved["config"]["enabled"] is False
     assert saved["health"]["state"] == "disconnected"

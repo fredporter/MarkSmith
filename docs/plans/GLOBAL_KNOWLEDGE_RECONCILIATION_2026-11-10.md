@@ -155,3 +155,22 @@ addenda above are unchanged. Evidence:
   `SOVEREIGN_HOST_REFERENCE` wording) stand unchanged on
   current-tree evidence — the changed lines do not revise the
   held prose.
+
+## Addendum, 16 December 2026 (K03 re-verification pass `ec4f6`, S1)
+
+Dated addendum only; earlier records unchanged. Live read-only
+re-verification 2026-12-16T03:55:20Z in `~/Code/global-knowledge`
+(status, rev-parse, worktree list, merge-base, shasum/wc -c) plus
+`gh api` parity: GK `main` unchanged at
+`7296d7ea4efab8647274ff6f42ae55738e52a757` (local = remote,
+`pushedAt 2026-12-15T07:40:51Z`, not archived/fork); proposal
+`1b19557a…` -> `5ef7c6b09bae522000424a12457ae42ae50e1e7a` still
+unmerged (merge base `c69c46c5…`); still no common ancestor with
+the local line (merge-base exits 1). Tracked hashes re-confirmed
+identical to the 16 December C02 values (`EDITION_PLAN.md` 2130 B
+`cdacb8e7…`; `COMMUNICATIONS-LOOP-SPEC.md` 3583 B `15551b2a…`;
+`GRIDCORE-LATTICE-SPEC.md` 6100 B `54a66cdf…`). No GK edit, no
+fetch/push/pull/merge, no installed-canon write
+(`~/Public/global-knowledge` stat-checked only, no `active.json`).
+No corpus files approved; the three holds stand. Evidence:
+`docs/handovers/K03_EDITION_CONTRACT_2026-12-16.md`.

@@ -2071,3 +2071,26 @@ edges/flips, and the `05a9a` row disposition are owed outside the
 round.
 
 board edges/flips are owed outside the round.
+
+Amendment 2026-12-16 (K03/C13 `ec4f6` bounded pass at pinned
+`f9cf2fcb…`, clean `main`, one worktree): **no rows moved**
+(edges-only precedent). `ec4f6` stays physically at its Act slot
+only as a bounded verification lane; semantically it is Wave 5 and
+**hard-evidence After `98110` + `7e8b4` (+ `fdf6b`, satisfied-by-
+code)** for closure — unchanged from the edge recorded above; if
+the operator prefers physical truth, move it after the `7e8b4`
+disposition and `98110` evidence land. Bounded pass executed:
+GK re-verified unchanged at `7296d7e…` (no common ancestor, 518
+local-only unapproved, three held specs stand); shipped edition
+contract re-proved (93 passed, named `98110` feed skip); release
+manifests now require modern/teletext reader parity; `#keyword` ->
+`interest:<slug>` bridge added; `global_knowledge_root()` now
+consumes a verified `active.json` (env still wins, fail closed
+otherwise). Deferred unchanged: real payloads/compiler (`98110`),
+feed re-import, GK selective import + held-spec revision, live
+`allow_canon` install, signing, browser overlay walkthrough.
+Handover: `docs/handovers/K03_EDITION_CONTRACT_2026-12-16.md`.
+**Deviation:** this round forbids pushing — checkpoints are
+committed locally on `main` only; board edges/flips and live
+`98110` confirmation are owed outside the round. No K1-K5 gate,
+`7e8b4`, `98110`, or `ec4f6` closure is claimed.

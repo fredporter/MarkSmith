@@ -2,7 +2,7 @@
   <section class="advanced-tools" aria-labelledby="advanced-tools-heading">
     <h3 id="advanced-tools-heading">Advanced tools &amp; Wizard workspace</h3>
     <p class="advanced-tools__intro">
-      Reviewed Google, engineering and surface-recipe workflows with their
+      Reviewed tool and surface-recipe workflows with their
       capability, effect and status stated plainly. Opening an entry goes to
       its owning surface, which keeps its own checks; capability comes from
       your role, never from the Advanced display toggle.

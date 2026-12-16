@@ -169,6 +169,64 @@ def _validate_edition_name(value: Any, field: str = "edition") -> str:
     return text  # unreachable; keeps type checkers satisfied
 
 
+# K01 interest-digest keywords are `#tags` (interest_profile._TAG_RE); edition
+# slugs forbid `#`. This bridge is the single derivation between them, kept
+# read-only over the K01 rule so no second slug standard grows. Normalisation
+# (lowercase, `_` -> `-`) makes `#Night_Sky` derive `interest:night-sky`;
+# collisions after normalisation are refused by field path.
+_K01_TAG_RE = re.compile(r"^#[A-Za-z0-9][A-Za-z0-9_-]*$")
+
+
+def _interest_slug_from_keyword(value: Any, field: str) -> str:
+    if not isinstance(value, str) or not _K01_TAG_RE.match(value.strip()):
+        _fail(field, "must be a K01 #keyword such as '#garden'")
+    slug = value.strip()[1:].lower().replace("_", "-")
+    if not _SLUG_RE.match(slug):
+        _fail(field, f"'{value.strip()}' does not derive a valid interest slug")
+    if slug in BASE_EDITIONS:
+        _fail(field, f"'{value.strip()}' collides with the base edition '{slug}'")
+    return slug
+
+
+def interest_edition_for_keyword(keyword: Any, *, field: str = "keyword") -> str:
+    """Derive ``interest:<slug>`` from one validated K01 ``#keyword``.
+
+    Pure naming bridge (K03 S4): `#garden` -> `interest:garden`. Empty,
+    non-`#`, illegal, and base-colliding inputs fail by field path. No
+    manifest or payload is generated; the edition *name* is validated by
+    :func:`_validate_edition_name` exactly as before.
+    """
+    return f"{INTEREST_PREFIX}{_interest_slug_from_keyword(keyword, field)}"
+
+
+def interest_editions_for_keywords(keywords: Any, *, field: str = "keywords") -> list[str]:
+    """Derive ``interest:<slug>`` names for a K01 keyword list, collision-checked.
+
+    Exact duplicate keywords collapse to one edition (K01 cleaning already
+    deduplicates); two distinct keywords that normalise to the same slug
+    (for example `#a-b` and `#a_b`) are refused at the later field path.
+    """
+    if not isinstance(keywords, list):
+        _fail(field, "must be a list of #keyword strings")
+    editions: list[str] = []
+    seen: dict[str, str] = {}
+    for index, keyword in enumerate(keywords):
+        entry_field = f"{field}[{index}]"
+        slug = _interest_slug_from_keyword(keyword, entry_field)
+        edition = f"{INTEREST_PREFIX}{slug}"
+        if slug in seen:
+            if seen[slug] == str(keyword).strip():
+                continue
+            _fail(
+                entry_field,
+                f"'{str(keyword).strip()}' collides with '{seen[slug]}' "
+                f"(both derive '{edition}')",
+            )
+        seen[slug] = str(keyword).strip()
+        editions.append(edition)
+    return editions
+
+
 def _validate_relative_path(value: Any, field: str) -> str:
     text = _require_text(value, field)
     if "\\" in text:

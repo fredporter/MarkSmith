@@ -16,6 +16,8 @@ from app.knowledge.editions import (
     EDITION_SCHEMA,
     EditionManifestError,
     describe_edition,
+    interest_edition_for_keyword,
+    interest_editions_for_keywords,
     load_manifest,
     manifest_digest,
     validate_manifest,
@@ -272,6 +274,25 @@ def test_rule_shared_files_are_deduplicated_or_rejected():
     )
     with pytest.raises(EditionManifestError, match=r"packs\[1\]\.files\[0\]\.path"):
         validate_manifest(conflict)
+
+
+def test_interest_slug_bridge_derives_and_refuses_by_field_path():
+    assert interest_edition_for_keyword("#garden") == "interest:garden"
+    assert interest_edition_for_keyword("#Night_Sky") == "interest:night-sky"
+    assert interest_editions_for_keywords(["#garden", "#garden"]) == ["interest:garden"]
+
+    for bad in ("", "garden", "#", "#-bad", "#core", "#has space", None, 42):
+        with pytest.raises(EditionManifestError, match=r"^keyword:"):
+            interest_edition_for_keyword(bad)
+
+    with pytest.raises(EditionManifestError, match=r"^keywords\[1\]:"):
+        interest_editions_for_keywords(["#a-b", "#a_b"])
+    with pytest.raises(EditionManifestError, match=r"^keywords:"):
+        interest_editions_for_keywords("#garden")
+
+    # Derived names round-trip through the edition-name validator.
+    validated = validate_manifest(_manifest(edition=interest_edition_for_keyword("#astronomy")))
+    assert validated["edition"] == "interest:astronomy"
 
 
 def test_rule_topics_are_unique_and_resolve_to_edition_files():

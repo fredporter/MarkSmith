@@ -34,6 +34,20 @@ def _prefs(**over):
     base.update(over)
     return base
 
+def test_interest_slug_bridge_reuses_k01_cleaning():
+    from app.knowledge.editions import interest_editions_for_keywords
+
+    # Validated K01 keywords derive interest editions; case/underscore
+    # normalisation matches the edition slug standard (K03 S4).
+    cleaned = ip.validate_preferences(
+        {"keywords": ["#Garden", "#night_sky"]}
+    )["keywords"]
+    assert interest_editions_for_keywords(cleaned) == [
+        "interest:garden",
+        "interest:night-sky",
+    ]
+
+
 def test_defaults_fail_closed(tmp_path):
     prefs = ip.load_preferences("alice", store_factory=_factory_for(tmp_path, "alice"))
     assert prefs["enabled"] is False

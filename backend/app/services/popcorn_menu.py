@@ -17,6 +17,36 @@ def _path() -> Path:
     return settings.udos_home / "runtime" / "popcorn-menu.json"
 
 
+def _text_path() -> Path:
+    return settings.udos_home / "runtime" / "popcorn-menu.txt"
+
+
+def _load_text():
+    """Editable text menu: one item per line, order is menu order.
+
+    Format:  id | Label          (show, optional label)
+             -id                 (hide)
+             # comment
+    Ids: open-ucore, services, snackmachine, clipboard.
+    Returns None when the text file does not exist.
+    """
+    try:
+        lines = _text_path().read_text().splitlines()
+    except OSError:
+        return None
+    rows = []
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("-"):
+            rows.append({"id": line[1:].strip(), "label": "", "visible": False})
+        else:
+            key, _, label = line.partition("|")
+            rows.append({"id": key.strip(), "label": label.strip(), "visible": True})
+    return normalize(rows)
+
+
 def normalize(rows) -> list[dict]:
     if not isinstance(rows, list):
         raise ValueError("Expected a list of menu items")
@@ -36,6 +66,12 @@ def normalize(rows) -> list[dict]:
 
 
 def load() -> list[dict]:
+    try:
+        text_rows = _load_text()
+        if text_rows is not None:
+            return text_rows
+    except ValueError:
+        pass
     try:
         return normalize(json.loads(_path().read_text()))
     except (OSError, ValueError):

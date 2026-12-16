@@ -3,7 +3,7 @@
     <header>
       <div>
         <h2>Inbox</h2>
-        <p>Drop a document to stage it for review. Nothing is attached to a Binder until you choose one.</p>
+        <p>Drop any file, any format, to stage it for review. All imports enter here. Nothing is attached to a Binder until you choose one.</p>
       </div>
       <button class="usx-btn" type="button" :disabled="busy" @click="load">
         <UIcon name="refresh" aria-hidden="true" /> Refresh
@@ -21,7 +21,7 @@
       @dragleave.prevent="dragging = false"
       @drop.prevent="onDrop"
     >
-      <p>Drop files here</p>
+      <p>Drop files here — any format</p>
       <label class="usx-btn" for="inbox-file-input">
         <UIcon name="upload_file" aria-hidden="true" /> Choose files
       </label>

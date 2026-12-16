@@ -16,7 +16,7 @@
       "@udos/gridcore": ["../../uCode/packages/gridcore/src/index.ts"],
       "@udos/gridcore/*": ["../../uCode/packages/gridcore/src/*"],
       "@udos/viewport-renderer": ["../../uCode/packages/viewport-renderer/src/index.ts"],
-      "@uCodePlus/*": ["../../uCodePlus/*"],
+      "@uCodePlus/*": ["../../uCode/mode9/*"],
       "@ucode-seeds/*": ["../../uCode/seeds/gridcore/*"]
     },
     "types": ["node", "vite/client"]

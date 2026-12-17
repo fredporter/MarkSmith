@@ -16,33 +16,7 @@
       <div class="dashboard-surface">
         <SocialDashboardPanel v-if="activeHubTab === 'social'" />
 
-        <div v-if="activeHubTab === 'dashboard'" class="dashboard-surface__widgets">
-
-          <section v-for="binder in recentBinders" :key="binder.id" class="dashboard-surface__section" :aria-label="`Mission ${binder.title || binder.id}`">
-            <div class="dashboard-surface__section-header">
-              <h2 class="dashboard-surface__section-title">
-                <button type="button" class="usx-btn dashboard-surface__disclosure"
-                  :aria-expanded="!collapsedBinders[binder.id]"
-                  @click="collapsedBinders[binder.id] = !collapsedBinders[binder.id]">
-                  <UIcon :name="collapsedBinders[binder.id] ? 'chevron_right' : 'expand_more'" aria-hidden="true" />
-                  Mission · {{ binder.title || binder.id }}
-                </button>
-              </h2>
-              <RouterLink class="usx-btn dashboard-surface__header-action" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"
-                aria-label="Open binder" title="Open binder">
-                <UIcon name="open_in_new" aria-hidden="true" />
-              </RouterLink>
-            </div>
-            <div v-show="!collapsedBinders[binder.id]" class="dashboard-surface__widget-content">
-              <p class="dashboard-surface__mission-meta"><span>{{ binderTaskCount(binder.id) }} tasks</span></p>
-              <div class="dashboard-surface__mission-actions">
-                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'tasks', binder: binder.id } }"><UIcon name="checklist" />Tasks</RouterLink>
-                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"><UIcon name="book" />Binder</RouterLink>
-              </div>
-            </div>
-          </section>
-
-          <section class="dashboard-surface__section dashboard-surface__section--wide" aria-labelledby="dashboard-research-heading">
+        <div v-if="activeHubTab === 'dashboard'" class="dashboard-surface__widgets"><div class="dashboard-surface__three-columns"><div class="dashboard-surface__column"><section class="dashboard-surface__section " aria-labelledby="dashboard-research-heading">
             <div class="dashboard-surface__section-header">
               <h2 id="dashboard-research-heading" class="dashboard-surface__section-title">
                 <button type="button" class="usx-btn dashboard-surface__disclosure"
@@ -68,15 +42,41 @@
                   <dd>{{ researchGapCount ?? "—" }}</dd>
                 </div>
               </dl>
+            </div>
+          </section></div><div class="dashboard-surface__column"><h2 class="dashboard-surface__section-title">Binder</h2><section v-for="binder in recentBinders" :key="binder.id" class="dashboard-surface__section" :aria-label="`Mission ${binder.title || binder.id}`">
+            <div class="dashboard-surface__section-header">
+              <h2 class="dashboard-surface__section-title">
+                <button type="button" class="usx-btn dashboard-surface__disclosure"
+                  :aria-expanded="!collapsedBinders[binder.id]"
+                  @click="collapsedBinders[binder.id] = !collapsedBinders[binder.id]">
+                  <UIcon :name="collapsedBinders[binder.id] ? 'chevron_right' : 'expand_more'" aria-hidden="true" />
+                  Mission · {{ binder.title || binder.id }}
+                </button>
+              </h2>
+              <RouterLink class="usx-btn dashboard-surface__header-action" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"
+                aria-label="Open binder" title="Open binder">
+                <UIcon name="open_in_new" aria-hidden="true" />
+              </RouterLink>
+            </div>
+            <div v-show="!collapsedBinders[binder.id]" class="dashboard-surface__widget-content">
+              <p class="dashboard-surface__mission-meta"><span>{{ binderTaskCount(binder.id) }} tasks</span></p>
+              <div class="dashboard-surface__mission-actions">
+                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'tasks', binder: binder.id } }"><UIcon name="checklist" />Tasks</RouterLink>
+                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"><UIcon name="book" />Binder</RouterLink>
+              </div>
+            </div>
+          </section></div><div class="dashboard-surface__column"><section class="dashboard-surface__section" aria-labelledby="dashboard-inbox-heading">
+            <div class="dashboard-surface__section-header">
+              <h2 id="dashboard-inbox-heading" class="dashboard-surface__section-title">Inbox</h2>
+            </div>
+            <div class="dashboard-surface__widget-content">
               <div class="dashboard-surface__mission-actions">
                 <RouterLink class="usx-btn usx-btn--primary" to="/workflow?tab=mission-control"><UIcon name="flag" aria-hidden="true" />New Mission</RouterLink>
                 <RouterLink class="usx-btn" to="/workflow?tab=tasks"><UIcon name="checklist" aria-hidden="true" />Task List</RouterLink>
               </div>
               <SnackbarInboxPanel />
             </div>
-          </section>
-
-        </div>
+          </section></div></div></div>
 
         <section
           v-if="activeHubTab === 'dashboard' && cardReportIssues.length"
@@ -1030,4 +1030,10 @@ function navigate(route: string) {
 .dashboard-surface__section--wide { grid-column: 1 / -1; }
 .dashboard-surface__view-toggle { display:flex; align-items:center; gap:var(--usx-spacing-xs); }
 .dashboard-surface__view-toggle .dashboard-surface__section-title { margin-right:auto; }
+</style>
+
+<style scoped>
+.dashboard-surface__three-columns { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--usx-spacing-sm); align-items:start; }
+.dashboard-surface__column { display:grid; gap: var(--usx-spacing-sm); min-width:0; }
+@media (max-width: 60rem) { .dashboard-surface__three-columns { grid-template-columns: 1fr; } }
 </style>

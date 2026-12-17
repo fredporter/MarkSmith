@@ -155,7 +155,7 @@
             <button class="system-page-action" @click="goHome">Home</button>
             <button
               class="system-page-action"
-              @click="goTo('/system?tab=pages')"
+              @click="goTo('/server?tab=system')"
             >
               Browse Fallback Pages
             </button>
@@ -398,7 +398,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       ],
       suggestions: [
         { label: "SnackMachine", to: "/snackbar?tab=snacks" },
-        { label: "System Pages", to: "/system?tab=pages" },
+        { label: "System Pages", to: "/server?tab=system" },
       ],
       footnote: "Clipboard orchestration surface.",
     };
@@ -507,7 +507,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       "Add a local template for this page code if needed.",
     ],
     suggestions: [
-      { label: "Browse Fallback Pages", to: "/system?tab=pages" },
+      { label: "Browse Fallback Pages", to: "/server?tab=system" },
       { label: "Home", to: "/" },
     ],
     footnote: "Unknown fallback template.",
@@ -523,7 +523,7 @@ function goBack() {
     window.history.back();
     return;
   }
-  router.push("/system?tab=pages");
+  router.push("/server?tab=system");
 }
 
 function retry() {

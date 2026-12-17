@@ -14,7 +14,7 @@
     <div class="surface__content">
       <div v-if="currentTab === 'preferences'" class="settings-grid">
         <section v-if="!showLocalModels" class="system-panel settings-card" aria-labelledby="preferences-heading">
-          <div class="settings-heading"><h2 id="preferences-heading" class="surface__panel-title">Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
+          <div class="settings-heading"><h2 id="preferences-heading" class="surface__panel-title">Device Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
             <fieldset class="preferences-fields">
               <legend>Appearance</legend>
@@ -402,7 +402,7 @@
         class="settings-grid profile-grid"
       >
         <section class="system-panel settings-card" aria-labelledby="profile-card-heading">
-          <h2 id="profile-card-heading" class="surface__panel-title">Profile</h2>
+          <h2 id="profile-card-heading" class="surface__panel-title">User Settings · Profiles</h2>
           <div class="system-settings-form">
             <div class="settings-row"><label for="profile-name">Username</label><input id="profile-name" type="text" v-model="userSettings.displayName" /></div>
             <div v-if="canRenameDevice" class="settings-row"><label for="profile-device-name">Device name</label><input id="profile-device-name" type="text" v-model="userSettings.deviceName" :placeholder="installationName" maxlength="100" /></div>
@@ -541,14 +541,13 @@
 <script lang="ts">
 import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 
+// Reconciled 2026-12-17: System owns only User/Device settings + Wizard tools.
+// Interests/Feeds -> Feedmachine (/feeds), Skills -> SnackMachine catalogue,
+// Pages -> Server > System Pages, Workspace settings -> Feedmachine.
 export const SYSTEM_TABS: TabDef[] = [
-  { id: "preferences", label: "Settings", icon: "tune" },
-  { id: "interests", label: "Interests", icon: "interests" },
-  { id: "connections", label: "Feeds", icon: "rss_feed" },
-  { id: "skills", label: "Skills", icon: "extension" },
+  { id: "identity", label: "User Settings", icon: "person" },
+  { id: "preferences", label: "Device Settings", icon: "devices" },
   { id: "advanced", label: "Advanced tools", icon: "hub" },
-  { id: "pages", label: "Pages", icon: "dashboard" },
-  { id: "identity", label: "Profiles", icon: "person" },
 ];
 </script>
 
@@ -595,7 +594,7 @@ const preferences = useSettingsStore();
 // (labels are information; each row's owning action keeps its own
 // server gate), again independent of ``advancedView``.
 const visibleSystemTabs = computed(() => SYSTEM_TABS.filter((tab) => {
-  if (tab.id === 'pages') return identityStore.canManageSystem && identityStore.capabilities.manage_applications;
+  if (tab.id === 'advanced') return preferences.advancedView && identityStore.canManageSystem;
   return true;
 }));
 
@@ -605,7 +604,7 @@ const LEGACY_SYSTEM_TABS: Record<string, string> = {
 const currentTab = computed(() => {
   const routeTab = String(route.query.tab || "");
   const tab = LEGACY_SYSTEM_TABS[routeTab] || routeTab;
-  return visibleSystemTabs.value.some(item => item.id === tab) ? tab : "preferences";
+  return visibleSystemTabs.value.some(item => item.id === tab) ? tab : "identity";
 });
 // Advanced *detail* (diagnostics/configuration display) still follows the
 // display preference; no authority derives from it. Real actions inside

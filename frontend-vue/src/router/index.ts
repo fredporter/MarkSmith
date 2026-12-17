@@ -119,6 +119,7 @@ const routes: RouteRecordRaw[] = [
       if (tab === "mcp") return "/snackbar?tab=automation";
       if (tab === "variables") return "/system?tab=preferences";
       if (tab === "scheduler") return "/snackbar?tab=dashboard";
+      if (tab === "skills") return "/workflow?tab=skills";
       return "/snackbar?tab=automation";
     },
   },
@@ -305,6 +306,15 @@ router.beforeEach((to) => {
     }
   }
 
+  if (to.name === "system" && ["interests", "connections", "feeds"].includes(String(to.query.tab))) {
+    return { path: "/feeds", query: { section: String(to.query.tab) }, hash: to.hash, replace: true };
+  }
+  if (to.name === "system" && to.query.tab === "skills") {
+    return { path: "/snackmachine", query: { tab: "skills" }, hash: to.hash, replace: true };
+  }
+  if (to.name === "system" && to.query.tab === "pages") {
+    return { path: "/server", query: { tab: "system" }, hash: to.hash, replace: true };
+  }
   if (to.name === "system" && ["configuration", "variables", "secrets", "global-settings"].includes(String(to.query.tab))) {
     return { name: "system", query: { ...to.query, tab: "preferences" }, hash: to.hash, replace: true };
   }

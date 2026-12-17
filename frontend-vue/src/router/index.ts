@@ -342,13 +342,6 @@ router.beforeEach((to) => {
     return { path: to.path, query: { ...query, tab: research === "dashboard" ? "queue" : "research" }, hash: to.hash, replace: true };
   }
 
-  // Snackbar owns automation. Workflow has its own curated Skills catalog.
-  if (
-    to.path.startsWith("/workflow") &&
-    ["automation", "automations"].includes(String(to.query.tab || ""))
-  ) {
-    return { path: "/snackbar", query: { tab: "automation" } };
-  }
 });
 
 // Only the home entry opens first-run setup; direct links remain usable.

@@ -2,7 +2,7 @@
 
 from aiohttp import web
 
-from app.services.connections.store import CollectionStore
+from snackbar.connections.store import CollectionStore
 
 
 def owner(request):
@@ -27,8 +27,8 @@ def _sync_status_payload(profile):
     """
     import platform
 
-    from app.services.connections.capabilities import provider_capabilities
-    from app.services.connections.engine import sync_plan
+    from snackbar.connections.capabilities import provider_capabilities
+    from snackbar.connections.engine import sync_plan
 
     store = CollectionStore()
     connections = store.connections(profile)
@@ -68,7 +68,7 @@ async def sync_run(request):
     body = await request.json()
     if not isinstance(body, dict):
         raise web.HTTPBadRequest(text="Expected an object")
-    from app.services.snackbar_sync import sync_connection
+    from snackbar.snackbar_sync import sync_connection
 
     # F10/A07: an explicit Mission may tag *this run only*; omitted means
     # mission-free. The engine UUID-validates and raises ValueError.
@@ -101,7 +101,7 @@ async def browser_import(request):
             body.get("source", "browser"),
             body.get("selection", "all"),
         )
-        from app.services.connections.engine import SyncEngine
+        from snackbar.connections.engine import SyncEngine
 
         await asyncio.to_thread(SyncEngine().project_feed, profile)
         return web.json_response(result)
@@ -166,7 +166,7 @@ async def standard_import(request):
         )
     except ValueError as exc:
         return web.json_response({"error": str(exc)}, status=400)
-    from app.services.connections.engine import SyncEngine
+    from snackbar.connections.engine import SyncEngine
 
     await asyncio.to_thread(SyncEngine().project_feed, profile_id)
     return web.json_response(result)

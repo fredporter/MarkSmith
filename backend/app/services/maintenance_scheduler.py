@@ -411,7 +411,7 @@ class MaintenanceScheduler:
         except Exception as exc:
             log.warning("Scheduled jobs failed: %s", exc)
         try:
-            from app.services.connections.engine import sync_due_connections
+            from snackbar.connections.engine import sync_due_connections
 
             await sync_due_connections()
         except Exception as exc:

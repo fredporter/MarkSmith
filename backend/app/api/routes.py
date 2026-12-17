@@ -440,7 +440,7 @@ def register_routes(app: web.Application) -> None:
 
     # ── Snackbar Launchers & Activity ──────────────────────────────
     try:
-        from app.snackbar.modules.launchers import register as register_launcher_routes
+        from snackbar.modules_pkg.modules.launchers import register as register_launcher_routes
 
         register_launcher_routes(app)
     except Exception as e:
@@ -762,7 +762,7 @@ def register_routes(app: web.Application) -> None:
 
     # ── Engineering Kanban (bounded loopback board lifecycle) ──────────
     try:
-        from app.snackbar.modules.engineering import register as register_engineering_routes
+        from snackbar.modules_pkg.modules.engineering import register as register_engineering_routes
 
         register_engineering_routes(app)
         log.debug("Engineering Kanban routes registered")

@@ -9,7 +9,7 @@ from aiohttp.streams import StreamReader
 from aiohttp.test_utils import make_mocked_request
 
 import app.api.apps_api as apps_api
-from app.services.connections.store import CollectionStore
+from snackbar.connections.store import CollectionStore
 from app.services.standard_handoff import MAX_BYTES
 
 VCARD = b"BEGIN:VCARD\nVERSION:3.0\nFN:Api Person\nEMAIL:api@example.invalid\nUID:api-1\nEND:VCARD\n"
@@ -20,7 +20,7 @@ def store(tmp_path, monkeypatch):
     db = CollectionStore(tmp_path / "handoff-api.sqlite3")
     monkeypatch.setattr(apps_api, "CollectionStore", lambda: db)
     # project_feed touches the real feed store; keep the endpoint test hermetic.
-    from app.services.connections.engine import SyncEngine
+    from snackbar.connections.engine import SyncEngine
 
     monkeypatch.setattr(SyncEngine, "project_feed", lambda self, profile: None)
     monkeypatch.setattr(

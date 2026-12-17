@@ -13,8 +13,8 @@ import re
 
 import pytest
 
-from app.services.connections.apple import AppleAdapter
-from app.services.connections.reconcile import merge_fields
+from snackbar.connections.apple import AppleAdapter
+from snackbar.connections.reconcile import merge_fields
 
 
 def test_apple_contact_representation_drops_local_only_fields():
@@ -112,9 +112,9 @@ def test_plain_apple_note_push_is_accepted_by_the_same_guard():
 
 # --- Subtask 4: duplicate suggestions for tasks/notes + explicit merge follow-through ---
 
-from app.services.connections.engine import SyncEngine
-from app.services.connections.reconcile import duplicate_candidates
-from app.services.connections.store import CollectionStore
+from snackbar.connections.engine import SyncEngine
+from snackbar.connections.reconcile import duplicate_candidates
+from snackbar.connections.store import CollectionStore
 
 
 def _record(store, kind, data):
@@ -224,7 +224,7 @@ def test_merge_note_hides_loser_without_deleting_its_vault_file(tmp_path, monkey
 
 from types import SimpleNamespace
 
-from app.services.connections.engine import SyncEngine as _Engine
+from snackbar.connections.engine import SyncEngine as _Engine
 
 
 class _FlagAdapter:

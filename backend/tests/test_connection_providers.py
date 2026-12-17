@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from app.services.connections.apple import AppleAdapter
+from snackbar.connections.apple import AppleAdapter
 
 
 def test_apple_uses_declared_calendar_dictionary_and_bounded_runner():
@@ -56,7 +56,7 @@ def test_apple_read_strips_own_sync_marker_without_exposing_it_as_content():
 
 
 def test_capabilities_do_not_claim_readiness_or_mail_creation():
-    from app.services.connections.providers import provider_capabilities
+    from snackbar.connections.providers import provider_capabilities
     google = provider_capabilities("google", host_platform="Linux")
     assert google["adapter_available"] is False
     assert google["readiness"] == "unsupported_provider"
@@ -68,8 +68,8 @@ def test_capabilities_do_not_claim_readiness_or_mail_creation():
 
 def test_capability_matrix_matches_adapter_declarations():
     """The record must not drift from the write maps the adapters actually export."""
-    from app.services.connections.apple import AppleAdapter
-    from app.services.connections.capabilities import COLLECTIONS, WRITABLE
+    from snackbar.connections.apple import AppleAdapter
+    from snackbar.connections.capabilities import COLLECTIONS, WRITABLE
     
     for provider, adapter in (("apple", AppleAdapter),):
         assert adapter.writable == WRITABLE[provider]
@@ -86,7 +86,7 @@ def test_capability_matrix_matches_adapter_declarations():
 
 
 def test_every_collection_records_identity_operations_and_a_limitation():
-    from app.services.connections.capabilities import COLLECTIONS, OPERATIONS, PROVIDERS
+    from snackbar.connections.capabilities import COLLECTIONS, OPERATIONS, PROVIDERS
 
     assert set(COLLECTIONS) == set(PROVIDERS)
     for provider, collections in COLLECTIONS.items():
@@ -104,7 +104,7 @@ def test_every_collection_records_identity_operations_and_a_limitation():
 
 def test_recorded_preconditions_match_the_adapter_push_guards():
     """Every refusal an adapter makes before a write is recorded, not discovered later."""
-    from app.services.connections.capabilities import COLLECTIONS
+    from snackbar.connections.capabilities import COLLECTIONS
 
     apple = COLLECTIONS["apple"]
     assert "explicit Contacts group" in " ".join(apple["contacts"]["preconditions"])
@@ -118,7 +118,7 @@ def test_recorded_preconditions_match_the_adapter_push_guards():
 
 
 def test_platform_availability_is_recorded_per_collection():
-    from app.services.connections.capabilities import provider_capabilities
+    from snackbar.connections.capabilities import provider_capabilities
 
     linux = provider_capabilities("apple", host_platform="Linux")
     assert linux["adapter_available"] is False
@@ -144,7 +144,7 @@ def test_platform_availability_is_recorded_per_collection():
 
 
 def test_read_only_is_derived_from_declared_writes():
-    from app.services.connections.capabilities import (
+    from snackbar.connections.capabilities import (
         COLLECTIONS,
         _collection,
         provider_capabilities,
@@ -172,7 +172,7 @@ def test_read_only_is_derived_from_declared_writes():
 
 
 def test_account_selection_is_recorded_as_explicit():
-    from app.services.connections.capabilities import ACCOUNT_SELECTION, render_matrix
+    from snackbar.connections.capabilities import ACCOUNT_SELECTION, render_matrix
 
     assert ACCOUNT_SELECTION["policy"] == "explicit"
     assert "No account is selected automatically" in ACCOUNT_SELECTION["statement"]

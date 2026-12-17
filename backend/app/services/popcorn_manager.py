@@ -64,7 +64,7 @@ def _is_frontend_alive() -> bool:
 
 def _is_menu_running() -> bool:
     """Check if the menu process is running via lockfile."""
-    from app.menu.lockfile import LOCKFILE_PATH
+    from snackbar.popcorn.lockfile import LOCKFILE_PATH
 
     if not LOCKFILE_PATH.exists():
         return False
@@ -101,7 +101,7 @@ def get_popcorn_status() -> dict:
     Returns:
         dict with keys: menu, backend, frontend, launchd, version
     """
-    from app.menu.launchd_manager import get_status as get_launchd_status
+    from snackbar.popcorn.launchd_manager import get_status as get_launchd_status
 
     launchd_status = get_launchd_status()
 
@@ -148,17 +148,17 @@ def perform_action(action: str) -> dict:
     Returns:
         dict with keys: success, action, message, status
     """
-    from app.menu.launchd_manager import (
+    from snackbar.popcorn.launchd_manager import (
         install as install_launchd,
     )
-    from app.menu.launchd_manager import (
+    from snackbar.popcorn.launchd_manager import (
         install_frontend,
         uninstall_frontend,
     )
-    from app.menu.launchd_manager import (
+    from snackbar.popcorn.launchd_manager import (
         restart as restart_launchd,
     )
-    from app.menu.launchd_manager import (
+    from snackbar.popcorn.launchd_manager import (
         uninstall as uninstall_launchd,
     )
 
@@ -225,7 +225,7 @@ def perform_action(action: str) -> dict:
                     "action": action,
                     "message": "Backend already running",
                 }
-            from app.menu.backend_manager import ensure_backend_running
+            from snackbar.popcorn.backend_manager import ensure_backend_running
 
             result = ensure_backend_running(timeout_s=8.0)
             return {
@@ -252,7 +252,7 @@ def perform_action(action: str) -> dict:
         elif action == "restart-backend":
             _stop_backend_processes()
             time.sleep(1)
-            from app.menu.backend_manager import ensure_backend_running
+            from snackbar.popcorn.backend_manager import ensure_backend_running
 
             result = ensure_backend_running(timeout_s=8.0)
             return {

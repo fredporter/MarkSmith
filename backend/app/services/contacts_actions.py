@@ -39,7 +39,7 @@ def index_root():
 
 
 def _store():
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
 
     return CollectionStore()
 
@@ -64,7 +64,7 @@ def _receipt(action: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 def duplicates(profile: str, *, limit: int = 100) -> dict[str, Any]:
     """Duplicate proposals for one profile, strongest evidence first."""
-    from app.services.connections.reconcile import duplicate_candidates
+    from snackbar.connections.reconcile import duplicate_candidates
 
     store = _store()
     records = [
@@ -148,7 +148,7 @@ def search(profile: str, query: str, *, limit: int = 50) -> dict[str, Any]:
 
 def merge(profile: str, keep: str, other: str, *, reason: str = "contact merge") -> dict[str, Any]:
     """Merge two local contact records, keeping ``keep``."""
-    from app.services.connections.engine import SyncEngine
+    from snackbar.connections.engine import SyncEngine
 
     if keep == other:
         raise ContactsActionError("choose two different contacts")

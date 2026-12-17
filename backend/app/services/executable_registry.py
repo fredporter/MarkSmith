@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.menu.system_snacks import list_system_snacks, run_system_snack
+from snackbar.popcorn.system_snacks import list_system_snacks, run_system_snack
 from app.skills.registry import list_skills, run_skill_by_id
 
 log = logging.getLogger("ucore.executables")

@@ -652,7 +652,7 @@ def default_providers(*, owner: str, profile: str, model_queue: Any = None,
         return rows
 
     def connection_provider(limit: int) -> list[dict[str, Any]]:
-        from app.services.connections.store import CollectionStore
+        from snackbar.connections.store import CollectionStore
 
         store = CollectionStore()
         # Read-only reaping of runs a dead process left `running` (F10/A07):
@@ -676,7 +676,7 @@ def default_providers(*, owner: str, profile: str, model_queue: Any = None,
         ]
 
     def sync_run_provider(limit: int) -> list[dict[str, Any]]:
-        from app.services.connections.store import CollectionStore
+        from snackbar.connections.store import CollectionStore
 
         # Reaping already happened in `connection_provider` (same collection
         # call); providers stay independent so either may be injected alone.

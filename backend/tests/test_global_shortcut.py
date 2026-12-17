@@ -1,7 +1,7 @@
 """Tests for shortcut_utils — macOS global shortcut parsing."""
 from __future__ import annotations
 
-from app.menu.shortcut_utils import (
+from snackbar.popcorn.shortcut_utils import (
     MOD_COMMAND,
     MOD_CONTROL,
     MOD_OPTION,

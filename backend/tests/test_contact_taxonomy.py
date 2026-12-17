@@ -8,7 +8,7 @@ import sqlite3
 import pytest
 
 from app.services import contact_taxonomy as taxonomy
-from app.services.connections.store import CollectionStore
+from snackbar.connections.store import CollectionStore
 from app.services.feed_store import FeedServer
 
 

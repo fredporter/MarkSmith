@@ -1,7 +1,7 @@
 import plistlib
 from pathlib import Path
 
-from app.menu.launchd_manager import UDOS_HOME, get_frontend_plist_content, get_plist_content
+from snackbar.popcorn.launchd_manager import UDOS_HOME, get_frontend_plist_content, get_plist_content
 
 
 def test_menu_restarts_crashes_but_respects_clean_quit():

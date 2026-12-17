@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from app.clipboard.clipboard_buffer import (
+from snackbar.clipboard.clipboard_buffer import (
     add_clipboard_item,
     capture_current_clipboard,
     cleanup_history,
@@ -18,7 +18,7 @@ from app.clipboard.clipboard_buffer import (
     pin_item,
     search_items,
 )
-from app.menu.system_snacks import (
+from snackbar.popcorn.system_snacks import (
     list_system_snacks,
     read_system_badges,
     run_system_snack,

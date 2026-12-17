@@ -622,7 +622,7 @@ async def handle_feed_sources(request: web.Request) -> web.Response:
         source for source in AppleFeedSync(_get_feed_server()).source_status()
         if source["id"] not in {"reminders", "contacts-notes-rules", "notes"}
     ]
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
     from app.services.identity import get_full_identity
 
     owner = get_full_identity().get("active_profile_id")
@@ -667,7 +667,7 @@ async def handle_feed_source_sync(request: web.Request) -> web.Response:
         import asyncio
 
         from app.api.connections_api import profile
-        from app.services.connections.engine import SyncEngine
+        from snackbar.connections.engine import SyncEngine
 
         owner = profile(request)
         await asyncio.to_thread(SyncEngine().project_feed, owner)
@@ -676,7 +676,7 @@ async def handle_feed_source_sync(request: web.Request) -> web.Response:
     kind = {'mail':'mail', 'calendar':'calendar', 'notes':'notes', 'reminders':'tasks', 'contacts-notes-rules':'contacts'}.get(source)
     if kind:
         from app.api.connections_api import profile
-        from app.services.connections.engine import SyncEngine
+        from snackbar.connections.engine import SyncEngine
         engine = SyncEngine()
         owner = profile(request)
         matches = [c for c in engine.store.connections(owner) if (source in {'mail', 'calendar'} or c['provider'] == 'apple') and kind in c['config']['collections']]

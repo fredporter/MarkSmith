@@ -9,10 +9,10 @@ import uuid
 
 from aiohttp import web
 
-from app.services.connections.engine import SyncEngine, cancel_key, sync_plan
-from app.services.connections.providers import provider_capabilities
-from app.services.connections.reconcile import duplicate_candidates, selected
-from app.services.connections.store import CollectionStore
+from snackbar.connections.engine import SyncEngine, cancel_key, sync_plan
+from snackbar.connections.providers import provider_capabilities
+from snackbar.connections.reconcile import duplicate_candidates, selected
+from snackbar.connections.store import CollectionStore
 from app.services.identity import get_full_identity
 
 
@@ -325,7 +325,7 @@ async def action(request):
                 row for row in result if selected(row["data"], preview, row["id"])
             ]})
         if command == "sync":
-            from app.services.snackbar_sync import sync_connection
+            from snackbar.snackbar_sync import sync_connection
 
             # F10/A07: an explicit Mission may tag *this run only*; omitted
             # means mission-free. Never inferred from the connection.

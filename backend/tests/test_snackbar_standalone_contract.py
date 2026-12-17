@@ -19,7 +19,7 @@ from app.services.activity_markdown import (
     append_activity_events,
     update_daily_activity_markdown,
 )
-from app.snackbar.modules.launchers import (
+from snackbar.modules_pkg.modules.launchers import (
     get_active_launchers,
     handle_get_activity,
     handle_list_launchers,

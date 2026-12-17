@@ -362,7 +362,7 @@ def duplicate_summary(
     needs store-shaped records; ``store_records`` supplies them when the
     caller has them, otherwise they are rebuilt from the canonical records.
     """
-    from app.services.connections.reconcile import duplicate_candidates
+    from snackbar.connections.reconcile import duplicate_candidates
     from app.services.contacts_dedupe import group_duplicates
 
     with_apple = [r for r in records if str(r.get("apple_id") or "").strip()]
@@ -573,7 +573,7 @@ def render_report_md(report: dict[str, Any]) -> str:
 
 
 def _store():
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
 
     return CollectionStore()
 

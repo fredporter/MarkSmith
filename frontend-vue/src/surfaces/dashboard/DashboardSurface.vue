@@ -144,7 +144,7 @@ import type { CardMatrixRecipe } from "../../recipes/recipes";
 const router = useRouter();
 const route = useRoute();
 const collapsedBinders = reactive<Record<string, boolean>>({});
-const collapsed = reactive({ mission: false, binder: false, research: false, binder: false, inbox: false });
+const collapsed = reactive({ mission: false, binder: false, research: false, inbox: false });
 const shell = useShellStore();
 const extStore = useExtensionStore();
 const wf = useWorkflowStore();

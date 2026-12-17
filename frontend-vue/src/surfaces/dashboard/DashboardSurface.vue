@@ -18,47 +18,26 @@
 
         <div v-if="activeHubTab === 'dashboard'" class="dashboard-surface__widgets">
 
-          <section v-if="wf.missions.length" class="dashboard-surface__section" aria-labelledby="dashboard-mission-heading">
+          <section v-for="binder in recentBinders" :key="binder.id" class="dashboard-surface__section" :aria-label="`Mission ${binder.title || binder.id}`">
             <div class="dashboard-surface__section-header">
-              <h2 id="dashboard-mission-heading" class="dashboard-surface__section-title">
+              <h2 class="dashboard-surface__section-title">
                 <button type="button" class="usx-btn dashboard-surface__disclosure"
-                  :aria-expanded="!collapsed.mission" aria-controls="dashboard-mission-content"
-                  @click="collapsed.mission = !collapsed.mission">
-                  <UIcon :name="collapsed.mission ? 'chevron_right' : 'expand_more'" aria-hidden="true" />
-                  Mission
+                  :aria-expanded="!collapsedBinders[binder.id]"
+                  @click="collapsedBinders[binder.id] = !collapsedBinders[binder.id]">
+                  <UIcon :name="collapsedBinders[binder.id] ? 'chevron_right' : 'expand_more'" aria-hidden="true" />
+                  Mission · {{ binder.title || binder.id }}
                 </button>
               </h2>
-              <RouterLink class="usx-btn dashboard-surface__header-action" to="/workflow?tab=mission-control"
-                aria-label="Open Mission Control" title="Open Mission Control">
+              <RouterLink class="usx-btn dashboard-surface__header-action" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"
+                aria-label="Open binder" title="Open binder">
                 <UIcon name="open_in_new" aria-hidden="true" />
               </RouterLink>
             </div>
-            <div v-show="!collapsed.mission" id="dashboard-mission-content" class="dashboard-surface__widget-content">
-              <div v-if="activeMission" class="dashboard-surface__mission">
-                <h3>{{ activeMission.title }}</h3>
-                <p class="dashboard-surface__mission-meta">
-                  <span class="mission-status-badge" :class="`mission-status-badge--${activeMission.status}`">{{ activeMission.status }}</span>
-                  <span>{{ activeMissionProgress.completed }} of {{ activeMissionProgress.total }} tasks done</span>
-                </p>
-                <p v-if="activeMission.description" class="dashboard-surface__mission-desc">{{ activeMission.description }}</p>
-                <div class="dashboard-surface__mission-actions">
-                  <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'tasks', mission: activeMission.id } }"><UIcon name="checklist" />Tasks</RouterLink>
-                  <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'queue', mission: activeMission.id } }"><UIcon name="queue" />Queue</RouterLink>
-                  <RouterLink v-if="activeMission.binder" class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: activeMission.binder } }"><UIcon name="book" />Binder</RouterLink>
-
-                </div>
-                <div v-if="nextMissionTask" class="dashboard-surface__next-task">
-                  <strong>Next:</strong>
-                  <RouterLink class="dashboard-surface__task-link" :to="{ path: '/workflow', query: { tab: 'editor', task: nextMissionTask.id } }">
-                    <UIcon name="play_circle" />{{ nextMissionTask.title }}
-                  </RouterLink>
-                </div>
-              </div>
-              <div v-else class="dashboard-surface__binder-list">
-                <button v-for="binder in recentBinders" :key="binder.id" class="usx-btn dashboard-surface__binder-item" @click="selectBinder(binder.id)">
-                  <UIcon name="book" /><span>{{ binder.title || binder.id }}</span>
-                  <span class="dashboard-surface__binder-count">{{ binderTaskCount(binder.id) }} tasks</span>
-                </button>
+            <div v-show="!collapsedBinders[binder.id]" class="dashboard-surface__widget-content">
+              <p class="dashboard-surface__mission-meta"><span>{{ binderTaskCount(binder.id) }} tasks</span></p>
+              <div class="dashboard-surface__mission-actions">
+                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'tasks', binder: binder.id } }"><UIcon name="checklist" />Tasks</RouterLink>
+                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"><UIcon name="book" />Binder</RouterLink>
               </div>
             </div>
           </section>
@@ -160,6 +139,7 @@ import type { CardMatrixRecipe } from "../../recipes/recipes";
 
 const router = useRouter();
 const route = useRoute();
+const collapsedBinders = reactive<Record<string, boolean>>({});
 const collapsed = reactive({ mission: false, binder: false, research: false });
 const shell = useShellStore();
 const extStore = useExtensionStore();

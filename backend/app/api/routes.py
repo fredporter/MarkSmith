@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 
 from aiohttp import web
 
@@ -706,7 +707,7 @@ def register_routes(app: web.Application) -> None:
     try:
         from .advanced_tools_api import register_advanced_tools_routes
 
-        register_advanced_tools_routes(app)
+        if os.environ.get("MARKSMITH_DEV_MODE", "1") == "1": register_advanced_tools_routes(app)
         log.debug("Advanced tools catalogue API routes registered")
     except ImportError as e:
         log.debug("Advanced tools catalogue API routes not available: %s", e)

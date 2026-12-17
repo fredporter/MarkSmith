@@ -662,7 +662,7 @@ function navigate(route: string) {
 <style scoped>
 .dashboard-surface {
   display: grid;
-  gap: var(--usx-spacing-md);
+  gap: var(--usx-spacing-sm);
   max-width: var(--usx-max-width);
   margin: 0 auto;
   width: 100%;
@@ -670,7 +670,7 @@ function navigate(route: string) {
 }
 
 .dashboard-surface__title {
-  font-size: var(--usx-font-size-3xl);
+  font-size: var(--usx-font-size-xl); line-height: 1.2;
   font-weight: var(--usx-font-weight-bold);
   margin: 0;
   color: var(--usx-color-on-surface);

@@ -667,6 +667,14 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Publishing API routes not available: %s", e)
 
+    # ── WordPress API (MCP wp.* tools) ───────────────────────────────
+    try:
+        from .wordpress_api import register_wordpress_routes
+        register_wordpress_routes(app)
+        log.debug("WordPress API routes registered")
+    except ImportError as e:
+        log.debug("WordPress API routes not available: %s", e)
+
     # ── Unified Queue API (read-only A07/C07 receipts) ────────────────
     try:
         from .queue_api import register_queue_routes

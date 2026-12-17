@@ -28,6 +28,19 @@ function failure(error: unknown) {
   };
 }
 
+async function apiPost(path: string, body: unknown): Promise<unknown> {
+  const response = await fetch(`${UCORE_BASE}${path}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error(`uCore POST ${path} -> ${response.status}: ${(await response.text()).slice(0, 200)}`);
+  return response.json();
+}
+
+async function write(path: string, body: unknown) {
+  try { return result(await apiPost(path, body)); } catch (error) { return failure(error); }
+}
+
 async function read(path: string) {
   try {
     return result(await apiGet(path));
@@ -233,6 +246,26 @@ export function createServer(): McpServer {
     async ({ workspace }) =>
       read(`/api/system/social/workspaces/${encodeURIComponent(workspace)}/feed`),
   );
+
+  const wpSite = z.enum(["cdn", "travel"]).optional();
+  server.registerTool("wp.auth.whoami",
+    { description: "WordPress identity and workspace mapping for a site.", inputSchema: z.object({ site: wpSite }) },
+    async ({ site }) => read(`/api/wordpress/whoami?site=${site ?? "cdn"}`));
+  server.registerTool("wp.posts.list",
+    { description: "List WordPress posts by status.", inputSchema: z.object({ site: wpSite, status: z.enum(["publish","draft","private","pending"]).optional() }) },
+    async ({ site, status }) => read(`/api/wordpress/posts?site=${site ?? "cdn"}&status=${status ?? "publish"}`));
+  server.registerTool("wp.posts.create_draft",
+    { description: "Create a WordPress draft. Never publishes.", inputSchema: z.object({ site: wpSite, title: z.string().min(1), content: z.string().min(1), excerpt: z.string().optional() }) },
+    async (body) => write("/api/wordpress/posts/draft", body));
+  server.registerTool("wp.posts.publish",
+    { description: "Publish a draft. Requires confirm:true, explicit only.", inputSchema: z.object({ site: wpSite, post_id: z.number().int(), confirm: z.literal(true) }) },
+    async (body) => write("/api/wordpress/posts/publish", body));
+  server.registerTool("wp.media.search_approved",
+    { description: "Search approved Media Studio images.", inputSchema: z.object({ query: z.string().max(100) }) },
+    async ({ query }) => read(`/api/wordpress/media/search?q=${encodeURIComponent(query)}`));
+  server.registerTool("wp.plugins.update_plan",
+    { description: "Plan a plugin update as a Deploy card. Never executes.", inputSchema: z.object({ site: wpSite, slug: z.string().min(1).max(100) }) },
+    async (body) => write("/api/wordpress/plugins/update-plan", body));
 
   return server;
 }

@@ -768,3 +768,9 @@ def register_routes(app: web.Application) -> None:
         log.debug("Engineering Kanban routes registered")
     except ImportError as e:
         log.debug("Engineering Kanban routes not available: %s", e)
+
+    try:
+        from .markup_api import register_markup_routes
+        register_markup_routes(app)
+    except ImportError as e:
+        log.debug("Markup routes not available: %s", e)

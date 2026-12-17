@@ -24,3 +24,5 @@ Advanced mode = Dev mode on. Dev mode is its own workspace, like CogSocial works
 - workspace id dev, own settings: repos, board (this file), skills, MCP scopes, secret-store namespace snackbar/dev/
 - Advanced cards/surfaces visible only in dev workspace
 - User Workflow workspaces (fredporter, fitzroysttheatre) never see dev surfaces
+
+Roles: Wizard role/profile swaps in during Dev/Advanced mode. Otherwise the User role profile is used. Role drives surfaces, MCP scopes, secret-store namespace and workspace settings.

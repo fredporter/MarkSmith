@@ -93,9 +93,9 @@
           class="workflow-panel workflow-panel--editor"
         >
           <div class="task-desk">
-            <button type="button" class="usx-btn workflow-workspace-toggle" aria-label="Browse files"
+            <button v-if="!activeEditorTask" type="button" class="usx-btn workflow-workspace-toggle" aria-label="Browse files"
               :aria-expanded="workspaceDrawerOpen" @click="workspaceDrawerOpen = !workspaceDrawerOpen"><UIcon name="folder_open" aria-hidden="true" /></button>
-            <div class="workflow-workspace-tree" :class="{ 'workflow-workspace-tree--open': workspaceDrawerOpen }">
+            <div v-if="!activeEditorTask" class="workflow-workspace-tree" :class="{ 'workflow-workspace-tree--open': workspaceDrawerOpen }">
               <WorkspaceTree :mobile-open="workspaceDrawerOpen" @file-selected="workspaceDrawerOpen = false" @close-mobile="workspaceDrawerOpen = false" />
             </div>
             <div class="task-desk__artifact" @click="openBinderNotebookLink">

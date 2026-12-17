@@ -661,7 +661,7 @@ function navigate(route: string) {
 .mission-status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
   border-radius: var(--usx-radius-full);
   font-size: var(--usx-font-size-xs);
   font-weight: var(--usx-font-weight-medium);
@@ -715,7 +715,7 @@ function navigate(route: string) {
 .binder-status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
   border-radius: var(--usx-radius-full);
   font-size: var(--usx-font-size-xs);
   font-weight: var(--usx-font-weight-medium);
@@ -904,8 +904,8 @@ function navigate(route: string) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--usx-radius-sm);
   background: var(--usx-color-surface);
   color: var(--usx-color-primary);
@@ -930,7 +930,7 @@ function navigate(route: string) {
 }
 
 .dashboard-sync-item__detail {
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs, 0.75rem);
   color: var(--usx-color-on-surface-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -965,7 +965,7 @@ function navigate(route: string) {
 }
 
 .dashboard-setup { max-width:var(--usx-max-width); margin-inline:auto; width:calc(100% - 24px); box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:4px 12px 0; padding:4px 10px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); font-size:var(--usx-font-size-sm); min-height:0; }
-.dashboard-setup .usx-btn { min-height:32px; margin:0; padding:4px 8px; }
+.dashboard-setup .usx-btn { min-height:40px; margin:0; padding:4px 8px; }
 
 .dashboard-surface__card-issues-note { color: var(--usx-color-on-surface-muted); margin: var(--usx-spacing-xs) 0 var(--usx-spacing-sm); }
 .dashboard-surface__card-issues-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--usx-spacing-xs); }
@@ -985,7 +985,7 @@ function navigate(route: string) {
 /* Compact toolbar: everything above cards in one slim row */
 .dashboard-setup { padding: var(--usx-spacing-xs) var(--usx-spacing-sm); }
 :deep(.surface-tab-nav) { min-height: 0; }
-:deep(.surface-tab-nav__link) { min-height: 32px; align-items: center; }
+:deep(.surface-tab-nav__link) { min-height: 40px; align-items: center; }
 .surface__content { padding-top: var(--usx-spacing-sm); }
 </style>
 

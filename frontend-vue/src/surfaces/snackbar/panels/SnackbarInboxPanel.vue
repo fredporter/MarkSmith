@@ -3,7 +3,7 @@
     <header>
       <div>
         <h2>Inbox</h2>
-        <p>Drop any file, any format, to stage it for review. All imports enter here. Nothing is attached to a Binder until you choose one.</p>
+        <p>Drop files to stage for review.</p>
       </div>
       <button class="usx-btn" type="button" :disabled="busy" @click="load">
         <UIcon name="refresh" aria-hidden="true" /> Refresh
@@ -29,10 +29,10 @@
     </div>
 
     <p v-if="outage" role="alert" class="inbox-state inbox-state--error">
-      Inbox backend unavailable — files cannot be staged right now. Your existing items are unchanged.
+      Inbox unavailable.
     </p>
     <p v-else-if="busy && !items.length" role="status">Loading inbox…</p>
-    <p v-else-if="!items.length" role="status">No files in your Inbox yet.</p>
+    <p v-else-if="!items.length" role="status">Empty.</p>
 
     <ul v-else class="inbox-list">
       <li v-for="item in items" :key="item.item_id" class="inbox-item">

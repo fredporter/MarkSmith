@@ -226,7 +226,7 @@ const routes: RouteRecordRaw[] = [
     redirect: (to) => `/server${to.path.replace("/userver", "")}`,
   },
   {
-    path: "/social",
+    path: "/feeds", redirect: "/workflow?tab=feeds" }, { path: "/social",
     redirect: (to) => ({
       name: "system",
       query: { ...to.query, tab: "social-connect" },

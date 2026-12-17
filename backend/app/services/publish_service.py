@@ -83,7 +83,7 @@ def compile_binder_to_tomb(output_dir: Optional[Path] = None) -> Dict[str, Any]:
     # Combine document contents or compile primary document
     # Using the compiler from udos_publishing
     import sys
-    publishing_path = settings.udos_root / "uCorePub"
+    publishing_path = settings.udos_root / "PublishSmith"
     if str(publishing_path) not in sys.path:
         sys.path.append(str(publishing_path))
 
@@ -117,7 +117,7 @@ def compile_binder_to_tomb(output_dir: Optional[Path] = None) -> Dict[str, Any]:
 def studio_media(*, attachment=None, term="", page=1):
     """Only public preview fields or a freshly approved figure cross this boundary."""
     import sys
-    path = str(settings.udos_root / "uCorePub")
+    path = str(settings.udos_root / "PublishSmith")
     if path not in sys.path:
         sys.path.append(path)
     from udos_publishing.src.media_studio import approved, search

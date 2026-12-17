@@ -51,7 +51,7 @@
   "publishing_mirror": {
     "extensions": ["ucore-publish"],
     "tools": [],
-    "repos": ["uCorePub"],
+    "repos": ["PublishSmith"],
     "variables": [],
     "secrets": []
   },

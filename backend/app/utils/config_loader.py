@@ -134,7 +134,7 @@ _DEFAULT_EXTENSION_REPO_NAMES: set[str] = {
     "udos-google",
     "udos-dreamscape",
     "udos-publishing",
-    "uCorePub",
+    "PublishSmith",
     "udos-agents",
     "udos-vaults",
 }

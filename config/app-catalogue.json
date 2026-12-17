@@ -162,12 +162,12 @@
       "licence": "unknown",
       "description": "Edition static compiler and publication pipeline.",
       "provenance": {
-        "source": "owner-managed checkout ~/Code/uCorePub",
+        "source": "owner-managed checkout ~/Code/PublishSmith",
         "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",
-        "host_path": "~/Code/uCorePub",
+        "host_path": "~/Code/PublishSmith",
         "version": null,
         "signature": null
       },

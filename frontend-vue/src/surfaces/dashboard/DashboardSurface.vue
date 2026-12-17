@@ -54,54 +54,16 @@
                   </RouterLink>
                 </div>
               </div>
-              <p v-else class="dashboard-surface__empty">Select a mission from Workflow to see progress here.</p>
-            </div>
-          </section>
-
-          <section v-if="wf.binders.length" class="dashboard-surface__section" aria-labelledby="dashboard-binder-heading">
-            <div class="dashboard-surface__section-header">
-              <h2 id="dashboard-binder-heading" class="dashboard-surface__section-title">
-                <button type="button" class="usx-btn dashboard-surface__disclosure"
-                  :aria-expanded="!collapsed.binder" aria-controls="dashboard-binder-content"
-                  @click="collapsed.binder = !collapsed.binder">
-                  <UIcon :name="collapsed.binder ? 'chevron_right' : 'expand_more'" aria-hidden="true" />
-                  Binder
-                </button>
-              </h2>
-              <RouterLink class="usx-btn dashboard-surface__header-action" to="/workflow?tab=binder"
-                aria-label="Open Binders" title="Open Binders">
-                <UIcon name="open_in_new" aria-hidden="true" />
-              </RouterLink>
-            </div>
-            <div v-show="!collapsed.binder" id="dashboard-binder-content" class="dashboard-surface__widget-content">
-              <div v-if="activeBinder" class="dashboard-surface__binder">
-                <h3>{{ activeBinder.title || activeBinder.id }}</h3>
-                <p class="dashboard-surface__binder-meta">
-                  <span class="binder-status-badge" :class="`binder-status-badge--${activeBinder.state || 'draft_brief'}`">{{ (activeBinder.state || 'draft_brief').replaceAll('_', ' ') }}</span>
-                  <span>{{ activeBinderTaskCount }} tasks · {{ activeBinder.documents?.length || 0 }} docs</span>
-                </p>
-                <div class="dashboard-surface__binder-actions">
-                  <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: activeBinder.id } }"><UIcon name="book" />Open Binder</RouterLink>
-                  <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'editor', binder: activeBinder.id, document: 'draft' } }"><UIcon name="edit" />Draft</RouterLink>
-                  <RouterLink v-if="true" class="usx-btn" :to="{ path: '/workflow', query: { tab: 'editor', binder: activeBinder.id, document: 'brief' } }"><UIcon name="description" />Brief</RouterLink>
-                </div>
-              </div>
               <div v-else class="dashboard-surface__binder-list">
-                <button
-                  v-for="binder in recentBinders"
-                  :key="binder.id"
-                  class="usx-btn dashboard-surface__binder-item"
-                  @click="selectBinder(binder.id)"
-                >
-                  <UIcon name="book" />
-                  <span>{{ binder.title || binder.id }}</span>
+                <button v-for="binder in recentBinders" :key="binder.id" class="usx-btn dashboard-surface__binder-item" @click="selectBinder(binder.id)">
+                  <UIcon name="book" /><span>{{ binder.title || binder.id }}</span>
                   <span class="dashboard-surface__binder-count">{{ binderTaskCount(binder.id) }} tasks</span>
                 </button>
               </div>
             </div>
           </section>
 
-          <section class="dashboard-surface__section" aria-labelledby="dashboard-research-heading">
+          <section class="dashboard-surface__section dashboard-surface__section--wide" aria-labelledby="dashboard-research-heading">
             <div class="dashboard-surface__section-header">
               <h2 id="dashboard-research-heading" class="dashboard-surface__section-title">
                 <button type="button" class="usx-btn dashboard-surface__disclosure"
@@ -127,17 +89,11 @@
                   <dd>{{ researchGapCount ?? "—" }}</dd>
                 </div>
               </dl>
+              <SnackbarInboxPanel />
             </div>
           </section>
 
         </div>
-
-        <nav v-if="activeHubTab === 'dashboard'" class="dashboard-surface__action-grid" aria-label="Quick actions">
-          <RouterLink class="usx-btn usx-btn--primary" to="/workflow?tab=mission-control"><UIcon name="flag" aria-hidden="true" />New Mission</RouterLink>
-          <RouterLink class="usx-btn" to="/workflow?tab=tasks"><UIcon name="checklist" aria-hidden="true" />Task List</RouterLink>
-          <RouterLink class="usx-btn" to="/workflow?tab=editor"><UIcon name="diamond" aria-hidden="true" />Editor</RouterLink>
-          <RouterLink class="usx-btn" to="/ucode"><UIcon name="grid" aria-hidden="true" />uCode</RouterLink>
-        </nav>
 
         <section
           v-if="activeHubTab === 'dashboard' && cardReportIssues.length"
@@ -156,6 +112,11 @@
           </ul>
         </section>
 
+        <div v-if="activeHubTab === 'dashboard'" class="dashboard-surface__view-toggle">
+          <span class="dashboard-surface__section-title">Installed Surfaces</span>
+          <button type="button" class="usx-btn" aria-label="Cards view" @click="showSurfaceCards = true"><UIcon name="grid_view" /></button>
+          <button type="button" class="usx-btn" aria-label="List view" @click="showSurfaceCards = false"><UIcon name="view_list" /></button>
+        </div>
         <template v-if="activeHubTab === 'dashboard' && showSurfaceCards">
           <CardMatrixRecipeView :recipe="cardMatrixRecipe" />
         </template>
@@ -193,6 +154,7 @@ import UBadge from "../../skills/atoms/UBadge.vue";
 import { listResearchGaps, listResearchJobs } from "../browserui/ApiBridge";
 import CardMatrixRecipeView from "../../recipes/components/CardMatrixRecipeView.vue";
 import SocialDashboardPanel from "./SocialDashboardPanel.vue";
+import SnackbarInboxPanel from "../snackbar/panels/SnackbarInboxPanel.vue";
 import { assistantRecipe } from "../../recipes/assistant";
 import type { CardMatrixRecipe } from "../../recipes/recipes";
 
@@ -1078,4 +1040,10 @@ function navigate(route: string) {
 :deep(.surface-tab-nav) { min-height: 0; }
 :deep(.surface-tab-nav__link) { min-height: 32px; align-items: center; }
 .surface__content { padding-top: var(--usx-spacing-sm); }
+</style>
+
+<style scoped>
+.dashboard-surface__section--wide { grid-column: 1 / -1; }
+.dashboard-surface__view-toggle { display:flex; align-items:center; gap:var(--usx-spacing-xs); }
+.dashboard-surface__view-toggle .dashboard-surface__section-title { margin-right:auto; }
 </style>

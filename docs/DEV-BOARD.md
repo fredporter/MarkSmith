@@ -1,0 +1,20 @@
+# Dev Board
+
+Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and update this file; Fred approves moves.
+
+## Doing
+- [ ] Secret-store contract Snackbar -> MarkSmith, strip copy
+- [ ] Snackbar surface markup pass
+- [ ] Feedmachine workspaces fredporter / fitzroysttheatre / grindrparody
+
+## Next
+- [ ] Skills/Agents/Feeds registry formalised
+- [ ] global-knowledge out of Code to Public/Vault
+- [ ] MarkSmith Tailscale resolver fred/macbook/vault/<binder>/<uid>
+- [ ] Snackbar first release GUI steps, then 1.0.0
+
+## Done
+- [x] Dashboard three columns, dynamic cards per repo
+- [x] Grindr social feed carousel max 12
+- [x] Songscribe upstream to Depot
+- [x] uCode mode9 target 2.1G removed

@@ -334,27 +334,6 @@ const SURFACE_CARD_DATA: Record<
     route: "/workflow?tab=mission-control",
     color: "var(--usx-color-accent)",
   },
-  google: {
-    title: "Google Workspace",
-    description: "Google accounts, collections and AI Studio",
-    icon: "cloud",
-    route: "/google",
-    color: "var(--usx-color-info)",
-  },
-  apple: {
-    title: "Apple Workspace",
-    description: "Mac apps, collections and account snapshots",
-    icon: "computer",
-    route: "/apple",
-    color: "var(--usx-color-info)",
-  },
-  banana: {
-    title: "uCode+ Studio",
-    description: "Spatial & vector graphics, image generation",
-    icon: "image",
-    route: "/ucode-plus",
-    color: "var(--usx-color-warning)",
-  },
   homenook: {
     title: "HomeNook",
     description: "Linux Steam gaming and media",
@@ -372,7 +351,7 @@ const SURFACE_CARD_DATA: Record<
 };
 
 const displaySettings = useSettingsStore();
-const advancedSurfaceIds = new Set(["snackbar", "banana"]);
+const advancedSurfaceIds = new Set(["snackbar"]);
 const visibleSurfaces = computed(() => {
   const cards: Array<{
     id: string;
@@ -399,19 +378,10 @@ const visibleSurfaces = computed(() => {
       seen.add(surface.manifest.id);
     }
   }
-  for (const id of [assistantRecipe.id, "documentation", "workflow", "system", "engineering", "browserui"]) {
+  for (const id of ["documentation", "workflow", "system", "engineering", "browserui"]) {
     if (!seen.has(id) && SURFACE_CARD_DATA[id]) cards.push({ id, ...SURFACE_CARD_DATA[id] });
   }
   // Built-in first-class surfaces: guard against catalogue duplicates
-  if (!seen.has("google")) {
-    cards.push({ id: "google", ...SURFACE_CARD_DATA.google });
-  }
-  if (!seen.has("apple")) {
-    cards.push({ id: "apple", ...SURFACE_CARD_DATA.apple });
-  }
-  if (!seen.has("banana")) {
-    cards.push({ id: "banana", ...SURFACE_CARD_DATA.banana });
-  }
   if (!seen.has("sonic")) {
     cards.push({ id: "sonic", ...SURFACE_CARD_DATA.sonic });
   }

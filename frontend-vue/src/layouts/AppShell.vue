@@ -57,6 +57,7 @@
     <SnackbarHost />
     <!-- Overlay Layer: chat bubble, toasts, alerts, popups, stories -->
     <OverlayLayer />
+    <MarkupNote />
     <div v-if="pwa.canInstall || pwa.installMessage" class="app-install-banner" role="status">
       <span>{{ pwa.installMessage || "Install uCore for faster offline access." }}</span>
       <button v-if="pwa.canInstall" type="button" :disabled="pwa.installing" @click="installPwa">
@@ -91,6 +92,7 @@ import GlobalToolbar from "../skills/organisms/GlobalToolbar.vue";
 import FilepickerSidebar from "../skills/molecules/FilepickerSidebar.vue";
 import SnackbarHost from "../skills/molecules/SnackbarHost.vue";
 import OverlayLayer from "../skills/organisms/OverlayLayer.vue";
+import MarkupNote from "../skills/organisms/MarkupNote.vue";
 import { UCORE_BASE } from "../api/base";
 import { ucoreApi } from "../api/client";
 import OfficeFileActions from "../skills/molecules/editor/OfficeFileActions.vue";

@@ -23,7 +23,7 @@ DEFAULT_EXPORT_OUTPUT = settings.vault_root / "Memory" / "Exports" / "doclang" /
 
 # Repos to scan for documentation indexing
 REPO_DOC_ROOTS: dict[str, Path] = {
-    name: settings.udos_root / name / "docs" for name in ("uCore", "uCode", "uCodePlus")
+    name: settings.udos_root / name / "docs" for name in ("MarkSmith", "Snackbar", "Feedmachine", "SnackMachine", "PublishSmith", "uCode", "wp-operations", "SonicScrewdriver", "Groovebox", "HomeNook")
 }
 
 # Courses frontmatter field extraction
@@ -453,16 +453,20 @@ async def handle_docs_publish_status(_request: web.Request) -> web.Response:
 
 _CONTENT_ROOTS: dict[str, Path] = {
     "learning": LEARNING_ROOT,
-    "ucore-docs": REPO_DOC_ROOTS["uCore"],
+    "marksmith-docs": REPO_DOC_ROOTS["MarkSmith"],
+    "snackbar-docs": REPO_DOC_ROOTS["Snackbar"],
+    "feedmachine-docs": REPO_DOC_ROOTS["Feedmachine"],
+    "snackmachine-docs": REPO_DOC_ROOTS["SnackMachine"],
+    "publishsmith-docs": REPO_DOC_ROOTS["PublishSmith"],
+    "wp-docs": REPO_DOC_ROOTS["wp-operations"],
     "ucode-docs": REPO_DOC_ROOTS["uCode"],
-    "ucode-plus-docs": REPO_DOC_ROOTS["uCodePlus"],
     "manual": settings.udos_root / "uCode" / "docs" / "manual",
     "sonic": settings.udos_root / "SonicScrewdriver" / "docs" / "manual",
     "vault": settings.vault_root,
     "shared": settings.shared_vault_root,
     "public": settings.public_vault_root,
     "knowledge": GLOBAL_KNOWLEDGE_ROOT,
-    "archive": settings.udos_root / "uCore" / "docs" / "archive",
+    "archive": settings.udos_root / "MarkSmith" / "docs" / "archive",
     "mirror": settings.udos_home / "docs-mirror",
 }
 
@@ -569,9 +573,13 @@ async def handle_docs_wiki_tree(_request: web.Request) -> web.Response:
     public_items = [_wiki_folder("Global Knowledge", "global-knowledge", knowledge)] if knowledge else []
     documentation = []
     for source, title in (
-        ("ucore-docs", "uCore"),
+        ("marksmith-docs", "MarkSmith"),
+        ("snackbar-docs", "Snackbar"),
+        ("feedmachine-docs", "Feedmachine"),
+        ("snackmachine-docs", "SnackMachine"),
+        ("publishsmith-docs", "PublishSmith"),
+        ("wp-docs", "wp-operations"),
         ("ucode-docs", "uCode"),
-        ("ucode-plus-docs", "uCode+"),
         ("sonic", "Sonic Hardware Revival"),
     ):
         pages = await asyncio.to_thread(_build_dir_tree, _CONTENT_ROOTS[source], source)

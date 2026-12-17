@@ -210,8 +210,10 @@ const LOCAL_FALLBACK_PAGES: PageMeta[] = [
   { id: "S340", title: "Dependency Unavailable", icon: "link_off" },
   { id: "S500", title: "Service Crash Recovery", icon: "bug_report" },
   { id: "S600", title: "Help and Recovery", icon: "help" },
-  { id: "S340", title: "Dependency Unavailable", icon: "link_off" },
-  { id: "S600", title: "Help and Recovery", icon: "help" },
+  { id: "S102", title: "Workspace Not Found", icon: "workspaces" },
+  { id: "S103", title: "Feed Unavailable", icon: "rss_feed" },
+  { id: "S104", title: "Secret Missing", icon: "key_off" },
+  { id: "S105", title: "Device Offline", icon: "devices_off" },
 ];
 
 const LEGACY_P_TO_S_ALIAS: Record<string, string> = {

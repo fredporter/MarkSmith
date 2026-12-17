@@ -237,7 +237,8 @@ export function createServer(): McpServer {
   return server;
 }
 
-const handle = serveStdio(createServer);
+const isMain = process.argv[1]?.endsWith("index.js");
+const handle = isMain ? serveStdio(createServer) : { close: async () => {} };
 console.error("udos-mcp server running on stdio");
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

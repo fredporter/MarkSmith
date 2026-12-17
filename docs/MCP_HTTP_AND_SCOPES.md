@@ -27,3 +27,7 @@ Direction set 2026-12-16. MCP remains an external adapter boundary (August audit
 - Stdio catalogue unchanged for existing clients except additive tools.
 - HTTP client with Muse scope can call snackbar/binder tools and nothing developer-write.
 - Protocol tests cover catalogue, bounded arguments, schema rejection.
+
+## Implemented 2026-12-17
+backend/app/mcp/udos_mcp/http.ts: streamable-HTTP, stateless JSON, binds 127.0.0.1:8485/mcp, fail-closed bearer MCP_TOKEN, MCP_SCOPES tool-prefix gate. Verified: 401 no auth, tools/list OK, 403 out-of-scope call.
+Expose tailnet-only: tailscale serve --bg 8485 (Mac app CLI path may vary). Muse first client: token in Snackbar secret store, scopes system.,snackbar.,knowledge.,flow.

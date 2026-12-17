@@ -43,7 +43,11 @@
                 </div>
               </dl>
             </div>
-          </section></div><div class="dashboard-surface__column"><h2 class="dashboard-surface__section-title">Binder</h2><section v-for="binder in recentBinders" :key="binder.id" class="dashboard-surface__section" :aria-label="`Mission ${binder.title || binder.id}`">
+          </section></div><div class="dashboard-surface__column"><h2 class="dashboard-surface__section-title">Binder</h2><div class="dashboard-surface__mission-actions">
+                <RouterLink class="usx-btn usx-btn--primary" to="/workflow?tab=mission-control"><UIcon name="flag" aria-hidden="true" />New Mission</RouterLink>
+                <RouterLink class="usx-btn" to="/workflow?tab=tasks"><UIcon name="checklist" aria-hidden="true" />Task List</RouterLink>
+              </div>
+              <section v-for="binder in recentBinders" :key="binder.id" class="dashboard-surface__section" :aria-label="`Mission ${binder.title || binder.id}`">
             <div class="dashboard-surface__section-header">
               <h2 class="dashboard-surface__section-title">
                 <button type="button" class="usx-btn dashboard-surface__disclosure"
@@ -70,10 +74,6 @@
               <h2 id="dashboard-inbox-heading" class="dashboard-surface__section-title">Inbox</h2>
             </div>
             <div class="dashboard-surface__widget-content">
-              <div class="dashboard-surface__mission-actions">
-                <RouterLink class="usx-btn usx-btn--primary" to="/workflow?tab=mission-control"><UIcon name="flag" aria-hidden="true" />New Mission</RouterLink>
-                <RouterLink class="usx-btn" to="/workflow?tab=tasks"><UIcon name="checklist" aria-hidden="true" />Task List</RouterLink>
-              </div>
               <SnackbarInboxPanel />
             </div>
           </section></div></div></div>

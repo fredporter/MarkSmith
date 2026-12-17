@@ -1071,3 +1071,11 @@ function navigate(route: string) {
 :deep(.surface-tab-nav__link) { padding: var(--usx-spacing-xs) var(--usx-spacing-sm); font-size: var(--usx-font-size-sm); }
 .dashboard-surface__section { padding: var(--usx-spacing-sm); }
 </style>
+
+<style scoped>
+/* Compact toolbar: everything above cards in one slim row */
+.dashboard-setup { padding: var(--usx-spacing-xs) var(--usx-spacing-sm); }
+:deep(.surface-tab-nav) { min-height: 0; }
+:deep(.surface-tab-nav__link) { min-height: 32px; align-items: center; }
+.surface__content { padding-top: var(--usx-spacing-sm); }
+</style>

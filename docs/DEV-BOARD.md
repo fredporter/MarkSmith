@@ -26,3 +26,10 @@ Advanced mode = Dev mode on. Dev mode is its own workspace, like CogSocial works
 - User Workflow workspaces (fredporter, fitzroysttheatre) never see dev surfaces
 
 Roles: Wizard role/profile swaps in during Dev/Advanced mode. Otherwise the User role profile is used. Role drives surfaces, MCP scopes, secret-store namespace and workspace settings.
+
+## Backend lean merges queued
+- dispatch_api -> Feedmachine dispatch/feed, remove uCodePlus path
+- interest_api -> Feedmachine research/interest curation, linked to Muse interest
+- developer_api + advanced_tools_api gated Wizard/Dev workspace only
+- secret_store_api -> Snackbar contract, strip MarkSmith copy
+- catalogue/catalog/apps/extensions -> one catalogue API

@@ -43,7 +43,7 @@
                 </div>
               </dl>
             </div>
-          </section></div><div class="dashboard-surface__column"><h2 class="dashboard-surface__section-title">Binder</h2><div class="dashboard-surface__mission-actions">
+          </section></div><div class="dashboard-surface__column"><h2 class="dashboard-surface__section-title"><button type="button" class="usx-btn dashboard-surface__disclosure" :aria-expanded="!collapsed.binder" @click="collapsed.binder = !collapsed.binder"><UIcon :name="collapsed.binder ? 'chevron_right' : 'expand_more'" aria-hidden="true" />Binder</button></h2><div v-show="!collapsed.binder"><div class="dashboard-surface__mission-actions">
                 <RouterLink class="usx-btn usx-btn--primary" to="/workflow?tab=mission-control"><UIcon name="flag" aria-hidden="true" />New Mission</RouterLink>
                 <RouterLink class="usx-btn" to="/workflow?tab=tasks"><UIcon name="checklist" aria-hidden="true" />Task List</RouterLink>
               </div>
@@ -69,11 +69,11 @@
                 <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"><UIcon name="book" />Binder</RouterLink>
               </div>
             </div>
-          </section></div><div class="dashboard-surface__column"><section class="dashboard-surface__section" aria-labelledby="dashboard-inbox-heading">
+          </section></div></div><div class="dashboard-surface__column"><section class="dashboard-surface__section" aria-labelledby="dashboard-inbox-heading">
             <div class="dashboard-surface__section-header">
-              <h2 id="dashboard-inbox-heading" class="dashboard-surface__section-title">Inbox</h2>
+              <h2 id="dashboard-inbox-heading" class="dashboard-surface__section-title"><button type="button" class="usx-btn dashboard-surface__disclosure" :aria-expanded="!collapsed.inbox" @click="collapsed.inbox = !collapsed.inbox"><UIcon :name="collapsed.inbox ? 'chevron_right' : 'expand_more'" aria-hidden="true" />Inbox</button></h2>
             </div>
-            <div class="dashboard-surface__widget-content">
+            <div v-show="!collapsed.inbox" class="dashboard-surface__widget-content">
               <SnackbarInboxPanel />
             </div>
           </section></div></div></div>
@@ -144,7 +144,7 @@ import type { CardMatrixRecipe } from "../../recipes/recipes";
 const router = useRouter();
 const route = useRoute();
 const collapsedBinders = reactive<Record<string, boolean>>({});
-const collapsed = reactive({ mission: false, binder: false, research: false });
+const collapsed = reactive({ mission: false, binder: false, research: false, inbox: false });
 const shell = useShellStore();
 const extStore = useExtensionStore();
 const wf = useWorkflowStore();

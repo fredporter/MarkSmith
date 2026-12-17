@@ -1037,3 +1037,8 @@ function navigate(route: string) {
 .dashboard-surface__column { display:grid; gap: var(--usx-spacing-sm); min-width:0; }
 @media (max-width: 60rem) { .dashboard-surface__three-columns { grid-template-columns: 1fr; } }
 </style>
+
+<style scoped>
+.dashboard-surface__stats { text-align:center; justify-content:center; }
+.dashboard-surface__column:nth-child(2) { border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-md); padding:var(--usx-spacing-sm); background:var(--usx-color-surface); }
+</style>

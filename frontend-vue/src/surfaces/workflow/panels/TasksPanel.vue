@@ -26,7 +26,7 @@
               @click="viewMode = 'kanban'"
             >
               <UIcon name="view_kanban" />
-              <span>Kanban</span>
+              
             </button>
             <button
               type="button"
@@ -36,7 +36,7 @@
               @click="viewMode = 'list'"
             >
               <UIcon name="table_rows" />
-              <span>Rows</span>
+              
             </button>
           </div>
 
@@ -52,7 +52,7 @@
               <span>{{ syncingReminders ? "Syncing..." : wf.activeBinderId ? "Sync binder" : "Sync connections" }}</span>
             </button>
             <button class="usx-btn usx-btn--primary" type="button" @click="newTask">
-              <UIcon name="add" /> <span>New Task</span>
+              <UIcon name="add" /> 
             </button>
           </div>
         </div>
@@ -148,13 +148,24 @@
 
     </div>
 
-    <!-- ── Slide-in code editor panel (from right) ── -->
-
+<aside v-if="readerTask" class="task-reader" :class="{ 'task-reader--expanded': readerExpanded }" aria-label="Task Prose Reader">
+      <header class="task-reader__header">
+        <h3>{{ readerTask.title }}</h3>
+        <div class="task-reader__actions">
+          <button type="button" class="usx-btn" :title="readerExpanded ? 'Collapse to reader' : 'Edit'" :aria-label="readerExpanded ? 'Collapse to reader' : 'Edit task'" @click="readerExpanded = !readerExpanded"><UIcon :name="readerExpanded ? 'right_panel_close' : 'edit'" /></button>
+          <button type="button" class="usx-btn" title="Close" aria-label="Close reader" @click="readerTask = null; readerExpanded = false"><UIcon name="close" /></button>
+        </div>
+      </header>
+      <div class="task-reader__body">
+        <textarea v-if="readerExpanded" v-model="readerDraft" class="task-reader__code" aria-label="Task code editor" spellcheck="false" />
+        <div class="task-reader__prose"><MarkdownPreview :content="readerExpanded ? readerDraft : (readerTask.description || readerTask.summary || '')" /></div>
+      </div>
+    </aside>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import StoryWizard from "../../../skills/organisms/StoryWizard.vue";
 import { useSettingsStore } from "../../../stores/settings";
@@ -169,6 +180,7 @@ import {
   syncTaskReminders,
 } from "../../browserui/ApiBridge";
 import TaskListRecipeView from "../../../recipes/components/TaskListRecipeView.vue";
+import MarkdownPreview from "../../../skills/molecules/MarkdownPreview.vue";
 import type { TaskListRecipe } from "../../../recipes/recipes";
 
 const wf = useWorkflowStore();
@@ -178,6 +190,9 @@ const storyBusy = ref(false);
 const storyStatus = ref("in-progress");
 const storyError = ref("");
 const viewMode = ref<"list" | "kanban">("list");
+const readerTask = ref<WorkflowTask | null>(null);
+const readerExpanded = ref(false);
+const readerDraft = ref("");
 const statuses = ["todo", "in-progress", "review", "blocked", "completed"];
 const dragError = ref<string | null>(null);
 
@@ -379,8 +394,9 @@ function priorityBadgeType(priority: string): "error" | "warning" | "info" {
 }
 
 function openTaskEditor(task: WorkflowTask) {
-  if (storyTitle(task)) void openTaskStory(task);
-  else wf.openTask(task);
+  readerTask.value = task;
+  readerDraft.value = task.description || task.summary || "";
+  readerExpanded.value = false;
 }
 
 function openTaskEditorFromRecipe(item: { id: string; title: string }) {
@@ -388,6 +404,9 @@ function openTaskEditorFromRecipe(item: { id: string; title: string }) {
   if (task) openTaskEditor(task);
 }
 
+function onReaderEvent(e: Event) { const task = wf.tasks.find(t => t.id === (e as CustomEvent).detail); if (task) openTaskEditor(task); }
+onMounted(() => window.addEventListener('open-task-reader', onReaderEvent));
+onUnmounted(() => window.removeEventListener('open-task-reader', onReaderEvent));
 function openInEditorTab(task: WorkflowTask) { wf.openTask(task); }
 
 async function triggerRemindersSync() {
@@ -966,4 +985,17 @@ async function handleApproveAction(task: WorkflowTask) {
 .wf-segmented-group { padding: 0; border: 0; background: transparent; }
 .wf-unified-header__right button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; height: 36px; min-height: 36px; margin: 0; padding: 0 8px; font-size: var(--usx-font-size-sm); line-height: 1; white-space: nowrap; }
 .wf-unified-header__right :deep(.u-icon) { font-size: 20px; width: 20px; height: 20px; line-height: 1; }
+</style>
+
+<style scoped>
+.task-reader{position:fixed;top:0;right:0;height:100dvh;width:min(50vw,44rem);z-index:60;background:var(--usx-color-surface,#fff);border-left:1px solid var(--usx-color-border,#ddd);display:flex;flex-direction:column;box-shadow:-1rem 0 2rem rgb(0 0 0/.12)}
+.task-reader--expanded{width:100vw}
+.task-reader__header{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--usx-color-border,#ddd)}
+.task-reader__header h3{margin:0;margin-right:auto;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-reader__actions{display:flex;gap:.25rem}
+.task-reader__body{flex:1;display:grid;grid-template-columns:1fr;min-height:0}
+.task-reader--expanded .task-reader__body{grid-template-columns:1fr 1fr}
+.task-reader__code{font-family:ui-monospace,monospace;font-size:.875rem;padding:1rem;border:0;border-right:1px solid var(--usx-color-border,#ddd);resize:none;min-height:0}
+.task-reader__prose{overflow:auto;padding:1rem;min-height:0}
+@media(max-width:60rem){.task-reader{width:100vw}.task-reader--expanded .task-reader__body{grid-template-columns:1fr}}
 </style>

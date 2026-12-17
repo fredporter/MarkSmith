@@ -38,11 +38,9 @@ function onTaskClick(item: TaskListItem) {
       </div>
       <div class="view-controls" aria-label="Task preview view" role="group">
         <button type="button" class="usx-btn" :aria-pressed="view === 'board'" @click="view = 'board'">
-          <UIcon name="view_kanban" /> Board
-        </button>
+          <UIcon name="view_kanban" /></button>
         <button type="button" class="usx-btn" :aria-pressed="view === 'rows'" @click="view = 'rows'">
-          <UIcon name="table_rows" /> Rows
-        </button>
+          <UIcon name="table_rows" /></button>
       </div>
     </header>
 

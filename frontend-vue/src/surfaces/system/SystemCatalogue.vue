@@ -3,12 +3,10 @@
     <div class="catalogue-actions" role="group" :aria-label="viewLabel">
       <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
         :aria-pressed="view === 'cards'" @click="view = 'cards'">
-        <UIcon name="grid_view" aria-hidden="true" /> Cards
-      </button>
+        <UIcon name="grid_view" aria-hidden="true" /></button>
       <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
         :aria-pressed="view === 'list'" @click="view = 'list'">
-        <UIcon name="view_list" aria-hidden="true" /> List
-      </button>
+        <UIcon name="view_list" aria-hidden="true" /></button>
     </div>
     <template v-if="!unavailable">
       <input v-model="query" class="usx-input catalogue-filter" type="search"

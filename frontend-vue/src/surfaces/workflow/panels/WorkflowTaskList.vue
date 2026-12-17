@@ -3,9 +3,9 @@
     <header>
       <h2>{{ heading }}</h2>
       <div class="task-list-actions">
-        <button class="usx-btn" @click="showLists"><UIcon name="list_alt" /> All lists</button>
+        <button class="usx-btn" title="All lists" aria-label="All lists" @click="showLists"><UIcon name="list_alt" /></button>
         <button class="usx-btn" :aria-pressed="showBoard" @click="showBoard = !showBoard">
-          <UIcon name="view_kanban" /> {{ showBoard ? "Catalogue" : "Task board" }}
+          <UIcon name="view_kanban" />
         </button>
       </div>
     </header>
@@ -62,7 +62,7 @@ function showLists() {
 
 function openTask(id: string) {
   const task = wf.orderedContextTasks.find(item => item.id === id);
-  if (task) wf.openTask(task);
+  if (task) { showBoard.value = true; setTimeout(() => window.dispatchEvent(new CustomEvent("open-task-reader", { detail: task.id })), 50); }
 }
 
 async function create() {

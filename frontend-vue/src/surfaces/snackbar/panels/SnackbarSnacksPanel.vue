@@ -14,12 +14,10 @@
         <div class="matrix-views" role="group" aria-label="View">
           <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': viewMode === 'cards' }"
             :aria-pressed="viewMode === 'cards'" @click="viewMode = 'cards'">
-            <UIcon name="grid_view" aria-hidden="true" /> Cards
-          </button>
+            <UIcon name="grid_view" aria-hidden="true" /></button>
           <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': viewMode === 'list' }"
             :aria-pressed="viewMode === 'list'" @click="viewMode = 'list'">
-            <UIcon name="view_list" aria-hidden="true" /> List
-          </button>
+            <UIcon name="view_list" aria-hidden="true" /></button>
         </div>
         <UButton
           variant="secondary"

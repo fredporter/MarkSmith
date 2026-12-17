@@ -1055,10 +1055,14 @@ function navigate(route: string) {
   opacity: 0.85;
 }
 
-.dashboard-setup { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:4px 12px 0; padding:4px 10px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); font-size:var(--usx-font-size-sm); }
+.dashboard-setup { max-width:var(--usx-max-width); margin-inline:auto; width:calc(100% - 24px); box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:4px 12px 0; padding:4px 10px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); font-size:var(--usx-font-size-sm); }
 .dashboard-setup .usx-btn { min-height:32px; margin:0; padding:4px 8px; }
 
 .dashboard-surface__card-issues-note { color: var(--usx-color-on-surface-muted); margin: var(--usx-spacing-xs) 0 var(--usx-spacing-sm); }
 .dashboard-surface__card-issues-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--usx-spacing-xs); }
 .dashboard-surface__card-issues-list li { display: flex; align-items: flex-start; gap: var(--usx-spacing-xs); overflow-wrap: anywhere; }
+</style>
+
+<style scoped>
+:deep(.surface-tab-nav) { max-width: var(--usx-max-width); margin-inline: auto; width: 100%; }
 </style>

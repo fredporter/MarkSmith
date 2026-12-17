@@ -17,6 +17,7 @@
     </div>
 
     <div class="device-panel__body">
+      <p class="device-panel__intro" v-if="counts">Consolidated Apple records: {{ counts.tasks }} reminders/tasks, {{ counts.contacts }} contacts, {{ counts.notes }} notes, {{ counts.calendar }} calendar, {{ counts.mail }} mail.</p>
       <template v-if="active === 'lists'">
         <p class="device-panel__intro">Apple Reminders synced into your User Vault. Binder lists appear in Workflow.</p>
         <RouterLink class="usx-btn" to="/workflow?tab=tasks">Open binder tasks</RouterLink>
@@ -46,13 +47,15 @@ export type DeviceSectionId = (typeof DEVICE_SECTIONS)[number]['id'];
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UIcon from '../../../skills/atoms/UIcon.vue';
 import SnackbarAppsPanel from './SnackbarAppsPanel.vue';
 import SnackbarContactsPanel from './SnackbarContactsPanel.vue';
 import SnackbarInstall from './SnackbarInstall.vue';
 
+const counts = ref<any>(null);
+onMounted(async () => { try { const r = await fetch('/api/snackbar/sync'); const d = await r.json(); counts.value = d.counts; } catch {} });
 const route = useRoute();
 const router = useRouter();
 

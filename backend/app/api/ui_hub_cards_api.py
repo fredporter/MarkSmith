@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import logging
+import pathlib
 import re
 from typing import Any
 
@@ -141,8 +142,12 @@ def load_cards() -> dict[str, Any]:
     invalid: list[dict] = []
     conflicts: list[dict] = []
 
-    if directory.is_dir():
-        for path in sorted(directory.glob("*.json")):
+    sources = sorted(directory.glob("*.json")) if directory.is_dir() else []
+    code_root = pathlib.Path.home() / "Code"
+    if code_root.is_dir():
+        sources += sorted(code_root.glob("*/card.json"))
+    if True:
+        for path in sources:
             try:
                 card = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError) as exc:
@@ -152,7 +157,7 @@ def load_cards() -> dict[str, Any]:
             if problems:
                 invalid.append({"file": path.name, "problems": problems})
                 continue
-            if card["id"] + ".json" != path.name:
+            if path.parent == directory and card["id"] + ".json" != path.name:
                 invalid.append(
                     {
                         "file": path.name,

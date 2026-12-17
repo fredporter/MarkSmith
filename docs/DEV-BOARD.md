@@ -21,6 +21,6 @@ Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and upd
 
 ## Dev Mode workspace
 Advanced mode = Dev mode on. Dev mode is its own workspace, like CogSocial workspaces:
-- workspace id , own settings: repos, board (this file), skills, MCP scopes, secret-store namespace 
+- workspace id dev, own settings: repos, board (this file), skills, MCP scopes, secret-store namespace snackbar/dev/
 - Advanced cards/surfaces visible only in dev workspace
 - User Workflow workspaces (fredporter, fitzroysttheatre) never see dev surfaces

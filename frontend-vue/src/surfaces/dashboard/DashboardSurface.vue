@@ -68,6 +68,10 @@
                   <dd>{{ researchGapCount ?? "—" }}</dd>
                 </div>
               </dl>
+              <div class="dashboard-surface__mission-actions">
+                <RouterLink class="usx-btn usx-btn--primary" to="/workflow?tab=mission-control"><UIcon name="flag" aria-hidden="true" />New Mission</RouterLink>
+                <RouterLink class="usx-btn" to="/workflow?tab=tasks"><UIcon name="checklist" aria-hidden="true" />Task List</RouterLink>
+              </div>
               <SnackbarInboxPanel />
             </div>
           </section>

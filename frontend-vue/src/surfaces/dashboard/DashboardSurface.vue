@@ -263,13 +263,6 @@ const SURFACE_CARD_DATA: Record<
     route: "/workflow?tab=mission-control",
     color: "var(--usx-color-primary)",
   },
-  engineering: {
-    title: "Engineering",
-    description: "Development board and approvals",
-    icon: "terminal",
-    route: "http://127.0.0.1:3486/?board=ucore",
-    color: "var(--usx-color-primary)",
-  },
   ucode: {
     title: "uCode",
     description: "Coding and graphics",
@@ -378,7 +371,7 @@ const visibleSurfaces = computed(() => {
       seen.add(surface.manifest.id);
     }
   }
-  for (const id of ["documentation", "workflow", "system", "engineering", "browserui"]) {
+  for (const id of ["documentation", "workflow", "system", "browserui"]) {
     if (!seen.has(id) && SURFACE_CARD_DATA[id]) cards.push({ id, ...SURFACE_CARD_DATA[id] });
   }
   // Built-in first-class surfaces: guard against catalogue duplicates

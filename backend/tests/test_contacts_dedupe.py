@@ -105,7 +105,7 @@ def test_merge_writes_a_receipt_naming_the_snapshot(tmp_path):
 
 
 def test_store_report_is_empty_for_a_profile_without_contacts(tmp_path, monkeypatch):
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
 
     store = CollectionStore(tmp_path / "collection.sqlite3")
     monkeypatch.setattr("app.services.connections.store.CollectionStore", lambda: store)
@@ -117,7 +117,7 @@ def test_store_report_is_empty_for_a_profile_without_contacts(tmp_path, monkeypa
 
 
 def test_import_apple_mirrors_rows_idempotently(tmp_path, monkeypatch):
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
 
     store = CollectionStore(tmp_path / "collection.sqlite3")
     connection = store.configure(
@@ -150,7 +150,7 @@ def test_import_apple_mirrors_rows_idempotently(tmp_path, monkeypatch):
 
 
 def test_import_apple_can_read_one_dump(tmp_path, monkeypatch):
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
 
     store = CollectionStore(tmp_path / "collection.sqlite3")
     connection = store.configure(

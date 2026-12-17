@@ -19,7 +19,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from app.api.catalog import setup_routes as setup_catalog_routes
 from app.services.package_manager.models import PackageInfo, PackageStatus
 from app.services.package_manager.package_manager import PackageManager
-from app.snackbar.modules import extensions
+from snackbar.modules_pkg.modules import extensions
 
 
 @pytest.fixture(autouse=True)

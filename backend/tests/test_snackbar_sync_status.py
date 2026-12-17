@@ -7,7 +7,7 @@ import json
 import pytest
 
 import app.api.apps_api as apps_api
-from app.services.connections.store import CollectionStore
+from snackbar.connections.store import CollectionStore
 
 
 @pytest.fixture

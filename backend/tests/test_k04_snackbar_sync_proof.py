@@ -17,9 +17,9 @@ import uuid
 
 import pytest
 
-from app.services.connections.apple import AppleAdapter
-from app.services.connections.engine import SyncEngine, cancel_key
-from app.services.connections.store import CollectionStore
+from snackbar.connections.apple import AppleAdapter
+from snackbar.connections.engine import SyncEngine, cancel_key
+from snackbar.connections.store import CollectionStore
 
 PILOT_LIST = "pilot-list-1"
 OTHER_LIST = "family-list-9"

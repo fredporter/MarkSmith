@@ -351,8 +351,8 @@ def merge_group(
 
 def store_report(profile: str) -> dict[str, Any]:
     """Duplicate proposals inside uCore's own contact records."""
-    from app.services.connections.reconcile import duplicate_candidates
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.reconcile import duplicate_candidates
+    from snackbar.connections.store import CollectionStore
 
     store = CollectionStore()
     contacts = [record for record in store.records(profile, kind="contacts")]
@@ -379,8 +379,8 @@ def store_apply(
     reason: str = "contacts dedupe",
 ) -> dict[str, Any]:
     """Merge uCore contact pairs, keeping the left record of each pair."""
-    from app.services.connections.engine import SyncEngine
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.engine import SyncEngine
+    from snackbar.connections.store import CollectionStore
 
     engine = SyncEngine(CollectionStore())
     now = datetime.now(tz=UTC)
@@ -433,8 +433,8 @@ def import_apple(
     Additive: it writes only the collection store, mapping each remote person id to
     a record through a replica, so a second run updates instead of duplicating.
     """
-    from app.services.connections.apple import AppleAdapter
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.apple import AppleAdapter
+    from snackbar.connections.store import CollectionStore
 
     store = CollectionStore()
     connection = store.connection(profile, connection_id)

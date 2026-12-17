@@ -32,7 +32,7 @@ class TaxonomyError(RuntimeError):
 
 
 def _store():
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
 
     return CollectionStore()
 

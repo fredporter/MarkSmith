@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from app.services.connections.engine import SyncEngine
-from app.services.connections.store import CollectionStore
+from snackbar.connections.engine import SyncEngine
+from snackbar.connections.store import CollectionStore
 
 
 @pytest.fixture

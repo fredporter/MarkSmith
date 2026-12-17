@@ -252,7 +252,7 @@ def test_redaction_masks_emails_phones_and_names():
 
 
 def _seed_store(tmp_path, monkeypatch):
-    from app.services.connections.store import CollectionStore
+    from snackbar.connections.store import CollectionStore
 
     store = CollectionStore(tmp_path / "collection.sqlite3")
     connection = store.configure(

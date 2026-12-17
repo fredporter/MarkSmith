@@ -8,14 +8,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services.connections.engine import SyncEngine, cancel_key, sync_plan
-from app.services.connections.reconcile import (
+from snackbar.connections.engine import SyncEngine, cancel_key, sync_plan
+from snackbar.connections.reconcile import (
     combine_records,
     duplicate_candidates,
     merge_fields,
     selected,
 )
-from app.services.connections.store import CollectionStore
+from snackbar.connections.store import CollectionStore
 
 
 class Adapter:
@@ -387,7 +387,7 @@ def test_sync_refresh_retains_local_binder_membership_and_source_identity(tmp_pa
 @pytest.mark.asyncio
 @pytest.mark.parametrize("manual", [False, True])
 async def test_engine_blocks_unavailable_provider_for_manual_and_scheduled_work(tmp_path, monkeypatch, manual):
-    from app.services.connections import engine as module
+    from snackbar.connections import engine as module
     monkeypatch.setattr(module.platform, "system", lambda: "Linux")
     store = CollectionStore(tmp_path / "isolated.sqlite3")
     connection = store.configure("owner", "apple", {"enabled": True, "collections": {"tasks": {"lists": ["list-1"], "direction": "pull"}}})
@@ -427,7 +427,7 @@ async def test_disconnect_during_manual_pull_preserves_status_and_skips_import(f
 @pytest.mark.asyncio
 async def test_scheduled_sync_rechecks_role_after_revocation(fixture, monkeypatch):
     from app.services import identity
-    from app.services.connections import google_auth
+    from snackbar.connections import google_auth
 
     store, adapter, connection, engine = fixture
     profile = SimpleNamespace(id="default", role="sorcerer")

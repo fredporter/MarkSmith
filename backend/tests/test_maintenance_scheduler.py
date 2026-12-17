@@ -513,7 +513,7 @@ async def test_routine_route_requires_admin_and_confirmation(monkeypatch):
 @pytest.mark.asyncio
 async def test_cycle_runs_timed_admission_and_retention(tmp_path, monkeypatch):
     import app.services.maintenance_scheduler as mod
-    from app.services.connections import engine
+    from snackbar.connections import engine
 
     called: list[str] = []
 
@@ -542,7 +542,7 @@ async def test_cycle_runs_timed_admission_and_retention(tmp_path, monkeypatch):
 @pytest.mark.asyncio
 async def test_start_reconciles_timed_claims(tmp_path, monkeypatch):
     import app.services.maintenance_scheduler as mod
-    from app.services.connections import engine
+    from snackbar.connections import engine
 
     called: list[str] = []
 

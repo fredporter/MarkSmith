@@ -10,7 +10,7 @@ import hashlib
 import pytest
 
 from app.services.browser_library import BookmarkParser, clean_url, export_html, import_html
-from app.services.connections.store import CollectionStore
+from snackbar.connections.store import CollectionStore
 
 HTML = '''<DL><p><DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Favorites</H3><DL><p>
 <DT><A HREF="https://example.com/">Example</A></DL><p>
@@ -484,7 +484,7 @@ def test_project_feed_includes_bookmarks_excludes_reading_list(tmp_path, monkeyp
     # test_connection_feed_projection.py's hermetic feed fixture.
     import sqlite3
 
-    from app.services.connections.engine import SyncEngine
+    from snackbar.connections.engine import SyncEngine
 
     monkeypatch.setattr(
         "app.services.feed_store.profile_feed_path",

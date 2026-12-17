@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.clipboard.clipboard_buffer import (
+from snackbar.clipboard.clipboard_buffer import (
     DEFAULT_MAX_DAYS,
     DEFAULT_MAX_ITEMS,
     capture_current_clipboard,

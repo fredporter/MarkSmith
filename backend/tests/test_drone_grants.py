@@ -3,8 +3,8 @@ from types import SimpleNamespace
 import pytest
 
 from app.services import identity
-from app.services.connections import drone, google_auth, providers
-from app.services.connections.store import CollectionStore
+from snackbar.connections import drone, google_auth, providers
+from snackbar.connections.store import CollectionStore
 
 
 @pytest.fixture

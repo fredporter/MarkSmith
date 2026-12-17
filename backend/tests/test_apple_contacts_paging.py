@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from app.services.connections.apple import AppleAdapter
+from snackbar.connections.apple import AppleAdapter
 
 
 def test_contacts_are_paged_until_a_short_page():

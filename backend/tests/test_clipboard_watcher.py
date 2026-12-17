@@ -2,7 +2,7 @@
 import sys
 from types import SimpleNamespace
 
-from app.clipboard import clipboard_watcher
+from snackbar.clipboard import clipboard_watcher
 
 
 def test_capture_only_new_plain_text_and_skip_generated_or_private_items(monkeypatch):

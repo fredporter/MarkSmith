@@ -6,7 +6,7 @@ this catalogue entry and workflow steps referencing connections_sync; records st
 """
 
 from app.services.identity import get_full_identity
-from app.services.snackbar_sync import sync_connection
+from snackbar.snackbar_sync import sync_connection
 from app.skills.base import BaseSkill, SkillMeta, SkillParam
 
 

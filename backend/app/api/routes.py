@@ -21,7 +21,7 @@ def register_routes(app: web.Application) -> None:
     from app.extensions.registry import registry
 
     from .agents import handle_agents_stats, handle_list_agents
-    from .chat import handle_chat, handle_chat_modes, handle_chat_prompts, handle_models
+    from .chat import handle_models  # chat UI retired, Muse is assistant; helpers kept for research
     from .config_api import handle_get_config
     from .developer_api import (
         handle_cancel_developer_command,
@@ -254,9 +254,6 @@ def register_routes(app: web.Application) -> None:
         handle_user_workflow_publish_jekyll,
     )
     app.router.add_post("/api/exec", handle_exec)
-    app.router.add_post("/api/chat", handle_chat)
-    app.router.add_get("/api/chat/modes", handle_chat_modes)
-    app.router.add_get("/api/chat/prompts", handle_chat_prompts)
     app.router.add_get("/api/models", handle_models)
     app.router.add_get("/api/quality/rankings", handle_quality_rankings)
     app.router.add_get("/api/quality/stats", handle_quality_stats)

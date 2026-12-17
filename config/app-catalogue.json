@@ -226,42 +226,6 @@
       "note": "Discovered 2026-12-10. Not installable until its release is reviewed."
     },
     {
-      "id": "ucode_plus",
-      "name": "uCode+ Studio",
-      "type": "application",
-      "owner": "Product owners - Spatial",
-      "review_status": "discovered-unqualified",
-      "licence": "unknown",
-      "description": "Spatial computing, vector illustration and image intelligence engine.",
-      "provenance": {
-        "source": "owner-managed checkout ~/Code/uCodePlus",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
-      },
-      "release": {
-        "source": "host-tool",
-        "host_path": "~/Code/uCodePlus",
-        "version": null,
-        "signature": null
-      },
-      "platform": {
-        "os": [
-          "macos",
-          "linux"
-        ],
-        "cpu": [
-          "arm64",
-          "x86_64"
-        ]
-      },
-      "requirements": {
-        "host_tools": [],
-        "runtime": "undeclared",
-        "disk_bytes": 0
-      },
-      "conflicts_with": [],
-      "note": "Discovered 2026-12-10. Not installable until its release is reviewed."
-    },
-    {
       "id": "groovebox",
       "name": "Groovebox",
       "type": "application",

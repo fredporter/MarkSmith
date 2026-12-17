@@ -71,14 +71,6 @@ def register_routes(app: web.Application) -> None:
         handle_quality_score,
         handle_quality_stats,
     )
-    from .gridsmith_api import (
-        handle_gridsmith_grid_create,
-        handle_gridsmith_import_basic,
-        handle_gridsmith_latlon_to_ucode,
-        handle_gridsmith_status,
-        handle_gridsmith_tools,
-        handle_gridsmith_ucode_to_latlon,
-    )
     from .handlers import (
         handle_agents_spec_capability,
         handle_agents_spec_get,
@@ -117,11 +109,6 @@ def register_routes(app: web.Application) -> None:
     from .snacks import register_snack_routes
     from .surfaces import register_surface_routes
     from .tools import handle_list_tools, handle_tool_status
-    from .toon import (
-        handle_toon_clear,
-        handle_toon_encode,
-        handle_toon_stats,
-    )
     from .user_workflow import (
         handle_user_workflow_archive,
         handle_user_workflow_import_markdown,
@@ -144,10 +131,6 @@ def register_routes(app: web.Application) -> None:
     registry.register_routes(app)
     log.debug("Extension registry routes wired")
 
-    # TOON Context Optimization
-    app.router.add_post("/api/toon/encode", handle_toon_encode)
-    app.router.add_get("/api/toon/stats", handle_toon_stats)
-    app.router.add_post("/api/toon/clear", handle_toon_clear)
 
     # Flow-LLM Router
     app.router.add_post("/api/flow-router/route", handle_flow_router_route)
@@ -178,15 +161,6 @@ def register_routes(app: web.Application) -> None:
 
     # Central config
     app.router.add_get("/api/config", handle_get_config)
-    # Spatial tap and handshake endpoints
-    from .spatial import (
-        handle_spatial_handshake_challenge,
-        handle_spatial_handshake_verify,
-        handle_spatial_tap,
-    )
-    app.router.add_post("/api/spatial/tap", handle_spatial_tap)
-    app.router.add_post("/api/spatial/handshake/challenge", handle_spatial_handshake_challenge)
-    app.router.add_post("/api/spatial/handshake/verify", handle_spatial_handshake_verify)
     # Variables API
     app.router.add_get("/api/variables", handle_get_variables)
     app.router.add_get("/api/variables/user", handle_get_user_variables)
@@ -247,12 +221,6 @@ def register_routes(app: web.Application) -> None:
     app.router.add_post("/api/agents/spec/plan", handle_agents_spec_plan)
     app.router.add_post("/api/agents/spec/route", handle_agents_spec_route)
     app.router.add_get("/api/agents/spec/capability/{capability}", handle_agents_spec_capability)
-    app.router.add_get("/api/gridsmith/status", handle_gridsmith_status)
-    app.router.add_get("/api/gridsmith/tools", handle_gridsmith_tools)
-    app.router.add_post("/api/gridsmith/grid/create", handle_gridsmith_grid_create)
-    app.router.add_post("/api/gridsmith/world/import-basic", handle_gridsmith_import_basic)
-    app.router.add_post("/api/gridsmith/location/latlon-to-ucode", handle_gridsmith_latlon_to_ucode)
-    app.router.add_post("/api/gridsmith/location/ucode-to-latlon", handle_gridsmith_ucode_to_latlon)
     app.router.add_get("/api/system", system_info_handler)
     app.router.add_get("/api/system/ops", ops_summary_handler)
     app.router.add_get("/api/system/hosts", hosts_handler)
@@ -465,13 +433,6 @@ def register_routes(app: web.Application) -> None:
         log.debug("Identity routes not available: %s", e)
 
     # ── Global chat history ──────────────────────────────────────────
-    try:
-        from .chat_history_api import register_chat_history_routes
-
-        register_chat_history_routes(app)
-        log.debug("Chat history routes registered")
-    except ImportError as e:
-        log.debug("Chat history routes not available: %s", e)
 
     # ── Dashboard Surface ──────────────────────────────────────────
     try:
@@ -644,13 +605,6 @@ def register_routes(app: web.Application) -> None:
         log.debug("Runtime Device Delivery routes not available: %s", e)
 
     # ── uCodePlus API (Vector Illustration & GridCore Engine) ──────────
-    try:
-        from .vector_api import register_vector_routes
-
-        register_vector_routes(app)
-        log.debug("uCodePlus API routes registered")
-    except ImportError as e:
-        log.debug("uCodePlus API routes not available: %s", e)
 
     # ── Sovereign Dispatch & Device Capability API ────────────────────
     try:

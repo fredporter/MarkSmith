@@ -16,5 +16,9 @@ async def handle_markup_note(request: web.Request) -> web.Response:
         f.write(line)
     return web.json_response({"ok": True})
 
+async def handle_health(request: web.Request) -> web.Response:
+    return web.json_response({"status": "ok"})
+
 def register_markup_routes(app: web.Application) -> None:
     app.router.add_post("/api/markup-note", handle_markup_note)
+    app.router.add_get("/api/health", handle_health)

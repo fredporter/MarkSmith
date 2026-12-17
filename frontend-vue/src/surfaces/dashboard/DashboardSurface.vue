@@ -1055,7 +1055,7 @@ function navigate(route: string) {
   opacity: 0.85;
 }
 
-.dashboard-setup { max-width:var(--usx-max-width); margin-inline:auto; width:calc(100% - 24px); box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:4px 12px 0; padding:4px 10px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); font-size:var(--usx-font-size-sm); }
+.dashboard-setup { max-width:var(--usx-max-width); margin-inline:auto; width:calc(100% - 24px); box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:4px 12px 0; padding:4px 10px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); font-size:var(--usx-font-size-sm); min-height:0; }
 .dashboard-setup .usx-btn { min-height:32px; margin:0; padding:4px 8px; }
 
 .dashboard-surface__card-issues-note { color: var(--usx-color-on-surface-muted); margin: var(--usx-spacing-xs) 0 var(--usx-spacing-sm); }
@@ -1065,4 +1065,9 @@ function navigate(route: string) {
 
 <style scoped>
 :deep(.surface-tab-nav) { max-width: var(--usx-max-width); margin-inline: auto; width: 100%; }
+</style>
+
+<style scoped>
+:deep(.surface-tab-nav__link) { padding: var(--usx-spacing-xs) var(--usx-spacing-sm); font-size: var(--usx-font-size-sm); }
+.dashboard-surface__section { padding: var(--usx-spacing-sm); }
 </style>

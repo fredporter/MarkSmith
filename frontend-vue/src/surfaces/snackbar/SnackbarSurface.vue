@@ -58,12 +58,12 @@ const tabs = [
 ];
 const navCards=[
   { label:'Device', icon:'devices', to:'/snackbar?tab=device' },
-  { label:'Feeds', icon:'rss_feed', to:'/system?tab=connections' },
-  { label:'Tools', icon:'extension', to:'/system?tab=skills' },
+  { label:'Feeds', icon:'rss_feed', to:'/feeds' },
+  { label:'Tools', icon:'extension', to:'/snackmachine?tab=skills' },
   { label:'Routines', icon:'auto_mode', to:'/snackbar?tab=automation' },
 ];
 const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):route.query.tab==='logs'?'logs':'dashboard');
-watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='skills'||value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions'||value==='snacks')void router.replace('/system?tab=skills');if(value==='feeds')void router.replace('/system?tab=connections');},{immediate:true});
+watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='skills'||value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions'||value==='snacks')void router.replace('/snackmachine?tab=skills');if(value==='feeds')void router.replace('/feeds');},{immediate:true});
 watch(tab,value=>{if(value==='logs')void srv.fetchLogs();},{immediate:true});
 </script>
 <style scoped>

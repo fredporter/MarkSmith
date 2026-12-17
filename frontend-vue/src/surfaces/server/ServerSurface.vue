@@ -20,7 +20,7 @@ import SnackbarServicesPanel from '../snackbar/panels/SnackbarServicesPanel.vue'
 import SnackbarLogsPanel from '../snackbar/panels/SnackbarLogsPanel.vue';
 import SystemPagePanel from './SystemPagePanel.vue';
 const shell=useShellStore(), srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
-const tabs=[{id:'dashboard',label:'Server',icon:'dns'},{id:'services',label:'Services',icon:'settings_applications'},{id:'logs',label:'Logs',icon:'receipt_long'},{id:'system',label:'System',icon:'info'}];
+const tabs=[{id:'dashboard',label:'Server',icon:'dns'},{id:'services',label:'Services',icon:'settings_applications'},{id:'logs',label:'Logs',icon:'receipt_long'},{id:'system',label:'System Pages',icon:'dashboard'}];
 const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):'dashboard');
 onMounted(()=>{void srv.fetchHealth();void srv.fetchUnifiedServices();void srv.fetchLogs();srv.startHealthPolling(15000);});
 onBeforeUnmount(()=>srv.stopHealthPolling());

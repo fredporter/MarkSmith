@@ -18,3 +18,9 @@ Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and upd
 - [x] Grindr social feed carousel max 12
 - [x] Songscribe upstream to Depot
 - [x] uCode mode9 target 2.1G removed
+
+## Dev Mode workspace
+Advanced mode = Dev mode on. Dev mode is its own workspace, like CogSocial workspaces:
+- workspace id , own settings: repos, board (this file), skills, MCP scopes, secret-store namespace 
+- Advanced cards/surfaces visible only in dev workspace
+- User Workflow workspaces (fredporter, fitzroysttheatre) never see dev surfaces

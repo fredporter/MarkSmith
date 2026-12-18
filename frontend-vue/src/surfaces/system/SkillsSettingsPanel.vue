@@ -102,7 +102,7 @@ watch(() => settings.advancedView, enabled => {
   }
 });
 const props = defineProps<{ workflowOnly?: boolean }>();
-const heading = computed(() => props.workflowOnly ? "Mission Skills" : "Skills");
+const heading = computed(() => props.workflowOnly ? "Workflow Skills" : "Skills");
 const skillsView = ref<"list" | "cards">("cards");
 
 const workflowSkillIds = new Set([

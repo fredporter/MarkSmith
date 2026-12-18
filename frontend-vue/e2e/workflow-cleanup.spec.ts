@@ -497,7 +497,7 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   await page.setViewportSize({ width: 647, height: 583 });
   await page.goto('/workflow?tab=queue');
   const tabs = page.locator('.surface-tab-nav__link');
-  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Mission Skills', 'Queue', 'Code Builder'];
+  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Workflow Skills', 'Queue', 'Code Builder'];
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
     await expect(tabs.nth(index)).toHaveAttribute('aria-label', name);
@@ -508,5 +508,31 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
     await expect(page).toHaveURL(new RegExp('tab=' + key));
     await expect(tabs.nth(index)).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.usx-top-row h2').first()).toHaveText(names[index]);
+  }
+});
+
+test('Code Builder keeps actions above pipeline rows', async ({ page }) => {
+  await mockApi(page, 'dark', fixtureState());
+  await page.route('**/api/workflows', route => reply(route, 200, { workflows: [
+    { id: 'review', name: 'Daily Review Pipeline', description: 'Daily markdown review and planning loop.', steps: [{}] },
+  ] }));
+  await page.goto('/workflow?tab=automation');
+  const recipe = page.getByLabel('Recipe authoring');
+  const row = page.locator('.wf-card').first();
+  await expect(row).toContainText('1 step · manual');
+  await expect(recipe.locator('.cm-editor')).toBeVisible();
+  for (const mode of ['List', 'Card']) {
+    await page.getByTitle(mode + ' view', { exact: true }).click();
+    for (const width of [360, 647, 1200]) {
+      await page.setViewportSize({ width, height: 583 });
+      const editor = (await recipe.locator('.cm-editor').boundingBox())!;
+      const actions = (await recipe.locator('.recipe-actions').first().boundingBox())!;
+      const card = (await row.boundingBox())!;
+      const body = (await row.locator('.wf-card__body').boundingBox())!;
+      expect(actions.y).toBeGreaterThan(editor.y + editor.height);
+      expect(card.y).toBeGreaterThan(actions.y + actions.height);
+      expect(body.y + body.height).toBeLessThanOrEqual(card.y + card.height);
+      expect(card.x + card.width).toBeLessThanOrEqual(width);
+    }
   }
 });

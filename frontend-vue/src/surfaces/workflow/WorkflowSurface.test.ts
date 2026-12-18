@@ -96,6 +96,17 @@ it('navigates between related tasks without clearing Editor state', async () => 
   wrapper.unmount();
 });
 
+it('shows the Editor tab in Workflow navigation without an open item', async () => {
+  const store = useWorkflowStore();
+  store.selectedTask = null;
+  store.setTab('mission-control');
+  const wrapper = shallowMount(WorkflowSurface);
+  await flushPromises();
+  const nav = wrapper.findComponent({ name: 'SurfaceTabNav' });
+  expect(nav.props('tabs').map((tab: { id: string }) => tab.id)).toContain('editor');
+  wrapper.unmount();
+});
+
 it('shows AuthoringRecipeView in the empty Editor state', async () => {
   const store = useWorkflowStore();
   store.selectedTask = null;

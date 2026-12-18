@@ -1,6 +1,13 @@
 <template>
   <section class="connections" :class="{ 'connections--settings': connectionsOnly }">
-    <header v-if="!connectionsOnly"><div><h2>{{ panelTitle }}</h2><p>{{ panelCopy }}</p></div><div class="connection-actions"><button v-if="collectionOnly" class="usx-btn" @click="router.push('/system?tab=connections')">Connections</button><button class="usx-btn" :disabled="busy" @click="load">Refresh</button></div></header>
+    <UsxTopRow v-if="!connectionsOnly" :title="panelTitle" :description="panelCopy"
+      :view="feedCatalogue ? undefined : recordView" view-label="Record list or card view"
+      @update:view="recordView = $event">
+      <template #actions>
+        <button v-if="collectionOnly" class="usx-btn" @click="router.push('/system?tab=connections')">Connections</button>
+        <button class="usx-btn" :disabled="busy" @click="load">Refresh</button>
+      </template>
+    </UsxTopRow>
     <p v-if="collectionOnly && error" role="alert">{{ error }}</p>
     <template v-if="!collectionOnly">
     <p v-if="authUrl"><a :href="authUrl" target="_blank" rel="noopener noreferrer">Open Google sign-in in your system browser</a></p>
@@ -100,7 +107,7 @@
         <p v-else>Choose an account before browsing. A provider workspace never shows another account's records or the local combined collection.</p>
       </template>
       <template v-else>
-        <div class="connection-actions" role="group" aria-label="Collection type"><ListCardToggle v-model="recordView" label="Record list or card view" /><button v-for="kind in kindButtons" :key="kind" class="usx-btn" :aria-pressed="activeKind === kind" @click="activeKind=kind; loadRecords()">{{ names[kind] }} {{ counts[kind] || 0 }}</button><button v-if="!account" class="usx-btn" @click="newRecord">New record</button></div>
+        <div class="connection-actions" role="group" aria-label="Collection type"><button v-for="kind in kindButtons" :key="kind" class="usx-btn" :aria-pressed="activeKind === kind" @click="activeKind=kind; loadRecords()">{{ names[kind] }} {{ counts[kind] || 0 }}</button><button v-if="!account" class="usx-btn" @click="newRecord">New record</button></div>
         <p v-if="account">Native records from {{ accountLabel }} — read-only. They keep their provider identity and are never merged into another account.</p>
         <p v-else>Local combined records. Every row lists the account sources it came from; nothing is matched to an account automatically.</p>
         <p v-if="account && !records.length && !busy && !error">No synced records in this collection.</p>
@@ -125,7 +132,7 @@
 </template>
 <script setup lang="ts">
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
-import ListCardToggle from "../../skills/molecules/ListCardToggle.vue";
+import UsxTopRow from "../../skills/molecules/UsxTopRow.vue";
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { UCORE_BASE } from '../../api/base';
 import { useIdentityStore } from '../../stores/identity';

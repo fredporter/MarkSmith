@@ -1,16 +1,14 @@
 <template>
   <section class="task-list-catalogue" aria-label="Tasks">
-    <header>
-      <h2>{{ heading }}</h2>
-      <div class="task-list-actions">
+    <UsxTopRow :title="heading" :view="showBoard ? 'cards' : 'list'" view-label="Task list or card view"
+      @update:view="showBoard = $event === 'cards'">
+      <template #actions>
         <button class="usx-btn" title="All lists" aria-label="All lists" @click="showLists"><UIcon name="list_alt" /></button>
-        <ListCardToggle :model-value="showBoard ? 'cards' : 'list'" label="Task list or card view"
-          @update:model-value="showBoard = $event === 'cards'" />
-      </div>
-    </header>
+      </template>
+    </UsxTopRow>
     <TasksPanel v-if="showBoard" />
     <template v-else>
-      <SystemCatalogue default-view="list" v-model:query="query" :items="items" view-label="Task display" filter-label="Filter tasks"
+      <SystemCatalogue hide-view-toggle default-view="list" v-model:query="query" :items="items" view-label="Task display" filter-label="Filter tasks"
         :empty-message="query.trim() ? 'No tasks match your filter.' : 'No tasks in this list yet.'"
         @select="openTask" />
       <form class="task-list-actions" @submit.prevent="create">
@@ -26,7 +24,7 @@
 import { computed, defineAsyncComponent, ref, watch } from "vue";
 import SystemCatalogue from "../../system/SystemCatalogue.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
-import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useWorkflowStore } from "../../../stores/workflow";
 
 const TasksPanel = defineAsyncComponent(() => import("./TasksPanel.vue"));

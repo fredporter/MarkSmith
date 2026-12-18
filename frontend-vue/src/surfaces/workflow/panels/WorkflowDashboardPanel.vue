@@ -1,14 +1,15 @@
 <template>
   <section class="mission-dashboard" aria-label="Mission Control">
-    <header class="mission-heading">
-      <h2>Mission Control</h2>
-      <label v-if="wf.missions.length">Mission
-        <select :value="wf.activeMissionId" @change="wf.selectMission(($event.target as HTMLSelectElement).value)">
-          <option value="">Choose a mission</option>
-          <option v-for="mission in wf.missions" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
-        </select>
-      </label>
-    </header>
+    <UsxTopRow title="Mission Control" v-model:view="binderView" view-label="Binder list or card view">
+      <template #actions>
+        <label v-if="wf.missions.length">Mission
+          <select :value="wf.activeMissionId" @change="wf.selectMission(($event.target as HTMLSelectElement).value)">
+            <option value="">Choose a mission</option>
+            <option v-for="mission in wf.missions" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
+          </select>
+        </label>
+      </template>
+    </UsxTopRow>
     <div v-if="wf.activeMissionId || wf.activeBinderId" class="mission-actions">
       <button v-if="wf.activeMissionId" class="usx-btn" @click="wf.showList('', wf.activeBinderId)"><UIcon name="list" /> Mission tasks</button>
       <button v-if="wf.activeBinderId && wf.binders.some(binder => binder.id === wf.activeBinderId)"
@@ -18,7 +19,7 @@
     <div class="mission-columns">
       <div class="mission-columns__left">
         <button type="button" class="usx-btn usx-btn--primary mission-story-start" @click="storyOpen = !storyOpen">
-          <UIcon name="flag" aria-hidden="true" />{{ storyOpen ? 'Hide Mission Story' : 'Start Mission Story' }}
+          <UIcon name="flag" aria-hidden="true" />{{ storyOpen ? 'Hide New Mission' : 'Start New Mission' }}
         </button>
         <section v-if="storyOpen" class="mission-widget" aria-label="Mission Story">
           <p v-if="created" role="status">Mission and Binder created.</p>
@@ -47,9 +48,8 @@
 
       <div class="mission-columns__right">
         <section class="mission-widget mission-binders" aria-labelledby="mission-binders-heading">
-          <div class="mission-widget__header"><h3 id="mission-binders-heading">Binders</h3>
-            <ListCardToggle v-model="binderView" label="Binder list or card view" /></div>
-          <p v-if="!wf.binders.length">No Binders yet. Start a Mission Story to create one.</p>
+          <div class="mission-widget__header"><h3 id="mission-binders-heading">Binders</h3></div>
+          <p v-if="!wf.binders.length">No Binders yet. Start a New Mission to create one.</p>
           <div class="mission-binder-items" :class="`mission-binder-items--${binderView}`"><article v-for="binder in wf.binders" :key="binder.id" class="mission-binder-card">
             <h4>Mission · {{ binder.title || binder.id }}</h4>
             <p>{{ binderTaskCount(binder.id) }} tasks</p>
@@ -68,7 +68,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useWorkflowStore } from "../../../stores/workflow";
 import UIcon from "../../../skills/atoms/UIcon.vue";
-import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import MissionIntake from "./MissionIntake.vue";
 import SnackbarInboxPanel from "../../snackbar/panels/SnackbarInboxPanel.vue";
 import { listResearchGaps, listResearchJobs } from "../../browserui/ApiBridge";
@@ -103,9 +103,8 @@ onMounted(() => {
 
 <style scoped>
 .mission-dashboard { display: grid; align-content: start; min-width: 0; gap: var(--usx-spacing-md); padding: 0; }
-.mission-heading, .mission-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
-.mission-heading { justify-content: space-between; }
-.mission-heading h2, .mission-actions .usx-btn { margin: 0; }
+.mission-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
+.mission-actions .usx-btn { margin: 0; }
 
 /* Two columns: Inbox + Research left, long Binders column right. */
 .mission-columns {

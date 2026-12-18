@@ -1,7 +1,7 @@
 <template>
   <section class="skills-settings" aria-labelledby="skills-settings">
-    <h3 id="skills-settings">Skills</h3>
-    <SystemCatalogue v-model:query="query" :items="catalogueItems" :selected-id="selectedId"
+    <UsxTopRow title="Skills" v-model:view="skillsView" view-label="Skills view" />
+    <SystemCatalogue hide-view-toggle v-model:view="skillsView" v-model:query="query" :items="catalogueItems" :selected-id="selectedId"
       filter-label="Filter skills" view-label="Skills view" empty-message="No skills match your filter."
       :unavailable="loading || !!error || !skills.length" @select="showSkill" />
     <p v-if="loading" role="status">Loading skills…</p>
@@ -71,8 +71,10 @@
 import { computed, nextTick, onMounted, ref } from "vue";
 import { UCORE_BASE } from "../../api/base";
 import SystemCatalogue from "./SystemCatalogue.vue";
+import UsxTopRow from "../../skills/molecules/UsxTopRow.vue";
 
 const props = defineProps<{ workflowOnly?: boolean }>();
+const skillsView = ref<"list" | "cards">("cards");
 
 const workflowSkillIds = new Set([
   "ask_vault", "vault_discovery", "vault_sync", "prose_edit",

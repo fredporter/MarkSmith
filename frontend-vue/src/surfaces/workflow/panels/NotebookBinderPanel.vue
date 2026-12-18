@@ -2,33 +2,20 @@
   <div class="wf-panel notebook-binder-panel">
     <div class="wf-panel__main wf-zen-surface">
       <!-- Standard Header -->
-      <SurfaceToolbar label="Binder actions" density="comfortable">
-        <template #left>
-          <div class="binder-toolbar__title">
-            <h2>Binders</h2>
-            <p v-if="activeBinder" class="binder-toolbar__status">
-              <span class="binder-status-badge" :class="`binder-status-badge--${activeBinder.metadata.state}`">
-                {{ activeBinder.metadata.state.replaceAll('_', ' ') }}
-              </span>
-            </p>
-            <p v-else>Select or create a binder.</p>
-          </div>
+      <UsxTopRow title="Binders" :view="binderTaskViewMode === 'kanban' ? 'cards' : 'list'"
+        view-label="Binder task list or card view"
+        @update:view="binderTaskViewMode = $event === 'cards' ? 'kanban' : 'list'">
+        <template #meta>
+          <span v-if="activeBinder" class="binder-status-badge" :class="`binder-status-badge--${activeBinder.metadata.state}`">
+            {{ activeBinder.metadata.state.replaceAll('_', ' ') }}
+          </span>
+          <span v-else>Select or create a binder.</span>
         </template>
-        <template #center>
-          <select
-            v-if="binders.length"
-            v-model="selectedBinderId"
-            class="binder-select binder-select--current"
-            aria-label="Current binder"
-          >
-            <option v-if="!binders.some(b => (b.id || b.name) === selectedBinderId)"
-              :value="selectedBinderId" disabled>Choose a Binder</option>
-            <option v-for="b in binders" :key="b.id || b.name" :value="b.id || b.name">
-              {{ b.title || b.name }}
-            </option>
+        <template #actions>
+          <select v-if="binders.length" v-model="selectedBinderId" class="binder-select binder-select--current" aria-label="Current binder">
+            <option v-if="!binders.some(b => (b.id || b.name) === selectedBinderId)" :value="selectedBinderId" disabled>Choose a Binder</option>
+            <option v-for="b in binders" :key="b.id || b.name" :value="b.id || b.name">{{ b.title || b.name }}</option>
           </select>
-        </template>
-        <template #right>
           <RouterLink class="usx-btn" :to="{ name: 'reference-library', query: { binder: selectedBinderId || undefined } }">
             <UIcon name="book" aria-hidden="true" /> Reference Library
           </RouterLink>
@@ -37,7 +24,7 @@
             <UIcon name="add" aria-hidden="true" /> New Binder
           </button>
         </template>
-      </SurfaceToolbar>
+      </UsxTopRow>
 
       <!-- Loading / Error states -->
       <div v-if="loading" class="wf-loading">
@@ -73,28 +60,6 @@
           <div class="binder-card__heading">
             <h3>Tasks in this Binder</h3>
             <small>{{ relatedTasks.filter(task => task.status === 'completed').length }} of {{ relatedTasks.length }} done</small>
-          </div>
-          <div class="wf-segmented-group" role="group" aria-label="Task view mode">
-            <button
-              type="button"
-              class="usx-btn wf-segmented-btn"
-              :class="{ 'wf-segmented-btn--active': binderTaskViewMode === 'list' }"
-              title="List view" aria-label="List view" :aria-pressed="binderTaskViewMode === 'list'"
-              @click="binderTaskViewMode = 'list'"
-            >
-              <UIcon name="table_rows" />
-              
-            </button>
-            <button
-              type="button"
-              class="usx-btn wf-segmented-btn"
-              :class="{ 'wf-segmented-btn--active': binderTaskViewMode === 'kanban' }"
-              title="Kanban view" aria-label="Card view" :aria-pressed="binderTaskViewMode === 'kanban'"
-              @click="binderTaskViewMode = 'kanban'"
-            >
-              <UIcon name="view_kanban" />
-              
-            </button>
           </div>
           <button class="usx-btn" @click="addBinderTask"><UIcon name="add" /> Add task</button>
           <button class="usx-btn" @click="openDraftInEditor"><UIcon name="edit_document" /> Open draft in Editor</button>
@@ -650,7 +615,7 @@
                       </label>
                       <label class="wf-zen-subtle ingest-file-btn" title="Ingest offline response JSON file into Activity Pod">
                         <UIcon name="file_upload" /> Ingest Offline File
-                        <input type="file" accept=".json" @change="handleUploadResponseFile($event, disp.id)" style="display:none;" />
+                        <input type="file" accept=".json" @change="handleUploadResponseFile($event, disp.id)" class="binder-hidden-input" hidden />
                       </label>
                     </div>
                   </div>
@@ -872,7 +837,7 @@
 import { ref, onMounted, computed, watch, toRefs } from "vue";
 import BinderConnections from "./BinderConnections.vue";
 import BinderActions from "../../../skills/molecules/BinderActions.vue";
-import SurfaceToolbar from "../../../skills/organisms/SurfaceToolbar.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useWorkflowStore } from "@/stores/workflow";
 import DocumentArticle from "@/skills/molecules/DocumentArticle.vue";
 import UIcon from "@/skills/atoms/UIcon.vue";
@@ -1801,7 +1766,7 @@ onMounted(() => {
 .binder-toolbar__actions .binder-toolbar__new:hover {
   background: color-mix(in srgb, var(--usx-color-primary) 22%, transparent);
 }
-.binder-toolbar__actions :deep(.u-icon) { font-size: 18px; }
+.binder-toolbar__actions :deep(.u-icon) { font-size: var(--usx-font-size-xl); }
 
 .binder-toolbar__actions :deep(.binder-actions .usx-btn) {
   width: 32px;
@@ -1872,16 +1837,16 @@ onMounted(() => {
   background: var(--usx-color-surface);
   color: var(--usx-color-on-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.4rem 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .binder-status-badge {
   display: inline-block;
   padding: 0.15rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  border-radius: var(--usx-radius-sm);
+  font-size: var(--usx-font-size-xs);
   font-weight: 600;
   text-transform: capitalize;
   background: var(--usx-color-surface-variant);
@@ -1902,11 +1867,11 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   background: transparent;
   border: 1px solid transparent;
   color: var(--usx-color-on-surface-muted);
-  font-size: 0.875rem;
+  font-size: var(--usx-font-size-sm);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1930,14 +1895,14 @@ onMounted(() => {
   height: 20px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--usx-color-on-surface) 10%, transparent);
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
 }
 
 .stage-badge {
   background: color-mix(in srgb, var(--usx-color-on-surface) 15%, transparent);
   padding: 0.1rem 0.4rem;
-  border-radius: 10px;
-  font-size: 0.7rem;
+  border-radius: var(--usx-radius-lg);
+  font-size: var(--usx-font-size-xs);
 }
 
 .stage-content {
@@ -1977,7 +1942,7 @@ onMounted(() => {
 
 .sources-upload-box {
   border: 2px dashed var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 2.5rem;
   display: flex;
   flex-direction: column;
@@ -1988,12 +1953,12 @@ onMounted(() => {
 }
 
 .file-input-hidden { display: none; }
-.subtext { font-size: 0.75rem; color: var(--usx-color-on-surface-muted); }
+.subtext { font-size: var(--usx-font-size-xs); color: var(--usx-color-on-surface-muted); }
 
 .sources-ledger, .tasks-table-card, .evidence-ledger, .editions-list {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 1.25rem;
 }
 
@@ -2009,22 +1974,22 @@ onMounted(() => {
   background: color-mix(in srgb, var(--usx-color-info) 20%, transparent);
   color: var(--usx-color-info);
   padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   font-family: monospace;
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
 }
 
 .source-info {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .source-hash, .source-path {
   font-family: monospace;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
 }
 
@@ -2043,7 +2008,7 @@ onMounted(() => {
 .req-card {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -2060,11 +2025,11 @@ onMounted(() => {
   font-family: monospace;
   font-weight: 700;
   color: var(--usx-color-info);
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .req-status {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   text-transform: uppercase;
   font-weight: 600;
 }
@@ -2078,7 +2043,7 @@ onMounted(() => {
   gap: 1rem;
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--usx-color-border);
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .task-id { font-family: monospace; font-weight: 600; }
@@ -2092,7 +2057,7 @@ onMounted(() => {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
 }
 
 .draft-actions {
@@ -2120,10 +2085,10 @@ onMounted(() => {
   background: var(--usx-color-background);
   color: var(--usx-color-on-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 1rem;
   font-family: monospace;
-  font-size: 0.9rem;
+  font-size: var(--usx-font-size-lg);
   line-height: 1.5;
   resize: vertical;
 }
@@ -2133,7 +2098,7 @@ onMounted(() => {
   border: 1px solid color-mix(in srgb, var(--usx-color-danger) 40%, transparent);
   color: var(--usx-color-danger);
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
@@ -2142,7 +2107,7 @@ onMounted(() => {
 .evidence-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .evidence-table th, .evidence-table td {
@@ -2154,7 +2119,7 @@ onMounted(() => {
 .acceptance-box {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 1.5rem;
 }
 
@@ -2333,7 +2298,7 @@ onMounted(() => {
 .modal-card {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 12px;
+  border-radius: var(--usx-radius-lg);
   width: 100%;
   max-width: 480px;
   padding: 1.5rem;
@@ -2357,7 +2322,7 @@ onMounted(() => {
 .modal-body label {
   display: flex;
   flex-direction: column;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
   gap: 0.25rem;
 }
@@ -2366,7 +2331,7 @@ onMounted(() => {
   background: var(--usx-color-background);
   color: var(--usx-color-on-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.5rem;
 }
 
@@ -2420,7 +2385,7 @@ onMounted(() => {
   background: var(--usx-color-info);
   color: var(--usx-color-background);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.5rem 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -2438,7 +2403,7 @@ onMounted(() => {
   background: transparent;
   color: var(--usx-color-on-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.5rem 0.85rem;
   cursor: pointer;
 }
@@ -2448,15 +2413,15 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  border-radius: 6px;
-  font-size: 0.875rem;
+  border-radius: var(--usx-radius-md);
+  font-size: var(--usx-font-size-sm);
   margin-bottom: 1rem;
 }
 
 .wf-loading { background: color-mix(in srgb, var(--usx-color-info) 10%, transparent); color: var(--usx-color-info); }
 .wf-error { background: color-mix(in srgb, var(--usx-color-danger) 10%, transparent); color: var(--usx-color-danger); }
 .wf-success { background: color-mix(in srgb, var(--usx-color-success) 10%, transparent); color: var(--usx-color-success); }
-.empty-hint { color: var(--usx-color-on-surface-muted); font-size: 0.85rem; font-style: italic; padding: 1rem 0; }
+.empty-hint { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); font-style: italic; padding: 1rem 0; }
 
 /* Zen Lite Toolbar & Editor Styles */
 .zen-toolbar {
@@ -2468,12 +2433,12 @@ onMounted(() => {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
 }
 
 .zen-typography-toggles {
   display: inline-flex;
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   background: color-mix(in srgb, var(--usx-color-scrim) 25%, transparent);
   padding: 2px;
   gap: 2px;
@@ -2484,8 +2449,8 @@ onMounted(() => {
   background: transparent;
   color: var(--usx-color-on-surface-muted);
   padding: 0.25rem 0.6rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  border-radius: var(--usx-radius-sm);
+  font-size: var(--usx-font-size-xs);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -2502,7 +2467,7 @@ onMounted(() => {
 }
 
 .zen-stats {
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
 }
 
@@ -2514,7 +2479,7 @@ onMounted(() => {
 }
 
 .citation-hint {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
 }
 
@@ -2522,10 +2487,10 @@ onMounted(() => {
   background: color-mix(in srgb, var(--usx-color-info) 15%, transparent);
   color: var(--usx-color-info);
   border: 1px solid color-mix(in srgb, var(--usx-color-info) 30%, transparent);
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   padding: 0.15rem 0.45rem;
   font-family: monospace;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -2539,8 +2504,8 @@ onMounted(() => {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
+  border-radius: var(--usx-radius-md);
+  font-size: var(--usx-font-size-sm);
 }
 
 .audit-banner--passed {
@@ -2563,21 +2528,21 @@ onMounted(() => {
 
 .draft-textarea--serif {
   font-family: "Georgia", "Cambria", "Times New Roman", serif;
-  font-size: 1.05rem;
+  font-size: var(--usx-font-size-xl);
   line-height: 1.7;
   max-width: 72ch;
 }
 
 .draft-textarea--sans {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 1rem;
+  font-size: var(--usx-font-size-lg);
   line-height: 1.6;
   max-width: 72ch;
 }
 
 .draft-textarea--mono {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.9rem;
+  font-size: var(--usx-font-size-lg);
   line-height: 1.5;
   max-width: 80ch;
 }
@@ -2598,7 +2563,7 @@ onMounted(() => {
 .decision-card {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -2615,15 +2580,15 @@ onMounted(() => {
   font-family: monospace;
   font-weight: 700;
   color: var(--usx-color-info);
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .decision-status {
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs);
   text-transform: uppercase;
   font-weight: 600;
   padding: 0.1rem 0.4rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
 }
 
 .decision-status--accepted {
@@ -2642,13 +2607,13 @@ onMounted(() => {
 }
 
 .decision-rationale {
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
   line-height: 1.4;
 }
 
 .decision-time {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
 }
 
@@ -2656,7 +2621,7 @@ onMounted(() => {
 .universal-exports-card {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -2671,12 +2636,12 @@ onMounted(() => {
 
 .universal-exports-card__header h4 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--usx-font-size-lg);
 }
 
 .universal-exports-card__header p {
   margin: 0.2rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
 }
 
@@ -2690,7 +2655,7 @@ onMounted(() => {
 .dispatch-studio-card {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -2713,20 +2678,20 @@ onMounted(() => {
 
 .dispatch-studio-title h4 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--usx-font-size-lg);
   color: var(--usx-color-on-surface);
 }
 
 .dispatch-studio-title p {
   margin: 0.2rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
 }
 
 .dispatch-form {
   background: color-mix(in srgb, var(--usx-color-scrim) 60%, transparent);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -2752,7 +2717,7 @@ onMounted(() => {
 }
 
 .dispatch-form__col label {
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
   display: flex;
   flex-direction: column;
@@ -2763,10 +2728,10 @@ onMounted(() => {
 .dispatch-form__col select {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   padding: 0.5rem 0.75rem;
   color: var(--usx-color-on-surface);
-  font-size: 0.875rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .form-row {
@@ -2784,7 +2749,7 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
   margin-top: 0.25rem;
 }
@@ -2798,7 +2763,7 @@ onMounted(() => {
   padding: 0.5rem;
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
 }
 
 .bob-option {
@@ -2807,7 +2772,7 @@ onMounted(() => {
   align-items: center;
   gap: 0.25rem;
   padding: 0.4rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   cursor: pointer;
   border: 1px solid transparent;
   background: color-mix(in srgb, var(--usx-color-on-surface) 3%, transparent);
@@ -2837,14 +2802,14 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   background: color-mix(in srgb, var(--usx-color-scrim) 30%, transparent);
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
 }
 
 .bob-label {
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs);
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2866,18 +2831,18 @@ onMounted(() => {
 }
 
 .dispatch-content-field label {
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
 }
 
 .dispatch-textarea {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   padding: 0.6rem;
   color: var(--usx-color-on-surface);
   font-family: monospace;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
   line-height: 1.4;
   resize: vertical;
 }
@@ -2902,14 +2867,14 @@ onMounted(() => {
 
 .dispatches-header h5 {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--usx-font-size-lg);
   color: var(--usx-color-on-surface);
 }
 
 .dispatch-item-card {
   background: color-mix(in srgb, var(--usx-color-scrim) 40%, transparent);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.75rem 1rem;
   display: flex;
   flex-direction: column;
@@ -2934,13 +2899,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.95rem;
+  font-size: var(--usx-font-size-lg);
 }
 
 .dispatch-mode-tag, .dispatch-burn-tag, .dispatch-expired-tag {
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.1rem 0.35rem;
-  border-radius: 3px;
+  border-radius: var(--usx-radius-sm);
   text-transform: uppercase;
 }
 
@@ -2962,7 +2927,7 @@ onMounted(() => {
 .dispatch-item-meta {
   display: flex;
   gap: 0.75rem;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
 }
 
@@ -2978,7 +2943,7 @@ onMounted(() => {
 }
 
 .dispatch-item-actions .action-btn {
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   padding: 0.35rem 0.65rem;
   text-decoration: none;
   display: inline-flex;
@@ -2996,14 +2961,14 @@ onMounted(() => {
 
 .responses-ledger h6 {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
 }
 
 .responses-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .responses-table th, .responses-table td {
@@ -3015,14 +2980,14 @@ onMounted(() => {
 .responses-table th {
   color: var(--usx-color-on-surface-muted);
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   text-transform: uppercase;
 }
 
 .status-pill {
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.1rem 0.4rem;
-  border-radius: 3px;
+  border-radius: var(--usx-radius-sm);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -3049,7 +3014,7 @@ onMounted(() => {
 }
 
 .answer-item {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
 }
 
 .answer-item code {
@@ -3058,7 +3023,7 @@ onMounted(() => {
 
 .time-col {
   color: var(--usx-color-on-surface-muted);
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   white-space: nowrap;
 }
 
@@ -3072,7 +3037,7 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   cursor: pointer;
   user-select: none;
@@ -3091,16 +3056,16 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-success);
   background: color-mix(in srgb, var(--usx-color-success) 15%, transparent);
   border: 1px solid color-mix(in srgb, var(--usx-color-success) 30%, transparent);
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
 }
 
 .create-task-btn {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.2rem 0.5rem;
   display: inline-flex;
   align-items: center;
@@ -3121,20 +3086,20 @@ onMounted(() => {
 }
 
 .motif-toggle-btn {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.15rem 0.4rem;
 }
 
 .motif-generator-box {
   background: color-mix(in srgb, var(--usx-color-primary) 6%, transparent);
   border: 1px solid var(--border, var(--usx-color-border));
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.75rem;
   margin-bottom: 0.75rem;
 }
 
 .motif-box-title {
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   font-weight: 600;
   color: var(--accent, var(--usx-color-primary));
   display: block;
@@ -3158,9 +3123,9 @@ onMounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   border: 1px dashed var(--border, var(--usx-color-border));
 }
 
@@ -3417,4 +3382,5 @@ onMounted(() => {
   margin-top: var(--usx-spacing-xs);
 }
 
+.binder-hidden-input { display: none; }
 </style>

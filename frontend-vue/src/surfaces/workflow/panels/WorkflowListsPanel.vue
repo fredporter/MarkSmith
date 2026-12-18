@@ -1,10 +1,12 @@
 <template>
   <section class="workflow-lists" aria-label="Task lists">
-    <header><h2>Lists</h2><div class="list-actions">
-      <button class="usx-btn" @click="wf.setTab('queue')"><UIcon name="pending_actions" /> Queue</button>
-      <button class="usx-btn" @click="wf.setTab('feeds')"><UIcon name="rss_feed" /> Feeds</button>
-    </div></header>
-    <SystemCatalogue default-view="list" v-model:query="query" :items="items" view-label="List display" filter-label="Filter lists"
+    <UsxTopRow title="Lists" v-model:view="listView" view-label="List display">
+      <template #actions>
+        <button class="usx-btn" title="Queue" aria-label="Queue" @click="wf.setTab('queue')"><UIcon name="pending_actions" /></button>
+        <button class="usx-btn" title="Feeds" aria-label="Feeds" @click="wf.setTab('feeds')"><UIcon name="rss_feed" /></button>
+      </template>
+    </UsxTopRow>
+    <SystemCatalogue hide-view-toggle v-model:view="listView" v-model:query="query" :items="items" view-label="List display" filter-label="Filter lists"
       empty-message="No lists match your filter." @select="openList" />
     <form class="list-actions" @submit.prevent="create">
       <input v-model.trim="newList" class="usx-input" aria-label="New list name" placeholder="New list name" required />
@@ -17,11 +19,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import SystemCatalogue from "../../system/SystemCatalogue.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import { useWorkflowStore } from "../../../stores/workflow";
 
 const wf = useWorkflowStore();
 const query = ref("");
+const listView = ref<"list" | "cards">("list");
 const newList = ref("");
 const busy = ref(false);
 const error = ref("");

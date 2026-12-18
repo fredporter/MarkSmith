@@ -56,7 +56,7 @@ it("honours the section query and falls back to lists", async () => {
   expect(active.get(".device-panel__label").text()).toBe("Contacts");
   const fallback = await mountPanel({ section: "bogus" });
   expect(fallback.wrapper.find(".device-panel__btn--active .device-panel__label").text()).toBe("Reminders");
-  expect(fallback.wrapper.text()).toContain("Binder lists appear in Workflow.");
+  expect(fallback.wrapper.find(".device-panel__intro").exists()).toBe(false);
   fallback.wrapper.unmount();
   wrapper.unmount();
 });
@@ -77,7 +77,10 @@ it("selecting a section writes tab=device and the section to the query", async (
 it("card/list view toggle switches the main-area record layout", async () => {
   const { wrapper } = await mountPanel({ section: "mail" });
   expect(wrapper.find(".device-panel__records--cards").exists()).toBe(true);
-  expect(wrapper.text()).toContain("Apple Mail");
+  expect(wrapper.find(".device-panel__header").exists()).toBe(false);
+  expect(wrapper.find(".device-panel__intro").exists()).toBe(false);
+  expect(wrapper.get('[aria-label="List view"]').classes()).toContain("device-panel__view-btn");
+  expect(wrapper.get('[aria-label="Cards view"]').classes()).toContain("usx-btn--icon");
   await wrapper.get('[aria-label="List view"]').trigger("click");
   expect(wrapper.find(".device-panel__records--list").exists()).toBe(true);
   await wrapper.get('[aria-label="Cards view"]').trigger("click");

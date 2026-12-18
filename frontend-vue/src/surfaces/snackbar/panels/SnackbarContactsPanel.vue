@@ -1,15 +1,8 @@
 <template>
   <div>
-    <div class="usx-flex-between usx-mb-md">
-      <h3 class="surface__panel-title">Contacts</h3>
-      <UButton variant="secondary" size="sm" icon="refresh" @click="refresh">
-        Refresh
-      </UButton>
+    <div class="contacts-refresh usx-mb-md">
+      <UButton variant="secondary" size="sm" icon="refresh" aria-label="Refresh" title="Refresh" @click="refresh" />
     </div>
-    <p class="server-muted-text">
-      Review matched cards and choose which uCore contact to keep. Merge records a receipt
-      for the change to the uCore mirror.
-    </p>
 
     <p v-if="srv.contactNotice" class="server-muted-text">{{ srv.contactNotice }}</p>
     <p v-if="srv.contactError" class="server-muted-text">{{ srv.contactError }}</p>
@@ -195,3 +188,14 @@ async function remove(ids: string[]): Promise<void> {
 
 onMounted(refresh);
 </script>
+
+<style scoped>
+.contacts-refresh { display: flex; justify-content: flex-end; }
+.contacts-refresh :deep(.u-button) {
+  inline-size: var(--usx-spacing-xl);
+  block-size: var(--usx-spacing-xl);
+  min-height: 0;
+  padding: 0;
+}
+.contacts-refresh :deep(.u-button__label) { display: none; }
+</style>

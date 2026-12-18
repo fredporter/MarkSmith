@@ -18,24 +18,19 @@
     </nav>
 
     <div class="device-panel__body">
-      <header class="device-panel__header">
-        <h2>{{ activeSection.label }}</h2>
-        <div class="device-panel__views" role="group" aria-label="View">
-          <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
-            :aria-pressed="view === 'cards'" aria-label="Cards view" title="Cards view" @click="view = 'cards'">
-            <UIcon name="grid_view" aria-hidden="true" /></button>
-          <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
-            :aria-pressed="view === 'list'" aria-label="List view" title="List view" @click="view = 'list'">
-            <UIcon name="view_list" aria-hidden="true" /></button>
-        </div>
-      </header>
+      <div v-if="isRecords" class="device-panel__views" role="group" aria-label="View">
+        <button type="button" class="usx-btn usx-btn--icon device-panel__view-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
+          :aria-pressed="view === 'cards'" aria-label="Cards view" title="Cards view" @click="view = 'cards'">
+          <UIcon name="grid_view" aria-hidden="true" /></button>
+        <button type="button" class="usx-btn usx-btn--icon device-panel__view-btn" :class="{ 'usx-btn--primary': view === 'list' }"
+          :aria-pressed="view === 'list'" aria-label="List view" title="List view" @click="view = 'list'">
+          <UIcon name="view_list" aria-hidden="true" /></button>
+      </div>
 
       <SnackbarContactsPanel v-if="active === 'contacts'" />
       <SnackbarAppsPanel v-else-if="active === 'apps'" :mission-id="missionId" />
       <SnackbarInstall v-else-if="active === 'install'" />
       <template v-else>
-        <p class="device-panel__intro">{{ intro }}</p>
-        <p v-if="syncMeta" class="device-panel__intro">{{ syncMeta }}</p>
         <ul class="device-panel__records" :class="`device-panel__records--${view}`">
           <li v-for="record in records" :key="record.id" class="device-panel__record">
             <span class="device-panel__record-icon" aria-hidden="true"><UIcon :name="activeSection.icon" /></span>
@@ -82,17 +77,8 @@ import SnackbarCollectionsPanel, { type CollectionRow } from './SnackbarCollecti
 const COUNT_KEYS: Partial<Record<DeviceSectionId, string>> = {
   lists: 'tasks', contacts: 'contacts', notes: 'notes', mail: 'mail', calendar: 'calendar', files: 'files',
 };
-const INTROS: Partial<Record<DeviceSectionId, string>> = {
-  lists: 'Apple Reminders synced into your User Vault. Binder lists appear in Workflow.',
-  notes: 'Apple Notes synced into your User Vault live here.',
-  mail: 'Apple Mail records synced into your User Vault live here.',
-  calendar: 'Apple Calendar records synced into your User Vault live here.',
-  files: 'Binder mirror files on this device.',
-};
-
 const counts = ref<Record<string, number> | null>(null);
 const collections = ref<CollectionRow[]>([]);
-const lastSync = ref<string | null>(null);
 const records = ref<{ id: string; title: string; meta: string; updated: string }[]>([]);
 const view = ref<'cards' | 'list'>('cards');
 async function loadSyncPoints() {
@@ -100,7 +86,6 @@ async function loadSyncPoints() {
     const r = await fetch('/api/snackbar/device-sync-points'); const d = await r.json();
     counts.value = Object.fromEntries((d.sync_points || []).map((p: any) => [p.kind, p.count]));
     collections.value = d.collections || [];
-    lastSync.value = (d.sync_points || []).find((p: any) => p.last_sync)?.last_sync ?? null;
   } catch {}
 }
 async function loadRecords() {
@@ -123,7 +108,7 @@ const active = computed<DeviceSectionId>(() => {
     : 'lists';
 });
 const activeSection = computed(() => DEVICE_SECTIONS.find((s) => s.id === active.value)!);
-const intro = computed(() => INTROS[active.value] ?? '');
+const isRecords = computed(() => !['contacts', 'apps', 'install'].includes(active.value));
 const missionId = computed(() => {
   const mission = String(route.query.mission || '').trim();
   return mission || undefined;
@@ -134,14 +119,6 @@ function countFor(id: DeviceSectionId): string | null {
   if (!key || !counts.value || typeof counts.value[key] !== 'number') return null;
   return counts.value[key].toLocaleString();
 }
-
-
-const syncMeta = computed(() => {
-  const count = countFor(active.value);
-  const parts = [count === null ? null : count + ' records',
-    lastSync.value ? 'last sync ' + lastSync.value : null].filter(Boolean);
-  return parts.join(' · ');
-});
 watch(active, loadRecords);
 
 function select(id: DeviceSectionId) {
@@ -203,15 +180,15 @@ function select(id: DeviceSectionId) {
   justify-items: start;
 }
 .device-panel__body > * { inline-size: 100%; min-inline-size: 0; }
-.device-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--usx-spacing-md);
+.device-panel__views { display: flex; gap: var(--usx-spacing-xs); justify-content: flex-end; }
+.device-panel__view-btn {
+  inline-size: var(--usx-spacing-xl);
+  block-size: var(--usx-spacing-xl);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
 }
-.device-panel__header h2 { margin: 0; font-size: var(--usx-font-size-xl); }
-.device-panel__views { display: flex; gap: var(--usx-spacing-xs); flex: 0 0 auto; }
-.device-panel__intro { margin: 0; color: var(--usx-color-on-surface-muted); overflow-wrap: anywhere; }
 .device-panel__records { display: grid; gap: var(--usx-spacing-sm); margin: 0; padding: 0; list-style: none; }
 .device-panel__records--cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
 .device-panel__records--list { grid-template-columns: minmax(0, 1fr); }

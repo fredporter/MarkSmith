@@ -235,3 +235,45 @@ test('a promoted feed opens in Editor and appears in its mission queue', async (
   await expect(page.getByRole('region', { name: 'Mission task queue' })).toContainText('Choose seeds', { timeout: 20000 });
   await expect(page.getByRole('region', { name: 'Workflow runs' })).toContainText('Seed inventory');
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`USX header and Inbox grid in ${theme}`, async ({ page }) => {
+    const state = fixtureState();
+    state.missions = [{ id: 'garden', title: 'Plan the community garden '.repeat(6) }];
+    await mockApi(page, theme, state);
+    for (const tab of ['mission-control', 'automation', 'lists']) {
+      await page.goto('/workflow?tab=' + tab);
+      const row = page.locator('.usx-top-row').first();
+      await expect(row).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      if (tab === 'mission-control') {
+        await expect(row.getByRole('combobox', { name: 'Mission' })).toBeVisible();
+        const inbox = page.locator('.snackbar-inbox');
+        await expect(inbox.getByRole('heading')).toHaveCount(1);
+        await expect(inbox.locator('header').getByRole('button', { name: /Refresh/ })).toBeVisible();
+      }
+      if (tab === 'automation') await expect(row.locator('.usx-top-row__description')).toHaveCount(0);
+      for (const width of [360, 390, 647, 768, 1200, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        if (tab === 'mission-control') {
+          for (const pair of ['.usx-top-row select, .usx-top-row .list-card-toggle', '.snackbar-inbox header h3, .snackbar-inbox header button']) {
+            const centers = await page.locator(pair).evaluateAll(nodes => nodes.map(node => {
+              const box = node.getBoundingClientRect();
+              return box.top + box.height / 2;
+            }));
+            expect(centers).toHaveLength(2);
+            expect(Math.abs(centers[0] - centers[1]), pair + ' at ' + width).toBeLessThanOrEqual(1);
+          }
+        }
+        const issues = await row.evaluate(header => {
+          const controls = header.querySelectorAll('h2, select, .usx-top-row__actions, .list-card-toggle');
+          return [...controls].filter(el => {
+            const rect = el.getBoundingClientRect();
+            return !rect.width || rect.right > innerWidth || el.scrollWidth > el.clientWidth + 1;
+          }).map(el => el.className);
+        });
+        expect(issues, tab + ' at ' + width).toEqual([]);
+      }
+    }
+  });
+}

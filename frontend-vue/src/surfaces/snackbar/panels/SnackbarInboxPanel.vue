@@ -1,10 +1,12 @@
 <template>
   <section class="snackbar-inbox" aria-label="Inbox">
     <header>
-      <div>
-        <h2>Inbox</h2>
-        <p>Drop files to stage for review.</p>
-      </div>
+      <slot name="heading">
+        <div>
+          <h2>Inbox</h2>
+          <p>Drop files to stage for review.</p>
+        </div>
+      </slot>
       <button class="usx-btn" type="button" :disabled="busy" @click="load">
         <UIcon name="refresh" aria-hidden="true" /> Refresh
       </button>
@@ -232,7 +234,7 @@ defineExpose({ items, upload, load });
 
 <style scoped>
 .snackbar-inbox { display: grid; gap: var(--usx-spacing-md); }
-.snackbar-inbox header { display: flex; align-items: start; justify-content: space-between; gap: var(--usx-spacing-md); }
+.snackbar-inbox header { display: flex; align-items: center; justify-content: space-between; gap: var(--usx-spacing-md); }
 .inbox-dropzone { display: grid; gap: var(--usx-spacing-sm); justify-items: center; padding: var(--usx-spacing-xl); border: 1px dashed var(--usx-color-border); border-radius: var(--usx-radius-md); text-align: center; }
 .inbox-dropzone--active { border-color: var(--usx-color-primary); }
 .inbox-state--error { color: var(--usx-color-warning); }

@@ -250,7 +250,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
       <!-- Main Document Editor / Viewer -->
       <section class="document-pane">
         <!-- Rendered USX Prose View -->
-        <div v-if="editorMode === 'preview'" class="prose-content usx-prose">
+        <div v-if="editorMode === 'preview'" class="prose-content">
           <!-- Shared reader contract: the live draft, never sample prose. -->
           <DocumentArticle :content="documentContent" />
         </div>
@@ -404,12 +404,12 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   border: 1px solid var(--usx-color-primary);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  font-size: 0.88rem;
+  border-radius: var(--usx-radius-md);
+  font-size: var(--usx-font-size-sm);
   font-weight: 500;
 }
 .toast-icon {
-  font-size: 1.25rem;
+  font-size: var(--usx-font-size-xl);
   color: var(--usx-color-primary);
 }
 .fade-enter-active,
@@ -434,10 +434,10 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   align-items: center;
   gap: 0.35rem;
   padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   background: var(--usx-color-surface);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
 }
 .usx-frontmatter-chip strong {
@@ -534,20 +534,6 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   margin: 0;
   padding: 0;
 }
-.prose-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--usx-spacing-md);
-  width: 100%;
-  font-family: var(--usx-font-family-sans);
-  font-size: var(--usx-font-size-sm);
-  line-height: var(--usx-line-height-normal);
-}
-
-.prose-content > * {
-  margin-block: 0;
-}
-
 .source-content {
   width: 100%;
 }
@@ -560,13 +546,13 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   font-size: var(--usx-font-size-sm);
   line-height: var(--usx-line-height-code);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 1rem;
   resize: vertical;
 }
 
 .footnote-ref {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-primary);
   font-weight: bold;
   cursor: pointer;
@@ -590,10 +576,10 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 }
 .provenance-icon {
   color: var(--usx-color-primary);
-  font-size: 1.3rem;
+  font-size: var(--usx-font-size-xl);
 }
 .provenance-header h3 {
-  font-size: 1.05rem;
+  font-size: var(--usx-font-size-base);
   font-weight: 600;
   margin: 0;
   color: var(--usx-color-on-surface);
@@ -601,13 +587,13 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 .provenance-badge {
   background: var(--usx-color-surface-hover);
   color: var(--usx-color-on-surface-muted);
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.2rem 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--usx-radius-full);
   font-weight: 500;
 }
 .provenance-description {
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   line-height: 1.4;
   margin: 0;
@@ -621,8 +607,8 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 }
 .format-pill-btn {
   padding: 0.25rem 0.6rem;
-  font-size: 0.78rem;
-  border-radius: 9999px;
+  font-size: var(--usx-font-size-xs);
+  border-radius: var(--usx-radius-full);
   border: 1px solid var(--usx-color-border);
   background: var(--usx-color-surface);
   color: var(--usx-color-on-surface-muted);
@@ -645,7 +631,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 .citation-card {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.85rem;
   display: flex;
   flex-direction: column;
@@ -660,24 +646,24 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.72rem;
+  font-size: var(--usx-font-size-xs);
   text-transform: uppercase;
   color: var(--usx-color-on-surface-muted);
   font-weight: 600;
 }
 .type-icon {
-  font-size: 0.95rem;
+  font-size: var(--usx-font-size-base);
 }
 .combine-checkbox {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   cursor: pointer;
 }
 .citation-title {
-  font-size: 0.9rem;
+  font-size: var(--usx-font-size-sm);
   font-weight: 600;
   margin: 0;
   color: var(--usx-color-on-surface);
@@ -687,11 +673,11 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.78rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
 }
 .meta-icon {
-  font-size: 0.9rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
 }
 .citation-url a {
@@ -702,7 +688,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   white-space: nowrap;
 }
 .citation-note {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   font-style: italic;
   margin: 0;
@@ -713,14 +699,14 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   margin-top: 0.25rem;
   background: var(--usx-color-surface-hover);
   border: 1px solid var(--usx-color-border);
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   padding: 0.45rem 0.6rem;
 }
 .output-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.72rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   margin-bottom: 0.25rem;
 }
@@ -733,7 +719,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   display: flex;
 }
 .icon-action-btn .material-symbols-outlined {
-  font-size: 0.9rem;
+  font-size: var(--usx-font-size-sm);
 }
 .citation-text,
 .citation-text code {
@@ -743,7 +729,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 
 .citation-text {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   white-space: pre-wrap;
   word-break: break-word;
   color: var(--usx-color-on-surface);
@@ -763,15 +749,15 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   justify-content: center;
   gap: 0.25rem;
   padding: 0.3rem 0.5rem;
-  font-size: 0.75rem;
-  border-radius: 4px;
+  font-size: var(--usx-font-size-xs);
+  border-radius: var(--usx-radius-sm);
   border: 1px solid var(--usx-color-border);
   background: var(--usx-color-surface-hover);
   color: var(--usx-color-on-surface);
   cursor: pointer;
 }
 .card-btn .material-symbols-outlined {
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 .card-btn-primary {
   background: var(--usx-color-surface-hover);
@@ -783,7 +769,7 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 .synthesis-box {
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   padding: 0.85rem;
   display: flex;
   flex-direction: column;
@@ -797,10 +783,10 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 }
 .synthesis-header h4 {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--usx-font-size-sm);
 }
 .synthesis-desc {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   margin: 0;
 }
@@ -810,11 +796,11 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
   justify-content: center;
   gap: 0.35rem;
   padding: 0.45rem 0.75rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   border: none;
   background: var(--usx-color-surface-hover);
   color: var(--usx-color-primary);
-  font-size: 0.78rem;
+  font-size: var(--usx-font-size-xs);
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.15s ease;

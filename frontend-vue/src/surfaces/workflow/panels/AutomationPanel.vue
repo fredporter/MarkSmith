@@ -1,6 +1,6 @@
 <template>
   <div class="wf-panel wf-zen-surface">
-    <UsxTopRow title="Automation Feed" description="Routines are device-owned and live in Snackbar."
+    <UsxTopRow title="Automation Feed"
       v-model:view="viewMode" view-label="Automation list or card view">
       <template #actions>
         <button class="usx-btn" type="button" @click="refresh"><UIcon name="refresh" /> Refresh</button>

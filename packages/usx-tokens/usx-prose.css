@@ -9,6 +9,30 @@
    also carries the measure rule for .usx-prose / .prose.
    ═══════════════════════════════════════════════════════════════════ */
 
+/* Reader controls and body share one track. Only independent groups
+   use multiple columns, so paragraphs keep their document order. */
+.usx-prose-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--usx-spacing-md);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: var(--usx-prose-width);
+  margin-inline: auto;
+  padding: clamp(var(--usx-spacing-md), 4vw, calc(var(--usx-spacing-2xl) * 1.5));
+}
+.usx-prose-frame > *, .usx-prose-columns > * { min-inline-size: 0; }
+.usx-prose-frame > .usx-prose { inline-size: 100%; }
+
+.usx-prose-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--usx-prose-width) / 2)), 1fr));
+  gap: var(--usx-spacing-md);
+  align-items: start;
+}
+
 .usx-prose,
 .prose {
   /* Measure: 70–72ch per PROSE-STANDARDS.md §1 */
@@ -251,7 +275,7 @@
 .usx-prose kbd,
 .usx-prose samp {
   font-family: var(--usx-font-family-mono);
-  font-size: 0.875em;
+  font-size: var(--usx-font-size-sm);
   padding: 0.1em 0.35em;
   border-radius: var(--usx-radius-sm);
   background: var(--usx-color-surface-variant);

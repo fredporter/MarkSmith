@@ -2,12 +2,11 @@
   <section class="mission-dashboard" aria-label="Mission Control">
     <UsxTopRow title="Mission Control" v-model:view="binderView" view-label="Binder list or card view">
       <template #actions>
-        <label v-if="wf.missions.length">Mission
-          <select :value="wf.activeMissionId" @change="wf.selectMission(($event.target as HTMLSelectElement).value)">
-            <option value="">Choose a mission</option>
-            <option v-for="mission in wf.missions" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
-          </select>
-        </label>
+        <select v-if="wf.missions.length" aria-label="Mission" :value="wf.activeMissionId"
+          @change="wf.selectMission(($event.target as HTMLSelectElement).value)">
+          <option value="">Choose a mission</option>
+          <option v-for="mission in wf.missions" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
+        </select>
       </template>
     </UsxTopRow>
     <div v-if="wf.activeMissionId || wf.activeBinderId" class="mission-actions">
@@ -16,7 +15,7 @@
         class="usx-btn" @click="wf.showBinder(wf.activeBinderId)"><UIcon name="book" /> Open Binder</button>
     </div>
 
-    <div class="mission-columns">
+    <div class="usx-prose-columns">
       <div class="mission-columns__left">
         <button type="button" class="usx-btn usx-btn--primary mission-story-start" @click="storyOpen = !storyOpen">
           <UIcon name="flag" aria-hidden="true" />{{ storyOpen ? 'Hide New Mission' : 'Start New Mission' }}
@@ -27,10 +26,9 @@
           <MissionIntake v-else :quick="quick" :initial-question="initialQuestion" @continue="quickComplete = true" @created="created = $event" />
         </section>
 
-        <section class="mission-widget" aria-labelledby="mission-inbox-heading">
-          <h3 id="mission-inbox-heading">Inbox</h3>
-          <SnackbarInboxPanel />
-        </section>
+        <SnackbarInboxPanel class="mission-widget">
+          <template #heading><h3>Inbox</h3></template>
+        </SnackbarInboxPanel>
 
         <section class="mission-widget" aria-labelledby="mission-research-heading">
           <div class="mission-widget__header">
@@ -106,13 +104,6 @@ onMounted(() => {
 .mission-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
 .mission-actions .usx-btn { margin: 0; }
 
-/* Two columns: Inbox + Research left, long Binders column right. */
-.mission-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
-  gap: var(--usx-spacing-md);
-  align-items: start;
-}
 .mission-columns__left, .mission-columns__right {
   display: grid;
   align-content: start;
@@ -164,12 +155,6 @@ onMounted(() => {
 }
 .mission-binder-card h4, .mission-binder-card p { margin: 0; }
 
-@container (max-width: 48rem) {
-  .mission-columns { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 48rem) {
-  .mission-columns { grid-template-columns: minmax(0, 1fr); }
-}
 </style>
 
 <style scoped>

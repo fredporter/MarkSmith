@@ -134,6 +134,8 @@ describe("AuthoringRecipeView", () => {
 
     // Initially in Rendered mode
     expect(wrapper.find(".prose-content").exists()).toBe(true);
+    expect(wrapper.findAll(".prose-content .usx-prose-frame > .usx-prose")).toHaveLength(1);
+    expect(wrapper.find(".prose-content.usx-prose").exists()).toBe(false);
     expect(wrapper.find(".markdown-textarea").exists()).toBe(false);
 
     // Switch to Markdown source mode

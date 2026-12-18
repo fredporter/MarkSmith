@@ -1,5 +1,5 @@
 <template>
-  <div class="document-renderer" :class="`document-renderer--${format}`">
+  <div class="document-renderer" :class="[`document-renderer--${format}`, { 'usx-prose-frame': format === 'prose' }]">
     <slot name="header" :frontmatter="parsed.frontmatter" :title="title" />
 
     <div v-if="format === 'story' && slides.length > 1" class="document-renderer__story">
@@ -277,12 +277,6 @@ defineExpose({
   background-color: var(--usx-color-background);
 }
 
-.document-renderer--prose {
-  padding: clamp(var(--usx-spacing-md), 4vw, calc(var(--usx-spacing-2xl) * 1.5));
-  max-inline-size: var(--usx-prose-width);
-  margin-inline: auto;
-}
-
 /* Prose content styles (global: apply inside v-html) */
 .document-renderer--prose :deep(hr) {
   display: none;
@@ -375,7 +369,7 @@ defineExpose({
 }
 .document-renderer::-webkit-scrollbar-thumb {
   background-color: var(--usx-color-border);
-  border-radius: 3px;
+  border-radius: var(--usx-radius-sm);
 }
 
 /* Diagram & Chart containers */
@@ -436,7 +430,7 @@ defineExpose({
   background: transparent;
   border: var(--usx-border-width) solid var(--usx-color-border);
   color: var(--usx-color-on-surface-muted);
-  font-size: 11px;
+  font-size: var(--usx-font-size-xs);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -466,7 +460,7 @@ defineExpose({
   padding: var(--usx-spacing-sm);
   color: var(--usx-color-danger);
   background: color-mix(in srgb, var(--usx-color-danger) 10%, transparent);
-  font-size: 12px;
+  font-size: var(--usx-font-size-xs);
 }
 
 /* Teletext Screen Display */
@@ -474,7 +468,7 @@ defineExpose({
   background: var(--gridcore-palette-0) !important;
   color: var(--gridcore-palette-7) !important;
   font-family: "VT323", "Press Start 2P", monospace !important;
-  font-size: 16px !important;
+  font-size: var(--usx-font-size-base) !important;
   line-height: var(--usx-line-height-tight) !important;
   letter-spacing: var(--usx-letter-spacing-wide);
   padding: var(--usx-spacing-md) !important;

@@ -79,3 +79,19 @@ uEngineering is not evidence the uCore renderer is correct.
 No inline styling. Recipe components only (UIcon, .usx-btn, ListCardToggle, recipe manifest IDs), semantic --usx-* tokens only. Never invent styles inline or per-surface.
 Gate: python3 skills/usx-recipe/scripts/audit_gate.py [--strict] [--files <changed>]
 Fails strict on inline style=, raw hex, literal font-size/radius, text-amber outside GridCore. PRs touching frontend must pass --strict on changed files; full-tree report tracks legacy debt. Visual verification on actual surface required before claiming done.
+
+## Shared header and Prose layout
+
+- Use UsxTopRow for Workflow titles, actions and ListCardToggle. Put labelled
+  selects directly in the actions slot. The component owns column placement,
+  control sizing and reflow. Avoid panel overrides of its internal classes.
+- Render a widget title once. Use the embedded panel's heading slot to keep
+  its actions beside the heading. Keep instructions beside the relevant input.
+- Use DocumentArticle or DocumentRenderer for prose. The renderer applies
+  usx-prose-frame to align reader controls and content, and usx-prose to the
+  reading body. Avoid a second typography wrapper in previews and exports.
+- Use usx-prose-columns for independent groups. Continuous text stays in one
+  measured column. Maintain shared grid rules in packages/usx-tokens/usx-prose.css.
+- From frontend-vue run playwright test workflow-cleanup.spec.ts -g "USX header"
+  and the UsxTopRow and AuthoringRecipeView tests. Check narrow
+  and wide layouts in both themes before adding a new layout rule.

@@ -311,7 +311,7 @@ onMounted(() => {
   gap: 0.75rem;
   padding: 3rem;
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
-  font-size: 0.9rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .spinning {
@@ -341,20 +341,20 @@ onMounted(() => {
 }
 
 .header-icon {
-  font-size: 28px;
+  font-size: var(--usx-font-size-2xl);
   color: var(--usx-color-primary, var(--usx-color-primary));
 }
 
 .recipe-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--usx-font-size-xl);
   font-weight: 600;
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
 }
 
 .recipe-desc {
   margin: 0.25rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
 
@@ -364,10 +364,10 @@ onMounted(() => {
 }
 
 .recipe-badge {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.25rem 0.6rem;
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 6%, transparent));
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   font-family: var(--usx-font-family-mono, monospace);
 }
@@ -384,7 +384,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   padding: 1.25rem;
-  border-radius: 12px;
+  border-radius: var(--usx-radius-lg);
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 4%, transparent));
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 8%, transparent));
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -405,9 +405,9 @@ onMounted(() => {
 }
 
 .icon-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
+  width: var(--usx-control-size-md);
+  height: var(--usx-control-size-md);
+  border-radius: var(--usx-radius-md);
   background: color-mix(in srgb, var(--usx-color-primary) 12%, transparent);
   display: flex;
   align-items: center;
@@ -416,7 +416,7 @@ onMounted(() => {
 }
 
 .icon-avatar .material-symbols-outlined {
-  font-size: 20px;
+  font-size: var(--usx-font-size-xl);
 }
 
 .icon-avatar--success {
@@ -435,9 +435,9 @@ onMounted(() => {
 }
 
 .card-tag {
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs);
   padding: 0.2rem 0.5rem;
-  border-radius: 12px;
+  border-radius: var(--usx-radius-lg);
   background: color-mix(in srgb, var(--usx-color-on-surface) 6%, transparent);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   font-weight: 500;
@@ -460,14 +460,14 @@ onMounted(() => {
 
 .card-title {
   margin: 0 0 0.35rem;
-  font-size: 1.05rem;
+  font-size: var(--usx-font-size-base);
   font-weight: 600;
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
 }
 
 .card-description {
   margin: 0 0 1rem;
-  font-size: 0.82rem;
+  font-size: var(--usx-font-size-sm);
   line-height: 1.4;
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   flex: 1;
@@ -482,14 +482,14 @@ onMounted(() => {
 }
 
 .card-metric {
-  font-size: 1.35rem;
+  font-size: var(--usx-font-size-2xl);
   font-family: var(--usx-font-family-mono, monospace);
   font-weight: 700;
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
 }
 
 .card-metric-sub {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
 
@@ -517,7 +517,7 @@ onMounted(() => {
   align-items: flex-start;
   gap: 0.85rem;
   padding: 0.85rem 1.1rem;
-  border-radius: 10px;
+  border-radius: var(--usx-radius-lg);
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 3%, transparent));
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 8%, transparent));
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -533,7 +533,7 @@ onMounted(() => {
 }
 
 .status-icon {
-  font-size: 20px;
+  font-size: var(--usx-font-size-xl);
 }
 
 .icon-done { color: var(--usx-color-success); }
@@ -557,16 +557,16 @@ onMounted(() => {
 
 .task-title {
   font-weight: 500;
-  font-size: 0.92rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
 }
 
 .task-badge {
-  font-size: 0.68rem;
+  font-size: var(--usx-font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
   padding: 0.15rem 0.5rem;
-  border-radius: 12px;
+  border-radius: var(--usx-radius-lg);
   letter-spacing: 0.03em;
 }
 
@@ -587,7 +587,7 @@ onMounted(() => {
 
 .task-subtitle {
   margin: 0.25rem 0 0.5rem;
-  font-size: 0.82rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   line-height: 1.4;
 }
@@ -596,7 +596,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   gap: 0.5rem;
 }
 
@@ -608,16 +608,16 @@ onMounted(() => {
 
 .task-tag-pill {
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   background: color-mix(in srgb, var(--usx-color-on-surface) 5%, transparent);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   font-family: var(--usx-font-family-mono, monospace);
-  font-size: 0.72rem;
+  font-size: var(--usx-font-size-xs);
 }
 
 .task-timestamp {
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
 }
 
 /* ── Launchers Grid ── */
@@ -635,7 +635,7 @@ onMounted(() => {
   padding: 0.85rem;
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 3%, transparent));
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 8%, transparent));
-  border-radius: 8px;
+  border-radius: var(--usx-radius-md);
   transition: all 0.15s ease;
 }
 
@@ -648,9 +648,9 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+  width: var(--usx-control-size-md);
+  height: var(--usx-control-size-md);
+  border-radius: var(--usx-radius-md);
   background: color-mix(in srgb, var(--usx-color-primary) 12%, transparent);
   color: var(--usx-color-primary, var(--usx-color-primary));
 }
@@ -662,12 +662,12 @@ onMounted(() => {
 
 .launcher-name {
   font-weight: 500;
-  font-size: 0.88rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
 }
 
 .launcher-desc {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   white-space: nowrap;
   overflow: hidden;
@@ -675,10 +675,10 @@ onMounted(() => {
 }
 
 .launcher-badge {
-  font-size: 0.68rem;
+  font-size: var(--usx-font-size-xs);
   text-transform: uppercase;
   padding: 0.15rem 0.4rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   background: color-mix(in srgb, var(--usx-color-on-surface) 5%, transparent);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
@@ -692,8 +692,8 @@ onMounted(() => {
   background: var(--usx-color-primary, var(--usx-color-primary));
   color: var(--usx-color-background);
   border: none;
-  border-radius: 4px;
-  font-size: 0.78rem;
+  border-radius: var(--usx-radius-sm);
+  font-size: var(--usx-font-size-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -708,8 +708,8 @@ onMounted(() => {
   background: color-mix(in srgb, var(--usx-color-success) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--usx-color-success) 30%, transparent);
   color: var(--usx-color-success);
-  border-radius: 6px;
-  font-size: 0.82rem;
+  border-radius: var(--usx-radius-md);
+  font-size: var(--usx-font-size-sm);
   margin-top: 0.5rem;
 }
 
@@ -727,15 +727,15 @@ onMounted(() => {
   padding: 0.6rem 0.75rem;
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 3%, transparent));
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 6%, transparent));
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
 }
 
 .activity-tag {
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs);
   text-transform: uppercase;
   font-weight: 600;
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
 }
 
 .activity-tag--calendar { background: color-mix(in srgb, var(--usx-color-info) 15%, transparent); color: var(--usx-color-info); }
@@ -748,16 +748,16 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .activity-time {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
 
 .activity-footer-note {
-  font-size: 0.75rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   padding: 0.5rem 0;
   font-style: italic;
@@ -767,6 +767,6 @@ onMounted(() => {
   padding: 1.5rem 0;
   text-align: center;
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 </style>

@@ -90,20 +90,20 @@ const srv = useSnackbarOpsStore();
 }
 
 .header-icon {
-  font-size: 28px;
+  font-size: var(--usx-font-size-2xl);
   color: var(--usx-color-primary, var(--usx-color-primary));
 }
 
 .recipe-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--usx-font-size-lg);
   font-weight: 600;
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
 }
 
 .recipe-desc {
   margin: 0.25rem 0 0;
-  font-size: 0.82rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
 
@@ -112,9 +112,9 @@ const srv = useSnackbarOpsStore();
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.75rem;
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--usx-radius-md);
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 15%, transparent));
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 4%, transparent));
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
@@ -128,11 +128,11 @@ const srv = useSnackbarOpsStore();
 }
 
 .m3-button .material-symbols-outlined {
-  font-size: 18px;
+  font-size: var(--usx-font-size-lg);
 }
 
 .table-container-card {
-  border-radius: 12px;
+  border-radius: var(--usx-radius-lg);
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 3%, transparent));
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 8%, transparent));
   overflow: hidden;
@@ -148,7 +148,7 @@ const srv = useSnackbarOpsStore();
 }
 
 .empty-icon {
-  font-size: 36px;
+  font-size: var(--usx-font-size-2xl);
   margin-bottom: 0.5rem;
   opacity: 0.5;
 }
@@ -160,7 +160,7 @@ const srv = useSnackbarOpsStore();
 .usx-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .usx-table th {
@@ -192,9 +192,9 @@ const srv = useSnackbarOpsStore();
 }
 
 .model-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: var(--usx-control-size-sm);
+  height: var(--usx-control-size-sm);
+  border-radius: var(--usx-radius-md);
   background: color-mix(in srgb, var(--usx-color-primary) 12%, transparent);
   display: inline-flex;
   align-items: center;
@@ -203,12 +203,12 @@ const srv = useSnackbarOpsStore();
 }
 
 .model-icon .material-symbols-outlined {
-  font-size: 16px;
+  font-size: var(--usx-font-size-base);
 }
 
 .model-name-text {
   font-family: var(--usx-font-family-mono, monospace);
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .model-usage-cell {
@@ -221,7 +221,7 @@ const srv = useSnackbarOpsStore();
 .progress-track {
   flex: 1;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--usx-radius-sm);
   background: color-mix(in srgb, var(--usx-color-on-surface) 10%, transparent);
   overflow: hidden;
 }
@@ -229,12 +229,12 @@ const srv = useSnackbarOpsStore();
 .progress-fill {
   height: 100%;
   background: var(--usx-color-primary, var(--usx-color-primary));
-  border-radius: 3px;
+  border-radius: var(--usx-radius-sm);
   transition: width 0.3s ease;
 }
 
 .usage-label {
-  font-size: 0.78rem;
+  font-size: var(--usx-font-size-xs);
   font-family: var(--usx-font-family-mono, monospace);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   min-width: 40px;
@@ -242,7 +242,7 @@ const srv = useSnackbarOpsStore();
 
 .model-calls-cell {
   font-family: var(--usx-font-family-mono, monospace);
-  font-size: 0.82rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
 </style>

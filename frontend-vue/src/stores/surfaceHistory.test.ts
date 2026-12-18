@@ -13,7 +13,7 @@ it("resumes the current list without replaying transient actions", () => {
   expect(lastSurfaceQuery("/documentation")).toEqual({ tab: "learning" });
 });
 
-it("a completed run resets Builder only if the user has not moved to another tab", () => {
+it("a completed run resets Blocks only if the user has not moved to another tab", () => {
   rememberSurface("/workflow", { tab: "queue" });
   finishWorkflow({ tab: "automation" });
   expect(lastSurfaceQuery("/workflow")).toEqual({ tab: "queue" });

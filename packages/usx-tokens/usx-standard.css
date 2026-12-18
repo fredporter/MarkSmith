@@ -888,7 +888,7 @@ dialog.usx-side-sheet {
   color: var(--usx-color-on-surface);
   border: 0;
   border-inline-start: var(--usx-border-width) solid var(--usx-color-border);
-  box-shadow: var(--usx-shadow-lg);
+  box-shadow: none;
   overflow-wrap: anywhere;
 }
 dialog.usx-side-sheet[open] {

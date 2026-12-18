@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, nextTick } from 'vue'
+import MarkdownFormatBar from '../../skills/molecules/editor/MarkdownFormatBar.vue'
 import DocumentArticle from '../../skills/molecules/DocumentArticle.vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
 import type { AuthoringWorkbenchRecipe, CitationSourceItem } from '../recipes'
@@ -83,33 +84,6 @@ function insertCitationToDocument(source: CitationSourceItem) {
   void applyInsertion(citationText, `Inserted ${activeFormat.value} citation into the draft below.`)
 }
 
-async function applyFormat(action: 'bold' | 'italic' | 'code' | 'h1' | 'h2' | 'bullet' | 'quote') {
-  editorMode.value = 'source'
-  await nextTick()
-  const textarea = markdownTextarea.value
-  if (!textarea) return
-  const start = textarea.selectionStart ?? documentContent.value.length
-  const end = textarea.selectionEnd ?? start
-  const selected = documentContent.value.slice(start, end)
-  const snippets: Record<typeof action, { prefix: string; suffix: string; placeholder: string }> = {
-    bold: { prefix: '**', suffix: '**', placeholder: 'bold text' },
-    italic: { prefix: '*', suffix: '*', placeholder: 'italic text' },
-    code: { prefix: '```\n', suffix: '\n```', placeholder: 'code' },
-    h1: { prefix: '# ', suffix: '', placeholder: 'Heading 1' },
-    h2: { prefix: '## ', suffix: '', placeholder: 'Heading 2' },
-    bullet: { prefix: '- ', suffix: '', placeholder: 'List item' },
-    quote: { prefix: '> ', suffix: '', placeholder: 'Blockquote' },
-  }
-  const snippet = snippets[action]
-  const replacement = `${snippet.prefix}${selected || snippet.placeholder}${snippet.suffix}`
-  documentContent.value =
-    documentContent.value.slice(0, start) + replacement + documentContent.value.slice(end)
-  await nextTick()
-  textarea.focus()
-  textarea.setSelectionRange(start, start + replacement.length)
-  showNotification('Applied Markdown formatting to the draft below.')
-}
-
 function toggleCitationSelection(id: string) {
   if (selectedCitationIds.value.includes(id)) {
     selectedCitationIds.value = selectedCitationIds.value.filter((item) => item !== id)
@@ -168,29 +142,8 @@ function getProvenanceIcon(type: CitationSourceItem['provenanceType']): string {
 
     <!-- Enhanced Bangle Authoring Toolbar -->
     <div class="authoring-toolbar">
-      <div class="toolbar-section format-group">
-        <button type="button" class="usx-btn tb-btn" title="Bold" @click="applyFormat('bold')">
-          <UIcon name="format_bold" />
-        </button>
-        <button type="button" class="usx-btn tb-btn" title="Italic" @click="applyFormat('italic')">
-          <UIcon name="format_italic" />
-        </button>
-        <button type="button" class="usx-btn tb-btn" title="Code snippet" @click="applyFormat('code')">
-          <UIcon name="code" />
-        </button>
-        <button type="button" class="usx-btn tb-btn" title="Heading 1" @click="applyFormat('h1')">
-          <UIcon name="format_h1" />
-        </button>
-        <button type="button" class="usx-btn tb-btn" title="Heading 2" @click="applyFormat('h2')">
-          <UIcon name="format_h2" />
-        </button>
-        <button type="button" class="usx-btn tb-btn" title="Bullet List" @click="applyFormat('bullet')">
-          <UIcon name="format_list_bulleted" />
-        </button>
-        <button type="button" class="usx-btn tb-btn" title="Blockquote" @click="applyFormat('quote')">
-          <UIcon name="format_quote" />
-        </button>
-      </div>
+      <MarkdownFormatBar v-model="documentContent" :editor="markdownTextarea" class="toolbar-section format-group"
+        @prepare="editorMode = 'source'" @formatted="showNotification('Applied Markdown formatting to the draft below.')" />
 
       <!-- Research & Citation Tools (Sprint 4C) -->
       <div class="toolbar-section research-group">

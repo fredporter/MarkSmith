@@ -20,19 +20,19 @@
     </template>
     <SystemCatalogue v-else hide-view-toggle :view="view" v-model:query="query" :items="items" view-label="Task display" filter-label="Filter tasks"
       :empty-message="query.trim() ? 'No tasks match your filter.' : 'No tasks in this list yet.'"
-      @select="readerId = $event" />
+      @select="readerId = $event">
+      <template #badge="{ id }">
+        <UBadge v-if="completed.has(id)" type="success" pill size="sm">Completed</UBadge>
+      </template>
+    </SystemCatalogue>
     <TaskReader v-if="readerTask" :key="readerTask.id" :task="readerTask" @close="readerId = ''" />
-    <form v-if="wf.currentTaskList" class="task-list-actions" @submit.prevent="create">
-      <input v-model.trim="title" class="usx-input" aria-label="New task name" placeholder="New task name" required />
-      <button class="usx-btn" type="submit" :disabled="busy || !title"><UIcon name="add" /> Create task</button>
-    </form>
-    <p v-if="error" role="alert">{{ error }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from "vue";
 import SystemCatalogue from "../../system/SystemCatalogue.vue";
+import UBadge from "../../../skills/atoms/UBadge.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useShellStore } from "../../../stores/shell";
@@ -43,9 +43,6 @@ const TaskReader = defineAsyncComponent(() => import("./TaskReader.vue"));
 const wf = useWorkflowStore();
 const shell = useShellStore();
 const query = ref("");
-const title = ref("");
-const error = ref("");
-const busy = ref(false);
 const catalogueView = ref<"list" | "cards">("list");
 const view = computed(() => wf.activeTab === "kanban" ? "kanban" : catalogueView.value);
 function switchView(mode: "list" | "cards") {
@@ -61,10 +58,11 @@ const filteredTasks = computed(() => {
   return wf.orderedContextTasks.filter(task => !filter
     || [task.title, task.description, task.status].some(value => value.toLowerCase().includes(filter)));
 });
+const completed = computed(() => new Set(filteredTasks.value.filter(task => task.status === "completed").map(task => task.id)));
 const items = computed(() => filteredTasks.value.map(task => ({
   id: task.id,
   title: task.title,
-  description: [task.status.replaceAll("_", " "), task.due && `Due ${task.due}`, task.description].filter(Boolean).join(" · "),
+  description: [completed.value.has(task.id) ? "" : task.status.replaceAll("_", " "), task.due && `Due ${task.due}`, task.description].filter(Boolean).join(" · "),
   icon: task.status === "completed" ? "task_alt" : "checklist",
 })));
 
@@ -79,20 +77,10 @@ function showLists() {
   wf.selectMission("");
   wf.showList();
 }
-
-async function create() {
-  if (!title.value || busy.value) return;
-  busy.value = true;
-  error.value = "";
-  try { await wf.createTask(title.value); }
-  catch (failure) { error.value = failure instanceof Error ? failure.message : "Could not create task."; }
-  finally { busy.value = false; }
-}
 </script>
 
 <style scoped>
 .task-list-catalogue { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--usx-spacing-md); padding: 0; min-width: 0; }
-.task-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
-.task-list-actions :is(input, button) { margin: 0; }
-.task-list-actions input { min-width: 0; max-width: 100%; }
+.task-list-catalogue :deep(.catalogue--list .u-badge) { justify-self: start; }
+.task-list-catalogue :deep(.catalogue--cards .u-badge) { justify-self: center; }
 </style>

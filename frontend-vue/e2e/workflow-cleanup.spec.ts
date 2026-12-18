@@ -428,6 +428,10 @@ for (const width of [360, 647, 1200]) {
     const tasks = page.locator('.task-list-catalogue');
     await expect(tasks.locator('.catalogue-card')).toHaveCount(1);
     await expect(tasks).toContainText('Planning garden');
+    await expect(tasks.locator('form')).toHaveCount(0);
+    await page.getByRole('button', { name: 'New Task', exact: true }).click();
+    await expect(page.getByLabel('Task name', { exact: true })).toBeFocused();
+    await page.locator('.workflow-create-form').getByText('Cancel').click();
     for (const el of [nav, nav.locator('[aria-current=page]'), page.locator('.sidebar-mode'), tasks.locator('.usx-top-row')]) {
       expect(await el.evaluate(node => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1)).toBe(true);
     }
@@ -443,15 +447,23 @@ for (const width of [360, 647, 1200]) {
     await tasks.getByRole('searchbox').fill('garden');
     await tasks.locator('.catalogue-card').click();
     const reader = page.getByRole('dialog', { name: 'Task Prose Reader' });
+    await expect(reader).toHaveCSS("box-shadow", "none");
     await expect(reader.locator('.usx-prose strong')).toHaveText('seeds');
     await reader.getByLabel('Edit task').click();
     const editor = reader.getByRole('textbox');
-    await editor.fill('Plant **flowers**');
+    await editor.fill('Plant flowers');
+    await editor.evaluate((node: HTMLTextAreaElement) => node.setSelectionRange(6, 13));
+    await reader.getByRole('button', { name: 'Bold', exact: true }).click();
+    await expect(editor).toHaveValue('Plant **flowers**');
     const preview = reader.locator('.usx-prose strong');
     await expect(preview).toHaveText('flowers');
     if (width >= 647) {
       const box = (await editor.boundingBox())!;
       expect((await preview.boundingBox())!.x).toBeGreaterThan(box.x + box.width);
+      expect(box.height).toBeGreaterThan(250);
+      const prose = (await reader.locator('.document-renderer').boundingBox())!;
+      expect(Math.abs(prose.y - box.y)).toBeLessThan(2);
+      expect(Math.abs(prose.height - box.height)).toBeLessThan(2);
     }
     await reader.getByText('Save', { exact: true }).click();
     await expect(reader.getByRole('status')).toHaveText('Saved');

@@ -15,17 +15,32 @@
         </button>
       </div>
     </header>
-    <p role="status">{{ status || (dirty ? "Unsaved draft" : task.status.replaceAll("-", " ")) }}</p>
+    <div class="task-reader__details">
+      <UBadge pill size="sm" :type="task.status === 'completed' ? 'success' : 'neutral'">{{ task.status === "completed" ? "Completed" : task.status.replaceAll("_", " ") }}</UBadge>
+      <UBadge type="neutral" pill size="sm">{{ task.priority.charAt(0).toUpperCase() + task.priority.slice(1) }} priority</UBadge>
+      <span v-if="task.due">Due {{ task.due }}</span>
+      <span v-if="task.tags.length">{{ task.tags.join(" · ") }}</span>
+      <span role="status">{{ status || (dirty ? "Unsaved draft" : "") }}</span>
+    </div>
+    <MarkdownFormatBar v-if="editing" v-model="text" :editor="editor" :disabled="saving" />
     <div class="task-reader__body" :class="{ 'task-reader__body--editing': editing }">
-      <textarea v-if="editing" ref="editor" v-model="text" class="usx-input" aria-label="Task text"
+      <label v-if="editing" class="task-reader__pane">Editor
+        <textarea placeholder="Add task details…" ref="editor" v-model="text" class="usx-input" aria-label="Task text"
         :readonly="saving" @keydown.ctrl.enter.prevent="save" @keydown.meta.enter.prevent="save" />
-      <DocumentRenderer :content="text" format="prose" />
+      </label>
+      <div role="region" class="task-reader__pane" aria-label="Task details">
+        <span>{{ editing ? "Preview" : "Details" }}</span>
+        <DocumentRenderer v-if="text.trim()" :content="text" format="prose" />
+        <p v-else class="task-reader__empty">{{ editing ? "Your preview will appear here." : "No details yet. Select Edit task to add them." }}</p>
+      </div>
     </div>
   </dialog>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
+import MarkdownFormatBar from "../../../skills/molecules/editor/MarkdownFormatBar.vue";
+import UBadge from "../../../skills/atoms/UBadge.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import DocumentRenderer from "../../../skills/organisms/DocumentRenderer.vue";
 import { useWorkflowStore, type WorkflowTask } from "../../../stores/workflow";
@@ -72,6 +87,31 @@ async function save() {
 </script>
 
 <style scoped>
+dialog.task-reader[open] {
+  grid-template-rows: auto auto minmax(var(--usx-grid-min-col-width), 1fr);
+  align-items: stretch;
+}
+dialog.task-reader.usx-side-sheet--wide[open] {
+  grid-template-rows: auto auto auto minmax(var(--usx-grid-min-col-width), 1fr);
+}
+.task-reader__body textarea.usx-input:focus {
+  outline: var(--usx-border-width-thick) solid var(--usx-color-primary);
+  outline-offset: calc(-1 * var(--usx-border-width-thick));
+  border-color: transparent;
+  box-shadow: none;
+}
+.task-reader header, .task-reader__details { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
+.task-reader__details, .task-reader__pane { font-size: var(--usx-font-size-sm); color: var(--usx-color-on-surface-muted); }
+.task-reader__pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--usx-spacing-sm);
+  min-height: 0;
+  margin: 0;
+}
+.task-reader__pane > :last-child { box-sizing: border-box; width: 100%; min-height: 0; overflow: auto; color: var(--usx-color-on-surface); }
+.task-reader__empty { padding: var(--usx-spacing-md); background: var(--usx-color-background); border-radius: var(--usx-radius-sm); }
 .task-reader h3, .task-reader p { margin: 0; }
 .task-reader h3 { min-width: 0; font-size: var(--usx-font-size-lg); }
 .task-reader p { color: var(--usx-color-on-surface-muted); }
@@ -84,6 +124,7 @@ async function save() {
 }
 .task-reader__body textarea {
   min-height: 0;
+  margin: 0;
   height: 100%;
   resize: none;
   font-family: var(--usx-font-family-mono);

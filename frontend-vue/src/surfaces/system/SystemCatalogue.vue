@@ -15,7 +15,8 @@
               <UIcon class="catalogue-card-icon" :name="item.icon" size="1.25em" aria-hidden="true" />
               <span class="catalogue-card-copy">
                 <strong>{{ item.title }}</strong>
-                <span class="catalogue-card-description">{{ item.description }}</span>
+                <slot name="badge" :id="item.id" />
+                <span v-if="item.description" class="catalogue-card-description">{{ item.description }}</span>
               </span>
             </component>
           </li>

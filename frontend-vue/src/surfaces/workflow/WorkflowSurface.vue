@@ -13,8 +13,8 @@
       @toggle-orientation="shell.toggleTabOrientation()"
     >
       <template #actions>
-        <div v-if="!activeEditorItem" class="workflow-create-actions">
-          <button type="button" class="usx-btn" aria-label="New Task" title="New Task" @click="beginCreation('task')"><UIcon name="add_task" aria-hidden="true" /><span>New Task</span></button>
+        <div v-if="!activeEditorItem || wf.activeTab === 'tasks' || wf.activeTab === 'kanban'" class="workflow-create-actions">
+          <button type="button" class="usx-btn" aria-label="New Task" title="New Task" @click="beginCreation('task')"><UIcon name="add_task" aria-hidden="true" /></button>
           <button type="button" class="usx-btn" aria-label="New File" title="New File" @click="beginCreation('file')"><UIcon name="note_add" aria-hidden="true" /><span>New File</span></button>
           <button type="button" class="usx-btn" aria-label="New Mission" title="New Mission" @click="beginCreation('mission')"><UIcon name="add" aria-hidden="true" /><span>New Mission</span></button>
         </div>

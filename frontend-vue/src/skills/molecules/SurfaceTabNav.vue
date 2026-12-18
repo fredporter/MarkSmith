@@ -139,10 +139,10 @@ function revealIndex(index: number, behavior: ScrollBehavior = 'auto') {
 
   // The bar padding sits inside the scroller, so reveal against the content box
   // and leave a small breathing space clear of the edge fade.
-  const style = getComputedStyle(root)
+  const metrics = getComputedStyle(root)
   const vertical = props.orientation === 'vertical'
-  const lead = vertical ? parseFloat(style.paddingTop) || 0 : parseFloat(style.paddingLeft) || 0
-  const trail = vertical ? parseFloat(style.paddingBottom) || 0 : parseFloat(style.paddingRight) || 0
+  const lead = vertical ? parseFloat(metrics.paddingTop) || 0 : parseFloat(metrics.paddingLeft) || 0
+  const trail = vertical ? parseFloat(metrics.paddingBottom) || 0 : parseFloat(metrics.paddingRight) || 0
 
   if (vertical) {
     const top = rootBox.top + lead
@@ -196,10 +196,15 @@ function fitTabs() {
   // Measure the labelled layout even when the strip is currently compact.
   // Do both layout changes synchronously so the measurement never flashes.
   const compactClass = 'surface-tab-nav__scroll--compact'
+  const denseClass = 'surface-tab-nav__scroll--dense'
   const previousOffset = root.scrollLeft
-  root.classList.remove(compactClass)
+  root.classList.remove(compactClass, denseClass)
+  // Try tighter labelled tabs before falling back to icons.
   if (props.orientation === 'horizontal' && root.scrollWidth > root.clientWidth) {
-    root.classList.add(compactClass)
+    root.classList.add(denseClass)
+  }
+  if (props.orientation === 'horizontal' && root.scrollWidth > root.clientWidth) {
+    root.classList.replace(denseClass, compactClass)
     root.scrollLeft = previousOffset
   }
   const focusedIndex = links().findIndex(link => link === document.activeElement)
@@ -489,9 +494,9 @@ watch(
 /* ─── Icon sizing — relative to tab label font ── */
 .surface-tab-nav__icon {
   flex-shrink: 0;
-  width: 1.1em;
-  height: 1.1em;
-  font-size: 1.1em;
+  width: 1em;
+  height: 1em;
+  font-size: var(--usx-toolbar-icon-size-nav);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -500,12 +505,12 @@ watch(
 }
 
 .surface-tab-nav__icon :deep(.material-symbols-outlined) {
-  font-size: 1.1em;
+  font-size: var(--usx-toolbar-icon-size-nav);
 }
 
 .surface-tab-nav__icon :deep(iconify-icon) {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1em;
+  height: 1em;
 }
 
 .surface-tab-nav__label {
@@ -514,6 +519,13 @@ watch(
 
 .surface-tab-nav--horizontal .surface-tab-nav__link {
   flex-shrink: 0;
+}
+
+.surface-tab-nav__scroll--dense .surface-tab-nav__link {
+  padding-inline: var(--usx-spacing-sm);
+  font-size: var(--usx-font-size-sm);
+  box-sizing: border-box;
+  min-height: var(--usx-touch-min);
 }
 
 .surface-tab-nav__scroll--compact .surface-tab-nav__label {

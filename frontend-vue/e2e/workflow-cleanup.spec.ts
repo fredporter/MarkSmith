@@ -666,3 +666,18 @@ test('uCode Block saves a numbered chip without starting it', async ({ page }) =
   await expect(scheduler.getByRole('alert')).toContainText('$FILE');
   await expect(scheduler.getByRole('button', { name: 'Run', exact: true })).toBeDisabled();
 });
+
+test('Workflow keeps six labels when they fit and restores them after resizing', async ({ page }) => {
+  await mockApi(page, 'light', fixtureState());
+  await page.goto('/workflow?tab=automation');
+  const strip = page.locator('.surface-tab-nav__scroll');
+  await expect(strip.locator('.surface-tab-nav__label')).toHaveCount(6);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 1200, 1024, 647, 380, 1024]) {
+    await page.setViewportSize({ width, height: 583 });
+    await expect(strip.locator('.surface-tab-nav__label:visible')).toHaveCount(width >= 1024 ? 6 : 0);
+    if (width >= 1024) expect(await strip.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(page.locator('.workflow-create-actions button')).toHaveCount(3);
+    await expect(page.locator('.workflow-create-actions button > span:not(.u-icon)')).toHaveCount(0);
+  }
+});

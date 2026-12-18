@@ -24,7 +24,7 @@ services:
     port: 8484
     health:
       path: /api/health
-    description: Container orchestrator and workflow runner
+    description: Snackbar secret broker and device services
 
   - id: hivemind
     name: Hivemind

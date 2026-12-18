@@ -1,22 +1,23 @@
 <template>
   <section class="task-list-catalogue" aria-label="Tasks">
-    <UsxTopRow :title="heading" :view="showBoard ? 'cards' : 'list'" view-label="Task list or card view"
-      @update:view="showBoard = $event === 'cards'">
+    <UsxTopRow :title="heading" kanban :view="view" view-label="Task display"
+      @update:view="view = $event" @show-kanban="openBoard()">
       <template #actions>
         <button class="usx-btn" title="All lists" aria-label="All lists" @click="showLists"><UIcon name="list_alt" /></button>
       </template>
     </UsxTopRow>
-    <TasksPanel v-if="showBoard" />
-    <template v-else>
-      <SystemCatalogue hide-view-toggle default-view="list" v-model:query="query" :items="items" view-label="Task display" filter-label="Filter tasks"
-        :empty-message="query.trim() ? 'No tasks match your filter.' : 'No tasks in this list yet.'"
-        @select="openTask" />
-      <form class="task-list-actions" @submit.prevent="create">
-        <input v-model.trim="title" class="usx-input" aria-label="New task name" placeholder="New task name" required />
-        <button class="usx-btn" type="submit" :disabled="busy || !title"><UIcon name="add" /> Create task</button>
-      </form>
-      <p v-if="error" role="alert">{{ error }}</p>
+    <template v-if="view === 'kanban'">
+      <input v-model="query" type="search" class="usx-input" aria-label="Filter tasks" placeholder="Filter tasks..." />
+      <TasksPanel :group-tasks="filteredTasks" :initial-task-id="initialTaskId" />
     </template>
+    <SystemCatalogue v-else hide-view-toggle :view="view" v-model:query="query" :items="items" view-label="Task display" filter-label="Filter tasks"
+      :empty-message="query.trim() ? 'No tasks match your filter.' : 'No tasks in this list yet.'"
+      @select="openBoard" />
+    <form class="task-list-actions" @submit.prevent="create">
+      <input v-model.trim="title" class="usx-input" aria-label="New task name" placeholder="New task name" required />
+      <button class="usx-btn" type="submit" :disabled="busy || !title"><UIcon name="add" /> Create task</button>
+    </form>
+    <p v-if="error" role="alert">{{ error }}</p>
   </section>
 </template>
 
@@ -33,23 +34,24 @@ const query = ref("");
 const title = ref("");
 const error = ref("");
 const busy = ref(false);
-const showBoard = ref(false);
+const view = ref<"list" | "cards" | "kanban">("list");
+const initialTaskId = ref<string>();
 const heading = computed(() => wf.missions.find(item => item.id === wf.activeMissionId)?.title
   || wf.binders.find(item => item.id === wf.activeBinderId)?.title || wf.activeList || "Tasks");
-const items = computed(() => {
+const filteredTasks = computed(() => {
   const filter = query.value.trim().toLowerCase();
   return wf.orderedContextTasks.filter(task => !filter
-    || [task.title, task.description, task.status].some(value => value.toLowerCase().includes(filter)))
-    .map(task => ({
-      id: task.id,
-      title: task.title,
-      description: [task.status.replaceAll("_", " "), task.due && `Due ${task.due}`, task.description].filter(Boolean).join(" · "),
-      icon: task.status === "completed" ? "task_alt" : "checklist",
-    }));
+    || [task.title, task.description, task.status].some(value => value.toLowerCase().includes(filter)));
 });
+const items = computed(() => filteredTasks.value.map(task => ({
+  id: task.id,
+  title: task.title,
+  description: [task.status.replaceAll("_", " "), task.due && `Due ${task.due}`, task.description].filter(Boolean).join(" · "),
+  icon: task.status === "completed" ? "task_alt" : "checklist",
+})));
 
 watch(() => [wf.activeList, wf.activeBinderId, wf.activeMissionId], () => {
-  showBoard.value = false;
+  view.value = "list";
   query.value = "";
 });
 
@@ -58,9 +60,9 @@ function showLists() {
   wf.showList();
 }
 
-function openTask(id: string) {
-  const task = wf.orderedContextTasks.find(item => item.id === id);
-  if (task) { showBoard.value = true; setTimeout(() => window.dispatchEvent(new CustomEvent("open-task-reader", { detail: task.id })), 50); }
+function openBoard(id?: string) {
+  initialTaskId.value = id;
+  view.value = "kanban";
 }
 
 async function create() {
@@ -75,8 +77,7 @@ async function create() {
 
 <style scoped>
 .task-list-catalogue { display: grid; align-content: start; gap: var(--usx-spacing-md); padding: 0; min-width: 0; }
-header, .task-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
-header { justify-content: space-between; }
-h2, .task-list-actions :is(input, button) { margin: 0; }
+.task-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
+.task-list-actions :is(input, button) { margin: 0; }
 .task-list-actions input { min-width: 0; max-width: 100%; }
 </style>

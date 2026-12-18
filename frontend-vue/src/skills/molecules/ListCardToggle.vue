@@ -10,11 +10,17 @@
       <svg class="list-card-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/>
       </svg></button>
+    <button v-if="kanban" type="button" class="usx-btn list-card-toggle__btn"
+      :class="{ 'usx-btn--primary': modelValue === 'kanban' }" :aria-pressed="modelValue === 'kanban'"
+      aria-label="Kanban view" title="Kanban view" @click="$emit('showKanban')">
+      <UIcon name="view_kanban" aria-hidden="true" />
+    </button>
   </div>
 </template>
 <script setup lang="ts">
-withDefaults(defineProps<{ modelValue: "list" | "cards"; label?: string }>(), { label: "List or card view" });
-defineEmits<{ "update:modelValue": [value: "list" | "cards"] }>();
+import UIcon from "../atoms/UIcon.vue";
+withDefaults(defineProps<{ kanban?: boolean; modelValue: "list" | "cards" | "kanban"; label?: string }>(), { label: "List or card view" });
+defineEmits<{ showKanban: []; "update:modelValue": [value: "list" | "cards"] }>();
 </script>
 <style scoped>
 /* Square icon-only toggles. Inline SVG, never icon-font ligature text,

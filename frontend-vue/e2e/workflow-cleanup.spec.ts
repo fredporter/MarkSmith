@@ -308,3 +308,38 @@ for (const width of [360, 1200]) {
     await expect(objective).toHaveValue('');
   });
 }
+
+for (const width of [360, 647, 1200]) {
+  test(`Grouped task Kanban at ${width}px`, async ({ page }) => {
+    const state = fixtureState();
+    state.binders = [{ id: 'garden', title: 'Garden' }, { id: 'other', title: 'Other' }];
+    state.tasks = ['Plant seeds', 'Water plants', 'Plant elsewhere'].map((title, i) => ({
+      id: 'task-' + i, title, board: 'inbox', binder: i === 2 ? 'other' : 'garden',
+      status: i === 1 ? 'completed' : 'todo', priority: 'medium', tags: [], source: 'user',
+    }));
+    await page.setViewportSize({ width, height: 844 });
+    await mockApi(page, 'light', state);
+    await page.goto('/workflow?tab=tasks&binder=garden');
+    const tasks = page.locator('.task-list-catalogue');
+    await expect(tasks.locator('.catalogue--list li')).toHaveCount(2);
+    const filter = tasks.getByRole('searchbox');
+    await filter.fill('seeds');
+    await tasks.getByTitle('Card view').click();
+    await expect(tasks.locator('.catalogue--cards li')).toHaveCount(1);
+    const kanban = tasks.getByTitle('Kanban view');
+    await kanban.click();
+    await expect(kanban).toHaveAttribute('aria-pressed', 'true');
+    await expect(tasks.locator('.task-card')).toHaveCount(1);
+    await expect(tasks.locator('.lane--pending')).toContainText('Plant seeds');
+    await filter.clear();
+    await expect(tasks.locator('.task-card')).toHaveCount(2);
+    await expect(tasks.locator('.lane--completed')).toContainText('Water plants');
+    await tasks.locator('.lane--pending .task-card').press('Enter');
+    await expect(page.locator('.task-reader h3')).toHaveText('Plant seeds');
+    await page.getByLabel('Close reader').click();
+    await tasks.getByTitle('List view').click();
+    await expect(tasks.locator('.catalogue--list li')).toHaveCount(2);
+    await tasks.locator('.catalogue-card').filter({ hasText: 'Plant seeds' }).click();
+    await expect(page.locator('.task-reader h3')).toHaveText('Plant seeds');
+  });
+}

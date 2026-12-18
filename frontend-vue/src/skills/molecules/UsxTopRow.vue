@@ -12,7 +12,8 @@
     <div class="usx-top-row__actions">
       <slot name="actions" />
     </div>
-    <ListCardToggle v-if="view" class="usx-top-row__view-toggle" :model-value="view" :label="viewLabel"
+    <ListCardToggle v-if="view" class="usx-top-row__view-toggle" :model-value="view" :kanban="kanban"
+      @show-kanban="$emit('showKanban')" :label="viewLabel"
       @update:model-value="$emit('update:view', $event)" />
   </header>
 </template>
@@ -24,10 +25,11 @@ withDefaults(defineProps<{
   title: string;
   kicker?: string;
   description?: string;
-  view?: "list" | "cards";
+  view?: "list" | "cards" | "kanban";
+  kanban?: boolean;
   viewLabel?: string;
 }>(), { kicker: "User Workflow", viewLabel: "List or card view" });
-defineEmits<{ "update:view": [value: "list" | "cards"] }>();
+defineEmits<{ showKanban: []; "update:view": [value: "list" | "cards"] }>();
 </script>
 <style scoped>
 /* The header owns reflow, including when hosted inside a narrow panel.
@@ -41,7 +43,7 @@ defineEmits<{ "update:view": [value: "list" | "cards"] }>();
   min-width: 0;
 }
 .usx-top-row:has(.usx-top-row__view-toggle):has(.usx-top-row__actions:not(:empty)) {
-  grid-template-columns: minmax(var(--usx-dropdown-min-width), 1fr) minmax(0, auto) auto;
+  grid-template-columns: minmax(min(40%, var(--usx-dropdown-min-width)), 1fr) minmax(0, auto) auto;
 }
 .usx-top-row__copy { display: grid; gap: var(--usx-spacing-xs); min-width: 0; }
 .usx-top-row__kicker { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

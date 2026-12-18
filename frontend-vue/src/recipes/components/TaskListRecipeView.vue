@@ -4,6 +4,7 @@ import UIcon from '../../skills/atoms/UIcon.vue'
 import type { TaskListItem, TaskListRecipe } from '../recipes'
 
 const props = defineProps<{ 
+  embedded?: boolean
   recipe: TaskListRecipe
   view?: 'board' | 'rows'
 }>()
@@ -30,8 +31,8 @@ function onTaskClick(item: TaskListItem) {
 </script>
 
 <template>
-  <section class="task-preview" aria-label="Workflow recipe preview">
-    <header class="preview-header">
+  <section class="task-preview" :aria-label="embedded ? 'Task board' : 'Workflow recipe preview'">
+    <header v-if="!embedded" class="preview-header">
       <div class="preview-title-card">
         <h2>{{ recipe.title }}</h2>
         <p>{{ recipe.description }}</p>
@@ -52,7 +53,7 @@ function onTaskClick(item: TaskListItem) {
           <span>{{ lane.items.length }}</span>
         </h3>
         <p v-if="!lane.items.length" class="empty-lane">No tasks</p>
-        <article v-for="item in lane.items" :key="item.id" class="task-card" @click="onTaskClick(item)">
+        <article v-for="item in lane.items" :key="item.id" class="task-card" role="button" tabindex="0" @keydown.enter.prevent="onTaskClick(item)" @keydown.space.prevent="onTaskClick(item)" @click="onTaskClick(item)">
           <h4>{{ item.title }}</h4>
           <p v-if="item.subtitle">{{ item.subtitle }}</p>
           <span v-if="item.badge" class="priority">{{ item.badge }}</span>
@@ -60,7 +61,7 @@ function onTaskClick(item: TaskListItem) {
       </section>
     </div>
 
-    <details v-if="recipe.variableExamples?.length" class="variable-examples">
+    <details v-if="!embedded && recipe.variableExamples?.length" class="variable-examples">
       <summary>System variable examples</summary>
       <dl>
         <div v-for="example in recipe.variableExamples" :key="example.name">

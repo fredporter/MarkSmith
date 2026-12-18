@@ -2,7 +2,7 @@
   <div class="wf-panel">
     <!-- ── Task list / kanban (always visible, shrinks when editor slides in) ── -->
     <div class="wf-panel__main wf-zen-surface">
-      <UsxTopRow title="Tasks">
+      <UsxTopRow v-if="!groupTasks" title="Tasks">
         <template #meta>
           <UBadge type="info" size="sm">{{ wf.activeTasks.length }} open</UBadge>
           <UBadge v-if="wf.inProgressCount > 0" type="warning" size="sm">{{ wf.inProgressCount }} in progress</UBadge>
@@ -34,15 +34,21 @@
         <UIcon name="error" /> {{ dragError }}
       </div>
 
-      <p v-if="wf.activeMissionId" class="task-scope">Mission: {{ wf.missions.find(mission => mission.id === wf.activeMissionId)?.title }} <button class="usx-btn" @click="wf.selectMission('')">All missions</button></p>
-      <div class="task-scope" role="toolbar" aria-label="Task filters">
+      <component :is="groupTasks ? 'details' : 'div'">
+        <summary v-if="groupTasks">Task options</summary>
+        <button v-if="groupTasks" class="usx-btn" :disabled="syncingReminders" @click="triggerRemindersSync">
+          <UIcon name="alarm" /> {{ wf.activeBinderId ? "Sync binder" : "Sync connections" }}
+        </button>
+        <p v-if="wf.activeMissionId" class="task-scope">Mission: {{ wf.missions.find(mission => mission.id === wf.activeMissionId)?.title }} <button class="usx-btn" @click="wf.selectMission('')">All missions</button></p>
+        <div class="task-scope" role="toolbar" aria-label="Task filters">
 
-        <label><span>Binder</span><span class="task-scope__select"><select :value="wf.activeBinderId" @change="wf.showList('', ($event.target as HTMLSelectElement).value)" aria-label="Task binder"><option value="">All binders</option><option v-for="binder in wf.binderChoices" :key="binder.id" :value="binder.id">{{ binder.title || binder.id }}</option></select><UIcon name="expand_more" /></span></label>
-        <label><span>Show</span><span class="task-scope__select"><select v-model="completionFilter" aria-label="Task completion"><option value="active">Open</option><option value="done">Done</option><option value="all">All</option></select><UIcon name="expand_more" /></span></label>
-        <button class="usx-btn" @click="wf.requestBinderCreation()"><UIcon name="add" /> New Binder</button>
-        <span>{{ visibleTasks.length }} tasks · {{ wf.scopedTasks.filter(task => task.status === 'completed').length }} done</span>
-      </div>
-      <div v-if="wf.binderChoices.length" class="task-destinations" aria-label="Move or copy to a Binder"><span>Move to Binder:</span><button v-for="binder in wf.binderChoices" :key="binder.id" class="usx-btn" @click="wf.showList('',binder.id)" @dragover.prevent @drop.prevent="dropInto($event, { binder: binder.id })">{{ binder.title || binder.id }}</button><small>Hold Option/Alt while dropping to copy.</small></div>
+          <label><span>Binder</span><span class="task-scope__select"><select :value="wf.activeBinderId" @change="wf.showList('', ($event.target as HTMLSelectElement).value)" aria-label="Task binder"><option value="">All binders</option><option v-for="binder in wf.binderChoices" :key="binder.id" :value="binder.id">{{ binder.title || binder.id }}</option></select><UIcon name="expand_more" /></span></label>
+          <label><span>Show</span><span class="task-scope__select"><select v-model="completionFilter" aria-label="Task completion"><option value="active">Open</option><option value="done">Done</option><option value="all">All</option></select><UIcon name="expand_more" /></span></label>
+          <button class="usx-btn" @click="wf.requestBinderCreation()"><UIcon name="add" /> New Binder</button>
+          <span>{{ visibleTasks.length }} tasks · {{ wf.scopedTasks.filter(task => task.status === 'completed').length }} done</span>
+        </div>
+        <div v-if="wf.binderChoices.length" class="task-destinations" aria-label="Move or copy to a Binder"><span>Move to Binder:</span><button v-for="binder in wf.binderChoices" :key="binder.id" class="usx-btn" @click="wf.showList('',binder.id)" @dragover.prevent @drop.prevent="dropInto($event, { binder: binder.id })">{{ binder.title || binder.id }}</button><small>Hold Option/Alt while dropping to copy.</small></div>
+      </component>
 
       <section v-if="storyTask" class="surface__panel workflow-task-story" aria-label="Workflow Story Form">
         <StoryWizard
@@ -68,7 +74,7 @@
       </section>
 
       <TaskListRecipeView
-        :recipe="taskListRecipe"
+        :recipe="taskListRecipe" :embedded="!!groupTasks"
         :view="viewMode === 'kanban' ? 'board' : 'rows'"
         @task-click="openTaskEditorFromRecipe"
       />
@@ -111,7 +117,8 @@
 
     </div>
 
-<aside v-if="readerTask" class="task-reader" :class="{ 'task-reader--expanded': readerExpanded }" aria-label="Task Prose Reader">
+    <Teleport to="body">
+    <aside v-if="readerTask" class="task-reader" :class="{ 'task-reader--expanded': readerExpanded }" aria-label="Task Prose Reader">
       <header class="task-reader__header">
         <h3>{{ readerTask.title }}</h3>
         <div class="task-reader__actions">
@@ -124,11 +131,12 @@
         <div class="task-reader__prose"><MarkdownPreview :content="readerExpanded ? readerDraft : (readerTask.description || readerTask.summary || '')" /></div>
       </div>
     </aside>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import StoryWizard from "../../../skills/organisms/StoryWizard.vue";
 import { useSettingsStore } from "../../../stores/settings";
@@ -147,6 +155,7 @@ import TaskListRecipeView from "../../../recipes/components/TaskListRecipeView.v
 import MarkdownPreview from "../../../skills/molecules/MarkdownPreview.vue";
 import type { TaskListRecipe } from "../../../recipes/recipes";
 
+const props = defineProps<{ groupTasks?: WorkflowTask[]; initialTaskId?: string }>();
 const wf = useWorkflowStore();
 const preferences = useSettingsStore();
 const storyTask = ref<WorkflowTask | null>(null);
@@ -223,7 +232,7 @@ function needsApproval(task: WorkflowTask) {
     (task.workflowType === "autonomous" && task.status === "in-progress");
 }
 
-const pendingApprovals = computed(() => wf.tasks.filter(needsApproval));
+const pendingApprovals = computed(() => (props.groupTasks ?? wf.tasks).filter(needsApproval));
 
 const storyTags: Record<string, string> = {
   "visual-check": "Visual check",
@@ -272,8 +281,8 @@ async function advanceStory(approve = true) {
   }
 }
 
-const completionFilter = ref("active");
-const visibleTasks = computed(() => wf.orderedContextTasks.filter(task => completionFilter.value === "all" || (completionFilter.value === "done" ? task.status === "completed" : !["completed", "superseded", "cancelled", "archived"].includes(task.status))));
+const completionFilter = ref(props.groupTasks ? "all" : "active");
+const visibleTasks = computed(() => (props.groupTasks ?? wf.orderedContextTasks).filter(task => completionFilter.value === "all" || (completionFilter.value === "done" ? task.status === "completed" : !["completed", "superseded", "cancelled", "archived"].includes(task.status))));
 const visibleByStatus = computed(() => Object.fromEntries(statuses.map(status => [status, visibleTasks.value.filter(task => task.status === status)])));
 const taskGroups = computed(() => [...new Set(visibleTasks.value.map(task => task.group || "Ungrouped"))].map(name => ({ name, tasks: visibleTasks.value.filter(task => (task.group || "Ungrouped") === name) })));
 
@@ -381,9 +390,10 @@ function openTaskEditorFromRecipe(item: { id: string; title: string }) {
   if (task) openTaskEditor(task);
 }
 
-function onReaderEvent(e: Event) { const task = wf.tasks.find(t => t.id === (e as CustomEvent).detail); if (task) openTaskEditor(task); }
-onMounted(() => window.addEventListener('open-task-reader', onReaderEvent));
-onUnmounted(() => window.removeEventListener('open-task-reader', onReaderEvent));
+onMounted(() => {
+  const task = props.groupTasks?.find(item => item.id === props.initialTaskId);
+  if (task) openTaskEditor(task);
+});
 function openInEditorTab(task: WorkflowTask) { wf.openTask(task); }
 
 async function triggerRemindersSync() {
@@ -965,7 +975,7 @@ async function handleApproveAction(task: WorkflowTask) {
 </style>
 
 <style scoped>
-.task-reader{position:fixed;top:0;right:0;height:100dvh;width:min(50vw,44rem);z-index:60;background:var(--usx-color-surface);border-left:1px solid var(--usx-color-border);display:flex;flex-direction:column;box-shadow:-1rem 0 2rem rgb(0 0 0/.12)}
+.task-reader{position:fixed;top:0;right:0;height:100dvh;width:min(50vw,44rem);z-index:var(--usx-z-index-modal);background:var(--usx-color-surface);border-left:1px solid var(--usx-color-border);display:flex;flex-direction:column;box-shadow:-1rem 0 2rem rgb(0 0 0/.12)}
 .task-reader--expanded{width:100vw}
 .task-reader__header{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--usx-color-border)}
 .task-reader__header h3{margin:0;margin-right:auto;font-size: var(--usx-font-size-lg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

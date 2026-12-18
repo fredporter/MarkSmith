@@ -4,31 +4,37 @@
     <template v-if="!unavailable">
       <input v-model="query" class="usx-input catalogue-filter" type="search"
         :aria-label="filterLabel" :placeholder="filterLabel + '...'" />
-      <p v-if="!items.length">{{ emptyMessage }}</p>
-      <ul v-else role="list" class="catalogue" :class="`catalogue--${view}`">
-        <li v-for="item in items" :key="item.id">
-          <component :is="item.to ? RouterLink : 'button'" class="catalogue-card usx-btn"
-            v-bind="item.to ? { to: item.to } : { type: 'button', 'aria-pressed': selectedId === item.id }"
-            @click="!item.to && $emit('select', item.id)">
-            <UIcon class="catalogue-card-icon" :name="item.icon" size="1.25em" aria-hidden="true" />
-            <span class="catalogue-card-copy">
-              <strong>{{ item.title }}</strong>
-              <span class="catalogue-card-description">{{ item.description }}</span>
-            </span>
-          </component>
-        </li>
-      </ul>
+      <p v-if="!sections.length">{{ emptyMessage }}</p>
+      <template v-for="group in sections" :key="group.label">
+        <h3 v-if="group.label" class="catalogue-heading">{{ group.label }}</h3>
+        <ul :aria-label="group.label || undefined" role="list" class="catalogue" :class="`catalogue--${view}`">
+          <li v-for="item in group.items" :key="item.id">
+            <component :is="item.to ? RouterLink : 'button'" class="catalogue-card usx-btn"
+              v-bind="item.to ? { to: item.to } : { type: 'button', 'aria-pressed': selectedId === item.id }"
+              @click="!item.to && $emit('select', item.id)">
+              <UIcon class="catalogue-card-icon" :name="item.icon" size="1.25em" aria-hidden="true" />
+              <span class="catalogue-card-copy">
+                <strong>{{ item.title }}</strong>
+                <span class="catalogue-card-description">{{ item.description }}</span>
+              </span>
+            </component>
+          </li>
+        </ul>
+      </template>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import ListCardToggle from "../../skills/molecules/ListCardToggle.vue";
 
+type CatalogueItem = { id: string; title: string; description: string; icon: string; to?: RouteLocationRaw };
 const props = defineProps<{
-  items: { id: string; title: string; description: string; icon: string; to?: RouteLocationRaw }[];
+  items?: CatalogueItem[];
+  groups?: { label: string; items: CatalogueItem[] }[];
   filterLabel: string;
   viewLabel: string;
   emptyMessage: string;
@@ -39,6 +45,8 @@ const props = defineProps<{
 }>();
 defineEmits<{ select: [id: string] }>();
 
+const sections = computed(() => (props.groups ?? [{ label: "", items: props.items ?? [] }])
+  .filter(group => group.items.length));
 const query = defineModel<string>("query", { required: true });
 const view = defineModel<"cards" | "list">("view", { default: () => "cards" });
 if (props.defaultView && view.value === "cards") view.value = props.defaultView;
@@ -52,6 +60,7 @@ if (props.defaultView && view.value === "cards") view.value = props.defaultView;
   min-inline-size: 0;
   text-align: start;
 }
+.catalogue-heading { margin: var(--usx-spacing-sm) 0 0; font-size: var(--usx-font-size-lg); }
 .catalogue-actions {
   display: flex;
   flex-wrap: wrap;

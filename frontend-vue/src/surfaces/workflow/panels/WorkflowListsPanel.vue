@@ -5,8 +5,8 @@
         <button class="usx-btn" title="Feeds" aria-label="Feeds" @click="wf.setTab('feeds')"><UIcon name="rss_feed" /></button>
       </template>
     </UsxTopRow>
-    <SystemCatalogue hide-view-toggle view="cards" v-model:query="query" :items="items" view-label="List display" filter-label="Filter missions"
-      empty-message="No missions match your filter." @select="openList" />
+    <SystemCatalogue hide-view-toggle view="cards" v-model:query="query" :groups="groups" view-label="List display" filter-label="Filter missions and binders"
+      empty-message="No missions or binders match your filter." @select="openList" />
     <button type="button" class="usx-btn" @click="$emit('create')"><UIcon name="add" /> New Mission</button>
   </section>
 </template>
@@ -23,9 +23,13 @@ defineEmits<{ create: [] }>();
 const wf = useWorkflowStore();
 const shell = useShellStore();
 const query = ref("");
-const items = computed(() => {
+const groups = computed(() => {
   const filter = query.value.trim().toLowerCase();
-  return wf.taskListEntries.filter(item => [item.title, item.id].some(text => text.toLowerCase().includes(filter)));
+  if (!filter) return wf.taskListGroups;
+  return wf.taskListGroups.map(group => ({
+    ...group,
+    items: group.items.filter(item => [item.title, item.id].some(text => text.toLowerCase().includes(filter))),
+  }));
 });
 
 function openList(name: string) {

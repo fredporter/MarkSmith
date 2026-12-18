@@ -1,6 +1,6 @@
 <template>
   <nav v-if="taskMode" ref="listNav" class="binder-browser binder-browser--lists" aria-label="Binders">
-    <template v-for="group in taskGroups" :key="group.label">
+    <template v-for="group in wf.taskListGroups" :key="group.label">
       <h2 class="binder-browser__title">{{ group.label }}</h2>
       <button v-for="entry in group.items" :key="entry.id" class="usx-btn"
         :aria-current="entry.id === currentList ? 'page' : undefined"
@@ -95,7 +95,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
-import { useWorkflowStore } from "@/stores/workflow";
+import { groupBinders, useWorkflowStore } from "@/stores/workflow";
 import UIcon from "../atoms/UIcon.vue";
 import UButton from "../atoms/UButton.vue";
 import USpinner from "../atoms/USpinner.vue";
@@ -109,20 +109,9 @@ const expandedBinderMissions = ref<Set<string>>(new Set());
 const expandedBinderTasks = ref<Set<string>>(new Set());
 
 const binders = computed(() => wf.binders);
-function grouped<T>(items: T[], isMission: (item: T) => boolean) {
-  const missions: T[] = [];
-  const collections: T[] = [];
-  for (const item of items) (isMission(item) ? missions : collections).push(item);
-  return [{ label: "Missions", items: missions }, { label: "Binders", items: collections }]
-    .filter(group => group.items.length);
-}
-const taskGroups = computed(() => {
-  const ids = new Set(wf.missionEntries.map(entry => entry.id));
-  return grouped(wf.taskListEntries, entry => ids.has(entry.id));
-});
 const binderGroups = computed(() => {
   const ids = new Set(wf.missionEntries.map(entry => entry.binder));
-  return grouped(binders.value, binder => ids.has(binder.id));
+  return groupBinders(binders.value, binder => ids.has(binder.id));
 });
 const taskMode = computed(() => router.currentRoute.value.path === "/workflow" && ["tasks", "kanban"].includes(wf.activeTab));
 const listNav = ref<HTMLElement>();

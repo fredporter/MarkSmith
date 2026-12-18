@@ -414,7 +414,12 @@ for (const width of [360, 647, 1200]) {
       return reply(route, 200, { updated: task });
     });
     await page.goto('/workflow?tab=tasks');
-    await expect(page.locator('.workflow-lists .catalogue--cards')).toBeVisible();
+    const lists = page.locator('.workflow-lists');
+    await expect(lists.locator('h3')).toHaveText(['Missions', 'Binders']);
+    await expect(lists.getByRole('list', { name: 'Missions' })).toContainText('Community garden');
+    await expect(lists.getByRole('list', { name: 'Binders' })).toContainText('Other projects');
+    await lists.getByRole('searchbox').fill('garden');
+    await expect(lists.locator('h3')).toHaveText(['Missions']);
     await expect(page.locator('.workflow-lists .list-card-toggle')).toHaveCount(0);
     await page.locator('.catalogue-card').filter({ hasText: 'Community garden' }).click();
     const nav = page.locator('.app-sidebar .binder-browser');

@@ -308,6 +308,14 @@ Start writing in the Markdown editor right away.
   readOnly: false,
 };
 
+export function groupBinders<T>(items: T[], isMission: (item: T) => boolean) {
+  const missions: T[] = [];
+  const collections: T[] = [];
+  for (const item of items) (isMission(item) ? missions : collections).push(item);
+  return [{ label: "Missions", items: missions }, { label: "Binders", items: collections }]
+    .filter(group => group.items.length);
+}
+
 export const useWorkflowStore = defineStore("workflow", () => {
   const EDITOR_MODE_KEY = "ucore.workflow.editor-mode";
   const editorSurface = getEditorSurface();
@@ -427,6 +435,11 @@ export const useWorkflowStore = defineStore("workflow", () => {
     return Boolean(binder?.has_mission || binder?.mission ||
       missions.value.some(mission => mission.binder === entry.binder));
   }));
+  const taskListGroups = computed(() => {
+    const ids = new Set(missionEntries.value.map(entry => entry.id));
+    return groupBinders(taskListEntries.value, entry => ids.has(entry.id));
+  });
+  const orderedTaskLists = computed(() => taskListGroups.value.flatMap(group => group.items));
   const currentTaskList = computed(() => {
     if (activeBinderId.value) return "binder:" + activeBinderId.value;
     if (activeMissionId.value) return "mission:" + activeMissionId.value;
@@ -1453,7 +1466,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
 
   return {
     activeList, activeBinderId, binderStage, binderCreateRequested, binders, binderDocument, editorDrafts,
-    taskListEntries, missionEntries, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
+    taskListEntries: orderedTaskLists, taskListGroups, missionEntries, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
     missionStoryRequest, setTaskContext, showList, showBinder, requestBinderCreation, openTask, openBinderDocument, saveBinderDocument, fetchBinders, renameBinder, deleteBinder,
     createTask, duplicateTask, startTaskDrag, dropTask, fetchLists, createList,
     activeTab,

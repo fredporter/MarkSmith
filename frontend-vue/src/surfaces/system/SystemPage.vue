@@ -415,7 +415,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       ],
       suggestions: [
         { label: "System Secrets", to: "/system?tab=secrets" },
-        { label: "System Settings", to: "/system?tab=user-settings" },
+        { label: "Settings", to: "/system?tab=user-settings" },
       ],
       footnote:
         "Error 403. This page provides static remediation guidance only.",
@@ -432,7 +432,7 @@ const fallbackModel = computed<FallbackModel>(() => {
         "Restart backend after configuration updates.",
       ],
       suggestions: [
-        { label: "System Settings", to: "/system?tab=global-settings" },
+        { label: "Settings", to: "/system?tab=global-settings" },
         { label: "Documentation", to: "/documentation?tab=udos" },
       ],
       footnote:

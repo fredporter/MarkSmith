@@ -303,3 +303,17 @@ async def test_advanced_tools_api_unknown_and_device_roles_refused(monkeypatch):
     for role in ("guest", "crypt", "drone", "tomb", "ghost", "wizard2", ""):
         status, _body = await _get_advanced_tools(monkeypatch, _api_identity(role=role))
         assert status == 403, role
+
+
+def test_skill_lane_classification_device_workflow_dev():
+    rows = skill_rows([
+        _skill(id="device_research"), _skill(id="knowledge_curation"),
+        _skill(id="usx_recipe_check"),
+    ])
+    lanes = {r["id"]: r["skill_lane"] for r in rows}
+    assert lanes == {"skill:device_research": "device",
+                     "skill:knowledge_curation": "workflow",
+                     "skill:usx_recipe_check": "dev"}
+    payload = build_catalogue(skills=[], capabilities=WIZARD)
+    assert all(r["skill_lane"] in ("device", "workflow", "dev")
+               for r in payload["entries"])

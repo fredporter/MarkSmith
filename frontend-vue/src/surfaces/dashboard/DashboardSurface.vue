@@ -84,7 +84,7 @@ const HUB_TABS = [
   { id: "workflow", label: "Workflow", icon: "schedule" },
   { id: "server", label: "Server", icon: "dns" },
   { id: "snackbar", label: "Snackbar", icon: "storefront" },
-  { id: "system", label: "System", icon: "settings" },
+  { id: "system", label: "Settings", icon: "settings" },
   { id: "social", label: "Social", icon: "share" },
 ];
 
@@ -157,7 +157,7 @@ const SURFACE_CARD_DATA: Record<
     color: "var(--usx-color-warning)",
   },
   system: {
-    title: "System",
+    title: "Settings",
     description: "Settings and tools",
     icon: "settings",
     route: "/system",

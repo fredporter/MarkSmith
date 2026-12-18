@@ -94,6 +94,7 @@ def _row(
     destination: str | None = None,
     detail: str = "",
     provenance: str = "",
+    skill_lane: str = "",
 ) -> dict[str, Any]:
     return {
         "id": entry_id,
@@ -107,7 +108,18 @@ def _row(
         "destination": destination,
         "detail": detail,
         "provenance": provenance,
+        "skill_lane": skill_lane if skill_lane in ("device", "workflow", "dev") else skill_lane_for(entry_id),
     }
+
+
+def skill_lane_for(entry_id: str) -> str:
+    """Device Skills stay device; Dev Skills are Wizard/Developer Mode."""
+    n = entry_id.casefold()
+    if any(h in n for h in ("device", "snackbar", "apple", "clipboard", "popcorn", "sonic", "bitchat")):
+        return "device"
+    if any(h in n for h in ("usx", "gridcore", "wizard", "git", "lint", "code", "engineering", "dev")):
+        return "dev"
+    return "workflow"
 
 
 def _skill_effect(skill: dict[str, Any]) -> str:
@@ -169,6 +181,7 @@ def skill_rows(skills: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 status=status,
                 destination="/system?tab=skills",
                 detail=detail,
+                skill_lane=skill_lane_for(skill_id),
                 provenance=(
                     f"{skill.get('provenance') or 'builtin'}"
                     f" · v{skill.get('version') or '1.0.0'}"
@@ -329,7 +342,7 @@ def workflow_rows() -> list[dict[str, Any]]:
         _row(
             entry_id="workflow:engineering-reconcile",
             kind="workflow",
-            title="Engineering round recovery",
+            title="Developer round recovery",
             description=(
                 "Requeues verified abandoned managed Engineering rounds "
                 "(daily maintenance skill)."

@@ -343,3 +343,54 @@ for (const width of [360, 647, 1200]) {
     await expect(page.locator('.task-reader h3')).toHaveText('Plant seeds');
   });
 }
+
+for (const advancedView of [false, true]) {
+  test(`Skill drawer with Show Advanced ${advancedView}`, async ({ page }) => {
+    await mockApi(page, 'dark', fixtureState());
+    await page.route('**/api/user/preferences', route => reply(route, 200, { preferences: { advancedView } }));
+    const skill = { id: 'vault_discovery', name: 'Vault Discovery', description: 'Scan vaults', owner: 'Local' };
+    await page.route('**/api/skills', route => reply(route, 200, { skills: [skill] }));
+    let requests = 0;
+    await page.route('**/api/skills/*/source', route => {
+      requests++;
+      return reply(route, 200, { skill_id: skill.id, language: 'python', source: 'class Discovery:\n    pass\n' });
+    });
+    await page.setViewportSize({ width: 647, height: 583 });
+    await page.goto('/workflow?tab=skills');
+    const card = page.locator('.catalogue-card').filter({ hasText: skill.name });
+    await card.click();
+    const drawer = page.getByRole('dialog', { name: skill.name });
+    await expect(drawer).toContainText(skill.description);
+    for (const width of [1200, 360, 647]) {
+      await page.setViewportSize({ width, height: 583 });
+      const bounds = (await drawer.boundingBox())!;
+      expect(bounds.x + bounds.width).toBeCloseTo(width, 0);
+      if (width >= 647) expect(bounds.x).toBeGreaterThan(0);
+      expect(await drawer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    const edit = drawer.getByRole('button', { name: 'View and edit Python' });
+    expect(requests).toBe(0);
+    if (advancedView) {
+      await edit.click();
+      const code = drawer.locator('.cm-content');
+      await expect(code).toContainText('Discovery');
+      await code.press('Control+End');
+      await page.keyboard.insertText('# draft');
+      await drawer.getByRole('button', { name: 'Diff', exact: true }).click();
+      const panes = drawer.locator('.cm-content');
+      await expect(panes.first()).not.toContainText('# draft');
+      await expect(panes.last()).toContainText('# draft');
+      const download = page.waitForEvent('download');
+      await drawer.getByText('Download .py').click();
+      expect((await download).suggestedFilename()).toBe('vault_discovery.py');
+      expect(requests).toBe(1);
+    } else {
+      await expect(edit).toHaveCount(0);
+      await expect(drawer).not.toContainText('Python');
+      expect(requests).toBe(0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+    await expect(card).toBeFocused();
+  });
+}

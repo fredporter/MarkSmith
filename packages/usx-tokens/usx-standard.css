@@ -872,3 +872,35 @@ button[type="submit"]:hover {
   font-size: var(--usx-font-size-sm);
   white-space: normal;
 }
+
+/* Native dialog supplies focus containment, Escape and top-layer placement. */
+dialog.usx-side-sheet {
+  min-inline-size: 0;
+  box-sizing: border-box;
+  inset: 0 0 0 auto;
+  margin: 0;
+  inline-size: 100%;
+  max-inline-size: min(100%, var(--usx-prose-width), calc(2 * var(--usx-sidebar-width)));
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  padding: var(--usx-spacing-lg);
+  background: var(--usx-color-surface);
+  color: var(--usx-color-on-surface);
+  border: 0;
+  border-inline-start: var(--usx-border-width) solid var(--usx-color-border);
+  box-shadow: var(--usx-shadow-lg);
+  overflow-wrap: anywhere;
+}
+dialog.usx-side-sheet[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--usx-spacing-md);
+}
+dialog.usx-side-sheet--wide[open] {
+  max-inline-size: min(100%, var(--usx-max-width));
+  grid-template-rows: auto auto minmax(var(--usx-grid-min-col-width), 1fr);
+}
+dialog.usx-side-sheet::backdrop {
+  background: color-mix(in srgb, var(--usx-color-background) 60%, transparent);
+}

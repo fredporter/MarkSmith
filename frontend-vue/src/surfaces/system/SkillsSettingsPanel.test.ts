@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, expect, it, vi } from "vitest";
+import { createPinia, setActivePinia } from "pinia";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
 
 /**
@@ -50,6 +51,8 @@ function respond(skill: Record<string, unknown>, toggle: unknown = { success: tr
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
+
+beforeEach(() => { setActivePinia(createPinia()); });
 
 afterEach(() => {
   vi.unstubAllGlobals();

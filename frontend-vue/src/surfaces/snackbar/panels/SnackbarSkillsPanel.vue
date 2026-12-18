@@ -90,7 +90,7 @@
                   {{ runLoading === exe.id ? "Running..." : "Run" }}
                 </UButton>
                 <UButton
-                  v-if="exe.kind === 'skill'"
+                  v-if="settings.advancedView && exe.kind === 'skill'"
                   variant="ghost"
                   size="sm"
                   @click="toggleSource(exe.id)"
@@ -106,7 +106,7 @@
 
     <!-- Source view -->
     <div
-      v-if="sourceOpen && sourceContent"
+      v-if="settings.advancedView && sourceOpen && sourceContent"
       class="skills-source-panel usx-mt-md"
     >
       <div class="usx-flex-between usx-mb-sm">
@@ -142,6 +142,10 @@ import UIcon from "../../../skills/atoms/UIcon.vue";
 import UBadge from "../../../skills/atoms/UBadge.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
 
+import { useSettingsStore } from "../../../stores/settings";
+
+const settings = useSettingsStore();
+watch(() => settings.advancedView, enabled => { if (!enabled) closeSource(); });
 const srv = useSnackbarOpsStore();
 const route = useRoute();
 const filter = ref("");
@@ -214,6 +218,7 @@ const formattedResult = computed(() => {
 });
 
 async function toggleSource(skillId: string) {
+  if (!settings.advancedView) return;
   if (sourceOpen.value === skillId) {
     sourceOpen.value = null;
     sourceContent.value = "";
@@ -225,11 +230,13 @@ async function toggleSource(skillId: string) {
     const res = await fetch(`/api/skills/${skillId}/source`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+    if (sourceOpen.value !== skillId) return;
     sourceContent.value =
       typeof data?.source === "string"
         ? data.source
         : JSON.stringify(data, null, 2);
   } catch (e: any) {
+    if (sourceOpen.value !== skillId) return;
     sourceContent.value = `Error: ${e.message}`;
   }
 }

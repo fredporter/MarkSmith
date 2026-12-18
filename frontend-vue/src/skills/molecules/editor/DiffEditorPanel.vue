@@ -7,10 +7,10 @@
   <div class="diff-editor-panel">
     <div class="diff-editor-panel__header">
       <span class="diff-editor-panel__label diff-editor-panel__label--original">
-        {{ baselineLabel }}
+        {{ originalLabel || baselineLabel }}
       </span>
       <span class="diff-editor-panel__label diff-editor-panel__label--modified">
-        {{ hasRepositoryDiff ? "Working copy" : "No repository changes" }}
+        {{ modifiedLabel || (hasRepositoryDiff ? "Working copy" : "No repository changes") }}
       </span>
     </div>
     <div ref="mergeHost" class="diff-editor-panel__merge" />
@@ -25,6 +25,8 @@ import { MergeView } from "@codemirror/merge";
 import { oneDark } from "@codemirror/theme-one-dark";
 
 interface Props {
+  originalLabel?: string;
+  modifiedLabel?: string;
   original: string;
   modified: string;
   status?: "clean" | "modified" | "added" | "deleted";

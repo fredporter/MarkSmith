@@ -1,5 +1,5 @@
 <template>
-  <section class="skills-settings" aria-labelledby="skills-settings">
+  <section class="skills-settings" aria-label="Skills">
     <UsxTopRow title="Skills" v-model:view="skillsView" view-label="Skills view" />
     <SystemCatalogue hide-view-toggle v-model:view="skillsView" v-model:query="query" :items="catalogueItems" :selected-id="selectedId"
       filter-label="Filter skills" view-label="Skills view" empty-message="No skills match your filter."
@@ -7,52 +7,66 @@
     <p v-if="loading" role="status">Loading skills…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <p v-else-if="!skills.length">No skills registered.</p>
-    <section v-else-if="selectedSkill" class="skill-detail" aria-labelledby="skill-detail-title">
-      <h4 id="skill-detail-title" ref="detailTitle" tabindex="-1">{{ selectedSkill.name }}</h4>
-      <p>{{ selectedSkill.description }}</p>
-      <dl>
-        <dt>Owner</dt><dd>{{ selectedSkill.owner }}</dd>
-        <dt>Category</dt><dd>{{ selectedSkill.category }}</dd>
-        <dt>Execution lane</dt><dd>{{ selectedSkill.lane }}</dd>
-        <dt>Risk</dt><dd>{{ selectedSkill.risk }}</dd>
-        <dt>Lifecycle</dt><dd>{{ selectedSkill.lifecycle }}</dd>
-        <dt>Skill confirmation</dt><dd>{{ selectedSkill.requires_confirmation ? "Required" : "Uses category rules" }}</dd>
-        <dt>Version</dt><dd>{{ selectedSkill.version || "—" }}</dd>
-        <dt>Provenance</dt><dd>{{ selectedSkill.provenance || "—" }}</dd>
-        <dt>Licence</dt><dd>{{ selectedSkill.licence || "—" }}</dd>
-        <dt>Review</dt><dd>{{ selectedSkill.review_status || "—" }}{{ selectedSkill.reviewed_at ? ` · ${selectedSkill.reviewed_at}` : "" }}</dd>
-        <dt>State</dt><dd>{{ selectedSkill.enabled === false ? "Disabled" : "Enabled" }}{{ selectedSkill.optional === false ? " · core (cannot be disabled)" : "" }}</dd>
-        <template v-if="selectedSkill.params?.length">
-          <dt>Arguments</dt>
-          <dd>
-            <ul>
-              <li v-for="param in selectedSkill.params" :key="param.name">
-                {{ param.name }} ({{ param.type }}{{ param.required ? ", required" : "" }}){{ param.description ? ` — ${param.description}` : "" }}
-              </li>
-            </ul>
-          </dd>
-        </template>
-        <template v-if="dependencyLines(selectedSkill).length">
-          <dt>Depends on</dt>
-          <dd>
-            <ul>
-              <li v-for="line in dependencyLines(selectedSkill)" :key="line">{{ line }}</li>
-            </ul>
-          </dd>
-        </template>
-        <dt>Disabling</dt><dd>{{ selectedSkill.uninstall_effects || "—" }}</dd>
-        <dt>Output</dt><dd>{{ selectedSkill.output_kind === "draft" ? "Draft only (validation: not-run)" : "Result" }}</dd>
-      </dl>
-      <button
-        v-if="selectedSkill.optional !== false"
-        type="button"
-        :disabled="toggling"
-        @click="toggleSelected"
-      >
-        {{ selectedSkill.enabled === false ? "Enable skill" : "Disable skill" }}
+    <dialog v-if="selectedSkill" ref="drawer" class="usx-side-sheet" :class="{ 'usx-side-sheet--wide': editing }"
+      aria-labelledby="skill-detail-title" @close="selectedId = ''; editing = false">
+      <header class="usx-flex-between">
+        <h2 id="skill-detail-title">{{ selectedSkill.name }}</h2>
+        <button class="usx-btn" type="button" aria-label="Close skill" @click="drawer?.close()">
+          <UIcon name="close" aria-hidden="true" />
+        </button>
+      </header>
+      <p v-if="!editing">{{ selectedSkill.description }}</p>
+      <button v-if="settings.advancedView" type="button" class="usx-btn" @click="editing = !editing">
+        <UIcon :name="editing ? 'info' : 'code'" aria-hidden="true" />
+        {{ editing ? 'Summary' : 'View and edit Python' }}
       </button>
-      <p v-if="toggleError" role="alert">{{ toggleError }}</p>
-    </section>
+      <SkillSourceEditor v-if="settings.advancedView && editing" :key="selectedId" :skill-id="selectedId"
+        v-model="drafts[selectedId]" />
+      <section v-else class="skill-detail">
+        <dl>
+          <dt>Owner</dt><dd>{{ selectedSkill.owner }}</dd>
+          <dt>Category</dt><dd>{{ selectedSkill.category }}</dd>
+          <dt>Execution lane</dt><dd>{{ selectedSkill.lane }}</dd>
+          <dt>Risk</dt><dd>{{ selectedSkill.risk }}</dd>
+          <dt>Lifecycle</dt><dd>{{ selectedSkill.lifecycle }}</dd>
+          <dt>Skill confirmation</dt><dd>{{ selectedSkill.requires_confirmation ? "Required" : "Uses category rules" }}</dd>
+          <dt>Version</dt><dd>{{ selectedSkill.version || "—" }}</dd>
+          <dt>Provenance</dt><dd>{{ selectedSkill.provenance || "—" }}</dd>
+          <dt>Licence</dt><dd>{{ selectedSkill.licence || "—" }}</dd>
+          <dt>Review</dt><dd>{{ selectedSkill.review_status || "—" }}{{ selectedSkill.reviewed_at ? ` · ${selectedSkill.reviewed_at}` : "" }}</dd>
+          <dt>State</dt><dd>{{ selectedSkill.enabled === false ? "Disabled" : "Enabled" }}{{ selectedSkill.optional === false ? " · core (cannot be disabled)" : "" }}</dd>
+          <template v-if="selectedSkill.params?.length">
+            <dt>Arguments</dt>
+            <dd>
+              <ul>
+                <li v-for="param in selectedSkill.params" :key="param.name">
+                  {{ param.name }} ({{ param.type }}{{ param.required ? ", required" : "" }}){{ param.description ? ` — ${param.description}` : "" }}
+                </li>
+              </ul>
+            </dd>
+          </template>
+          <template v-if="dependencyLines(selectedSkill).length">
+            <dt>Depends on</dt>
+            <dd>
+              <ul>
+                <li v-for="line in dependencyLines(selectedSkill)" :key="line">{{ line }}</li>
+              </ul>
+            </dd>
+          </template>
+          <dt>Disabling</dt><dd>{{ selectedSkill.uninstall_effects || "—" }}</dd>
+          <dt>Output</dt><dd>{{ selectedSkill.output_kind === "draft" ? "Draft only (validation: not-run)" : "Result" }}</dd>
+        </dl>
+        <button
+          v-if="selectedSkill.optional !== false"
+          class="usx-btn" type="button"
+          :disabled="toggling"
+          @click="toggleSelected"
+        >
+          {{ selectedSkill.enabled === false ? "Enable skill" : "Disable skill" }}
+        </button>
+        <p v-if="toggleError" role="alert">{{ toggleError }}</p>
+      </section>
+    </dialog>
     <details v-if="!workflowOnly" @toggle="loadUsage">
       <summary>Skill usage · Last 30 days</summary>
       <p v-if="usageError" role="alert">{{ usageError }}</p>
@@ -68,11 +82,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from "vue";
 import { UCORE_BASE } from "../../api/base";
 import SystemCatalogue from "./SystemCatalogue.vue";
 import UsxTopRow from "../../skills/molecules/UsxTopRow.vue";
 
+import UIcon from "../../skills/atoms/UIcon.vue";
+import { useSettingsStore } from "../../stores/settings";
+
+const SkillSourceEditor = defineAsyncComponent(() => import("./SkillSourceEditor.vue"));
+const settings = useSettingsStore();
+const drawer = ref<HTMLDialogElement>();
+const editing = ref(false);
+const drafts = ref<Record<string, string | undefined>>({});
+watch(() => settings.advancedView, enabled => {
+  if (!enabled) {
+    editing.value = false;
+    drafts.value = {};
+  }
+});
 const props = defineProps<{ workflowOnly?: boolean }>();
 const skillsView = ref<"list" | "cards">("cards");
 
@@ -132,7 +160,7 @@ function dependencyLines(skill: Skill): string[] {
 const skills = ref<Skill[]>([]);
 const query = ref("");
 const selectedId = ref("");
-const detailTitle = ref<HTMLElement | null>(null);
+
 const loading = ref(false);
 const error = ref("");
 const filteredSkills = computed(() => {
@@ -157,7 +185,7 @@ async function showSkill(id: string) {
   selectedId.value = id;
   toggleError.value = "";
   await nextTick();
-  detailTitle.value?.focus();
+  drawer.value?.showModal?.();
 }
 
 const toggling = ref(false);
@@ -237,8 +265,8 @@ onMounted(load);
   min-inline-size: 0;
   padding: 0;
 }
-h3, h4, dd { margin: 0; }
-.skill-detail { padding: var(--usx-spacing-md); border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md); }
+h2, p, dd { margin: 0; }
+
 dl {
   display: grid;
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr);

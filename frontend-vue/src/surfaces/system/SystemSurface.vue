@@ -331,6 +331,10 @@
 
         </template>
       </div>
+      <div v-if="currentTab === 'setup'" class="system-tab-shell">
+        <SetupStoriesPanel />
+      </div>
+
       <div v-if="currentTab === 'skills'" class="system-panel system-tab-shell">
         <SkillsSettingsPanel />
         <SnackbarSnacksPanel />
@@ -554,6 +558,8 @@ export const SYSTEM_TABS: TabDef[] = [
 <script setup lang="ts">
 import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from "vue";
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
+import SetupStoriesPanel from "./SetupStoriesPanel.vue";
+import { useSetupStoriesStore } from "../../stores/setupStories";
 import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
@@ -593,10 +599,18 @@ const preferences = useSettingsStore();
 // ``advanced`` catalogue tab is visible to every authenticated profile
 // (labels are information; each row's owning action keeps its own
 // server gate), again independent of ``advancedView``.
-const visibleSystemTabs = computed(() => SYSTEM_TABS.filter((tab) => {
-  if (tab.id === 'advanced') return preferences.advancedView && identityStore.canManageSystem;
-  return true;
-}));
+const setupStories = useSetupStoriesStore();
+onMounted(() => setupStories.refresh());
+const visibleSystemTabs = computed(() => [
+  // Setup tab exists only while setup stories need completion.
+  ...(setupStories.hasOutstanding
+    ? [{ id: 'setup', label: `Setup (${setupStories.count})`, icon: 'checklist' }]
+    : []),
+  ...SYSTEM_TABS.filter((tab) => {
+    if (tab.id === 'advanced') return preferences.advancedView && identityStore.canManageSystem;
+    return true;
+  }),
+]);
 
 const LEGACY_SYSTEM_TABS: Record<string, string> = {
   "user-settings": "identity",

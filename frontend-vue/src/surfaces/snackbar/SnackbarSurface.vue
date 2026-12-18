@@ -8,17 +8,13 @@
             <span class="snackbar-dashboard__avatar" aria-hidden="true"><UIcon name="storefront" /></span>
             <div>
               <h2>Snackbar</h2>
-              <p>Connections, schedules and local exchange — every tool below, in one place.</p>
+              <p>Device sync, Snacks and Routines — status at a glance.</p>
             </div>
           </div>
         </header>
 
-        <div class="snackbar-dashboard__grid">
-          <SnackbarSyncPanel class="snackbar-dashboard__sync snackbar-dashboard__sync--wide" />
-          <CloudOfficeHandoff />
-          <MacFileMonitor />
-          <ThunderbirdIntake />
-        </div>
+        <SnackbarStatusPanel />
+        <SnackbarSyncPanel class="snackbar-dashboard__sync" />
       </template>
       <SnackbarDevicePanel v-else-if="tab==='device'" />
       <template v-else-if="tab==='snacks'"><SnackbarDeviceSkillsPanel /><SnackbarSnacksPanel /></template>
@@ -37,20 +33,19 @@ import SurfaceTabNav from '../../skills/molecules/SurfaceTabNav.vue';
 import SnackbarDevicePanel from './panels/SnackbarDevicePanel.vue';
 import SnackbarSnacksPanel from './panels/SnackbarSnacksPanel.vue';
 import SnackbarDeviceSkillsPanel from './panels/SnackbarDeviceSkillsPanel.vue';
-import ThunderbirdIntake from "./panels/ThunderbirdIntake.vue";
-import MacFileMonitor from "./panels/MacFileMonitor.vue";
-import CloudOfficeHandoff from "./panels/CloudOfficeHandoff.vue";
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
 import SnackbarRoutinesPanel from './panels/SnackbarRoutinesPanel.vue';
 import SnackbarLogsPanel from './panels/SnackbarLogsPanel.vue';
+import SnackbarStatusPanel from './panels/SnackbarStatusPanel.vue';
 const shell=useShellStore(),srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
 const tabs = [
   { id: 'dashboard', label: 'Snackbar', icon: 'storefront' },
   { id: 'device', label: 'Device', icon: 'devices' },
   { id: 'snacks', label: 'Snacks', icon: 'cookie' },
   { id: 'automation', label: 'Routines', icon: 'auto_mode' },
+  { id: 'logs', label: 'Logs', icon: 'receipt_long' },
 ];
-const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):route.query.tab==='logs'?'logs':'dashboard');
+const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):'dashboard');
 watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='skills')void router.replace({path:'/snackbar',query:{...route.query,tab:'snacks'}});if(value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions')void router.replace('/snackmachine?tab=skills');if(value==='feeds')void router.replace('/feeds');},{immediate:true});
 watch(tab,value=>{if(value==='logs')void srv.fetchLogs();},{immediate:true});
 </script>
@@ -69,41 +64,11 @@ h2 { font-size:var(--usx-font-size-xl); margin:0; }
   border:var(--usx-border-width) solid var(--usx-color-border);
 }
 
-/* Panels become cards in a fluid matrix: 1 col on narrow, more as width allows.
-   Cards size to their content (no height:100% stretch) so short panels like
-   Cronova stay compact instead of sitting empty beside taller neighbours. */
-.snackbar-dashboard__grid {
-  display:grid; gap:var(--usx-spacing-md); align-items:start;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));
-}
-.snackbar-dashboard__grid > * { min-width:0; }
-/* Sync panel spans a full row so its connection cards can actually spread
-   across the row (four across on a wide shell, wrapping as space shrinks). */
-.snackbar-dashboard__grid .snackbar-dashboard__sync { grid-column:1 / -1; }
-.snackbar-dashboard__grid :deep(.supervisor),
-.snackbar-dashboard__grid :deep(.sync-panel),
-.snackbar-dashboard__grid :deep(details),
-.snackbar-dashboard__grid :deep(.surface__panel) {
-  box-sizing:border-box; margin:0; overflow:hidden;
+.snackbar-dashboard__sync {
+  box-sizing:border-box; margin:var(--usx-spacing-md) 0 0; overflow:hidden;
   padding:var(--usx-card-padding);
   background:var(--usx-color-surface-variant);
   border:var(--usx-border-width) solid var(--usx-color-border);
   border-radius:var(--usx-radius-lg);
 }
-.snackbar-dashboard__grid :deep(.supervisor) { padding:var(--usx-spacing-md); }
-.snackbar-dashboard__grid :deep(h3) { font-size:var(--usx-font-size-lg); margin:0; overflow-wrap:anywhere; }
-.snackbar-dashboard__grid :deep(summary) {
-  cursor:pointer; font-weight:var(--usx-font-weight-semibold);
-  font-size:var(--usx-font-size-base); min-height:var(--usx-touch-min);
-  display:flex; align-items:center;
-}
-.snackbar-dashboard__grid :deep(p) { overflow-wrap:anywhere; }
-.snackbar-dashboard__grid :deep(.usx-btn) { max-width:100%; }
-.snackbar-dashboard__grid :deep(input:not([type="checkbox"]):not([type="radio"])) {
-  max-width:100%; box-sizing:border-box; width:100%;
-}
-@media (max-width:480px) {
-  .snackbar-dashboard__grid { grid-template-columns:minmax(0,1fr); }
-}
-.snackbar-dashboard__sync--wide{grid-column:1/-1}
 </style>

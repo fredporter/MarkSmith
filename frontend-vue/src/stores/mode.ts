@@ -45,3 +45,9 @@ export function skillLane(id: string): SkillLane {
   if (/(usx|gridcore|wizard|git|lint|code|engineering|dev)/.test(n)) return "dev";
   return "workflow";
 }
+
+/** Developer entries: wizard workspace / dev boards. User mission binders never mix in. */
+export function isDeveloperEntry(entry: { id?: string; title?: string; binder?: string; board?: string }): boolean {
+  const n = [entry.id, entry.title, entry.binder, entry.board].join(" ").toLowerCase();
+  return /(wizard|developer|dev-board|dev-tasks|marksmith|snackbar|feedmachine|publishsmith|ucode)/.test(n);
+}

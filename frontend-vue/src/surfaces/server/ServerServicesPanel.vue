@@ -5,7 +5,7 @@
       <div class="header-left">
         <span class="material-symbols-outlined header-icon">dns</span>
         <div>
-          <h2 class="recipe-title">Unified Services &amp; Tools</h2>
+          <h2 class="recipe-title">Services</h2>
           <p class="recipe-desc">
             {{ srv.unifiedServices.length }} registered ({{ kindCount("service") }} services &middot; {{ kindCount("tool") }} tools &middot; {{ kindCount("mcp") }} MCP)
           </p>
@@ -94,25 +94,14 @@
       </div>
     </div>
 
-    <RouterLink class="usx-btn" to="/system?tab=connections">Connected apps and sync</RouterLink>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useSnackbarOpsStore } from "../../../stores/snackbarOps";
-import { useSnackbarStore } from "../../../stores/snackbar";
-import UIcon from "../../../skills/atoms/UIcon.vue";
-import UBadge from "../../../skills/atoms/UBadge.vue";
-import UButton from "../../../skills/atoms/UButton.vue";
-import {
-  getHostCapabilities,
-  intakeAppleNotes,
-  intakeAppleReminders,
-  sendHostNotification,
-  sendHostSay,
-  type HostCapabilitiesResult,
-} from "../../browserui/ApiBridge";
+import { useSnackbarOpsStore } from "../../stores/snackbarOps";
+import { useSnackbarStore } from "../../stores/snackbar";
+import UIcon from "../../skills/atoms/UIcon.vue";
 
 const srv = useSnackbarOpsStore();
 const toast = useSnackbarStore();
@@ -160,12 +149,6 @@ function serviceIcon(svc: {
   return svc.type === "system" ? "settings" : "dns";
 }
 
-function kindBadge(kind: string): "success" | "info" | "warning" {
-  if (kind === "tool") return "success";
-  if (kind === "mcp") return "warning";
-  return "info";
-}
-
 function serviceDetail(svc: {
   kind: string;
   port: number;
@@ -182,109 +165,16 @@ function serviceDetail(svc: {
 }
 
 onMounted(() => {
-  if (srv.agents.length === 0) {
-    srv.fetchAgents();
-  }
   if (srv.unifiedServices.length === 0) {
     srv.fetchUnifiedServices();
   }
-
 });
-
-const hostCaps = ref<HostCapabilitiesResult | null>(null);
-
-async function loadHostCapabilities() {
-  try {
-    hostCaps.value = await getHostCapabilities();
-  } catch (err) {
-    console.debug("Failed to load host capabilities", err);
-  }
-}
 
 function handleRefresh() {
   srv.fetchUnifiedServices();
 
 }
 
-async function testNotification() {
-  actionLoading.value = "notify";
-  try {
-    const res = await sendHostNotification(
-      "uCore Zen",
-      "Host native notification operational.",
-      "Snackbar",
-    );
-    toast.show(
-      res.ok ? "Desktop notification sent!" : "Notification failed",
-      res.ok ? "success" : "error",
-      3000,
-      "services",
-    );
-  } catch (err: any) {
-    toast.show(`Notification error: ${err?.message || err}`, "error", 3000, "services");
-  } finally {
-    actionLoading.value = null;
-  }
-}
-
-async function testSpeech() {
-  actionLoading.value = "say";
-  try {
-    const res = await sendHostSay("uDOS host integration nominal.");
-    toast.show(
-      res.ok ? "Speech synthesis triggered!" : "Speech synthesis failed",
-      res.ok ? "success" : "error",
-      3000,
-      "services",
-    );
-  } catch (err: any) {
-    toast.show(`Speech error: ${err?.message || err}`, "error", 3000, "services");
-  } finally {
-    actionLoading.value = null;
-  }
-}
-
-async function testFetchReminders() {
-  actionLoading.value = "reminders";
-  try {
-    const res = await intakeAppleReminders({ limit: 10 });
-    if (res.ok) {
-      toast.show(
-        `Retrieved ${res.items.length} active Apple Reminders`,
-        "success",
-        4000,
-        "services",
-      );
-    } else {
-      toast.show(res.error || "Reminders intake failed", "warning", 4000, "services");
-    }
-  } catch (err: any) {
-    toast.show(`Reminders intake error: ${err?.message || err}`, "error", 4000, "services");
-  } finally {
-    actionLoading.value = null;
-  }
-}
-
-async function testFetchNotes() {
-  actionLoading.value = "notes";
-  try {
-    const res = await intakeAppleNotes({ limit: 10 });
-    if (res.ok) {
-      toast.show(
-        `Retrieved ${res.items.length} Apple Notes`,
-        "success",
-        4000,
-        "services",
-      );
-    } else {
-      toast.show(res.error || "Notes intake failed", "warning", 4000, "services");
-    }
-  } catch (err: any) {
-    toast.show(`Notes intake error: ${err?.message || err}`, "error", 4000, "services");
-  } finally {
-    actionLoading.value = null;
-  }
-}
 </script>
 
 <style scoped>
@@ -314,20 +204,20 @@ async function testFetchNotes() {
 }
 
 .header-icon {
-  font-size: 28px;
+  font-size: var(--usx-font-size-2xl);
   color: var(--usx-color-primary, var(--usx-color-primary));
 }
 
 .recipe-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--usx-font-size-xl);
   font-weight: 600;
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
 }
 
 .recipe-desc {
   margin: 0.25rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
 
@@ -345,9 +235,9 @@ async function testFetchNotes() {
   align-items: center;
   gap: 0.4rem;
   padding: 0.4rem 0.75rem;
-  font-size: 0.8rem;
+  font-size: var(--usx-font-size-sm);
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--usx-radius-sm);
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 15%, transparent));
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 4%, transparent));
   color: var(--usx-color-on-surface, var(--usx-color-on-surface));
@@ -366,7 +256,7 @@ async function testFetchNotes() {
 }
 
 .m3-button .material-symbols-outlined {
-  font-size: 18px;
+  font-size: var(--usx-font-size-lg);
 }
 
 .m3-button-danger {
@@ -391,7 +281,7 @@ async function testFetchNotes() {
 
 /* ── Table Container Card ── */
 .table-container-card {
-  border-radius: 12px;
+  border-radius: var(--usx-radius-lg);
   background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 3%, transparent));
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 8%, transparent));
   overflow: hidden;
@@ -407,7 +297,7 @@ async function testFetchNotes() {
 }
 
 .empty-icon {
-  font-size: 36px;
+  font-size: var(--usx-font-size-3xl);
   margin-bottom: 0.5rem;
   opacity: 0.5;
 }
@@ -419,7 +309,7 @@ async function testFetchNotes() {
 .usx-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: var(--usx-font-size-sm);
 }
 
 .usx-table th {
@@ -453,7 +343,7 @@ async function testFetchNotes() {
 .service-table-icon {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--usx-radius-sm);
   background: color-mix(in srgb, var(--usx-color-primary) 12%, transparent);
   display: inline-flex;
   align-items: center;
@@ -462,33 +352,33 @@ async function testFetchNotes() {
 }
 
 .service-table-icon .material-symbols-outlined {
-  font-size: 16px;
+  font-size: var(--usx-font-size-base);
 }
 
 .service-name-text {
-  font-size: 0.88rem;
+  font-size: var(--usx-font-size-sm);
   font-weight: 600;
 }
 
 .server-desc-cell {
-  font-size: 0.82rem;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   max-width: 320px;
 }
 
 .server-mono-cell {
   font-family: var(--usx-font-family-mono, monospace);
-  font-size: 0.78rem;
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
 }
 
 /* ── Pills and Badges ── */
 .kind-pill {
-  font-size: 0.68rem;
+  font-size: var(--usx-font-size-xs);
   text-transform: uppercase;
   font-weight: 600;
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   background: color-mix(in srgb, var(--usx-color-on-surface) 6%, transparent);
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   font-family: var(--usx-font-family-mono, monospace);
@@ -512,11 +402,11 @@ async function testFetchNotes() {
 .status-pill {
   display: inline-flex;
   align-items: center;
-  font-size: 0.68rem;
+  font-size: var(--usx-font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
   padding: 0.15rem 0.5rem;
-  border-radius: 12px;
+  border-radius: var(--usx-radius-full);
   letter-spacing: 0.03em;
 }
 
@@ -552,7 +442,7 @@ async function testFetchNotes() {
   width: 28px;
   height: 28px;
   border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 15%, transparent));
-  border-radius: 6px;
+  border-radius: var(--usx-radius-sm);
   background: transparent;
   color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
   cursor: pointer;
@@ -566,98 +456,7 @@ async function testFetchNotes() {
 }
 
 .crash-btn .material-symbols-outlined {
-  font-size: 16px;
+  font-size: var(--usx-font-size-base);
 }
 
-/* ── Host-Native Integrations Section (USX Card Matrix) ── */
-.host-integrations-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.matrix-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-  width: 100%;
-}
-
-.matrix-card {
-  display: flex;
-  flex-direction: column;
-  padding: 1.15rem;
-  border-radius: 12px;
-  background: var(--usx-color-surface-container, color-mix(in srgb, var(--usx-color-on-surface) 3%, transparent));
-  border: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 8%, transparent));
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-}
-
-.matrix-card:hover {
-  background: var(--usx-color-surface-container-high, color-mix(in srgb, var(--usx-color-on-surface) 6%, transparent));
-  border-color: var(--usx-color-outline, color-mix(in srgb, var(--usx-color-on-surface) 20%, transparent));
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--usx-color-scrim) 25%, transparent);
-}
-
-.card-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.65rem;
-}
-
-.icon-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--usx-color-primary) 12%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--usx-color-primary, var(--usx-color-primary));
-}
-
-.icon-avatar .material-symbols-outlined {
-  font-size: 20px;
-}
-
-.card-tag {
-  font-size: 0.7rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--usx-color-on-surface) 6%, transparent);
-  color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
-  font-weight: 500;
-}
-
-.card-title {
-  margin: 0 0 0.35rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--usx-color-on-surface, var(--usx-color-on-surface));
-}
-
-.card-description {
-  margin: 0 0 0.85rem;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
-  flex: 1;
-}
-
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--usx-color-outline-variant, color-mix(in srgb, var(--usx-color-on-surface) 6%, transparent));
-}
-
-.card-subtext {
-  font-size: 0.72rem;
-  color: var(--usx-color-on-surface-variant, var(--usx-color-on-surface-muted));
-  font-family: var(--usx-font-family-mono, monospace);
-}
 </style>

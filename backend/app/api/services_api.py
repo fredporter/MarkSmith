@@ -49,6 +49,9 @@ async def handle_list_services(request: web.Request) -> web.Response:
 
         for tool in await list_host_tools():
             ti = tool.model_dump()
+            # Ollama belongs to Snackbar (models), not the Server surface.
+            if str(ti.get("id", "")).lower() == "ollama":
+                continue
             services.append(
                 {
                     "id": ti.get("id", ""),

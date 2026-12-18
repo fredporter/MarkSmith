@@ -140,7 +140,6 @@ function serviceIcon(svc: {
       docker: "deployed_code",
       node: "javascript",
       python: "terminal",
-      ollama: "smart_toy",
       gh: "code",
     };
     return map[svc.name.toLowerCase()] || "build";

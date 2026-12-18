@@ -95,14 +95,8 @@
     </div>
 
     <p v-if="unhealthy.length" class="overview-unhealthy">
-      Unhealthy: {{ unhealthy.map((s) => s.name).join(', ') }} — review in Services,
-      check Logs, or open System Pages for recovery guidance.
+      Unhealthy: {{ unhealthy.map((s) => s.name).join(", ") }}
     </p>
-    <nav class="overview-links" aria-label="Server sections">
-      <RouterLink class="usx-btn usx-btn--secondary" to="/server?tab=services">Services</RouterLink>
-      <RouterLink class="usx-btn usx-btn--secondary" to="/server?tab=logs">Logs</RouterLink>
-      <RouterLink class="usx-btn usx-btn--secondary" to="/server?tab=pages">System Pages</RouterLink>
-    </nav>
   </div>
 
   <div v-else class="server-loading">
@@ -381,10 +375,5 @@ async function restartUnhealthy() {
   margin: 0;
   font-size: var(--usx-font-size-sm);
   color: var(--usx-color-warning);
-}
-.overview-links {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
 }
 </style>

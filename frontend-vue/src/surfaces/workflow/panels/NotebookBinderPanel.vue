@@ -411,7 +411,7 @@
                 </div>
               </div>
               <div class="dispatch-header-actions">
-                <a href="/api/dispatch/feed.xml" target="_blank" class="wf-zen-subtle action-btn" title="Open Syndicated RSS 2.0 Feed with GIF enclosures">
+                <a :href="feedmachineDispatchPath('feed.xml')" target="_blank" class="wf-zen-subtle action-btn" title="Open Syndicated RSS 2.0 Feed with GIF enclosures">
                   <UIcon name="rss_feed" /> Syndicated RSS
                 </a>
                 <button class="usx-btn wf-zen-secondary" type="button" @click="showDispatchCreator = !showDispatchCreator">
@@ -504,7 +504,7 @@
                       :class="{ 'bob-option--selected': dispatchForm.hero_gif_name === bob.asset_path }"
                       @click="dispatchForm.hero_gif_name = bob.asset_path"
                     >
-                      <img :src="bob.preview_url || ('/api/dispatch/catalog/asset/' + bob.asset_path)" :alt="bob.name" class="bob-thumb" />
+                      <img :src="bob.preview_url || feedmachineDispatchPath('catalog/asset/' + bob.asset_path)" :alt="bob.name" class="bob-thumb" />
                       <span class="bob-label">{{ bob.name }}</span>
                     </div>
                   </div>
@@ -574,7 +574,7 @@
                     <a :href="'/p/' + disp.token" target="_blank" class="wf-zen-secondary action-btn" title="Open Guest Interactive Story">
                       <UIcon name="open_in_new" /> Open Story (/p/{{ disp.token }})
                     </a>
-                    <a :href="'/api/dispatch/preview-email/' + disp.id" target="_blank" class="wf-zen-secondary action-btn" title="View Prose HTML Email">
+                    <a :href="feedmachineDispatchPath('preview-email/' + disp.id)" target="_blank" class="wf-zen-secondary action-btn" title="View Prose HTML Email">
                       <UIcon name="mail" /> Preview Email
                     </a>
                     <button
@@ -836,6 +836,7 @@ import { useWorkflowStore } from "@/stores/workflow";
 import DocumentArticle from "@/skills/molecules/DocumentArticle.vue";
 import UIcon from "@/skills/atoms/UIcon.vue";
 import { useVaultPathsStore } from "@/stores/vaultPaths";
+import { feedmachineDispatchPath } from "@/api/feedmachine";
 
 const STAGES = [
   { id: "brief", label: "Brief" },
@@ -1475,7 +1476,7 @@ async function exportObsidian() {
 
 async function loadElementCatalog() {
   try {
-    const res = await fetch("/api/dispatch/catalog");
+    const res = await fetch(feedmachineDispatchPath("catalog"));
     if (!res.ok) return;
     const data = await res.json();
     catalogBobs.value = data.bobs || [];
@@ -1490,7 +1491,7 @@ async function loadBinderDispatches() {
     return;
   }
   try {
-    const res = await fetch(`/api/dispatch/by-binder/${encodeURIComponent(selectedBinderId.value)}`);
+    const res = await fetch(feedmachineDispatchPath(`by-binder/${encodeURIComponent(selectedBinderId.value)}`));
     if (!res.ok) return;
     const data = await res.json();
     binderDispatches.value = data.dispatches || [];
@@ -1514,7 +1515,7 @@ async function createBinderDispatch() {
       burn_after_read: dispatchForm.value.burn_after_read,
       expires_in_seconds: dispatchForm.value.expires_in_hours > 0 ? dispatchForm.value.expires_in_hours * 3600 : null,
     };
-    const res = await fetch("/api/dispatch/create", {
+    const res = await fetch(feedmachineDispatchPath("create"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -1550,7 +1551,7 @@ async function toggleResponsesLedger(dispatchId: string) {
   }
   activeResponseDispatchId.value = dispatchId;
   try {
-    const res = await fetch(`/api/dispatch/responses/${encodeURIComponent(dispatchId)}`);
+    const res = await fetch(feedmachineDispatchPath(`responses/${encodeURIComponent(dispatchId)}`));
     if (!res.ok) return;
     const data = await res.json();
     responsesByDispatch.value = {
@@ -1566,7 +1567,7 @@ async function generateVectorBob() {
   generatingBob.value = true;
   errorMessage.value = "";
   try {
-    const res = await fetch("/api/dispatch/generate-bob", {
+    const res = await fetch(feedmachineDispatchPath("generate-bob"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -1604,7 +1605,7 @@ async function exportOffline(dispatchId: string) {
   exportingOfflineId.value = dispatchId;
   errorMessage.value = "";
   try {
-    const res = await fetch(`/api/dispatch/export-offline/${encodeURIComponent(dispatchId)}`, {
+    const res = await fetch(feedmachineDispatchPath(`export-offline/${encodeURIComponent(dispatchId)}`), {
       method: "POST",
     });
     if (!res.ok) {
@@ -1627,7 +1628,7 @@ async function handleUploadResponseFile(event: Event, dispatchId: string) {
   try {
     const text = await file.text();
     const payload = JSON.parse(text);
-    const res = await fetch("/api/dispatch/inbox/ingest", {
+    const res = await fetch(feedmachineDispatchPath("inbox/ingest"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -1649,7 +1650,7 @@ async function convertRsvpToTask(dispatchId: string, rsvpIndex: number) {
   creatingTaskIndex.value = `${dispatchId}-${rsvpIndex}`;
   errorMessage.value = "";
   try {
-    const res = await fetch(`/api/dispatch/${encodeURIComponent(dispatchId)}/rsvp/${rsvpIndex}/task`, {
+    const res = await fetch(feedmachineDispatchPath(`${encodeURIComponent(dispatchId)}/rsvp/${rsvpIndex}/task`), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

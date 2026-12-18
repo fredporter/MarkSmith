@@ -1,15 +1,8 @@
 """Layer 0 canon must be read-only for runtime code."""
 from __future__ import annotations
 
-import json
-import sys
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import AsyncMock
-
 import pytest
-from aiohttp.test_utils import make_mocked_request
-
 from app.core.canon_guard import (
     CanonWriteDenied,
     assert_writable,
@@ -103,32 +96,16 @@ def test_generated_asset_is_found_before_canon(tmp_path, monkeypatch):
     assert found.read_bytes() == b"generated"
 
 
-@pytest.mark.asyncio
-async def test_bob_generation_writes_outside_canon(tmp_path, monkeypatch):
-    from app.api import dispatch_api
+def test_feedmachine_generated_asset_path_writes_outside_canon(tmp_path, monkeypatch):
+    from app.api.feedmachine_adapter import _generated_asset_path
 
     canon = tmp_path / "canon"
     (canon / "elements").mkdir(parents=True)
     monkeypatch.setenv("UDOS_CANON_ROOT", str(canon))
     monkeypatch.setattr(settings, "udos_home", tmp_path / "udos")
 
-    fake = SimpleNamespace(
-        generate_vector_motif=lambda *_args, **_kwargs: [{"svg": "x"}],
-        compile_svgs_to_gif=lambda *_args, **_kwargs: b"GIF89a",
-        compile_svg_to_bob=lambda *_args, **_kwargs: {"id": "bob_zen_envelope"},
-    )
-    sys.modules["app.services.uvector_bob"] = fake
-    try:
-        request = make_mocked_request("POST", "/api/dispatch/generate-bob")
-        request.json = AsyncMock(
-            return_value={"motif": "zen_envelope", "palette_id": "teletext_ceefax"}
-        )
-        response = await dispatch_api.handle_generate_bob(request)
-    finally:
-        sys.modules.pop("app.services.uvector_bob", None)
+    target = _generated_asset_path("bob-zen_envelope.gif")
+    target.write_bytes(b"GIF89a")
 
-    payload = json.loads(response.text)
-
-    assert response.status == 200
-    assert (tmp_path / "udos" / "assets" / "elements" / payload["asset_name"]).is_file()
+    assert target.is_file()
     assert list((canon / "elements").iterdir()) == []

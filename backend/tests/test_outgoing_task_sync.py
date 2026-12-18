@@ -3,7 +3,7 @@
 - Task-to-Action Bridge (Shortcuts execution, Apple Reminders, Apple Notes, Mail Archiving)
 - Bi-directional Apple Sync (Reminders list creation, due dates, Notes, Mail archiving)
 - Activity Pod Resolution & Auto-Archival Rules
-- Dispatch RSVP to Sovereign Task conversion
+- Dispatch RSVP conversion is covered in Feedmachine
 """
 from __future__ import annotations
 
@@ -24,7 +24,6 @@ from app.api.feed_api import (
     handle_feed_rules_apply,
 )
 from app.services.apple_feed_sync import AppleFeedSync
-from app.services.dispatch_store import DispatchStore
 from app.services.feed_rules import FeedRule, evaluate_feed_rules
 from app.services.feed_store import FeedServer
 from app.services.feed_workflow import promote_activity_to_task
@@ -157,42 +156,6 @@ async def test_promote_activity_to_task_with_reminders_and_archive(tmp_path: Pat
     assert promoted["reminders_sync"]["ok"] is True
     assert promoted["mail_archived"] is not None
     assert promoted["mail_archived"]["archived"] is True
-
-
-def test_dispatch_convert_rsvp_to_task(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mock_pim):
-    pim, executed = mock_pim
-    monkeypatch.setattr("app.services.host_pim.HostPIMService", lambda *args, **kwargs: pim)
-    monkeypatch.setattr("app.flow.task_store.default_tasker_dir", lambda: tmp_path / "tasks")
-
-    store = DispatchStore(root_dir=tmp_path / "dispatches", token_index_path=tmp_path / "tokens.json")
-    disp = store.create_dispatch(title="Zen Gathering", story_markdown="# Welcome to the Tea Ceremony")
-    token = disp["token"]
-
-    store.submit_rsvp(token, {
-        "name": "Lady Ada",
-        "email": "ada@lovelace.org",
-        "answers": {"Attending": "Yes", "Dietary": "Matcha Only"},
-    })
-
-    res = store.convert_rsvp_to_task(
-        dispatch_id=disp["id"],
-        rsvp_index=0,
-        board="inbox",
-        priority="high",
-        binder="Ceremony",
-        due_date="2026-11-05",
-        sync_apple_reminders=True,
-    )
-
-    assert res["status"] == "ok"
-    assert Path(res["path"]).exists()
-    content = Path(res["path"]).read_text(encoding="utf-8")
-    assert "Lady Ada" in content
-    assert "Matcha Only" in content
-
-    # Verify responses.json was updated with task_id
-    responses = store.get_responses(disp["id"])
-    assert responses[0].get("task_id") == res["task_id"]
 
 
 def test_task_action_bridge_execution(tmp_path: Path, mock_pim, monkeypatch: pytest.MonkeyPatch):

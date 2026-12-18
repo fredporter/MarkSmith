@@ -169,7 +169,7 @@ def _validate_edition_name(value: Any, field: str = "edition") -> str:
     return text  # unreachable; keeps type checkers satisfied
 
 
-# K01 interest-digest keywords are `#tags` (interest_profile._TAG_RE); edition
+# K01 interest-digest keywords are `#tags` (Feedmachine interest profile tag rule); edition
 # slugs forbid `#`. This bridge is the single derivation between them, kept
 # read-only over the K01 rule so no second slug standard grows. Normalisation
 # (lowercase, `_` -> `-`) makes `#Night_Sky` derive `interest:night-sky`;

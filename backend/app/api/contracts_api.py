@@ -3,8 +3,8 @@ GET /api/contracts
 """
 from aiohttp import web
 CONTRACTS=[
- {"id":"dispatch","owner":"Feedmachine","consumer":"MarkSmith","status":"feedmachine-contract, MarkSmith serves HTTP until frontend cutover","endpoints":["POST /api/dispatch/create","GET /api/dispatch/token/{token}","POST /api/dispatch/rsvp/{token}","GET /api/dispatch/feed.xml","GET /api/dispatch/feed.json","GET /api/dispatch/by-binder/{binder_id}"]},
- {"id":"interest","owner":"Feedmachine/Muse Interests","consumer":"MarkSmith","status":"feedmachine-contract, MarkSmith serves HTTP until frontend cutover","endpoints":["GET /api/profile/interests","PUT /api/profile/interests","POST /api/profile/interests/pause","POST /api/profile/interests/run","GET /api/binder/{binder_id}/interests"]},
+ {"id":"dispatch","owner":"Feedmachine","consumer":"MarkSmith","status":"feedmachine-http, frontend canonical /api/feedmachine/dispatch, legacy aliases for stored links","endpoints":["POST /api/feedmachine/dispatch/create","GET /api/feedmachine/dispatch/token/{token}","POST /api/feedmachine/dispatch/rsvp/{token}","GET /api/feedmachine/dispatch/feed.xml","GET /api/feedmachine/dispatch/feed.json","GET /api/feedmachine/dispatch/by-binder/{binder_id}"]},
+ {"id":"interest","owner":"Feedmachine/Muse Interests","consumer":"MarkSmith","status":"feedmachine-http, frontend canonical /api/feedmachine/interests, legacy aliases retained","endpoints":["GET /api/feedmachine/interests","PUT /api/feedmachine/interests","POST /api/feedmachine/interests/pause","POST /api/feedmachine/interests/run","GET /api/feedmachine/binder/{binder_id}/interests"]},
  {"id":"secret-store","owner":"Snackbar","consumer":"MarkSmith","status":"snackbar-broker, legacy auto-migration, fail-closed writes","endpoints":["GET /api/secrets","GET /api/secrets/audit","GET /api/secrets/{name}","POST /api/secrets/{name}","DELETE /api/secrets/{name}"]},
 ]
 async def handle_contracts(request):

@@ -420,7 +420,7 @@ class MaintenanceScheduler:
             # K01/C13 CP3: unattended interest-digest cadence (rolling
             # daily/weekly from last_run_at) shares this proven tick
             # pattern — standing-grant execution, no new scheduler.
-            from app.api.interest_api import run_due_interest_digests
+            from app.api.feedmachine_adapter import run_due_interest_digests
 
             digest_results = await run_due_interest_digests()
             if digest_results:

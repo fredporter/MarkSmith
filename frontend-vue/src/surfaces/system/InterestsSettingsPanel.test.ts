@@ -22,14 +22,14 @@ function respond(overrides: Record<string, any> = {}) {
   const fetchMock = vi.fn(async (url: string, options?: any) => {
     const target = String(url);
     const reply = (body: any, status = 200) => ({ ok: status < 400, status, json: async () => body });
-    if (target.includes("/api/profile/interests/pause")) return reply({ preferences: { ...PREFS, paused: true }, plan: { state: "paused", reason: "paused", items: [], skipped: [] } });
-    if (target.includes("/api/profile/interests/run")) return reply({ enqueued: ["job-1"], plan: READY, preferences: { ...PREFS, last_run_at: "2026-12-11T00:00:00Z", last_run_job_ids: ["job-1"] } }, 202);
-    if (target.includes("/api/profile/interests") && options?.method === "PUT") {
+    if (target.includes("/api/feedmachine/interests/pause")) return reply({ preferences: { ...PREFS, paused: true }, plan: { state: "paused", reason: "paused", items: [], skipped: [] } });
+    if (target.includes("/api/feedmachine/interests/run")) return reply({ enqueued: ["job-1"], plan: READY, preferences: { ...PREFS, last_run_at: "2026-12-11T00:00:00Z", last_run_job_ids: ["job-1"] } }, 202);
+    if (target.includes("/api/feedmachine/interests") && options?.method === "PUT") {
       const sent = JSON.parse(options.body).preferences;
       if (sent.surprise) return reply({ error: "preferences: unknown key(s): surprise" }, 400);
       return reply({ preferences: sent, plan: READY });
     }
-    if (target.includes("/api/profile/interests")) return reply({ preferences: PREFS, plan: READY, limits: { cadences: ["manual", "daily", "weekly"], max_sources: 25, max_keywords: 20, budgets: PREFS.budgets } });
+    if (target.includes("/api/feedmachine/interests")) return reply({ preferences: PREFS, plan: READY, limits: { cadences: ["manual", "daily", "weekly"], max_sources: 25, max_keywords: 20, budgets: PREFS.budgets } });
     return reply({});
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -62,7 +62,7 @@ it("runs the digest via POST and reports queued jobs", async () => {
   expect(run).toBeTruthy();
   await run!.trigger("click");
   await flushPromises();
-  expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/profile/interests/run"))).toBe(true);
+  expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/feedmachine/interests/run"))).toBe(true);
   expect(wrapper.text()).toContain("Queued 1 research job");
   wrapper.unmount();
 });
@@ -75,7 +75,7 @@ it("pause-all flips the server switch", async () => {
   // [0] digest on, [1] pause all
   await boxes[1].setValue(true);
   await flushPromises();
-  expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/profile/interests/pause"))).toBe(true);
+  expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/feedmachine/interests/pause"))).toBe(true);
   expect(wrapper.text()).toContain("paused (pause all)");
   wrapper.unmount();
 });

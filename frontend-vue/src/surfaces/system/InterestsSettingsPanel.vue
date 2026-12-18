@@ -93,6 +93,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { UCORE_BASE } from "../../api/base";
+import { feedmachineInterestsPath } from "../../api/feedmachine";
 
 interface InterestSource { url: string; label: string; enabled: boolean; keywords: string[] }
 interface InterestBudgets { max_items_per_run: number; max_time_seconds_per_run: number; max_storage_bytes: number; max_network_bytes_per_run: number }
@@ -132,7 +133,7 @@ const planSummary = computed(() => {
 });
 
 function relevanceOf(source: InterestSource): number {
-  // Mirror of the server planner label in interest_profile.relevance_score.
+  // Mirror of the Feedmachine planner relevance label.
   if (!prefs.value) return 50;
   const own = new Set(source.keywords.map(t => t.toLowerCase()));
   const digest = new Set(prefs.value.keywords.map(t => t.toLowerCase()));
@@ -173,7 +174,7 @@ function applyBody(body: any) {
 
 async function load() {
   try {
-    applyBody(await fetchJson("/api/profile/interests"));
+    applyBody(await fetchJson(feedmachineInterestsPath()));
   } catch (exc) {
     error.value = exc instanceof Error ? exc.message : "Could not load interest preferences";
   } finally {
@@ -194,7 +195,7 @@ async function save() {
   saveError.value = "";
   saved.value = false;
   try {
-    applyBody(await fetchJson("/api/profile/interests", { method: "PUT", body: JSON.stringify({ preferences: body }) }));
+    applyBody(await fetchJson(feedmachineInterestsPath(), { method: "PUT", body: JSON.stringify({ preferences: body }) }));
     saved.value = true;
   } catch (exc) {
     saveError.value = exc instanceof Error ? exc.message : "Could not save";
@@ -205,7 +206,7 @@ async function save() {
 
 async function setPaused(value: boolean) {
   try {
-    applyBody(await fetchJson("/api/profile/interests/pause", { method: "POST", body: JSON.stringify({ paused: value }) }));
+    applyBody(await fetchJson(feedmachineInterestsPath("pause"), { method: "POST", body: JSON.stringify({ paused: value }) }));
     saveError.value = "";
   } catch (exc) {
     saveError.value = exc instanceof Error ? exc.message : "Could not change pause";
@@ -217,7 +218,7 @@ async function runDigest() {
   runError.value = "";
   enqueued.value = [];
   try {
-    const body = await fetchJson("/api/profile/interests/run", { method: "POST", body: JSON.stringify({}) });
+    const body = await fetchJson(feedmachineInterestsPath("run"), { method: "POST", body: JSON.stringify({}) });
     enqueued.value = body.enqueued || [];
     applyBody(body);
   } catch (exc) {

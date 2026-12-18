@@ -241,6 +241,7 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import { renderProseFast } from "../../utils/markdownRenderer";
 import UIcon from "../../skills/atoms/UIcon.vue";
+import { feedmachineDispatchPath } from "../../api/feedmachine";
 
 interface QuestionDef {
   id: string;
@@ -393,7 +394,7 @@ async function fetchDispatch() {
   loading.value = true;
   error.value = "";
   try {
-    const res = await fetch(`/api/dispatch/token/${token.value}`);
+    const res = await fetch(feedmachineDispatchPath(`token/${encodeURIComponent(token.value)}`));
     const data = await res.json();
     if (res.status === 404 || data.status === "not_found") {
       error.value = "Dispatch not found or revoked.";
@@ -420,7 +421,7 @@ async function fetchDispatch() {
 async function submitAllAnswers() {
   submitting.value = true;
   try {
-    const res = await fetch(`/api/dispatch/rsvp/${token.value}`, {
+    const res = await fetch(feedmachineDispatchPath(`rsvp/${encodeURIComponent(token.value)}`), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formAnswers.value),

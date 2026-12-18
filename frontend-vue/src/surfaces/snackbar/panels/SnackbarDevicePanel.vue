@@ -35,14 +35,20 @@
       <SnackbarInstall v-else-if="active === 'install'" />
       <template v-else>
         <p class="device-panel__intro">{{ intro }}</p>
+        <p v-if="syncMeta" class="device-panel__intro">{{ syncMeta }}</p>
         <ul class="device-panel__records" :class="`device-panel__records--${view}`">
-          <li v-for="point in syncPoints" :key="point.id" class="device-panel__record">
+          <li v-for="record in records" :key="record.id" class="device-panel__record">
             <span class="device-panel__record-icon" aria-hidden="true"><UIcon :name="activeSection.icon" /></span>
-            <strong>{{ point.title }}</strong>
-            <span class="device-panel__record-meta">{{ point.meta }}</span>
-            <p>{{ point.detail }}</p>
+            <strong>{{ record.title }}</strong>
+            <span class="device-panel__record-meta">{{ record.meta }}</span>
+            <p v-if="record.updated">{{ record.updated }}</p>
+          </li>
+          <li v-if="!records.length" class="device-panel__record">
+            <strong>No records yet</strong>
+            <p>Enable a collection below, then sync from Snackbar.</p>
           </li>
         </ul>
+        <SnackbarCollectionsPanel :collections="collections" @saved="loadSyncPoints" />
         <RouterLink v-if="active === 'lists'" class="usx-btn" to="/workflow?tab=tasks">Open binder tasks</RouterLink>
       </template>
     </div>
@@ -56,6 +62,7 @@ export const DEVICE_SECTIONS = [
   { id: 'notes', label: 'Notes', icon: 'note' },
   { id: 'mail', label: 'Mail', icon: 'mail' },
   { id: 'calendar', label: 'Calendar', icon: 'calendar_month' },
+  { id: 'files', label: 'Files', icon: 'folder' },
   { id: 'apps', label: 'Applications', icon: 'apps' },
   { id: 'install', label: 'Install', icon: 'install_desktop' },
 ] as const;
@@ -64,26 +71,47 @@ export type DeviceSectionId = (typeof DEVICE_SECTIONS)[number]['id'];
 </script>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import UIcon from '../../../skills/atoms/UIcon.vue';
 import SnackbarAppsPanel from './SnackbarAppsPanel.vue';
 import SnackbarContactsPanel from './SnackbarContactsPanel.vue';
 import SnackbarInstall from './SnackbarInstall.vue';
+import SnackbarCollectionsPanel, { type CollectionRow } from './SnackbarCollectionsPanel.vue';
 
 const COUNT_KEYS: Partial<Record<DeviceSectionId, string>> = {
-  lists: 'tasks', contacts: 'contacts', notes: 'notes', mail: 'mail', calendar: 'calendar',
+  lists: 'tasks', contacts: 'contacts', notes: 'notes', mail: 'mail', calendar: 'calendar', files: 'files',
 };
 const INTROS: Partial<Record<DeviceSectionId, string>> = {
   lists: 'Apple Reminders synced into your User Vault. Binder lists appear in Workflow.',
   notes: 'Apple Notes synced into your User Vault live here.',
   mail: 'Apple Mail records synced into your User Vault live here.',
   calendar: 'Apple Calendar records synced into your User Vault live here.',
+  files: 'Binder mirror files on this device.',
 };
 
 const counts = ref<Record<string, number> | null>(null);
+const collections = ref<CollectionRow[]>([]);
+const lastSync = ref<string | null>(null);
+const records = ref<{ id: string; title: string; meta: string; updated: string }[]>([]);
 const view = ref<'cards' | 'list'>('cards');
-onMounted(async () => { try { const r = await fetch('/api/snackbar/sync'); const d = await r.json(); counts.value = d.counts; } catch {} });
+async function loadSyncPoints() {
+  try {
+    const r = await fetch('/api/snackbar/device-sync-points'); const d = await r.json();
+    counts.value = Object.fromEntries((d.sync_points || []).map((p: any) => [p.kind, p.count]));
+    collections.value = d.collections || [];
+    lastSync.value = (d.sync_points || []).find((p: any) => p.last_sync)?.last_sync ?? null;
+  } catch {}
+}
+async function loadRecords() {
+  const kind = COUNT_KEYS[active.value];
+  if (!kind) { records.value = []; return; }
+  try {
+    const r = await fetch('/api/snackbar/device-records?kind=' + kind + '&limit=60');
+    records.value = (await r.json()).records || [];
+  } catch { records.value = []; }
+}
+onMounted(async () => { await loadSyncPoints(); await loadRecords(); });
 const route = useRoute();
 const router = useRouter();
 
@@ -107,19 +135,14 @@ function countFor(id: DeviceSectionId): string | null {
   return counts.value[key].toLocaleString();
 }
 
-// One sync-point card per Apple app section, with its live consolidated
-// count. Records themselves live in the Vault/binders, not this payload.
-const syncPoints = computed(() => {
+
+const syncMeta = computed(() => {
   const count = countFor(active.value);
-  return [{
-    id: active.value,
-    title: `Apple ${activeSection.value.label}`,
-    meta: count === null ? 'Sync point' : `${count} consolidated records`,
-    detail: count === '0'
-      ? 'Nothing synced yet — enable this collection in Snackbar to start.'
-      : 'Synced into your User Vault by Snackbar.',
-  }];
+  const parts = [count === null ? null : count + ' records',
+    lastSync.value ? 'last sync ' + lastSync.value : null].filter(Boolean);
+  return parts.join(' · ');
 });
+watch(active, loadRecords);
 
 function select(id: DeviceSectionId) {
   void router.replace({ query: { ...route.query, tab: 'device', section: id } });

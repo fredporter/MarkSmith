@@ -13,7 +13,7 @@
     />
     <div class="surface__content">
       <div v-if="currentTab === 'preferences'" class="settings-grid">
-        <section v-if="!showLocalModels" class="system-panel settings-card" aria-labelledby="preferences-heading">
+        <section class="system-panel settings-card" aria-labelledby="preferences-heading">
           <div class="settings-heading"><h2 id="preferences-heading" class="surface__panel-title">Device Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
             <fieldset class="preferences-fields">
@@ -65,16 +65,13 @@
                 <small>Text size (12-24).</small>
               </label>
             </fieldset>
-            <RouterLink class="usx-btn" to="/system?tab=preferences&section=ollama-models">
-              <UIcon name="storage" aria-hidden="true" /> Ollama model library
-            </RouterLink>
           </div>
           <p v-if="preferences.syncError" role="status">{{ preferences.syncError }} · Settings are kept on this device.</p>
         </section>
-        <div class="system-panel" :class="showLocalModels ? 'settings-card--wide' : 'settings-card'">
-          <LocalAssistantPanel settings-only :models-only="showLocalModels" />
+        <div class="system-panel settings-card">
+          <LocalAssistantPanel settings-only />
         </div>
-        <section v-if="!showLocalModels" class="system-readiness system-panel settings-card" aria-labelledby="readiness-heading">
+        <section class="system-readiness system-panel settings-card" aria-labelledby="readiness-heading">
           <div class="system-readiness-head">
             <h2 id="readiness-heading" class="surface__panel-title">Capability Readiness</h2>
             <div class="readiness-status">
@@ -130,7 +127,6 @@
           </ul>
 
           <div class="system-readiness-summary">
-            <span>Ollama: {{ checkingOllama ? "checking" : ollama?.online ? `online · ${ollama.models.length} installed models` : "unavailable" }}</span>
             <span>OpenRouter (optional): {{ openRouterReadiness?.ready ? "configured" : openRouterReadiness ? "setup needed" : "not checked" }}</span>
           </div>
           <p class="system-muted-copy">Provider checks report host availability and configuration. They do not verify uCode+ inference.</p>
@@ -155,7 +151,7 @@
             <p v-if="openRouterRepairError" role="alert">{{ openRouterRepairError }}</p>
           </form>
         </section>
-        <template v-if="showAdvancedSettings && !showLocalModels">
+        <template v-if="showAdvancedSettings">
           <section class="system-panel settings-card" aria-labelledby="device-settings-heading">
             <h2 id="device-settings-heading" class="surface__panel-title">Device</h2>
             <p v-if="installVariablesError" class="system-muted-copy" role="status">{{ installVariablesError }}</p>
@@ -192,41 +188,6 @@
               <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
             </div>
           </section>
-          <section class="system-panel settings-card" aria-labelledby="ollama-status-heading">
-            <div class="settings-heading">
-              <h2 id="ollama-status-heading" class="surface__panel-title">Ollama</h2>
-              <button type="button" class="usx-btn settings-icon-button" aria-label="Check Ollama"
-                title="Check Ollama" :disabled="checkingOllama" @click="fetchOllamaStatus">
-                <UIcon name="refresh" aria-hidden="true" />
-              </button>
-            </div>
-            <p class="system-muted-copy" role="status">{{ checkingOllama ? 'Checking Ollama…' : ollama?.online ? 'Running locally' : 'Ollama is unavailable' }}</p>
-            <p v-if="ollama?.online" class="system-muted-copy">{{ ollama.models.length }} models installed</p>
-            <dl v-if="ollama?.online && ollamaCapability" class="installation-details">
-              <dt>Capable on this Mac</dt><dd>{{ ollamaCapability.capable_installed_count ?? '—' }} of {{ ollamaCapability.installed_count ?? ollama.models.length }} installed</dd>
-              <dt>Active slot</dt><dd>{{ ollamaCapability.active_slot || 'No model loaded' }}</dd>
-              <dt>Depot-managed</dt><dd>{{ ollamaCapability.depot_managed_count ?? '—' }} models</dd>
-              <dt>Free disk</dt><dd>{{ freeDiskLabel }}</dd>
-              <dt>Host memory</dt><dd>{{ hostMemoryLabel }}</dd>
-            </dl>
-            <p v-if="ollama?.online && ollamaCapability && ollamaCapability.capable_installed_count !== undefined && ollamaCapability.installed_count !== undefined && ollamaCapability.capable_installed_count < ollamaCapability.installed_count" class="system-muted-copy" role="status">
-              Some installed models exceed this host (RAM or disk floor) — see the model library for per-model verdicts.
-            </p>
-            <div class="ollama-model-field">
-              <label class="settings-row settings-row--stacked">
-                <span id="ollama-model-picker-label">Browse installed model</span>
-                <USelectChevron>
-                  <select aria-labelledby="ollama-model-picker-label"
-                    :disabled="checkingOllama || !ollama?.online || !ollama.models.length"
-                    @change="openOllamaModel(($event.target as HTMLSelectElement).value)">
-                    <option value="" selected disabled>Choose a model</option>
-                    <option v-for="model in ollama?.models" :key="model.name" :value="model.name">{{ model.name }}</option>
-                  </select>
-                </USelectChevron>
-              </label>
-            </div>
-          </section>
-
         </template>
       </div>
       <div v-if="currentTab === 'setup'" class="system-tab-shell">
@@ -422,7 +383,6 @@
           <p v-if="machineHealthError" class="system-muted-copy" role="status">{{ machineHealthError }}</p>
           <dl v-if="machineHealth" class="installation-details">
             <dt>uCore service</dt><dd>{{ machineHealth.services?.ucore === 'running' ? 'Running' : 'Unknown' }}</dd>
-            <dt>Ollama service</dt><dd>{{ machineHealth.services?.ollama === 'running' ? 'Running' : machineHealth.services?.ollama === 'stopped' ? 'Stopped' : 'Unknown' }}</dd>
             <dt>CPU load</dt><dd>{{ cpuLoad }}</dd>
             <dt>Active memory</dt><dd>{{ activeMemory }}</dd>
             <dt>Disk available</dt><dd>{{ machineHealth.resources?.disk?.free || 'Unavailable' }}</dd>
@@ -517,12 +477,6 @@ const currentTab = computed(() => {
 // display preference; no authority derives from it. Real actions inside
 // remain server-enforced regardless of what is displayed.
 const showAdvancedSettings = computed(() => currentTab.value === "preferences" && preferences.advancedView);
-const showLocalModels = computed(() =>
-  route.query.section === "ollama-models" || route.hash === "#ollama-model-library",
-);
-function openOllamaModel(model: string) {
-  if (model) void router.push({ path: "/system", query: { tab: "preferences", section: "ollama-models", model } });
-}
 const showGitHubActions = computed(() => route.query.provider === "github");
 function toggleGitHubActions() {
   void router.replace({
@@ -537,10 +491,6 @@ const activeTab = computed({
     if (route.query.tab === tab) return;
     const query = { ...route.query };
     if (tab !== "preferences" && query.provider === "github") delete query.provider;
-    if (tab !== "preferences" && query.section === "ollama-models") {
-      delete query.section;
-      delete query.model;
-    }
     void router.replace({ query: { ...query, tab } });
 
   },
@@ -591,7 +541,7 @@ interface MachineHealth {
   platform?: string;
   machine?: string;
   version?: string;
-  services?: { ucore?: string; ollama?: string };
+  services?: { ucore?: string };
   resources?: {
     cpu_count?: number;
     cpu_load_1m?: number;
@@ -628,32 +578,6 @@ const loadingVaultPaths = ref(false);
 const savingVaultPaths = ref(false);
 const vaultPathsError = ref("");
 const vaultPathsSaved = ref("");
-const ollama = ref<{ online: boolean; models: { name: string }[] } | null>(null);
-const checkingOllama = ref(false);
-interface OllamaCapability {
-  host_memory_bytes?: number | null;
-  free_disk_bytes?: number | null;
-  min_free_disk_bytes?: number | null;
-  installed_count?: number;
-  capable_installed_count?: number;
-  active_slot?: string | null;
-  depot_managed_count?: number;
-}
-const ollamaCapability = ref<OllamaCapability | null>(null);
-function formatGiB(bytes: number | null | undefined): string {
-  return typeof bytes === "number" && Number.isFinite(bytes) && bytes > 0
-    ? `${(bytes / 1024 ** 3).toFixed(1)} GiB`
-    : "Unavailable";
-}
-const freeDiskLabel = computed(() => {
-  const cap = ollamaCapability.value;
-  if (!cap) return "Unavailable";
-  const free = formatGiB(cap.free_disk_bytes);
-  const floor = cap.min_free_disk_bytes ? ` (floor ${formatGiB(cap.min_free_disk_bytes)})` : "";
-  return `${free}${floor}`;
-});
-const hostMemoryLabel = computed(() => formatGiB(ollamaCapability.value?.host_memory_bytes));
-
 // ── Secrets ──────────────────────────────────────────────────────
 interface SecretItem {
   key: string;
@@ -893,13 +817,12 @@ async function loadOpenRouterModels(signal: AbortSignal) {
   loadingOpenRouterModel.value = false;
 }
 
-watch([currentTab, showLocalModels, () => identityStore.activeProfileId], ([tab, models], _previous, onCleanup) => {
-  if (tab !== "preferences" || models) return;
+watch([currentTab, () => identityStore.activeProfileId], ([tab], _previous, onCleanup) => {
+  if (tab !== "preferences") return;
   const request = new AbortController();
   onCleanup(() => request.abort());
   void loadOpenRouterModels(request.signal);
   void fetchReadiness();
-  void fetchOllamaStatus();
 }, { immediate: true });
 const repairingOpenRouter = ref(false);
 const openRouterRepairError = ref("");
@@ -929,7 +852,6 @@ async function saveOpenRouterModel() {
 
 function refreshReadiness() {
   void fetchReadiness();
-  void fetchOllamaStatus();
 }
 
 async function fetchReadiness() {
@@ -1057,22 +979,6 @@ async function saveVaultPaths() {
   }
 }
 
-async function fetchOllamaStatus() {
-  checkingOllama.value = true;
-  try {
-    const response = await fetch(`${UCORE_BASE}/api/ollama/status`, { signal: AbortSignal.timeout(6000) });
-    if (!response.ok) throw new Error("Could not check Ollama");
-    const status = await response.json();
-    ollama.value = { online: !!status.online, models: Array.isArray(status.models) ? status.models : [] };
-    ollamaCapability.value = status.capability && typeof status.capability === "object" ? status.capability : null;
-  } catch {
-    ollama.value = null;
-    ollamaCapability.value = null;
-  } finally {
-    checkingOllama.value = false;
-  }
-}
-
 async function fetchSecrets() {
   loadingSecrets.value = true;
   try {
@@ -1123,17 +1029,14 @@ onMounted(async () => {
   if (preferences.advancedView) loadAdvancedSettings();
 });
 
-// Continuous monitoring: machine health (CPU/memory/disk) and Ollama
-// capability refresh while this surface is open, so resource pressure
-// (e.g. disk approaching the model floor) is visible without a manual
-// refresh. The interval is cleared on unmount.
+// Continuous monitoring: machine health (CPU/memory/disk) refresh while
+// this surface is open. The interval is cleared on unmount.
 let healthTimer: ReturnType<typeof setInterval> | undefined;
 watch(currentTab, (tab) => {
   if (healthTimer) { clearInterval(healthTimer); healthTimer = undefined; }
   if (tab !== "identity") return;
   healthTimer = setInterval(() => {
     void fetchMachineHealth();
-    void fetchOllamaStatus();
   }, 30000);
 }, { immediate: true });
 onBeforeUnmount(() => {
@@ -1461,8 +1364,8 @@ watch(() => identityStore.authenticated, authenticated => {
 /* One control edge and a shared label column for ordinary preferences. */
 .system-settings-form > .settings-row { display:grid; grid-template-columns:10rem minmax(0,24rem); align-items:center; gap:12px; min-height:32px; margin:0; padding:4px 0; font-size:var(--usx-font-size-sm); }
 .system-settings-form > .settings-row > span { white-space:nowrap; }
-:is(.system-settings-form, .preferences-fields, .ollama-model-field) > .settings-row > :is(select,input:not([type=checkbox])) { box-sizing:border-box; width:100%; height:32px; min-height:32px; margin:0; padding:4px 8px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); background:var(--usx-color-surface); color:var(--usx-color-on-surface); box-shadow:none; outline:0; font:inherit; line-height:1.2; }
-:is(.system-settings-form, .preferences-fields, .ollama-model-field) > .settings-row > :is(select,input:not([type=checkbox])):focus-visible { border-color:transparent; outline:2px solid var(--usx-color-primary); outline-offset:-2px; box-shadow:none; }
+:is(.system-settings-form, .preferences-fields) > .settings-row > :is(select,input:not([type=checkbox])) { box-sizing:border-box; width:100%; height:32px; min-height:32px; margin:0; padding:4px 8px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); background:var(--usx-color-surface); color:var(--usx-color-on-surface); box-shadow:none; outline:0; font:inherit; line-height:1.2; }
+:is(.system-settings-form, .preferences-fields) > .settings-row > :is(select,input:not([type=checkbox])):focus-visible { border-color:transparent; outline:2px solid var(--usx-color-primary); outline-offset:-2px; box-shadow:none; }
 .system-settings-form > .settings-row > input[type=checkbox] { justify-self:start; width:18px; height:18px; min-height:0; margin:0; accent-color:var(--usx-color-primary); box-shadow:none; }
 .system-settings-form > .system-muted-copy { margin:0 0 8px; font-size:var(--usx-font-size-sm); }
 @media(max-width:30rem){.system-settings-form > .settings-row {grid-template-columns:8rem minmax(0,1fr);gap:8px;}}
@@ -1475,7 +1378,7 @@ watch(() => identityStore.authenticated, authenticated => {
 @media (max-width: 40rem) {
   .preferences-fields { grid-template-columns: minmax(0, 1fr); }
 }
-:is(.preferences-fields, .ollama-model-field) > .settings-row--stacked {
+.preferences-fields > .settings-row--stacked {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -1494,7 +1397,7 @@ watch(() => identityStore.authenticated, authenticated => {
   margin: 0;
 }
 .settings-row--checkbox > small { grid-column: 2; }
-:is(.preferences-fields, .ollama-model-field) > .settings-row--stacked > :is(select, input[type="number"]) {
+.preferences-fields > .settings-row--stacked > :is(select, input[type="number"]) {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;

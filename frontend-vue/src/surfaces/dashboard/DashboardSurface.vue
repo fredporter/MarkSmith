@@ -84,7 +84,6 @@ const HUB_TABS = [
   { id: "workflow", label: "Workflow", icon: "schedule" },
   { id: "server", label: "Server", icon: "dns" },
   { id: "snackbar", label: "Snackbar", icon: "storefront" },
-  { id: "system", label: "Settings", icon: "settings" },
   { id: "social", label: "Social", icon: "share" },
 ];
 
@@ -106,7 +105,6 @@ watch(activeHubTab, (tabId) => {
     workflow: "/workflow?tab=tasks",
     snackbar: "/snackbar",
     server: "/server",
-    system: "/system",
   };
   const path = routes[tabId];
   if (path) router.push(path);
@@ -480,7 +478,7 @@ function navigate(route: string) {
 }
 
 .dashboard-surface__section-title {
-  font-size: var(--usx-font-size-xl);
+  font-size: var(--usx-font-size-lg);
   font-weight: var(--usx-font-weight-semibold);
   color: var(--usx-color-on-surface-muted);
   margin: 0;
@@ -803,7 +801,7 @@ function navigate(route: string) {
 }
 
 .dashboard-sync-item__detail {
-  font-size: var(--usx-font-size-xs, 0.75rem);
+  font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -850,7 +848,6 @@ function navigate(route: string) {
 </style>
 
 <style scoped>
-:deep(.surface-tab-nav__link) { padding: var(--usx-spacing-xs) var(--usx-spacing-sm); font-size: var(--usx-font-size-sm); }
 .dashboard-surface__section { padding: var(--usx-spacing-sm); }
 </style>
 

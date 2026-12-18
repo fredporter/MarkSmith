@@ -2,10 +2,10 @@
   <section class="mission-dashboard" aria-label="Mission Control">
     <UsxTopRow title="Mission Control" v-model:view="binderView" view-label="Mission list or card view">
       <template #actions>
-        <select v-if="wf.taskListEntries.length" aria-label="Mission" :value="wf.currentTaskList"
+        <select v-if="wf.missionEntries.length" aria-label="Mission" :value="wf.currentTaskList"
           @change="wf.selectTaskList(($event.target as HTMLSelectElement).value)">
           <option value="">Choose a mission</option>
-          <option v-for="mission in wf.taskListEntries" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
+          <option v-for="mission in wf.missionEntries" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
         </select>
       </template>
     </UsxTopRow>
@@ -50,8 +50,8 @@
       <div class="mission-columns__right">
         <section class="mission-widget mission-binders" aria-labelledby="mission-binders-heading">
           <div class="mission-widget__header"><h3 id="mission-binders-heading">Missions</h3></div>
-          <p v-if="!wf.taskListEntries.length">No missions yet.</p>
-          <div class="mission-binder-items" :class="`mission-binder-items--${binderView}`"><article v-for="entry in wf.taskListEntries" :key="entry.id" class="mission-binder-card">
+          <p v-if="!wf.missionEntries.length">No missions yet.</p>
+          <div class="mission-binder-items" :class="`mission-binder-items--${binderView}`"><article v-for="entry in wf.missionEntries" :key="entry.id" class="mission-binder-card">
             <h4>{{ entry.title }}</h4>
             <p>{{ entry.description }}</p>
             <div class="mission-actions">

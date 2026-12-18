@@ -30,6 +30,14 @@
     <template #step-3>
       <div class="intake-fields">
         <label class="intake-field">Mission title <input v-model.trim="title" maxlength="500" :disabled="Boolean(submission)" /></label>
+        <label class="intake-field">Binder
+          <select v-model="existingBinder" :disabled="Boolean(submission)" aria-label="Add mission to binder">
+            <option value="">Create a new binder for this mission</option>
+            <option v-for="binder in wf.binders" :key="binder.id" :value="binder.id">
+              Add to existing binder: {{ binder.title || binder.id }}{{ binder.has_mission ? " (already a mission)" : " (collection)" }}
+            </option>
+          </select>
+        </label>
         <label class="intake-field">What should the mission deliver? <textarea v-model.trim="outcome" rows="2" :disabled="Boolean(submission)" /></label>
         <label class="intake-field">Tasks, one per line <textarea v-model="taskLines" rows="4" :disabled="Boolean(submission)" /></label>
       </div>
@@ -38,6 +46,7 @@
       <p v-if="!outcome">Add an outcome in Plan the mission before continuing.</p>
       <dl class="intake-review">
         <dt>Mission</dt><dd>{{ title || question }}</dd>
+        <dt>Binder</dt><dd>{{ existingBinder ? `Existing binder: ${existingBinder}` : "New binder" }}</dd>
         <dt>Tasks</dt><dd>{{ taskTitles.length }}</dd>
         <dt>Research matches</dt><dd>{{ local.length }} local · {{ online.length }} online</dd>
       </dl>
@@ -66,6 +75,7 @@ const title = ref("");
 const outcome = ref("");
 const taskLines = ref("");
 const due = ref("");
+const existingBinder = ref("");
 const step = ref(0);
 const busy = ref(false);
 const error = ref("");
@@ -155,9 +165,24 @@ function finish() {
     const name = title.value || question.value;
     if (!submission.value) {
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "mission";
-      submission.value = { binder: `${slug}-${crypto.randomUUID().slice(0, 8)}`, binderCreated: false, mission: "", intakeId: crypto.randomUUID(), tasksCreated: 0 };
+      submission.value = { binder: existingBinder.value || `${slug}-${crypto.randomUUID().slice(0, 8)}`, binderCreated: false, mission: "", intakeId: crypto.randomUUID(), tasksCreated: 0 };
     }
     const progress = submission.value;
+    if (!progress.binderCreated && existingBinder.value) {
+      // Add the Goal/Mission config to the existing (collection) binder;
+      // its materials stay where they are, nothing is copied.
+      const response = await fetch(`${UCORE_BASE}/api/binder/${encodeURIComponent(progress.binder)}/mission`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mission: { title: name, goal: outcome.value } }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error || `Could not add mission to binder (${response.status}).`);
+      }
+      progress.binderCreated = true;
+    }
     if (!progress.binderCreated) {
       const findings = [...local.value, ...online.value].map(item =>
         `- ${item.title}${item.url ? ` (${item.url})` : ""}${item.description ? ` — ${item.description}` : ""}`);
@@ -165,6 +190,7 @@ function finish() {
         .filter(Boolean).join("\n\n");
       const binder = {
         id: progress.binder, title: name, outcome: brief, document_type: "Mission plan", plan_from_requirements: true,
+        mission: { title: name, goal: outcome.value },
         requirements: (taskTitles.value.length ? taskTitles.value : [outcome.value]).map((task, index) => ({
           id: `REQ-${index + 1}`, title: task, description: task, status: "pending",
         })),
@@ -180,7 +206,7 @@ function finish() {
       progress.binderCreated = true;
     }
     if (!progress.mission) {
-      const { mission } = await create("/api/workflow/missions", { title: name, binder: progress.binder, intake_id: progress.intakeId });
+      const { mission } = await create("/api/workflow/missions", { title: name, binder: progress.binder, goal: outcome.value, intake_id: progress.intakeId });
       progress.mission = mission.id;
     }
     while (progress.tasksCreated < taskTitles.value.length) {

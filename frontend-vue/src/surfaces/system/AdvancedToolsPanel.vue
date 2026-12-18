@@ -1,19 +1,19 @@
 <template>
   <section class="advanced-tools" aria-labelledby="advanced-tools-heading">
-    <h3 id="advanced-tools-heading">Advanced tools &amp; Wizard workspace</h3>
+    <h3 id="advanced-tools-heading">Developer tools &amp; Wizard workspace</h3>
     <p class="advanced-tools__intro">
       Reviewed tool and surface-recipe workflows with their
       capability, effect and status stated plainly. Opening an entry goes to
       its owning surface, which keeps its own checks; capability comes from
-      your role, never from the Advanced display toggle.
+      your role, never from the Developer Mode toggle.
     </p>
     <SystemCatalogue v-model:query="query" :items="catalogueItems" :selected-id="selectedId"
-      filter-label="Filter advanced tools" view-label="Advanced tools view"
+      filter-label="Filter developer tools" view-label="Developer tools view"
       empty-message="No tools match your filter."
       :unavailable="loading || !!error || !entries.length" @select="showEntry" />
-    <p v-if="loading" role="status">Loading advanced tools…</p>
+    <p v-if="loading" role="status">Loading developer tools…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
-    <p v-else-if="!entries.length">No advanced tools are catalogued.</p>
+    <p v-else-if="!entries.length">No developer tools are catalogued.</p>
     <section v-else-if="selectedEntry" class="advanced-tools__detail" aria-labelledby="advanced-detail-title">
       <h4 id="advanced-detail-title" ref="detailTitle" tabindex="-1">{{ selectedEntry.title }}</h4>
       <p>{{ selectedEntry.description }}</p>
@@ -105,12 +105,12 @@ async function load() {
     const response = await fetch(`${UCORE_BASE}/api/advanced-tools`, {
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) throw new Error("Advanced tools catalogue unavailable");
+    if (!response.ok) throw new Error("Developer tools catalogue unavailable");
     const data = await response.json();
     if (!Array.isArray(data.entries)) throw new Error("Invalid advanced tools catalogue");
     entries.value = data.entries;
   } catch {
-    error.value = "Could not load the advanced tools catalogue. Reload the page to try again.";
+    error.value = "Could not load the developer tools catalogue. Reload the page to try again.";
     entries.value = [];
   } finally {
     loading.value = false;

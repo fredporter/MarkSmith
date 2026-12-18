@@ -72,8 +72,10 @@
         />
 
         <!-- Left/Main panel: the active tab content -->
+        <p v-if="developer && wf.activeTab !== 'editor' && wf.activeTab !== 'mission-control'" class="workflow-mode-strip" role="status">Developer Mode · Wizard workspace · profile unchanged</p>
         <div v-if="wf.activeTab !== 'editor'" class="workflow-panel">
-          <WorkflowDashboardPanel v-if="wf.activeTab === 'mission-control'" :key="missionIntakeRevision"
+          <DevFlowPanel v-if="developer && wf.activeTab === 'mission-control'" />
+          <WorkflowDashboardPanel v-else-if="wf.activeTab === 'mission-control'" :key="missionIntakeRevision"
             :start-story="missionIntakeRevision > 0"
             :quick-intake="quickIntake && missionIntakeRevision === 0" :initial-question="missionIntakeRevision === 0 ? intakeQuestion : ''" />
           <template v-else-if="wf.activeTab === 'tasks' || wf.activeTab === 'kanban'">
@@ -82,6 +84,7 @@
           </template>
           <ConnectionsPanel v-else-if="wf.activeTab === 'contacts'" collection-only initial-kind="contacts" />
           <ConnectionsPanel v-else-if="wf.activeTab === 'notes'" collection-only initial-kind="notes" />
+          <DevSkillsPanel v-else-if="developer && wf.activeTab === 'skills'" />
           <SkillsSettingsPanel v-else-if="wf.activeTab === 'skills'" workflow-only />
           <FeedsPanel v-else-if="wf.activeTab === 'feeds'" />
           <WorkflowQueuePanel v-else-if="wf.activeTab === 'queue'" class="workflow-panel__queue" />
@@ -188,6 +191,10 @@ import { getEditorSurface } from "../../composables/useEditorSurface";
 import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import CapabilityRepairPanel from "../../skills/molecules/CapabilityRepairPanel.vue";
 import WorkflowDashboardPanel from "./panels/WorkflowDashboardPanel.vue";
+import DevFlowPanel from "./panels/DevFlowPanel.vue";
+import DevSkillsPanel from "./panels/DevSkillsPanel.vue";
+import { useSettingsStore } from "../../stores/settings";
+import { modeFor, workflowTabLabel } from "../../stores/mode";
 import TaskEvidencePanel from "./panels/TaskEvidencePanel.vue";
 import TaskDelegatorPanel from "./panels/TaskDelegatorPanel.vue";
 import WorkflowTaskList from "./panels/WorkflowTaskList.vue";
@@ -206,6 +213,8 @@ import type { AuthoringWorkbenchRecipe, CitationSourceItem } from "../../recipes
 
 const shell = useShellStore();
 const wf = useWorkflowStore();
+const settings = useSettingsStore();
+const developer = computed(() => modeFor(settings.advancedView).developer);
 
 // Build AuthoringWorkbenchRecipe from active binder document
 const authoringWorkbenchRecipe = computed<AuthoringWorkbenchRecipe>(() => {
@@ -273,9 +282,11 @@ watch(() => route.query.tab, tab => {
   }
 }, { immediate: true });
 
-const navigationTabs = computed(() => WORKFLOW_TABS.filter(tab =>
-  tab.id === "tasks" || tab.id === "kanban" || tab.id === "mission-control" || tab.id === "skills" || tab.id === "queue" || tab.id === "automation" || (tab.id === "editor" && activeEditorItem.value),
-));
+const navigationTabs = computed(() => WORKFLOW_TABS
+  .filter(tab =>
+    tab.id === "tasks" || tab.id === "kanban" || tab.id === "mission-control" || tab.id === "skills" || tab.id === "queue" || tab.id === "automation" || (tab.id === "editor" && activeEditorItem.value),
+  )
+  .map(tab => ({ ...tab, label: workflowTabLabel(tab.id, tab.label, developer.value) })));
 const navigationTab = computed(() => {
   if (wf.activeTab === "binder") return "mission-control";
   if (wf.activeTab === "feeds") return "tasks";
@@ -636,6 +647,7 @@ function onRetryPreflight() {
 </script>
 
 <style scoped>
+.workflow-mode-strip { margin: 0; padding: var(--usx-spacing-sm) var(--usx-spacing-md); color: var(--usx-color-on-surface-muted); border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md); overflow-wrap: anywhere; }
 .workflow-create-actions, .workflow-create-form {
   display: flex;
   align-items: center;

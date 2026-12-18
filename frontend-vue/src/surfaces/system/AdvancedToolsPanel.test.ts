@@ -120,5 +120,5 @@ it("reports an unavailable catalogue instead of an empty claim", async () => {
   vi.stubGlobal("fetch", fetchMock);
   const wrapper = await mountPanel();
   await flushPromises();
-  expect(wrapper.text()).toContain("Could not load the advanced tools catalogue");
+  expect(wrapper.text()).toContain("Could not load the developer tools catalogue");
 });

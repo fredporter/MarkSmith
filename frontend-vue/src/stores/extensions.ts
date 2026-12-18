@@ -63,7 +63,7 @@ const BUILTIN_MANIFESTS: ExtensionManifest[] = [
   },
   {
     id: "system",
-    name: "System",
+    name: "Settings",
     kind: "core",
     required: true,
     icon: "settings",

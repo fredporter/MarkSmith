@@ -102,7 +102,7 @@ const routes: RouteRecordRaw[] = [
     path: "/system/:pathMatch(.*)*",
     name: "system",
     component: () => import("../surfaces/system/SystemSurface.vue"),
-    meta: { title: "System", icon: "settings" },
+    meta: { title: "Settings", icon: "settings" },
   },
   {
     path: "/vault",

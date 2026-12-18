@@ -13,16 +13,16 @@
     />
     <div class="surface__content">
       <div v-if="currentTab === 'preferences'" class="settings-grid">
+        <section class="system-panel settings-card" aria-labelledby="device-sync-heading">
+          <h2 id="device-sync-heading" class="surface__panel-title">Snackbar device collections</h2>
+          <p class="system-muted-copy">Reminders, Contacts, Notes and Calendar sync on this device through Snackbar. Device Skills stay device-owned in both modes.</p>
+          <RouterLink class="usx-btn" to="/snackbar?tab=device">Open Snackbar device sync</RouterLink>
+        </section>
         <section v-if="!showLocalModels" class="system-panel settings-card" aria-labelledby="preferences-heading">
           <div class="settings-heading"><h2 id="preferences-heading" class="surface__panel-title">Device Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
             <fieldset class="preferences-fields">
               <legend>Appearance</legend>
-              <label class="settings-row settings-row--stacked settings-row--checkbox">
-                <input type="checkbox" :checked="preferences.advancedView" @change="preferences.setAdvancedView(($event.target as HTMLInputElement).checked)" />
-                <span>Show Advanced</span>
-                <small>Show extra settings and tools for advanced use.</small>
-              </label>
               <label class="settings-row settings-row--stacked">
                 <span>Color scheme</span>
                 <USelectChevron>
@@ -192,7 +192,7 @@
             </div>
             <p v-if="vaultEnvironmentOverrides.length" class="system-muted-copy">Environment override{{ vaultEnvironmentOverrides.length === 1 ? '' : 's' }} active: {{ vaultEnvironmentOverrides.join(', ') }}. Those values take precedence after restart.</p>
             <p v-if="vaultPathsSaved" class="system-muted-copy" role="status">{{ vaultPathsSaved }}</p>
-            <div class="profile-card-actions">
+          <div class="profile-card-actions">
               <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="resetVaultPaths"><UIcon name="restart_alt" /> Reset form</button>
               <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
             </div>
@@ -233,103 +233,11 @@
           </section>
 
         </template>
-        <template v-if="showSecretStore">
-          <section id="secret-store" class="system-panel settings-card" aria-labelledby="secret-store-heading">
-            <h2 id="secret-store-heading" class="surface__panel-title">Secret Store</h2>
-            <p class="system-muted-copy">
-              Snackbar Keychain secret storage. Values are masked by default.
-            </p>
-            <h4 class="system-section-title">GitHub integration token</h4>
-            <p class="system-muted-copy">{{ loadingSecrets ? 'Loading credentials…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'GitHub token stored. Connection status is unverified.' : 'Add a token for uCore integrations.' }}</p>
-            <p class="system-muted-copy">Git pushes use the credentials configured in your development environment.</p>
-            <p v-if="secretSaveError" class="system-muted-copy" role="alert">{{ secretSaveError }}</p>
-            <p v-if="secretSaved" class="system-muted-copy" role="status">{{ secretSaved }}</p>
-            <button type="button" class="usx-btn" @click="newSecretKey = 'GITHUB_TOKEN'; newSecretValue = ''; showAddSecret = true"><UIcon name="key" />Set GitHub token</button>
-            <p class="system-muted-copy">GitHub Actions uses the uCore host’s GitHub CLI session. Check it on the host with <code>gh auth status</code>.</p>
-            <button
-              type="button"
-              class="usx-btn"
-              :aria-expanded="showGitHubActions"
-              aria-controls="github-actions-settings"
-              @click="toggleGitHubActions"
-            >
-              {{ showGitHubActions ? 'Hide GitHub Actions' : 'Show GitHub Actions' }}
-            </button>
-            <div id="github-actions-settings" v-show="showGitHubActions">
-              <GitHubCIPanel v-if="showGitHubActions" />
-            </div>
-            <div class="system-secrets-actions">
-              <button class="system-action-btn" @click="showAddSecret = true">
-                + Add Secret
-              </button>
-              <button class="system-action-btn" @click="importSecretsFromEnv">
-                ↳ Import from Env
-              </button>
-            </div>
-            <div v-if="showAddSecret" class="system-add-secret-form">
-              <input
-                v-model="newSecretKey"
-                placeholder="SECRET_NAME"
-                class="system-var-input"
-              />
-              <input
-                v-model="newSecretValue"
-                placeholder="secret value"
-                type="password"
-                class="system-var-input"
-              />
-              <button class="system-save-btn" :disabled="savingSecret || !newSecretKey.trim() || !newSecretValue.trim()" @click="addSecret">{{ savingSecret ? 'Saving…' : 'Save' }}</button>
-              <button class="system-edit-btn" @click="showAddSecret = false">
-                Cancel
-              </button>
-            </div>
-            <div v-if="loadingSecrets" class="system-loading">
-              Loading secrets...
-            </div>
-            <div v-else class="system-table-wrap">
-              <table class="system-table">
-                <thead>
-                  <tr>
-                    <th>Key</th>
-                    <th>Value</th>
-                    <th>Scope</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="secret in secrets" :key="secret.key">
-                    <td>
-                      <span class="system-secret-key">{{ secret.key }}</span>
-                    </td>
-                    <td>
-                      <span class="system-secret-value">{{
-                        revealingSecret === secret.key ? secret.value : "••••••••"
-                      }}</span>
-                    </td>
-                    <td>
-                      <UBadge type="info" size="sm">{{ secret.scope }}</UBadge>
-                    </td>
-                    <td class="system-secret-actions">
-                      <button
-                        class="system-edit-btn"
-                        @click="toggleRevealSecret(secret.key)"
-                      >
-                        Reveal
-                      </button>
-                      <button
-                        class="system-delete-btn"
-                        @click="deleteSecret(secret.key)"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-        </template>
+        <section id="secret-store" class="system-panel settings-card" aria-labelledby="secret-store-heading">
+          <h2 id="secret-store-heading" class="surface__panel-title">Secret Store</h2>
+          <p class="system-muted-copy">Owned by Snackbar (Keychain). {{ loadingSecrets ? 'Checking status…' : secrets.length ? secrets.length + ' secret names registered; values never shown here.' : 'No secret names registered.' }}</p>
+          <RouterLink class="usx-btn" to="/snackbar?tab=device">Open in Snackbar</RouterLink>
+        </section>
       </div>
       <div v-if="currentTab === 'setup'" class="system-tab-shell">
         <SetupStoriesPanel />
@@ -340,8 +248,36 @@
         <SnackbarSnacksPanel />
         <details class="system-skill-tools"><summary>Skill tools</summary><WorkflowSkillsPanel /></details>
       </div>
+      <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
+        <h2 class="surface__panel-title">Workspace Settings</h2>
+        <p class="system-muted-copy">Workspaces are owned by Feedmachine: fredporter and fitzroysttheatre (User), wizard (Developer Mode). User and workspace secrets stay in separate lists.</p>
+        <RouterLink class="usx-btn" to="/feeds?section=workspace-settings">Open Feedmachine workspace settings</RouterLink>
+      </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
         <AdvancedToolsPanel />
+        <DevSkillsPanel />
+          <section class="system-panel settings-card" aria-labelledby="github-profile-heading">
+            <h2 id="github-profile-heading" class="surface__panel-title">GitHub</h2>
+            <a class="usx-btn" href="https://github.com/login" target="_blank" rel="noopener noreferrer">
+              <UIcon name="open_in_new" aria-hidden="true" /> Sign in to GitHub
+            </a>
+            <p class="system-muted-copy">For Git and Actions on this device, sign in on the host with <code>gh auth login</code>.</p>
+            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in Snackbar Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
+            <form @submit.prevent="saveGitHubProfileToken">
+              <label for="profile-github-token">GitHub API token</label>
+              <div class="profile-card-actions">
+                <input id="profile-github-token" v-model="profileGitHubToken" type="password" autocomplete="new-password" />
+                <button type="submit" class="usx-btn" :disabled="savingSecret || !profileGitHubToken.trim()">
+                  <UIcon name="key" aria-hidden="true" /> Save token
+                </button>
+              </div>
+            </form>
+            <p v-if="secretSaveError" class="system-muted-copy" role="alert">{{ secretSaveError }}</p>
+            <p v-if="secretSaved" class="system-muted-copy" role="status">{{ secretSaved }}</p>
+            <a class="usx-btn" href="https://github.com/settings/keys" target="_blank" rel="noopener noreferrer">
+              <UIcon name="key" aria-hidden="true" /> Manage SSH keys
+            </a>
+          </section>
       </div>
       <div v-if="currentTab === 'advanced'" class="system-tab-shell">
         <SyncHealthPanel />
@@ -403,7 +339,7 @@
         class="settings-grid profile-grid"
       >
         <section class="system-panel settings-card" aria-labelledby="profile-card-heading">
-          <h2 id="profile-card-heading" class="surface__panel-title">User Settings · Profiles</h2>
+          <div class="settings-heading"><h2 id="profile-card-heading" class="surface__panel-title">User Settings · Profiles</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
             <div class="settings-row"><label for="profile-name">Username</label><input id="profile-name" type="text" v-model="userSettings.displayName" /></div>
             <div v-if="canRenameDevice" class="settings-row"><label for="profile-device-name">Device name</label><input id="profile-device-name" type="text" v-model="userSettings.deviceName" :placeholder="installationName" maxlength="100" /></div>
@@ -452,6 +388,11 @@
           </div>
           <p v-if="profileError" role="alert" class="profile-error">{{ profileError }}</p>
           <p v-if="profileSaved" role="status">Profile saved.</p>
+                        <label class="settings-row settings-row--stacked settings-row--checkbox">
+              <input type="checkbox" :checked="preferences.advancedView" @change="preferences.setAdvancedView(($event.target as HTMLInputElement).checked)" />
+              <span>Developer Mode</span>
+              <small>Swap in the Wizard role/workspace: Dev Skills and Dev Flow replace Workflow Skills and User Workflow. Your profile stays signed in.</small>
+            </label>
           <div class="profile-card-actions">
             <button
               class="usx-btn system-save-settings-btn"
@@ -498,42 +439,7 @@
           </dl>
         </section>
         <template v-if="identityStore.authenticated">
-          <OAuthSettingsPanel purpose="gmail" class="system-panel settings-card settings-card--oauth" />
-          <OAuthSettingsPanel purpose="workspace" class="system-panel settings-card settings-card--oauth" />
-          <section class="system-panel settings-card" aria-labelledby="github-profile-heading">
-            <h2 id="github-profile-heading" class="surface__panel-title">GitHub</h2>
-            <a class="usx-btn" href="https://github.com/login" target="_blank" rel="noopener noreferrer">
-              <UIcon name="open_in_new" aria-hidden="true" /> Sign in to GitHub
-            </a>
-            <p class="system-muted-copy">For Git and Actions on this device, sign in on the host with <code>gh auth login</code>.</p>
-            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in Snackbar Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
-            <form @submit.prevent="saveGitHubProfileToken">
-              <label for="profile-github-token">GitHub API token</label>
-              <div class="profile-card-actions">
-                <input id="profile-github-token" v-model="profileGitHubToken" type="password" autocomplete="new-password" />
-                <button type="submit" class="usx-btn" :disabled="savingSecret || !profileGitHubToken.trim()">
-                  <UIcon name="key" aria-hidden="true" /> Save token
-                </button>
-              </div>
-            </form>
-            <p v-if="secretSaveError" class="system-muted-copy" role="alert">{{ secretSaveError }}</p>
-            <p v-if="secretSaved" class="system-muted-copy" role="status">{{ secretSaved }}</p>
-            <a class="usx-btn" href="https://github.com/settings/keys" target="_blank" rel="noopener noreferrer">
-              <UIcon name="key" aria-hidden="true" /> Manage SSH keys
-            </a>
-          </section>
         </template>
-        <section v-if="identityStore.authenticated" class="system-panel settings-card" aria-labelledby="google-editors-heading">
-          <h2 id="google-editors-heading" class="surface__panel-title">Google editors</h2>
-          <p class="system-muted-copy">{{ editorAccount || 'Connect a Google account' }}</p>
-          <RouterLink class="usx-btn" to="/system?tab=connections"><UIcon name="link" /> Manage Google OAuth</RouterLink>
-          <div>
-            <p>Sign into your Google account in the browser. To install a web app, open it and use your browser’s install or add-to-dock command.</p>
-            <a v-for="app in googleEditors" :key="app.path" class="usx-btn"
-              :href="`https://docs.google.com/${app.path}/?authuser=${encodeURIComponent(editorAccount || userSettings.email)}`"
-              target="_blank" rel="noopener noreferrer"><UIcon name="open_in_new" /> {{ app.label }}</a>
-          </div>
-        </section>
       </div>
     </div>
   </div>
@@ -548,7 +454,8 @@ import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User Settings", icon: "person" },
   { id: "preferences", label: "Device Settings", icon: "devices" },
-  { id: "advanced", label: "Advanced tools", icon: "hub" },
+  { id: "workspace", label: "Workspace Settings", icon: "workspaces" },
+  { id: "advanced", label: "Developer", icon: "hub" },
 ];
 </script>
 
@@ -561,9 +468,9 @@ import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
+import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
 import GitHubCIPanel from "./GitHubCIPanel.vue";
-import OAuthSettingsPanel from "./OAuthSettingsPanel.vue";
 import { useRouter, useRoute } from "vue-router";
 import { terminologyPacks, useSettingsStore, type FontStyle, type ReadingFont } from "../../stores/settings";
 import { useShellStore } from "../../stores/shell";
@@ -887,15 +794,7 @@ function normalizeRole(value: string): string {
   return ROLE_VALUES.includes(role) ? role : "knight";
 }
 
-const editorAccount = ref("");
-const googleEditors = [
-  { path: "document", label: "Google Docs" },
-  { path: "spreadsheets", label: "Google Sheets" },
-  { path: "presentation", label: "Google Slides" },
-];
-
 watch([currentTab, () => identityStore.activeProfileId], async ([tab, profile], _old, onCleanup) => {
-  editorAccount.value = "";
   profileLocation.value = "";
   userSettings.displayName = identityStore.activeProfile?.name || "";
   const loadedName = userSettings.displayName;
@@ -910,9 +809,6 @@ watch([currentTab, () => identityStore.activeProfileId], async ([tab, profile], 
     if (!response.ok || request.signal.aborted) return;
     const state = await response.json();
     if (request.signal.aborted) return;
-    const google = (state.connections || []).filter((connection: any) =>
-      connection.provider === "google" && connection.config?.oauth_purpose !== "gmail" && connection.health?.account);
-    editorAccount.value = google.length === 1 ? google[0].health.account : "";
     const story = state.setup_story?.responses || {};
     const variables = state.user_profile || {};
     if (userSettings.displayName === loadedName) {

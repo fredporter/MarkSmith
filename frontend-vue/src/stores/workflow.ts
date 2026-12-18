@@ -248,6 +248,7 @@ export const WORKFLOW_TABS: { id: WorkflowTab; label: string; icon: string }[] =
   ];
 
 import { SNACKBAR_BASE } from "@/api/base";
+import { isDeveloperEntry } from "./mode";
 
 const API = SNACKBAR_BASE;
 
@@ -430,7 +431,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
   // mission records. Collection binders remain in binderChoices/sidebar.
   // Dev tasks are excluded from Muse goal lists by design: no dev entry
   // is ever synthesised here.
-  const missionEntries = computed(() => taskListEntries.value.filter(entry => {
+  const missionEntries = computed(() => taskListEntries.value.filter(entry => !isDeveloperEntry(entry)).filter(entry => {
     if (entry.mission) return true;
     if (!entry.binder) return false;
     const binder = binders.value.find(item => item.id === entry.binder);

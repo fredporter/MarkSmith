@@ -2,7 +2,7 @@
   <section class="dev-flow" aria-labelledby="dev-flow-heading">
     <h2 id="dev-flow-heading">Developer Tasks</h2>
     <div class="dev-flow__grid">
-      <button v-for="entry in wf.taskListEntries" :key="entry.id" type="button" class="dev-flow__card" @click="open(entry.id)">
+      <button v-for="entry in developerEntries" :key="entry.id" type="button" class="dev-flow__card" @click="open(entry.id)">
         <strong>{{ entry.title }}</strong><span>{{ entry.description }}</span>
       </button>
       <section class="dev-flow__card" aria-labelledby="dev-roadmap">
@@ -17,8 +17,11 @@
 <script setup lang="ts">
 import { useIdentityStore } from "../../../stores/identity";
 import { useWorkflowStore } from "../../../stores/workflow";
+import { computed } from "vue";
+import { isDeveloperEntry } from "../../../stores/mode";
 const identity = useIdentityStore();
 const wf = useWorkflowStore();
+const developerEntries = computed(() => wf.taskListEntries.filter(isDeveloperEntry));
 function open(id: string) { wf.selectTaskList(id); wf.activeTab = "kanban"; }
 </script>
 <style scoped>

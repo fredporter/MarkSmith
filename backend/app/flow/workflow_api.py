@@ -1518,6 +1518,16 @@ async def handle_user_missions(request):
             if intake_id is not None and not isinstance(intake_id, str):
                 raise ValueError("Mission intake ID must be text")
             mission = manager.create_mission(owner, body.get('title'), body.get('binder') or '', intake_id=intake_id)
+            if body.get('binder'):
+                # The binder now carries the Goal/Mission config, so Mission
+                # Control lists it; collection binders stay out of that list.
+                try:
+                    binder_engine.set_binder_mission(body['binder'], {
+                        "title": body.get('title') or mission.get('title') or "",
+                        "goal": body.get('goal') or body.get('outcome') or "",
+                    })
+                except Exception:
+                    pass  # mission record exists; config can be set via PATCH
         else:
             mission = manager.update_mission(owner, request.match_info['mission_id'], body)
         return web.json_response({"mission": mission}, status=201 if request.method == 'POST' else 200)

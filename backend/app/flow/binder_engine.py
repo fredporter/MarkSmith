@@ -44,6 +44,97 @@ def _public_root() -> Path:
     return public_root()
 
 
+
+def _normalise_mission(mission: Any, fallback_title: str = "") -> Optional[Dict[str, Any]]:
+    """A binder is a collection by default; a Mission/Goal is opt-in config.
+
+    Stored in binder.json as ``mission: {title, goal, muse_goal_uid?}`` and/or
+    declared in BINDER.md frontmatter (``mission:``/``goal:``). Dev tasks never
+    belong to a Muse goal list, so no dev-task field exists here by design.
+    """
+    if mission is True:
+        mission = {}
+    if isinstance(mission, str):
+        mission = {"title": mission}
+    if not isinstance(mission, dict):
+        return None
+    title = str(mission.get("title") or fallback_title or "").strip()
+    goal = str(mission.get("goal") or mission.get("outcome") or "").strip()
+    if not title and not goal:
+        return None
+    config: Dict[str, Any] = {"title": title or goal, "goal": goal}
+    uid = str(mission.get("muse_goal_uid") or mission.get("goal_uid") or "").strip()
+    if uid:
+        config["muse_goal_uid"] = uid
+    return config
+
+
+def _binder_md_mission(bdir: Path) -> Optional[Dict[str, Any]]:
+    """Read mission/goal from BINDER.md frontmatter, if the binder declares it."""
+    path = bdir / "BINDER.md"
+    if not path.is_file() or path.is_symlink():
+        return None
+    try:
+        text = path.read_text(encoding="utf-8")[:8192]
+    except Exception:
+        return None
+    if not text.startswith("---"):
+        return None
+    front = text[3:].split("\n---", 1)[0]
+    fields: Dict[str, str] = {}
+    section = ""
+    for line in front.splitlines():
+        match = re.match(r"^(\s*)([\w-]+):\s*(.*)$", line)
+        if not match:
+            continue
+        indent, key, value = len(match.group(1)), match.group(2).lower(), match.group(3).strip().strip("\"'")
+        if indent == 0:
+            section = key if not value else ""
+            if value:
+                fields[key] = value
+        elif section in ("mission", "goal"):
+            fields[f"{section}.{key}"] = value
+    if fields.get("kind", "").lower() == "collection" and not any(
+        k.startswith(("mission", "goal")) for k in fields
+    ):
+        return None
+    mission = {
+        "title": fields.get("mission.title") or fields.get("mission") or "",
+        "goal": fields.get("mission.goal") or fields.get("goal.title") or fields.get("goal") or "",
+        "muse_goal_uid": fields.get("mission.muse_goal_uid") or fields.get("goal.muse_goal_uid") or "",
+    }
+    return _normalise_mission(mission)
+
+
+def _annotate_mission(meta: Dict[str, Any], bdir: Optional[Path] = None) -> Dict[str, Any]:
+    """Expose kind/has_mission/mission consistently on binder records."""
+    mission = _normalise_mission(meta.get("mission"), str(meta.get("title") or ""))
+    if mission is None and bdir is not None:
+        mission = _binder_md_mission(bdir)
+    annotated = dict(meta)
+    annotated["mission"] = mission
+    annotated["has_mission"] = mission is not None
+    annotated["kind"] = "mission" if mission else "collection"
+    return annotated
+
+
+def set_binder_mission(binder_id: str, mission: Any) -> Dict[str, Any]:
+    """Add, update or remove (mission=None) a binder's Goal/Mission config."""
+    bdir = _existing_binder_dir(binder_id)
+    path = bdir / "binder.json"
+    meta = json.loads(path.read_text(encoding="utf-8"))
+    config = _normalise_mission(mission, str(meta.get("title") or "")) if mission else None
+    if mission and config is None:
+        raise ValueError("Mission needs a title or goal")
+    if config:
+        meta["mission"] = config
+    else:
+        meta.pop("mission", None)
+    meta["kind"] = "mission" if config else "collection"
+    meta["updated_at"] = datetime.now(UTC).isoformat()
+    path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return _annotate_mission(meta, bdir)
+
 def _publication_targets(binder_id: str, edition_num: int) -> Dict[str, Path]:
     """Per-edition export paths, so a later edition never overwrites an earlier one."""
     binder_dir = _public_root() / "editions" / binder_id
@@ -268,6 +359,7 @@ def create_binder(
     requirements: Optional[List[Dict[str, Any]]] = None,
     non_goals: Optional[List[str]] = None,
     *, legacy: bool = False, plan_from_requirements: bool = False,
+    mission: Any = None,
 ) -> Dict[str, Any]:
     """Create a new durable project binder with its 7 canonical records."""
     if not re.fullmatch(r"[\w-]+", binder_id):
@@ -364,9 +456,14 @@ def create_binder(
 
     # Master binder metadata
     now_iso = datetime.now(UTC).isoformat()
+    mission_config = _normalise_mission(mission, title) if mission else None
+    if mission and mission_config is None:
+        raise ValueError("Mission needs a title or goal")
     meta = {
         "id": binder_id,
         "title": title,
+        "kind": "mission" if mission_config else "collection",
+        "mission": mission_config,
         "state": "draft_brief",
         "created_at": now_iso,
         "updated_at": now_iso,
@@ -395,7 +492,7 @@ def get_binder(binder_id: str) -> Dict[str, Any]:
     """Retrieve full durable binder state and all records."""
     bdir = _existing_binder_dir(binder_id)
 
-    meta = json.loads((bdir / "binder.json").read_text(encoding="utf-8"))
+    meta = _annotate_mission(json.loads((bdir / "binder.json").read_text(encoding="utf-8")), bdir)
     brief = (bdir / "brief.md").read_text(encoding="utf-8") if (bdir / "brief.md").exists() else ""
     draft = (bdir / "draft.md").read_text(encoding="utf-8") if (bdir / "draft.md").exists() else ""
     reqs = json.loads((bdir / "requirements.json").read_text(encoding="utf-8")) if (bdir / "requirements.json").exists() else []
@@ -462,7 +559,7 @@ def _list_binder_metadata(root: Path) -> list[dict[str, Any]]:
         if not child.is_symlink() and child.is_dir() and (child / "binder.json").is_file() and not (child / "binder.json").is_symlink():
             try:
                 meta = json.loads((child / "binder.json").read_text(encoding="utf-8"))
-                binders.append(meta)
+                binders.append(_annotate_mission(meta, child))
             except Exception:
                 pass
     return binders

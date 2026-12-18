@@ -377,3 +377,40 @@ def test_rename_preserves_identity_materials_and_metadata(temp_environment):
         binder_engine.rename_binder("garden", "x" * 201)
     with pytest.raises(FileNotFoundError):
         binder_engine.rename_binder("missing", "Name")
+
+
+def test_binder_is_collection_by_default_and_mission_is_opt_in(temp_environment):
+    binder_engine.create_binder("notes", "Notes", "Just information")
+    listed = {b["id"]: b for b in binder_engine.list_binders()}
+    assert listed["notes"]["kind"] == "collection"
+    assert listed["notes"]["has_mission"] is False
+    assert listed["notes"]["mission"] is None
+
+    updated = binder_engine.set_binder_mission(
+        "notes", {"title": "Ship it", "goal": "Launch", "muse_goal_uid": "goal-1"})
+    assert updated["kind"] == "mission"
+    assert updated["has_mission"] is True
+    assert updated["mission"] == {"title": "Ship it", "goal": "Launch", "muse_goal_uid": "goal-1"}
+    assert binder_engine.get_binder("notes")["metadata"]["has_mission"] is True
+
+    cleared = binder_engine.set_binder_mission("notes", None)
+    assert cleared["kind"] == "collection"
+    assert cleared["has_mission"] is False
+
+
+def test_create_binder_with_mission_config(temp_environment):
+    created = binder_engine.create_binder(
+        "launch", "Launch", "Ship", mission={"title": "Launch", "goal": "Ship"})
+    assert created["metadata"]["kind"] == "mission"
+    assert created["metadata"]["mission"]["goal"] == "Ship"
+
+
+def test_binder_md_frontmatter_declares_mission(temp_environment):
+    binder_engine.create_binder("garden", "Garden", "Plan")
+    bdir = temp_environment["vault"] / "garden"
+    (bdir / "BINDER.md").write_text(
+        "---\nkind: mission\nmission:\n  title: Spring garden\n  goal: Plant by October\n---\n# Garden\n",
+        encoding="utf-8")
+    listed = {b["id"]: b for b in binder_engine.list_binders()}
+    assert listed["garden"]["has_mission"] is True
+    assert listed["garden"]["mission"]["title"] == "Spring garden"

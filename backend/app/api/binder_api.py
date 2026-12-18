@@ -129,6 +129,7 @@ async def handle_binder_create(request: web.Request) -> web.Response:
             requirements=reqs,
             non_goals=non_goals,
             plan_from_requirements=use_requirements,
+            mission=body.get("mission"),
         )
         return web.json_response({"created": True, "binder": created})
     except FileExistsError as error:
@@ -175,6 +176,30 @@ async def handle_binder_get(request: web.Request) -> web.Response:
     except Exception as e:
         log.exception("Error loading binder %s: %s", binder_id, e)
         return web.json_response({"error": str(e)}, status=500)
+
+
+async def handle_binder_mission(request: web.Request) -> web.Response:
+    """PATCH /api/binder/{binder_id}/mission — set or clear Goal/Mission config.
+
+    Body: {"mission": {"title": ..., "goal": ..., "muse_goal_uid": ...}} to make
+    the binder a Mission, or {"mission": null} to return it to a collection.
+    """
+    binder_id = request.match_info.get("binder_id", "").strip()
+    if not binder_id:
+        return web.json_response({"error": "binder_id required"}, status=400)
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "Invalid JSON"}, status=400)
+    if not isinstance(body, dict) or "mission" not in body:
+        return web.json_response({"error": "mission is required (object or null)"}, status=400)
+    try:
+        meta = binder_engine.set_binder_mission(binder_id, body.get("mission"))
+        return web.json_response({"binder": meta})
+    except FileNotFoundError:
+        return web.json_response({"error": f"Binder '{binder_id}' not found"}, status=404)
+    except ValueError as error:
+        return web.json_response({"error": str(error)}, status=400)
 
 
 async def handle_binder_intake(request: web.Request) -> web.Response:

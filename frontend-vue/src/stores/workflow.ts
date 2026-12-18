@@ -332,6 +332,9 @@ export const useWorkflowStore = defineStore("workflow", () => {
     title?: string;
     name?: string;
     state?: string;
+    kind?: "mission" | "collection";
+    has_mission?: boolean;
+    mission?: { title: string; goal?: string; muse_goal_uid?: string } | null;
     /** Materials returned by `GET /api/binder/list`; a rename must not drop them. */
     documents?: Array<{ filename: string; path?: string }>;
     requirements?: Array<Record<string, unknown>>;
@@ -412,6 +415,18 @@ export const useWorkflowStore = defineStore("workflow", () => {
       return { ...item, description: `${count} ${count === 1 ? "task" : "tasks"}`, icon: "book" };
     });
   });
+  // Mission Control lists only binders configured with a Goal/Mission
+  // (binder.json mission config / BINDER.md frontmatter), plus legacy
+  // mission records. Collection binders remain in binderChoices/sidebar.
+  // Dev tasks are excluded from Muse goal lists by design: no dev entry
+  // is ever synthesised here.
+  const missionEntries = computed(() => taskListEntries.value.filter(entry => {
+    if (entry.mission) return true;
+    if (!entry.binder) return false;
+    const binder = binders.value.find(item => item.id === entry.binder);
+    return Boolean(binder?.has_mission || binder?.mission ||
+      missions.value.some(mission => mission.binder === entry.binder));
+  }));
   const currentTaskList = computed(() => {
     if (activeBinderId.value) return "binder:" + activeBinderId.value;
     if (activeMissionId.value) return "mission:" + activeMissionId.value;
@@ -1438,7 +1453,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
 
   return {
     activeList, activeBinderId, binderStage, binderCreateRequested, binders, binderDocument, editorDrafts,
-    taskListEntries, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
+    taskListEntries, missionEntries, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
     missionStoryRequest, setTaskContext, showList, showBinder, requestBinderCreation, openTask, openBinderDocument, saveBinderDocument, fetchBinders, renameBinder, deleteBinder,
     createTask, duplicateTask, startTaskDrag, dropTask, fetchLists, createList,
     activeTab,

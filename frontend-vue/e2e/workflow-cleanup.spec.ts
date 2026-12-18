@@ -499,8 +499,8 @@ for (const width of [360, 647, 1200]) {
     await mockApi(page, 'light', state);
     await page.goto('/workflow?tab=tasks');
     const tabs = page.locator('.surface-tab-nav__link');
-    await expect(tabs.nth(1)).toHaveAttribute('aria-label', 'Task Lists');
-    await expect(tabs.nth(2)).toHaveAttribute('aria-label', 'Kanban');
+    await expect(tabs.nth(1)).toHaveAttribute('aria-label', 'Missions');
+    await expect(tabs.nth(2)).toHaveAttribute('aria-label', 'Tasks');
     await expect(page.locator('.catalogue-card')).toHaveCount(2);
     await expect(page.locator('.catalogue-card').first()).toContainText('Zinnia');
     await tabs.nth(2).click();
@@ -528,17 +528,18 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   await page.setViewportSize({ width: 647, height: 583 });
   await page.goto('/workflow?tab=queue');
   const tabs = page.locator('.surface-tab-nav__link');
-  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Workflow Skills', 'Workflow Queue', 'Code Builder'];
+  const titles = ['Mission Control', 'Task Lists', 'Kanban', 'Workflow Skills', 'Workflow Queue', 'Code Builder'];
+  const names = ['Control', 'Missions', 'Tasks', 'Skills', 'Queue', 'Builder'];
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
     await expect(tabs.nth(index)).toHaveAttribute('aria-label', name);
   }
   await expect(tabs.nth(4)).toHaveAttribute('aria-current', 'page');
-  for (const [index, key] of [[3, 'skills'], [5, 'automation'], [4, 'queue']] as const) {
+  for (const [index, key] of [[0, 'mission-control'], [1, 'tasks'], [2, 'kanban'], [3, 'skills'], [5, 'automation'], [4, 'queue']] as const) {
     await tabs.nth(index).click();
     await expect(page).toHaveURL(new RegExp('tab=' + key));
     await expect(tabs.nth(index)).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('.usx-top-row h2').first()).toHaveText(names[index]);
+    await expect(page.locator('.usx-top-row h2').first()).toHaveText(titles[index]);
   }
 });
 
@@ -579,7 +580,7 @@ test('Toolbar labels and first Workflow click at phone width', async ({ page }) 
   await expect(page).toHaveURL(/tab=mission-control/);
   await expect(page.locator('.mission-dashboard')).toBeVisible();
   await page.locator('.surface-tab-nav__link').nth(1).hover();
-  await expect(page.getByRole('tooltip')).toHaveText('Task Lists');
+  await expect(page.getByRole('tooltip')).toHaveText('Missions');
 });
 
 test('Workflow Queue switches between full rows and columns', async ({ page }) => {

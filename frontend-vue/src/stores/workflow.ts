@@ -235,16 +235,16 @@ export interface WorkflowStatus {
 
 export const WORKFLOW_TABS: { id: WorkflowTab; label: string; icon: string }[] =
   [
-    { id: "mission-control", label: "Mission Control", icon: "schedule" },
-    { id: "tasks", label: "Task Lists", icon: "list_alt" },
-    { id: "kanban", label: "Kanban", icon: "view_kanban" },
+    { id: "mission-control", label: "Control", icon: "schedule" },
+    { id: "tasks", label: "Missions", icon: "list_alt" },
+    { id: "kanban", label: "Tasks", icon: "view_kanban" },
     { id: "binder", label: "Missions", icon: "book" },
     { id: "research", label: "Research", icon: "search" },
     { id: "editor", label: "Editor", icon: "diamond" },
     { id: "ai", label: "Assistant", icon: "chat" },
-    { id: "skills", label: "Workflow Skills", icon: "extension" },
-    { id: "queue", label: "Workflow Queue", icon: "pending_actions" },
-    { id: "automation", label: "Code Builder", icon: "code" },
+    { id: "skills", label: "Skills", icon: "extension" },
+    { id: "queue", label: "Queue", icon: "pending_actions" },
+    { id: "automation", label: "Builder", icon: "code" },
   ];
 
 import { SNACKBAR_BASE } from "@/api/base";

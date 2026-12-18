@@ -64,10 +64,15 @@ def _entry() -> dict:
 
 
 def _image_present() -> bool:
+    if shutil.which("docker") is None:
+        return False
     image = _entry()["execution"]["image"]
-    return subprocess.run(
-        ["docker", "image", "inspect", image], capture_output=True, timeout=30, check=False
-    ).returncode == 0
+    try:
+        return subprocess.run(
+            ["docker", "image", "inspect", image], capture_output=True, timeout=30, check=False
+        ).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 @pytest.mark.skipif(not _docker_ok(), reason="Docker daemon not reachable")

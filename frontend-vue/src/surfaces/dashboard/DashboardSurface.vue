@@ -5,7 +5,6 @@
       'surface--tab-nav-vertical': shell.tabOrientation === 'vertical',
     }"
   >
-    <aside v-if="connectionSetupNeeded" class="dashboard-setup"><span>Set up your local profile and workspace.</span><button class="usx-btn" @click="router.push('/setup')">Set up workspace</button></aside>
     <SurfaceTabNav
       v-model="activeHubTab"
       :tabs="visibleHubTabs"
@@ -14,6 +13,7 @@
     />
     <div class="surface__content">
       <div class="dashboard-surface">
+        <aside v-if="connectionSetupNeeded" class="dashboard-setup"><span>Set up your local profile and workspace.</span><button class="usx-btn" @click="router.push('/setup')">Set up workspace</button></aside>
         <section
           v-if="activeHubTab === 'dashboard' && cardReportIssues.length"
           class="dashboard-surface__section dashboard-surface__card-issues"
@@ -839,7 +839,12 @@ function navigate(route: string) {
 </style>
 
 <style scoped>
-:deep(.surface-tab-nav) { max-width: var(--usx-max-width); margin-inline: auto; width: 100%; }
+/* Horizontal only: in vertical mode the nav is the left column of a flex
+   row, so width:100% (with flex-shrink:0 on the nav) crushes the main
+   content to its padding. Vertical nav sizes to its labels instead. */
+.surface:not(.surface--tab-nav-vertical) :deep(.surface-tab-nav) { max-width: var(--usx-max-width); margin-inline: auto; width: 100%; }
+.surface--tab-nav-vertical :deep(.surface-tab-nav) { width: auto; max-width: none; margin-inline: 0; }
+.surface--tab-nav-vertical .surface__content { min-width: 0; }
 </style>
 
 <style scoped>

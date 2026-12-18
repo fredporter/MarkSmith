@@ -119,7 +119,21 @@ export const useSettingsStore = defineStore('settings', () => {
     return { terminologyPack: terminologyPack.value, readingFont: readingFont.value, fontStyle: fontStyle.value, fontSize: fontSize.value, palette: palette.value, themeMode: themeMode.value, defaultModel: defaultModel.value, advancedView: advancedView.value, kanbanAutoStart: kanbanAutoStart.value }
   }
 
+  // Track individual edits so a delayed profile load can still supply other fields.
+  const pending = ref<Record<string, unknown>>({})
+  let tracking = false
+  watch(snapshot, (next, previous) => {
+    if (!tracking) return
+    for (const field of Object.keys(next) as (keyof typeof next)[]) {
+      if (next[field] !== previous[field]) pending.value[field] = next[field]
+    }
+    if (!initialized.value) return
+    clearTimeout(syncTimer)
+    syncTimer = setTimeout(() => void save(), 250)
+  }, { flush: 'sync' })
+
   function save() {
+    clearTimeout(syncTimer)
     const requested = snapshot()
     saveQueue = saveQueue.then(() => saveSnapshot(requested))
     return saveQueue
@@ -133,6 +147,9 @@ export const useSettingsStore = defineStore('settings', () => {
       })
       if (!response.ok) throw new Error(`Preferences returned ${response.status}`)
       if (pendingTheme() === requested.themeMode) pendingTheme(null)
+      for (const [field, value] of Object.entries(requested)) {
+        if (pending.value[field] === value) delete pending.value[field]
+      }
       clearLegacyTerminology()
       syncError.value = ''
     } catch (exc) {
@@ -141,18 +158,23 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   async function initialize() {
+    tracking = false
+    applyPreferences(pending.value)
     const localTheme = pendingTheme()
     if (localTheme) themeMode.value = localTheme
+    tracking = true
     try {
       const response = await fetch(`${UCORE_BASE}/api/user/preferences`, { signal: AbortSignal.timeout(3000) })
       if (!response.ok) throw new Error(`Preferences returned ${response.status}`)
       const data = await response.json()
       const saved = data.preferences
+      initialized.value = true
       if (saved && Object.keys(saved).length) {
         const unsavedTheme = pendingTheme()
-        applyPreferences(saved)
-        if (unsavedTheme) {
-          themeMode.value = unsavedTheme
+        tracking = false
+        applyPreferences({ ...saved, ...pending.value, ...(unsavedTheme ? { themeMode: unsavedTheme } : {}) })
+        tracking = true
+        if (unsavedTheme || Object.keys(pending.value).length) {
           await save()
           return
         }
@@ -169,6 +191,7 @@ export const useSettingsStore = defineStore('settings', () => {
       syncError.value = exc instanceof Error ? exc.message : 'Using local preferences'
     } finally {
       initialized.value = true
+      tracking = true
     }
   }
 
@@ -182,13 +205,8 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   watch([fontStyle, fontSize, palette, themeMode, readingFont], applyTheme, { immediate: true })
-  watch([fontStyle, fontSize, palette, themeMode, defaultModel, advancedView, readingFont, terminologyPack, kanbanAutoStart], () => {
-    if (!initialized.value) return
-    clearTimeout(syncTimer)
-    syncTimer = setTimeout(() => void save(), 250)
-  })
-
   return {
+    pending,
     terminologyPack,
     readingFont,
     setReadingFont,
@@ -213,5 +231,8 @@ export const useSettingsStore = defineStore('settings', () => {
     applyTheme,
   }
 }, {
-  persist: true,
+  persist: {
+    paths: ['pending', 'terminologyPack', 'readingFont', 'fontStyle', 'fontSize', 'palette',
+      'themeMode', 'defaultModel', 'advancedView', 'kanbanAutoStart'],
+  },
 })

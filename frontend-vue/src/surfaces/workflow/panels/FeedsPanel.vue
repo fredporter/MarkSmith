@@ -124,6 +124,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../../composables/usePanelView";
 import { computed, onMounted, ref } from "vue";
 import { UCORE_BASE } from "../../../api/base";
 import { useWorkflowStore } from "../../../stores/workflow";
@@ -138,7 +139,7 @@ interface Source { id: string; label: string; state: string; available: boolean 
 
 const wf = useWorkflowStore();
 const activities = ref<Activity[]>([]);
-const viewMode = ref<"list" | "cards">("list");
+const viewMode = usePanelView("feeds", "list");
 const sources = ref<Source[]>([]);
 const connections = ref<any[]>([]);
 const router = useRouter();

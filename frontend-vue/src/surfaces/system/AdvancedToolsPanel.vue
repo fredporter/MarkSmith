@@ -7,7 +7,7 @@
       its owning surface, which keeps its own checks; capability comes from
       your role, never from the Developer Mode toggle.
     </p>
-    <SystemCatalogue v-model:query="query" :items="catalogueItems" :selected-id="selectedId"
+    <SystemCatalogue v-model:view="toolsView" v-model:query="query" :items="catalogueItems" :selected-id="selectedId"
       filter-label="Filter developer tools" view-label="Developer tools view"
       empty-message="No tools match your filter."
       :unavailable="loading || !!error || !entries.length" @select="showEntry" />
@@ -35,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../composables/usePanelView";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { UCORE_BASE } from "../../api/base";
@@ -69,6 +70,7 @@ function statusLabel(entry: AdvancedEntry): string {
 }
 
 const entries = ref<AdvancedEntry[]>([]);
+const toolsView = usePanelView("advanced-tools", "cards");
 const query = ref("");
 const selectedId = ref("");
 const detailTitle = ref<HTMLElement | null>(null);

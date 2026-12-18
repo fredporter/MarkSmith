@@ -9,6 +9,21 @@ describe("settings sync", () => {
     setActivePinia(createPinia());
   });
 
+  it("merges edits during startup with untouched server preferences", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ preferences: { fontSize: 14, palette: "forest" } }) })
+      .mockResolvedValueOnce({ ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    const store = useSettingsStore();
+    const loading = store.initialize();
+    store.setFontSize(20);
+    await loading;
+    expect(store.fontSize).toBe(20);
+    expect(store.palette).toBe("forest");
+    expect(store.pending).toEqual({});
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).preferences).toMatchObject({ fontSize: 20, palette: "forest" });
+  });
+
   it("replays a theme change after restart before applying stale server preferences", async () => {
     useSettingsStore().setThemeMode("light");
     setActivePinia(createPinia());

@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../../composables/usePanelView";
 import { computed, onMounted, ref, watch } from "vue";
 import { useShellStore } from "../../../stores/shell";
 import { useWorkflowStore } from "../../../stores/workflow";
@@ -85,7 +86,7 @@ const props = defineProps<{ startStory?: boolean; quickIntake?: boolean; initial
 const quickComplete = ref(false);
 const quick = computed(() => props.quickIntake === true && !quickComplete.value);
 const created = ref("");
-const binderView = ref<"list" | "cards">("cards");
+const binderView = usePanelView("control", "cards");
 // Mission Story opens straight away for quick/research intake links,
 // otherwise it starts from the button above Inbox.
 const storyOpen = ref(Boolean(props.startStory || props.quickIntake || props.initialQuestion));

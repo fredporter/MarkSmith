@@ -13,7 +13,7 @@
     <p v-if="authUrl"><a :href="authUrl" target="_blank" rel="noopener noreferrer">Open Google sign-in in your system browser</a></p>
     <p v-if="error" role="alert">{{ error }}</p><p v-if="notice" role="status">{{ notice }}</p>
     <section v-if="!state.setup?.completed && !connectionsOnly" class="connection-box"><h3>Set up your workspace</h3><p>A short story will guide your profile, local settings and account choices.</p><button class="usx-btn usx-btn--primary" @click="router.push('/setup')">Start User Setup</button></section>
-    <SystemCatalogue v-if="feedCatalogue" v-model:query="feedQuery" :items="feedItems" :selected-id="selectedFeedId"
+    <SystemCatalogue v-model:view="feedView" v-if="feedCatalogue" v-model:query="feedQuery" :items="feedItems" :selected-id="selectedFeedId"
       filter-label="Filter feeds" view-label="Feeds view"
       empty-message="No feeds match your filter." @select="selectFeed" />
     <component :is="feedCatalogue ? 'details' : 'div'" v-if="setupProviders.length && !binderScope"
@@ -131,6 +131,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import { usePanelView } from "../../composables/usePanelView";
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import UsxTopRow from "../../skills/molecules/UsxTopRow.vue";
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
@@ -145,7 +146,8 @@ const emit = defineEmits<{ changed: [] }>();
 const props=withDefaults(defineProps<{binderScope?:string;collectionOnly?:boolean;connectionsOnly?:boolean;feedCatalogue?:boolean;vaultFeedTo?:RouteLocationRaw;initialKind?:string;providerMode?:'all'|'local'|'cloud'|'linux';browsePath?:string}>(),{collectionOnly:false,connectionsOnly:false,initialKind:'tasks',providerMode:'all',browsePath:'/vault'});
 const identity=useIdentityStore();
 const binderChoices = ref<{id:string; title:string}[]>([]);
-const recordView = ref<"list" | "cards">("list");
+const feedView = usePanelView("connection-feeds", "cards");
+const recordView = usePanelView("connections", "list");
 async function loadBinderChoices() {
   const profile = identity.activeProfileId;
   const workflow = useWorkflowStore();

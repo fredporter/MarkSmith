@@ -104,4 +104,4 @@ export const useShellStore = defineStore('shell', () => {
     toggleTabOrientation,
     setTabOrientation,
   }
-})
+}, { persist: { paths: ['tabOrientation', 'sidebarOpen'] } })

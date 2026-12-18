@@ -252,6 +252,7 @@
 
 
 <script setup lang="ts">
+import { usePanelView } from "../../../composables/usePanelView";
 /**
  * @component SnackbarAppsPanel
  * @description The reviewed application catalogue, from `/api/catalogue`.
@@ -375,7 +376,7 @@ const summary = computed(() => {
 
 // USX Recipe cards/list view (CardMatrix pattern): persisted per surface.
 const VIEW_KEY = 'ucore:snackbar-apps:view'
-const view = ref<'cards' | 'list'>('cards')
+const view = usePanelView("apps", "cards")
 try {
   view.value = localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'cards'
 } catch { /* storage unavailable; cards remain the default */ }
@@ -803,7 +804,7 @@ onBeforeUnmount(() => {
 .catalogue--list .app-head { grid-column: 1 / -1; }
 .matrix-card {
   display: flex; flex-direction: column; gap: 4px; min-width: 0;
-  padding: 1.25rem; border-radius: 12px;
+  padding: 1.25rem; border-radius: var(--usx-radius-lg);
   background: var(--usx-color-surface-container, rgba(255, 255, 255, 0.04));
   border: 1px solid var(--usx-color-outline-variant, rgba(255, 255, 255, 0.08));
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;

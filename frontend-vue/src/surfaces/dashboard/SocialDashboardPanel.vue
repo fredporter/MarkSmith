@@ -85,8 +85,8 @@
             <UIcon name="cloud_upload" /> Sync local to R2
           </button>
           <div class="social-dashboard__view-toggle" aria-label="Media layout">
-            <button class="usx-btn" :class="{ 'is-active': view === 'card' }" type="button"
-              aria-label="Card view" title="Card view" @click="view = 'card'">
+            <button class="usx-btn" :class="{ 'is-active': view === 'cards' }" type="button"
+              aria-label="Card view" title="Card view" @click="view = 'cards'">
               <UIcon name="grid_view" />
             </button>
             <button class="usx-btn" :class="{ 'is-active': view === 'list' }" type="button"
@@ -353,6 +353,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../composables/usePanelView";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { UCORE_BASE } from "../../api/base";
 import {
@@ -393,7 +394,7 @@ const notice = ref("");
 const loading = ref(false);
 const busy = ref(false);
 const section = ref<"media" | "feed" | "slots">("media");
-const view = ref<"card" | "list">("card");
+const view = usePanelView("social", "cards");
 const showComposer = ref(false);
 const draft = reactive({
   title: "",
@@ -852,12 +853,12 @@ onMounted(refresh);
 .social-dashboard .usx-btn--primary:hover { background: var(--usx-color-primary-hover); border-color: var(--usx-color-primary-hover); }
 .social-dashboard .usx-btn:hover { box-shadow: none; }
 .social-dashboard__media { display: grid; gap: var(--usx-spacing-sm); }
-.social-dashboard__media--card { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
+.social-dashboard__media--cards { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
 .social-dashboard__media-item {
   display: flex; min-width: 0; gap: var(--usx-spacing-sm); padding: var(--usx-spacing-sm);
   border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md); background: var(--usx-color-surface);
 }
-.social-dashboard__media--card .social-dashboard__media-item { flex-direction: column; }
+.social-dashboard__media--cards .social-dashboard__media-item { flex-direction: column; }
 .social-dashboard__preview {
   display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 9;
   color: var(--usx-color-on-surface-muted); background: var(--usx-color-surface-variant); border-radius: var(--usx-radius-sm);

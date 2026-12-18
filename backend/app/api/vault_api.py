@@ -97,4 +97,6 @@ def register_vault_routes(app: web.Application) -> None:
     """Register vault topology routes."""
     app.router.add_get("/api/vault/topology", handle_vault_topology)
     app.router.add_get("/api/vault/layers", handle_vault_layers)
+    from .resolver_api import register_resolver_routes
+    register_resolver_routes(app)
     log.debug("Vault topology routes registered")

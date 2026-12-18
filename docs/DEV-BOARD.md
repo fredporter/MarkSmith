@@ -13,7 +13,7 @@ Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and upd
 ## Next
 - [ ] Skills/Agents/Feeds registry formalised
 - [ ] global-knowledge out of Code to Public/Vault
-- [ ] MarkSmith Tailscale resolver fred/macbook/vault/<binder>/<uid>
+- [x] MarkSmith Tailscale resolver fred/macbook/vault/<binder>/<uid> (GET /api/resolve/<address>, ?format=md)
 - [ ] Snackbar first release GUI steps, then 1.0.0
 
 ## Done

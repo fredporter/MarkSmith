@@ -12,8 +12,8 @@ vi.mock('vue-router', () => ({
 function seedServices() {
   const srv = useSnackbarOpsStore();
   srv.services = [
-    { name: 'uCore', status: 'up', port: 43111, uptime: 10, type: 'system', description: '' },
-    { name: 'Ollama', status: 'down', port: 11434, uptime: 0, type: 'system', description: '' },
+    { name: 'MarkSmith', status: 'up', port: 8484, uptime: 10, type: 'system', description: '' },
+    { name: 'Feedmachine', status: 'down', port: 0, uptime: 0, type: 'system', description: '' },
   ] as never;
   return srv;
 }
@@ -38,7 +38,7 @@ describe('SystemPagePanel (Server system page)', () => {
     expect(restartButton).toBeDefined();
     await restartButton!.trigger('click');
 
-    expect(restart).toHaveBeenCalledWith('Ollama');
+    expect(restart).toHaveBeenCalledWith('Feedmachine');
     expect(fetchHealth).toHaveBeenCalled();
     expect(fetchUnified).toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe('SystemPagePanel (Server system page)', () => {
   it('hides restart when every service is up', () => {
     const srv = useSnackbarOpsStore();
     srv.services = [
-      { name: 'uCore', status: 'up', port: 43111, uptime: 10, type: 'system', description: '' },
+      { name: 'MarkSmith', status: 'up', port: 8484, uptime: 10, type: 'system', description: '' },
     ] as never;
     const wrapper = mount(SystemPagePanel, {
       props: { srv },

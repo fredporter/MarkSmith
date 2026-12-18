@@ -4,10 +4,7 @@
       <div>
         <h3 class="surface__panel-title">Snacks</h3>
         <p class="server-muted-text-sm">
-          {{ snackExecutables.length }} snack{{
-            snackExecutables.length !== 1 ? "s" : ""
-          }}
-          installed snacks. Catalogue and install live in SnackMachine.
+          {{ snacks.length }} snack{{ snacks.length !== 1 ? "s" : "" }} — Snackbar skills for this device. Catalogue and install live in SnackMachine.
         </p>
       </div>
       <div class="snacks-tools">
@@ -30,11 +27,11 @@
       </div>
     </div>
 
-    <div v-if="snackExecutables.length === 0" class="server-muted-text">
-      No snacks installed.
+    <div v-if="snacks.length === 0" class="server-muted-text">
+      No snacks registered or installed.
     </div>
     <div v-else-if="viewMode === 'cards'" class="snacks-cards">
-      <article v-for="exe in snackExecutables" :key="exe.id" class="snack-card">
+      <article v-for="exe in snacks" :key="exe.id" class="snack-card">
         <div class="snack-card__top">
           <span class="snack-card__name">
             <UIcon name="restaurant_menu" />
@@ -43,8 +40,9 @@
           <UBadge type="warning" size="sm">{{ exe.category }}</UBadge>
         </div>
         <p class="snack-card__desc">{{ exe.description }}</p>
+        <span v-if="exe.status" class="server-muted-text-sm">{{ exe.status }}</span>
         <div class="snack-card__footer">
-          <label v-if="exe.requires_confirmation" class="exe-confirm">
+          <label v-if="exe.executable && exe.requires_confirmation" class="exe-confirm">
             <input
               type="checkbox"
               :checked="confirmedExes.has(exe.id)"
@@ -58,6 +56,7 @@
             size="sm"
             icon="schedule"
             :disabled="!!runLoading || (exe.requires_confirmation && !confirmedExes.has(exe.id))"
+            v-if="exe.executable"
             @click="runExe(exe)"
           >
             {{ runLoading === exe.id ? "Triggering..." : "Trigger Now" }}
@@ -76,7 +75,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="exe in snackExecutables" :key="exe.id">
+          <tr v-for="exe in snacks" :key="exe.id">
             <td>
               <span class="server-service-name-cell">
                 <UIcon name="restaurant_menu" />
@@ -88,7 +87,7 @@
             </td>
             <td class="server-muted-text-sm">{{ exe.description }}</td>
             <td>
-              <label v-if="exe.requires_confirmation" class="exe-confirm">
+              <label v-if="exe.executable && exe.requires_confirmation" class="exe-confirm">
                 <input
                   type="checkbox"
                   :checked="confirmedExes.has(exe.id)"
@@ -102,6 +101,7 @@
                 size="sm"
                 icon="schedule"
                 :disabled="!!runLoading || (exe.requires_confirmation && !confirmedExes.has(exe.id))"
+            v-if="exe.executable"
                 @click="runExe(exe)"
               >
                 {{ runLoading === exe.id ? "Triggering..." : "Trigger Now" }}
@@ -112,34 +112,7 @@
       </table>
     </div>
 
-    <details class="surface__panel">
-      <summary>Roundtable models</summary>
-      <form class="roundtable-snack" @submit.prevent>
-        <label for="roundtable-models">Tagged local models</label>
-        <input id="roundtable-models" v-model="modelNames" placeholder="model:tag, model:tag" :disabled="modelBusy" />
-        <div class="roundtable-snack__actions">
-          <UButton icon="download" :disabled="modelBusy || !modelNames.trim()" @click="maintainModels('pull')">Pull models</UButton>
-          <UButton icon="refresh" :disabled="modelBusy || !modelNames.trim()" @click="maintainModels('update')">Update installed models</UButton>
-        </div>
-        <p v-if="modelProgress" role="status">{{ modelProgress }}</p>
-        <p v-if="modelError" role="alert">{{ modelError }}</p>
-      </form>
-    </details>
 
-    <details class="surface__panel" @toggle="loadMaintenance">
-      <summary>Scheduled work</summary>
-      <p v-if="maintenanceError" role="alert">{{ maintenanceError }}</p>
-      <ul>
-        <li v-for="job in maintenanceJobs" :key="job.skill_id">
-          <strong>{{ job.skill_id.replaceAll('_', ' ') }}</strong> · {{ job.time }} ·
-          {{ job.last_result?.state || (job.last_result ? (job.last_result.success ? 'Completed' : 'Failed') : 'Scheduled') }}
-          <span v-if="job.last_success"> · Last success: {{ job.last_success }}</span>
-          <span v-if="job.last_result?.next_retry"> · Retry: {{ job.last_result.next_retry }}</span>
-          <p v-if="job.last_result?.error">{{ job.last_result.error }}</p>
-          <p v-if="job.last_result?.state === 'needs_approval'">Review and run this action in Skills above.</p>
-        </li>
-      </ul>
-    </details>
 
     <!-- Run result -->
     <div v-if="runResult !== null" class="skills-result-panel usx-mt-md">
@@ -165,6 +138,7 @@ import { useSnackbarOpsStore } from "../../../stores/snackbarOps";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UBadge from "../../../skills/atoms/UBadge.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
+import { UCORE_BASE } from "../../../api/base";
 
 const srv = useSnackbarOpsStore();
 const viewMode = ref<"cards" | "list">(
@@ -187,83 +161,35 @@ function toggleConfirm(exeId: string, event: Event) {
   else confirmedExes.delete(exeId);
 }
 
-const modelNames = ref("");
-const modelBusy = ref(false);
-const modelProgress = ref("");
-const modelError = ref("");
 
-async function maintainModels(action: "pull" | "update") {
-  if (modelBusy.value) return;
-  const models = [...new Set(modelNames.value.trim().split(/[,\s]+/).filter(Boolean))];
-  if (!models.length || models.length > 5) {
-    modelError.value = "Enter one to five tagged local models.";
-    return;
-  }
-  modelBusy.value = true;
-  modelProgress.value = "";
-  modelError.value = "";
-  const completed = new Set<string>();
+// One Snacks list: registered Device Skills (Apple sync points, Apple
+// Intelligence hooks, device services) plus installed snack executables,
+// deduped by id. Scheduled work lives in Routines, not here.
+interface RegistrySnack { id: string; title: string; kind: string; detail: string; status: string }
+const registrySnacks = ref<RegistrySnack[]>([]);
+const KIND_LABELS: Record<string, string> = {
+  "apple-sync": "Apple sync", "apple-intelligence": "Apple Intelligence", device: "Device service",
+};
+const snacks = computed(() => {
+  const installed = srv.executables.filter((s) => s.kind === "snack").map((s) => ({
+    id: s.id, name: s.name, category: s.category, description: s.description,
+    status: "", executable: true, requires_confirmation: s.requires_confirmation,
+  }));
+  const seen = new Set(installed.map((s) => s.id));
+  const registered = registrySnacks.value.filter((s) => !seen.has(s.id)).map((s) => ({
+    id: s.id, name: s.title, category: KIND_LABELS[s.kind] || s.kind, description: s.detail,
+    status: s.status, executable: false, requires_confirmation: false,
+  }));
+  return [...registered, ...installed];
+});
+async function loadRegistrySnacks() {
   try {
-    const response = await fetch(`/api/snacks/roundtable-models/${action}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ models, confirm: true }),
-    });
-    if (!response.ok || !response.body) throw new Error(await response.text());
-    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-    let pending = "";
-    try {
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        pending += value;
-        const lines = pending.split("\n");
-        pending = lines.pop() || "";
-        for (const line of lines.filter(Boolean)) {
-          const event = JSON.parse(line);
-          if (event.error) throw new Error(event.error);
-          if (event.status === "success") completed.add(event.model);
-          modelProgress.value = `${event.model} · ${event.status}`;
-        }
-      }
-    } finally {
-      await reader.cancel().catch(() => undefined);
-      reader.releaseLock();
-    }
-    if (completed.size !== models.length) throw new Error("The model service did not confirm every model.");
-    modelProgress.value = `${completed.size} local model${completed.size === 1 ? "" : "s"} ready.`;
-  } catch (error) {
-    modelError.value = error instanceof Error ? error.message : "Could not prepare the roundtable models.";
-  } finally {
-    modelBusy.value = false;
-  }
+    const r = await fetch(`${UCORE_BASE}/api/registry`, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return;
+    const data = await r.json();
+    registrySnacks.value = Array.isArray(data?.snacks) ? data.snacks : (data?.skills?.device ?? []);
+  } catch { registrySnacks.value = []; }
 }
-
-interface MaintenanceJobStatus {
-  skill_id: string;
-  time: string;
-  last_success?: string;
-  last_result?: { success?: boolean; state?: string; error?: string; next_retry?: string };
-}
-const maintenanceJobs = ref<MaintenanceJobStatus[]>([]);
-const maintenanceError = ref("");
-async function loadMaintenance(event: Event) {
-  if (!(event.target as HTMLDetailsElement).open) return;
-  maintenanceError.value = "";
-  try {
-    const response = await fetch("/api/system/maintenance", { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error("Scheduled work is unavailable.");
-    const data = await response.json();
-    maintenanceJobs.value = data.jobs || [];
-  } catch (error) {
-    maintenanceError.value = error instanceof Error ? error.message : "Could not load scheduled work.";
-  }
-}
-
-// Snacks = executables of kind "snack" — scheduler-loaded, autonomous.
-const snackExecutables = computed(() =>
-  srv.executables.filter((s) => s.kind === "snack"),
-);
 
 const formattedResult = computed(() => {
   if (runResult.value === null) return "";
@@ -310,6 +236,7 @@ async function runExe(exe: {
 
 onMounted(() => {
   if (srv.executables.length === 0) srv.fetchExecutables();
+  void loadRegistrySnacks();
 });
 </script>
 

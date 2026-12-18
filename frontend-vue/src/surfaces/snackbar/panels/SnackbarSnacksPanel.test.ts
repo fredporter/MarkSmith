@@ -147,3 +147,17 @@ it("surfaces a refusal status and body verbatim", async () => {
   expect(wrapper.text()).toContain("HTTP 403");
   expect(wrapper.text()).toContain("Forbidden: local administrator required");
 });
+
+it("consolidates registry snacks and installed snacks into one list, no Roundtable or Scheduled work", async () => {
+  seedSnacks();
+  vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+    String(url).includes("/api/registry")
+      ? new Response(JSON.stringify({ snacks: [{ id: "apple-notes", title: "Apple Notes", kind: "apple-sync", detail: "Notes sync point.", status: "planned" }] }), { status: 200 })
+      : new Response("{}", { status: 200 })));
+  const wrapper = await mountSnacks();
+  expect(wrapper.findAll(".snack-card")).toHaveLength(3);
+  expect(wrapper.text()).toContain("Apple Notes");
+  expect(wrapper.text()).not.toContain("Roundtable models");
+  expect(wrapper.text()).not.toContain("Scheduled work");
+  expect(wrapper.findAll("h3")).toHaveLength(1);
+});

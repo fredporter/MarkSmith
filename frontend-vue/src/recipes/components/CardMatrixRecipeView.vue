@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import UBadge from '../../skills/atoms/UBadge.vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
+import ListCardToggle from '../../skills/molecules/ListCardToggle.vue'
 import type { CardMatrixRecipe } from '../recipes'
 import './cardMatrix.css'
 
@@ -53,25 +54,8 @@ watch([view, pins], () => {
 
 <template>
   <div class="card-matrix-container">
-    <div class="recipe-header">
-      <div class="header-left">
-        <UIcon class="header-icon" name="dashboard" size="1.75rem" aria-hidden="true" />
-        <div>
-          <h2 class="recipe-title">{{ recipe.title }}</h2>
-          <p class="recipe-desc">{{ recipe.description }}</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="matrix-views" role="group" aria-label="Installed Surfaces view">
-      <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
-        :aria-pressed="view === 'cards'" aria-label="Cards view" title="Cards view" @click="view = 'cards'">
-        <UIcon name="grid_view" aria-hidden="true" />
-      </button>
-      <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
-        :aria-pressed="view === 'list'" aria-label="List view" title="List view" @click="view = 'list'">
-        <UIcon name="view_list" aria-hidden="true" />
-      </button>
+    <div class="matrix-views">
+      <ListCardToggle v-model="view" label="Installed Surfaces view" />
     </div>
 
     <div class="matrix-grid" :class="{ 'matrix-grid--list': view === 'list' }">
@@ -142,13 +126,6 @@ watch([view, pins], () => {
   width: 100%;
 }
 
-.recipe-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
 
 .header-left {
   display: flex;
@@ -179,7 +156,7 @@ watch([view, pins], () => {
   gap: var(--usx-spacing-xs);
 }
 
-.matrix-views > .usx-btn { flex: 1; margin: 0; }
+.matrix-views { justify-content: flex-end; }
 
 .matrix-grid--list { grid-template-columns: minmax(0, 1fr); }
 

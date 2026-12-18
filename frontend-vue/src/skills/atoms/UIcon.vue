@@ -146,10 +146,23 @@ const fallbackChar = computed(() => {
   mask-composite: intersect;
 }
 
-/* Material Symbols glyph — self-hosted woff2, uses ligatures */
+/* Material Symbols glyph — self-hosted woff2, uses ligatures.
+   Explicit family/liga (not inherited) and a hard 1em clip: if the font
+   is slow or fails, the ligature name can never render as wide text and
+   stretch its button — it clips to icon size instead. */
 .u-icon__glyph {
+  font-family: "Material Symbols Outlined";
+  font-feature-settings: "liga";
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
   font-size: 1em;
   line-height: 1;
+  inline-size: 1em;
+  block-size: 1em;
+  max-inline-size: 1em;
+  overflow: hidden;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;

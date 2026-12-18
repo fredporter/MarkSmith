@@ -16,68 +16,6 @@
       <div class="dashboard-surface">
         <SocialDashboardPanel v-if="activeHubTab === 'social'" />
 
-        <div v-if="activeHubTab === 'dashboard'" class="dashboard-surface__widgets"><div class="dashboard-surface__three-columns"><div class="dashboard-surface__column"><section class="dashboard-surface__section " aria-labelledby="dashboard-research-heading">
-            <div class="dashboard-surface__section-header">
-              <h2 id="dashboard-research-heading" class="dashboard-surface__section-title">
-                <button type="button" class="usx-btn dashboard-surface__disclosure"
-                  :aria-expanded="!collapsed.research" aria-controls="dashboard-research-content"
-                  @click="collapsed.research = !collapsed.research">
-                  <UIcon :name="collapsed.research ? 'chevron_right' : 'expand_more'" aria-hidden="true" />
-                  Research
-                </button>
-              </h2>
-              <RouterLink class="usx-btn dashboard-surface__header-action" to="/workflow?tab=mission-control&amp;intake=quick"
-                aria-label="Start research" title="Start research">
-                <UIcon name="search" aria-hidden="true" />
-              </RouterLink>
-            </div>
-            <div v-show="!collapsed.research" id="dashboard-research-content" class="dashboard-surface__widget-content">
-              <dl class="dashboard-surface__stats">
-                <div class="dashboard-surface__stat">
-                  <dt>Research jobs</dt>
-                  <dd>{{ researchJobCount ?? "—" }}</dd>
-                </div>
-                <div class="dashboard-surface__stat">
-                  <dt>Research gaps</dt>
-                  <dd>{{ researchGapCount ?? "—" }}</dd>
-                </div>
-              </dl>
-            </div>
-          </section></div><div class="dashboard-surface__column"><h2 class="dashboard-surface__section-title"><button type="button" class="usx-btn dashboard-surface__disclosure" :aria-expanded="!collapsed.binder" @click="collapsed.binder = !collapsed.binder"><UIcon :name="collapsed.binder ? 'chevron_right' : 'expand_more'" aria-hidden="true" />Binder</button></h2><div v-show="!collapsed.binder"><div class="dashboard-surface__mission-actions">
-                <RouterLink class="usx-btn usx-btn--primary" to="/workflow?tab=mission-control"><UIcon name="flag" aria-hidden="true" />New Mission</RouterLink>
-                <RouterLink class="usx-btn" to="/workflow?tab=tasks"><UIcon name="checklist" aria-hidden="true" />Task List</RouterLink>
-              </div>
-              <section v-for="binder in recentBinders" :key="binder.id" class="dashboard-surface__section" :aria-label="`Mission ${binder.title || binder.id}`">
-            <div class="dashboard-surface__section-header">
-              <h2 class="dashboard-surface__section-title">
-                <button type="button" class="usx-btn dashboard-surface__disclosure"
-                  :aria-expanded="!collapsedBinders[binder.id]"
-                  @click="collapsedBinders[binder.id] = !collapsedBinders[binder.id]">
-                  <UIcon :name="collapsedBinders[binder.id] ? 'chevron_right' : 'expand_more'" aria-hidden="true" />
-                  Mission · {{ binder.title || binder.id }}
-                </button>
-              </h2>
-              <RouterLink class="usx-btn dashboard-surface__header-action" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"
-                aria-label="Open binder" title="Open binder">
-                <UIcon name="open_in_new" aria-hidden="true" />
-              </RouterLink>
-            </div>
-            <div v-show="!collapsedBinders[binder.id]" class="dashboard-surface__widget-content">
-              <p class="dashboard-surface__mission-meta"><span>{{ binderTaskCount(binder.id) }} tasks</span></p>
-              <div class="dashboard-surface__mission-actions">
-                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'tasks', binder: binder.id } }"><UIcon name="checklist" />Tasks</RouterLink>
-                <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder.id } }"><UIcon name="book" />Binder</RouterLink>
-              </div>
-            </div>
-          </section></div></div><div class="dashboard-surface__column"><section class="dashboard-surface__section" aria-labelledby="dashboard-inbox-heading">
-            <div class="dashboard-surface__section-header">
-              <h2 id="dashboard-inbox-heading" class="dashboard-surface__section-title"><button type="button" class="usx-btn dashboard-surface__disclosure" :aria-expanded="!collapsed.inbox" @click="collapsed.inbox = !collapsed.inbox"><UIcon :name="collapsed.inbox ? 'chevron_right' : 'expand_more'" aria-hidden="true" />Inbox</button></h2>
-            </div>
-            <div v-show="!collapsed.inbox" class="dashboard-surface__widget-content">
-              <SnackbarInboxPanel />
-            </div>
-          </section></div></div></div>
-
         <section
           v-if="activeHubTab === 'dashboard' && cardReportIssues.length"
           class="dashboard-surface__section dashboard-surface__card-issues"
@@ -95,12 +33,7 @@
           </ul>
         </section>
 
-        <div v-if="activeHubTab === 'dashboard'" class="dashboard-surface__view-toggle">
-          <span class="dashboard-surface__section-title">Installed Surfaces</span>
-          <button type="button" class="usx-btn" aria-label="Cards view" @click="showSurfaceCards = true"><UIcon name="grid_view" /></button>
-          <button type="button" class="usx-btn" aria-label="List view" @click="showSurfaceCards = false"><UIcon name="view_list" /></button>
-        </div>
-        <template v-if="activeHubTab === 'dashboard' && showSurfaceCards">
+        <template v-if="activeHubTab === 'dashboard'">
           <CardMatrixRecipeView :recipe="cardMatrixRecipe" />
         </template>
       </div>
@@ -118,7 +51,7 @@
  * @category surfaces
  * @usage Routed at '/' — default landing page.
  */
-import { ref, reactive, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useSettingsStore } from "../../stores/settings";
 import { useShellStore } from "../../stores/shell";
@@ -134,22 +67,16 @@ import SurfaceCard from "../../skills/molecules/SurfaceCard.vue";
 import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import UBadge from "../../skills/atoms/UBadge.vue";
-import { listResearchGaps, listResearchJobs } from "../browserui/ApiBridge";
 import CardMatrixRecipeView from "../../recipes/components/CardMatrixRecipeView.vue";
 import SocialDashboardPanel from "./SocialDashboardPanel.vue";
-import SnackbarInboxPanel from "../snackbar/panels/SnackbarInboxPanel.vue";
 import { assistantRecipe } from "../../recipes/assistant";
 import type { CardMatrixRecipe } from "../../recipes/recipes";
 
 const router = useRouter();
 const route = useRoute();
-const collapsedBinders = reactive<Record<string, boolean>>({});
-const collapsed = reactive({ mission: true, binder: true, research: true, inbox: true });
 const shell = useShellStore();
 const extStore = useExtensionStore();
 const wf = useWorkflowStore();
-
-const showSurfaceCards = ref(true);
 
 // Hub navigation tabs — core + running surfaces
 const HUB_TABS = [
@@ -188,55 +115,6 @@ watch(activeHubTab, (tabId) => {
 watch(() => route.query.tab, (tab) => {
   activeHubTab.value = tab === "social" ? "social" : "dashboard";
 });
-
-// Active mission (from workflow store)
-const activeMission = computed(() => wf.missions.find(m => m.id === wf.activeMissionId));
-
-const activeMissionProgress = computed(() => ({
-  completed: wf.missionTasks.filter(t => t.status === 'completed').length,
-  total: wf.missionTasks.length,
-}));
-
-const nextMissionTask = computed(() => {
-  if (!activeMission.value) return null;
-  return [...wf.missionTasks]
-    .filter(t => ['todo', 'in-progress', 'review'].includes(t.status))
-    .sort((a, b) => (a.status === 'in-progress' ? -1 : b.status === 'in-progress' ? 1 : a.title.localeCompare(b.title)))[0] || null;
-});
-
-// Active binder
-const activeBinder = computed(() => wf.binders.find(b => b.id === wf.activeBinderId));
-
-const activeBinderTaskCount = computed(() => {
-  if (!activeBinder.value) return 0;
-  return wf.tasks.filter(t => t.binder === activeBinder.value!.id).length;
-});
-
-const binderTaskCount = (binderId: string) => {
-  return wf.tasks.filter(t => t.binder === binderId).length;
-};
-
-const recentBinders = computed(() => {
-  return [...wf.binders]
-    .sort((a, b) => (b.title || '').localeCompare(a.title || ''))
-    .slice(0, 5);
-});
-
-function selectBinder(binderId: string) {
-  wf.showBinder(binderId);
-  router.push({ path: "/workflow", query: { tab: "binder", binder: binderId } });
-}
-
-const researchJobCount = ref<number | null>(null);
-const researchGapCount = ref<number | null>(null);
-
-watch(() => wf.activeBinderId, async (binderId, _previous, onCleanup) => {
-  let current = true;
-  onCleanup(() => { current = false; });
-  researchJobCount.value = null;
-  const jobs = await listResearchJobs(undefined, binderId || undefined).catch(() => null);
-  if (current) researchJobCount.value = jobs?.length ?? null;
-}, { immediate: true });
 
 // Surface cards — driven by extension store: required OR running
 const SURFACE_CARD_DATA: Record<
@@ -435,11 +313,6 @@ onMounted(() => {
   void fetchUiHubCards().then((report) => {
     cardReport.value = report;
     declaredCards.value = report.cards;
-  });
-  void listResearchGaps().then((gaps) => {
-    researchGapCount.value = gaps.length;
-  }).catch(() => {
-    researchGapCount.value = null;
   });
 });
 

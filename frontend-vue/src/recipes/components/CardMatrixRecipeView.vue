@@ -65,12 +65,12 @@ watch([view, pins], () => {
 
     <div class="matrix-views" role="group" aria-label="Installed Surfaces view">
       <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
-        :aria-pressed="view === 'cards'" @click="view = 'cards'">
-        <UIcon name="grid_view" aria-hidden="true" aria-label="Cards view" />
+        :aria-pressed="view === 'cards'" aria-label="Cards view" title="Cards view" @click="view = 'cards'">
+        <UIcon name="grid_view" aria-hidden="true" />
       </button>
       <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
-        :aria-pressed="view === 'list'" @click="view = 'list'">
-        <UIcon name="view_list" aria-hidden="true" aria-label="List view" />
+        :aria-pressed="view === 'list'" aria-label="List view" title="List view" @click="view = 'list'">
+        <UIcon name="view_list" aria-hidden="true" />
       </button>
     </div>
 

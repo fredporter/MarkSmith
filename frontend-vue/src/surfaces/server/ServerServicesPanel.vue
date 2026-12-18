@@ -7,7 +7,7 @@
         <div>
           <h2 class="recipe-title">Services</h2>
           <p class="recipe-desc">
-            {{ srv.unifiedServices.length }} registered ({{ kindCount("service") }} services &middot; {{ kindCount("tool") }} tools &middot; {{ kindCount("mcp") }} MCP)
+            {{ visibleServices.length }} registered ({{ kindCount("service") }} services &middot; {{ kindCount("tool") }} tools &middot; {{ kindCount("mcp") }} MCP)
           </p>
         </div>
       </div>
@@ -36,7 +36,7 @@
 
     <!-- Unified Services Table in USX Container Card -->
     <div class="table-container-card">
-      <div v-if="srv.unifiedServices.length === 0" class="server-empty-state">
+      <div v-if="visibleServices.length === 0" class="server-empty-state">
         <span class="material-symbols-outlined empty-icon">dns</span>
         <p>No services registered or discovered.</p>
       </div>
@@ -53,7 +53,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="svc in srv.unifiedServices" :key="svc.id">
+            <tr v-for="svc in visibleServices" :key="svc.id">
               <td>
                 <span class="server-service-name-cell">
                   <span class="service-table-icon">
@@ -102,14 +102,18 @@ import { computed, onMounted, ref } from "vue";
 import { useSnackbarOpsStore } from "../../stores/snackbarOps";
 import { useSnackbarStore } from "../../stores/snackbar";
 import UIcon from "../../skills/atoms/UIcon.vue";
+import { useSettingsStore } from "../../stores/settings";
 
 const srv = useSnackbarOpsStore();
+const preferences = useSettingsStore();
+// Git / GitHub CLI show only in Developer Mode (Fred, 2026-12-18).
+const visibleServices = computed(() => srv.unifiedServices.filter((s) => !s.meta?.developer_only || preferences.advancedView));
 const toast = useSnackbarStore();
 
 const actionLoading = ref<string | null>(null);
 
 const downServices = computed(() =>
-  srv.unifiedServices.filter((s) => s.status !== "up"),
+  visibleServices.value.filter((s) => s.status !== "up"),
 );
 
 async function doRestart(name: string) {
@@ -126,7 +130,7 @@ async function doRestart(name: string) {
 }
 
 function kindCount(kind: string): number {
-  return srv.unifiedServices.filter((s) => s.kind === kind).length;
+  return visibleServices.value.filter((s) => s.kind === kind).length;
 }
 
 function serviceIcon(svc: {
@@ -155,7 +159,8 @@ function serviceDetail(svc: {
 }): string {
   if (svc.kind === "tool") {
     const ver = svc.meta?.version || "";
-    return ver ? `v${ver}` : "";
+    const label = ver ? (/^\d/.test(ver) ? `v${ver}` : ver) : "";
+    return svc.meta?.source ? `${label} · ${svc.meta.source}`.trim() : label;
   }
   if (svc.kind === "mcp") {
     return svc.meta?.endpoint || "";

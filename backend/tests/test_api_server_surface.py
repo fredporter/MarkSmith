@@ -5,6 +5,7 @@ from __future__ import annotations
 from aiohttp import web
 from aiohttp.test_utils import AioHTTPTestCase
 
+from app.api.services_api import register_services_routes
 from app.surfaces.server import ServerStore, register_server_routes
 
 
@@ -13,6 +14,7 @@ class ServerSurfaceAPITest(AioHTTPTestCase):
         app = web.Application()
         store = ServerStore()
         register_server_routes(app, store)
+        register_services_routes(app)
         return app
 
     async def test_health_endpoint(self):
@@ -122,3 +124,20 @@ class ServerSurfaceAPITest(AioHTTPTestCase):
         assert "used" in data
         assert "limit" in data
         assert "over_limit" in data
+
+
+    async def test_unified_services_removed_and_developer_only(self):
+        resp = await self.client.get("/api/services")
+        assert resp.status == 200
+        data = await resp.json()
+        by_id = {s["id"]: s for s in data["services"]}
+        # Removed surfaces stay removed.
+        assert "docker" not in by_id
+        assert "ollama" not in by_id
+        # Git / GitHub CLI are Developer Mode only.
+        for tool_id in ("git", "github_cli"):
+            if tool_id in by_id:
+                assert by_id[tool_id]["meta"]["developer_only"] is True
+        # Depot gateway in use is listed.
+        assert "mcp-http" in by_id
+        assert by_id["mcp-http"]["meta"]["source"] == "Depot"

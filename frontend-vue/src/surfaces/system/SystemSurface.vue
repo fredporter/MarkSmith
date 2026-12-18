@@ -507,7 +507,7 @@ onMounted(() => setupStories.refresh());
 const visibleSystemTabs = computed(() => [
   // Setup tab exists only while setup stories need completion.
   ...(setupStories.hasOutstanding
-    ? [{ id: 'setup', label: `Setup (${setupStories.count})`, icon: 'checklist' }]
+    ? [{ id: 'setup', label: 'Setup', icon: 'checklist', badge: setupStories.count }]
     : []),
   ...SYSTEM_TABS.filter((tab) => {
     if (tab.id === 'advanced') return preferences.advancedView && identityStore.canManageSystem;

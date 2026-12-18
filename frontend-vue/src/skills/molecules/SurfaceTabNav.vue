@@ -39,6 +39,7 @@
       >
         <UIcon :name="tab.icon" class="surface-tab-nav__icon" />
         <span class="surface-tab-nav__label">{{ tab.label }}</span>
+        <UBadge v-if="tab.badge" type="warning" size="xs" circle class="surface-tab-nav__badge">{{ tab.badge }}</UBadge>
       </a>
     </div>
 
@@ -79,12 +80,14 @@
  *   />
  */
 import UIcon from '../atoms/UIcon.vue'
+import UBadge from '../atoms/UBadge.vue'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 export interface TabDef {
   id: string
   label: string
   icon: string
+  badge?: number
 }
 
 interface Props {
@@ -565,4 +568,5 @@ watch(
 }
 
 
+.surface-tab-nav__badge { box-shadow: 0 0 0 var(--usx-border-width) var(--usx-color-surface); pointer-events: none; flex: none; }
 </style>

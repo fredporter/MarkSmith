@@ -6,11 +6,11 @@ describe("Developer Mode swap", () => {
     expect(modeFor(false)).toMatchObject({ roleLabel: "User", skillsLabel: "Workflow Skills", workflowLabel: "User Workflow" });
     expect(workflowTabLabel("skills", "Skills", false)).toBe("Skills");
   });
-  it("on swaps Wizard role, Dev Skills and Dev Flow", () => {
-    expect(modeFor(true)).toMatchObject({ roleLabel: "Wizard", workspace: "wizard", skillsLane: "dev", skillsLabel: "Dev Skills", workflowLabel: "Dev Flow" });
-    expect(workflowTabLabel("mission-control", "Control", true)).toBe("Dev Flow");
-    expect(workflowTabLabel("skills", "Skills", true)).toBe("Dev Skills");
-    expect(workflowTabLabel("kanban", "Tasks", true)).toBe("Dev Tasks");
+  it("on swaps Wizard role, Developer Skills and Developer", () => {
+    expect(modeFor(true)).toMatchObject({ roleLabel: "Wizard", workspace: "wizard", skillsLane: "dev", skillsLabel: "Developer Skills", workflowLabel: "Developer" });
+    expect(workflowTabLabel("mission-control", "Control", true)).toBe("Developer");
+    expect(workflowTabLabel("skills", "Skills", true)).toBe("Skills");
+    expect(workflowTabLabel("kanban", "Tasks", true)).toBe("Tasks");
   });
   it("Device Skills stay device in both modes", () => {
     expect(skillLane("device_research")).toBe("device");

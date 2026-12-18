@@ -19,7 +19,7 @@
       </div>
     </Transition>
 
-    <UsxTopRow title="Workflow Queue" v-model:view="viewMode" view-label="Queue list or card view">
+    <UsxTopRow :title="settings.advancedView ? 'Developer Queue' : 'Workflow Queue'" v-model:view="viewMode" view-label="Queue list or card view">
       <template #actions>
         <button class="usx-btn" :disabled="refreshing" title="Refresh queue" aria-label="Refresh queue" @click="refresh">
           <UIcon name="refresh" aria-hidden="true" />
@@ -228,17 +228,20 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../../composables/usePanelView";
 import { computed, onMounted, ref, watch } from 'vue';
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useWorkflowStore } from '../../../stores/workflow';
+import { useSettingsStore } from '../../../stores/settings';
 import BrowserUISurface from '../../browserui/BrowserUISurface.vue';
 import UIcon from '../../../skills/atoms/UIcon.vue';
 import { useToast } from '../../../composables/useToast';
 import { useOverlay } from '../../../composables/useOverlay';
 
 const wf = useWorkflowStore();
+const settings = useSettingsStore();
 const refreshing = ref(false);
-const viewMode = ref<"list" | "cards">("list");
+const viewMode = usePanelView("queue", "list");
 const busyRunId = ref('');
 const error = ref('');
 const RESUMABLE = ['interrupted', 'cancelled', 'timed_out'];

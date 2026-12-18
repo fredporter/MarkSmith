@@ -13,11 +13,6 @@
     />
     <div class="surface__content">
       <div v-if="currentTab === 'preferences'" class="settings-grid">
-        <section class="system-panel settings-card" aria-labelledby="device-sync-heading">
-          <h2 id="device-sync-heading" class="surface__panel-title">Snackbar device collections</h2>
-          <p class="system-muted-copy">Reminders, Contacts, Notes and Calendar sync on this device through Snackbar. Device Skills stay device-owned in both modes.</p>
-          <RouterLink class="usx-btn" to="/snackbar?tab=device">Open Snackbar device sync</RouterLink>
-        </section>
         <section v-if="!showLocalModels" class="system-panel settings-card" aria-labelledby="preferences-heading">
           <div class="settings-heading"><h2 id="preferences-heading" class="surface__panel-title">Device Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
@@ -233,11 +228,6 @@
           </section>
 
         </template>
-        <section id="secret-store" class="system-panel settings-card" aria-labelledby="secret-store-heading">
-          <h2 id="secret-store-heading" class="surface__panel-title">Secret Store</h2>
-          <p class="system-muted-copy">Owned by Snackbar (Keychain). {{ loadingSecrets ? 'Checking status…' : secrets.length ? secrets.length + ' secret names registered; values never shown here.' : 'No secret names registered.' }}</p>
-          <RouterLink class="usx-btn" to="/snackbar?tab=device">Open in Snackbar</RouterLink>
-        </section>
       </div>
       <div v-if="currentTab === 'setup'" class="system-tab-shell">
         <SetupStoriesPanel />
@@ -339,7 +329,7 @@
         class="settings-grid profile-grid"
       >
         <section class="system-panel settings-card" aria-labelledby="profile-card-heading">
-          <div class="settings-heading"><h2 id="profile-card-heading" class="surface__panel-title">User Settings · Profiles</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
+          <div class="settings-heading"><h2 id="profile-card-heading" class="surface__panel-title">User Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
             <div class="settings-row"><label for="profile-name">Username</label><input id="profile-name" type="text" v-model="userSettings.displayName" /></div>
             <div v-if="canRenameDevice" class="settings-row"><label for="profile-device-name">Device name</label><input id="profile-device-name" type="text" v-model="userSettings.deviceName" :placeholder="installationName" maxlength="100" /></div>
@@ -452,9 +442,9 @@ import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 // Interests/Feeds -> Feedmachine (/feeds), Skills -> SnackMachine catalogue,
 // Pages -> Server > System Pages, Workspace settings -> Feedmachine.
 export const SYSTEM_TABS: TabDef[] = [
-  { id: "identity", label: "User Settings", icon: "person" },
-  { id: "preferences", label: "Device Settings", icon: "devices" },
-  { id: "workspace", label: "Workspace Settings", icon: "workspaces" },
+  { id: "identity", label: "User", icon: "person" },
+  { id: "preferences", label: "Device", icon: "devices" },
+  { id: "workspace", label: "Workspace", icon: "workspaces" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];
 </script>
@@ -529,14 +519,6 @@ const currentTab = computed(() => {
 const showAdvancedSettings = computed(() => currentTab.value === "preferences" && preferences.advancedView);
 const showLocalModels = computed(() =>
   route.query.section === "ollama-models" || route.hash === "#ollama-model-library",
-);
-// Secret Store display follows the Advanced preference, but the section is
-// only mounted for system-capable (Wizard) profiles (K09): a Knight with
-// Advanced on sees detail, never the admin secret surface.
-const showSecretStore = computed(() =>
-  currentTab.value === "preferences" && !showLocalModels.value &&
-  identityStore.canManageSystem &&
-  (preferences.advancedView || route.hash === "#secret-store"),
 );
 function openOllamaModel(model: string) {
   if (model) void router.push({ path: "/system", query: { tab: "preferences", section: "ollama-models", model } });
@@ -1121,9 +1103,6 @@ watch(showAdvancedSettings, visible => {
   void fetchVaultPaths();
 }, { immediate: true });
 
-watch(showSecretStore, visible => {
-  if (visible) void fetchSecrets();
-}, { immediate: true });
 
 watch(currentTab, tab => {
   if (tab !== "identity") return;
@@ -1135,15 +1114,8 @@ watch(() => preferences.advancedView, enabled => {
   if (enabled) loadAdvancedSettings();
   if (!enabled && route.query.tab !== currentTab.value) activeTab.value = currentTab.value;
 });
-function scrollToSecretStore() {
-  if (showSecretStore.value && route.hash === "#secret-store") {
-    document.getElementById("secret-store")?.scrollIntoView?.({ block: "start" });
-  }
-}
-watch([showSecretStore, () => route.hash], scrollToSecretStore, { flush: "post" });
 
 onMounted(async () => {
-  scrollToSecretStore();
   if (String(route.query.tab || "") !== activeTab.value) {
     router.replace({ path: "/system", query: { ...route.query, tab: activeTab.value } });
   }

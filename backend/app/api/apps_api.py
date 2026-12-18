@@ -1,5 +1,7 @@
 """Snackbar-owned local exchange endpoints (/api/apps lives in catalogue)."""
 
+import asyncio
+
 from aiohttp import web
 
 from snackbar.connections.store import CollectionStore
@@ -207,10 +209,20 @@ async def collections_update(request):
     return web.json_response({"collection": row})
 
 
+async def secret_store_metadata(request):
+    from app.services.secret_store_metadata import metadata
+    try:
+        limit = min(max(int(request.query.get("limit", "20")), 1), 100)
+    except ValueError:
+        limit = 20
+    return web.json_response(await asyncio.to_thread(metadata, limit=limit))
+
+
 def register(app):
     app.router.add_get("/api/snackbar/device-sync-points", device_sync_points)
     app.router.add_get("/api/snackbar/device-records", device_records)
     app.router.add_post("/api/snackbar/collections", collections_update)
+    app.router.add_get("/api/snackbar/secret-store", secret_store_metadata)
     app.router.add_post("/api/snackbar/sync/thunderbird/import", thunderbird_import)
     app.router.add_post("/api/snackbar/sync/standard/import", standard_import)
     app.router.add_get("/api/snackbar/sync", sync_status)

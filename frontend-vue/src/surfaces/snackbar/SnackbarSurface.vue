@@ -18,6 +18,7 @@
       </template>
       <SnackbarDevicePanel v-else-if="tab==='device'" />
       <template v-else-if="tab==='snacks'"><SnackbarDeviceSkillsPanel /><SnackbarSnacksPanel /></template>
+      <SnackbarSecretStorePanel v-else-if="tab==='secrets'" />
       <SnackbarRoutinesPanel v-else-if="tab==='automation'" />
       <SnackbarLogsPanel v-else-if="tab==='logs'" />
     </div>
@@ -35,6 +36,7 @@ import SnackbarSnacksPanel from './panels/SnackbarSnacksPanel.vue';
 import SnackbarDeviceSkillsPanel from './panels/SnackbarDeviceSkillsPanel.vue';
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
 import SnackbarRoutinesPanel from './panels/SnackbarRoutinesPanel.vue';
+import SnackbarSecretStorePanel from './panels/SnackbarSecretStorePanel.vue';
 import SnackbarLogsPanel from './panels/SnackbarLogsPanel.vue';
 import SnackbarStatusPanel from './panels/SnackbarStatusPanel.vue';
 const shell=useShellStore(),srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
@@ -42,6 +44,7 @@ const tabs = [
   { id: 'dashboard', label: 'Snackbar', icon: 'storefront' },
   { id: 'device', label: 'Device', icon: 'devices' },
   { id: 'snacks', label: 'Snacks', icon: 'cookie' },
+  { id: 'secrets', label: 'Secrets', icon: 'key' },
   { id: 'automation', label: 'Routines', icon: 'auto_mode' },
   { id: 'logs', label: 'Logs', icon: 'receipt_long' },
 ];

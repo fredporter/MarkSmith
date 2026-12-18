@@ -1,24 +1,14 @@
 <template>
   <section class="wf-feeds wf-zen-surface">
-    <header class="wf-feeds__header">
-      <div>
-        <p class="wf-standard-header__kicker">User Workflow</p>
-        <h2>Feeds</h2>
-        <p>Incoming and outgoing feeds, normalised by Feedmachine. Review signals here, route only what matters into binders and work.</p>
-      </div>
-      <div class="wf-feeds__actions">
-        <ListCardToggle v-model="viewMode" label="Feed list or card view" />
-        <button class="usx-btn wf-standard-header__action" type="button" :disabled="loading" @click="load"><UIcon name="refresh" /> Refresh</button>
-        <UButton
-          size="sm"
-          variant="secondary"
-          :disabled="applyingRules || ruleProposalCount === 0"
-          @click="applyRules"
-        >
+    <UsxTopRow title="Feeds" description="Incoming and outgoing feeds, normalised by Feedmachine. Review signals here, route only what matters into binders and work."
+      v-model:view="viewMode" view-label="Feed list or card view">
+      <template #actions>
+        <button class="usx-btn" type="button" :disabled="loading" @click="load"><UIcon name="refresh" /> Refresh</button>
+        <UButton size="sm" variant="secondary" :disabled="applyingRules || ruleProposalCount === 0" @click="applyRules">
           {{ applyingRules ? 'Applying…' : `Apply ${ruleProposalCount} rule ${ruleProposalCount === 1 ? 'proposal' : 'proposals'}` }}
         </UButton>
-      </div>
-    </header>
+      </template>
+    </UsxTopRow>
 
     <section class="feed-monitor"><header><h3>Feed connections</h3><button class="usx-btn" @click="router.push('/feeds')">Manage feeds</button></header><p v-if="!connections.length">Choose source lists or groups in Settings → Feeds. Flags and stars can then select items or trigger rules.</p><article v-for="connection in connections" :key="connection.id"><span>{{ connection.health.account || connection.provider }} · {{ connection.health.state }}</span><small v-for="(scope,kind) in connection.config.collections" :key="kind">{{ kind }}: {{ scope.lists.length }} lists · {{ scope.direction === 'both' ? 'in + out' : 'in' }} · {{ connection.provider === 'google' ? 'manual' : connection.config.enabled ? 'monitored locally' : 'paused' }}</small><button class="usx-btn" :disabled="syncing" @click="syncConnection(connection)">Sync</button></article></section>
     <div class="wf-feeds__sources" aria-label="Feed sources">
@@ -138,7 +128,7 @@ import { useWorkflowStore } from "../../../stores/workflow";
 import { useRoute, useRouter } from "vue-router";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
-import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 
 interface Activity { url?: string; metadata?: string | Record<string,any>; id: number; source: string; type: string; title: string; content: string; timestamp: string }
 interface Source { id: string; label: string; state: string; available: boolean }

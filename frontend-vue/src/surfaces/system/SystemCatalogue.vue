@@ -1,6 +1,6 @@
 <template>
   <div class="system-catalogue">
-    <div class="catalogue-actions"><ListCardToggle v-model="view" :label="viewLabel" /></div>
+    <div v-if="!hideViewToggle" class="catalogue-actions"><ListCardToggle v-model="view" :label="viewLabel" /></div>
     <template v-if="!unavailable">
       <input v-model="query" class="usx-input catalogue-filter" type="search"
         :aria-label="filterLabel" :placeholder="filterLabel + '...'" />
@@ -23,7 +23,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import ListCardToggle from "../../skills/molecules/ListCardToggle.vue";
@@ -36,11 +35,13 @@ const props = defineProps<{
   selectedId?: string;
   unavailable?: boolean;
   defaultView?: "cards" | "list";
+  hideViewToggle?: boolean;
 }>();
 defineEmits<{ select: [id: string] }>();
 
 const query = defineModel<string>("query", { required: true });
-const view = ref<"cards" | "list">(props.defaultView ?? "cards");
+const view = defineModel<"cards" | "list">("view", { default: () => "cards" });
+if (props.defaultView && view.value === "cards") view.value = props.defaultView;
 </script>
 
 <style scoped>

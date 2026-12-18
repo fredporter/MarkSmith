@@ -19,18 +19,13 @@
       </div>
     </Transition>
 
-    <header class="wf-surface-head">
-      <div class="wf-surface-head__copy">
-        <p class="wf-surface-head__kicker">User Workflow</p>
-        <h2 class="wf-surface-head__title">Queue</h2>
-      </div>
-      <div class="wf-surface-head__actions">
-        <ListCardToggle v-model="viewMode" label="Queue list or card view" />
-        <button class="usx-btn" :disabled="refreshing" @click="refresh">
-          <UIcon name="refresh" aria-hidden="true" />Refresh queue
+    <UsxTopRow title="Queue" v-model:view="viewMode" view-label="Queue list or card view">
+      <template #actions>
+        <button class="usx-btn" :disabled="refreshing" title="Refresh queue" aria-label="Refresh queue" @click="refresh">
+          <UIcon name="refresh" aria-hidden="true" />
         </button>
-      </div>
-    </header>
+      </template>
+    </UsxTopRow>
     <nav aria-label="Related Snackbar workflows">
       <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'feeds', binder: wf.activeBinderId || undefined, mission: wf.activeMissionId || undefined } }">Feeds</RouterLink>
       <RouterLink class="usx-btn" to="/snackbar?tab=automation">Routines</RouterLink>
@@ -235,7 +230,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useWorkflowStore } from '../../../stores/workflow';
 import BrowserUISurface from '../../browserui/BrowserUISurface.vue';
 import UIcon from '../../../skills/atoms/UIcon.vue';

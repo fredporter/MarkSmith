@@ -2,61 +2,24 @@
   <div class="wf-panel">
     <!-- ── Task list / kanban (always visible, shrinks when editor slides in) ── -->
     <div class="wf-panel__main wf-zen-surface">
-      <header class="wf-unified-header">
-        <div class="wf-unified-header__left">
-          <p class="wf-standard-header__kicker">User Workflow</p>
-          <div class="wf-unified-header__title-row">
-            <h2 class="wf-unified-header__title">Tasks</h2>
-            <div class="wf-unified-header__badges">
-              <UBadge type="info" size="sm">{{ wf.activeTasks.length }} open</UBadge>
-              <UBadge v-if="wf.inProgressCount > 0" type="warning" size="sm">{{ wf.inProgressCount }} in progress</UBadge>
-              <UBadge v-if="pendingApprovals.length > 0" type="warning" size="sm">{{ pendingApprovals.length }} approvals</UBadge>
-            </div>
-          </div>
-        </div>
-
-        <div class="wf-unified-header__right" role="toolbar" aria-label="Task views and actions">
-          <!-- View switcher segmented group -->
-          <div class="wf-segmented-group">
-            <button
-              type="button"
-              class="usx-btn wf-segmented-btn"
-              :class="{ 'wf-segmented-btn--active': viewMode === 'kanban' }"
-              title="Kanban view" aria-label="Card view" :aria-pressed="viewMode === 'kanban'"
-              @click="viewMode = 'kanban'"
-            >
-              <UIcon name="view_kanban" />
-              
-            </button>
-            <button
-              type="button"
-              class="usx-btn wf-segmented-btn"
-              :class="{ 'wf-segmented-btn--active': viewMode === 'list' }"
-              title="List view" aria-label="List view" :aria-pressed="viewMode === 'list'"
-              @click="viewMode = 'list'"
-            >
-              <UIcon name="table_rows" />
-              
-            </button>
-          </div>
-
-          <!-- Actions -->
-          <div class="wf-header-actions">
-            <button
-              class="usx-btn usx-btn--secondary"
-              :disabled="syncingReminders"
-              :title="wf.activeBinderId ? 'Sync all collections assigned to this binder' : 'Sync task connections'"
-              @click="triggerRemindersSync"
-            >
-              <UIcon :name="syncingReminders ? 'sync' : 'alarm'" :class="{ 'wf-spin': syncingReminders }" />
-              <span>{{ syncingReminders ? "Syncing..." : wf.activeBinderId ? "Sync binder" : "Sync connections" }}</span>
-            </button>
-            <button class="usx-btn usx-btn--primary" type="button" @click="newTask">
-              <UIcon name="add" /> 
-            </button>
-          </div>
-        </div>
-      </header>
+      <UsxTopRow title="Tasks">
+        <template #meta>
+          <UBadge type="info" size="sm">{{ wf.activeTasks.length }} open</UBadge>
+          <UBadge v-if="wf.inProgressCount > 0" type="warning" size="sm">{{ wf.inProgressCount }} in progress</UBadge>
+          <UBadge v-if="pendingApprovals.length > 0" type="warning" size="sm">{{ pendingApprovals.length }} approvals</UBadge>
+        </template>
+        <template #actions>
+          <button class="usx-btn usx-btn--secondary" :disabled="syncingReminders"
+            :title="wf.activeBinderId ? 'Sync all collections assigned to this binder' : 'Sync task connections'"
+            @click="triggerRemindersSync">
+            <UIcon :name="syncingReminders ? 'sync' : 'alarm'" :class="{ 'wf-spin': syncingReminders }" />
+            <span>{{ syncingReminders ? "Syncing..." : wf.activeBinderId ? "Sync binder" : "Sync connections" }}</span>
+          </button>
+          <button class="usx-btn usx-btn--primary" type="button" title="New Task" aria-label="New Task" @click="newTask">
+            <UIcon name="add" />
+          </button>
+        </template>
+      </UsxTopRow>
 
       <div v-if="syncFeedback" class="wf-state font-mono">
         <UIcon name="info" /> {{ syncFeedback }}
@@ -170,6 +133,7 @@ import { RouterLink } from "vue-router";
 import StoryWizard from "../../../skills/organisms/StoryWizard.vue";
 import { useSettingsStore } from "../../../stores/settings";
 import UIcon from "../../../skills/atoms/UIcon.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import UBadge from "../../../skills/atoms/UBadge.vue";
 import { useWorkflowStore, type WorkflowTask } from "../../../stores/workflow";
 import { ucoreApi } from "../../../api/client";
@@ -189,7 +153,7 @@ const storyTask = ref<WorkflowTask | null>(null);
 const storyBusy = ref(false);
 const storyStatus = ref("in-progress");
 const storyError = ref("");
-const viewMode = ref<"list" | "kanban">("list");
+const viewMode = ref<"list" | "kanban">("kanban");
 const readerTask = ref<WorkflowTask | null>(null);
 const readerExpanded = ref(false);
 const readerDraft = ref("");
@@ -925,7 +889,7 @@ async function handleApproveAction(task: WorkflowTask) {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  font-size: 0.7rem;
+  font-size: var(--usx-font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -973,9 +937,9 @@ async function handleApproveAction(task: WorkflowTask) {
 .task-scope label { display: inline-flex; align-items: center; gap: 6px; min-height: 0; height: 32px; padding: 0; margin: 0; font: inherit; color: var(--usx-color-on-surface-muted); }
 .task-scope__select { display: inline-flex; position: relative; align-items: center; height: 32px; }
 .task-scope select { appearance: none; box-sizing: border-box; width: auto; max-width: 9rem; height: 32px; min-height: 32px; margin: 0; padding: 0 26px 0 8px; border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-sm); background: var(--usx-color-surface); color: var(--usx-color-on-surface); box-shadow: none; font: inherit; line-height: normal; }
-.task-scope__select :deep(.u-icon) { position: absolute; right: 5px; width: 16px; height: 16px; font-size: 16px; line-height: 1; pointer-events: none; }
+.task-scope__select :deep(.u-icon) { position: absolute; right: 5px; width: 16px; height: 16px; font-size: var(--usx-font-size-lg); line-height: 1; pointer-events: none; }
 .task-scope .usx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; height: 32px; min-height: 32px; margin: 0; padding: 0 8px; border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-sm); background: transparent; box-shadow: none; font: inherit; line-height: 1; }
-.task-scope .usx-btn :deep(.u-icon) { width: 18px; height: 18px; font-size: 18px; line-height: 1; }
+.task-scope .usx-btn :deep(.u-icon) { width: 18px; height: 18px; font-size: var(--usx-font-size-xl); line-height: 1; }
 .task-scope select:focus-visible, .task-scope .usx-btn:focus-visible { outline: 2px solid var(--usx-color-primary); outline-offset: -2px; }
 .task-scope > span { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); }
 
@@ -984,18 +948,18 @@ async function handleApproveAction(task: WorkflowTask) {
 .wf-segmented-group, .wf-unified-header__right .wf-header-actions { flex-wrap: wrap; max-width: 100%; gap: 4px; }
 .wf-segmented-group { padding: 0; border: 0; background: transparent; }
 .wf-unified-header__right button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; height: 36px; min-height: 36px; margin: 0; padding: 0 8px; font-size: var(--usx-font-size-sm); line-height: 1; white-space: nowrap; }
-.wf-unified-header__right :deep(.u-icon) { font-size: 20px; width: 20px; height: 20px; line-height: 1; }
+.wf-unified-header__right :deep(.u-icon) { font-size: var(--usx-font-size-xl); width: 20px; height: 20px; line-height: 1; }
 </style>
 
 <style scoped>
-.task-reader{position:fixed;top:0;right:0;height:100dvh;width:min(50vw,44rem);z-index:60;background:var(--usx-color-surface,#fff);border-left:1px solid var(--usx-color-border,#ddd);display:flex;flex-direction:column;box-shadow:-1rem 0 2rem rgb(0 0 0/.12)}
+.task-reader{position:fixed;top:0;right:0;height:100dvh;width:min(50vw,44rem);z-index:60;background:var(--usx-color-surface);border-left:1px solid var(--usx-color-border);display:flex;flex-direction:column;box-shadow:-1rem 0 2rem rgb(0 0 0/.12)}
 .task-reader--expanded{width:100vw}
-.task-reader__header{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--usx-color-border,#ddd)}
-.task-reader__header h3{margin:0;margin-right:auto;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-reader__header{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--usx-color-border)}
+.task-reader__header h3{margin:0;margin-right:auto;font-size: var(--usx-font-size-lg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .task-reader__actions{display:flex;gap:.25rem}
 .task-reader__body{flex:1;display:grid;grid-template-columns:1fr;min-height:0}
 .task-reader--expanded .task-reader__body{grid-template-columns:1fr 1fr}
-.task-reader__code{font-family:ui-monospace,monospace;font-size:.875rem;padding:1rem;border:0;border-right:1px solid var(--usx-color-border,#ddd);resize:none;min-height:0}
+.task-reader__code{font-family:ui-monospace,monospace;font-size: var(--usx-font-size-sm);padding:1rem;border:0;border-right:1px solid var(--usx-color-border);resize:none;min-height:0}
 .task-reader__prose{overflow:auto;padding:1rem;min-height:0}
 @media(max-width:60rem){.task-reader{width:100vw}.task-reader--expanded .task-reader__body{grid-template-columns:1fr}}
 </style>

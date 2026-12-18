@@ -1,14 +1,11 @@
 <template>
   <div class="wf-panel wf-zen-surface">
-    <header class="wf-standard-header">
-      <div>
-        <p class="wf-standard-header__kicker">User Workflow</p>
-        <h2>Automation Feed</h2><p>Routines are device-owned and live in Snackbar.</p>
-        <p>Run dependable routines without adding noise to your day.</p>
-      </div>
-      <ListCardToggle v-model="viewMode" label="Automation list or card view" />
-      <button class="usx-btn wf-standard-header__action" type="button" @click="refresh"><UIcon name="refresh" /> Refresh</button>
-    </header>
+    <UsxTopRow title="Automation Feed" description="Routines are device-owned and live in Snackbar."
+      v-model:view="viewMode" view-label="Automation list or card view">
+      <template #actions>
+        <button class="usx-btn" type="button" @click="refresh"><UIcon name="refresh" /> Refresh</button>
+      </template>
+    </UsxTopRow>
 
     <section class="wf-section" aria-label="Recipe authoring">
       <header class="wf-section-intro">
@@ -123,7 +120,7 @@ import { RouterLink } from "vue-router";
 import UBadge from "../../../skills/atoms/UBadge.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
-import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
+import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import CodeEditorCore from "../../../skills/molecules/editor/CodeEditorCore.vue";
 import { SNACKBAR_BASE } from "../../../api/base";
 import { useWorkflowStore } from "../../../stores/workflow";
@@ -238,4 +235,4 @@ onMounted(() => { void refresh(); void loadTriggers(); });
 .recipe-file-pick { display: inline-flex; gap: var(--usx-spacing-xs); align-items: center; }
 </style>
 
-<style scoped>.routine-chip{display:inline-flex;gap:.5rem;align-items:center;border:1px solid var(--usx-color-border);border-radius:999px;padding:.25rem .75rem;margin:.25rem}.chip-number{font-weight:700}</style>
+<style scoped>.routine-chip{display:inline-flex;gap:.5rem;align-items:center;border:1px solid var(--usx-color-border);border-radius: var(--usx-radius-lg);padding:.25rem .75rem;margin:.25rem}.chip-number{font-weight:700}</style>

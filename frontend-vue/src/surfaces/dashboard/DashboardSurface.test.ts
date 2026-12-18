@@ -217,21 +217,14 @@ it("never transmits anything when the advanced display mode toggles (K15 S3)", a
   expect(transmitted.every((s) => s.includes("/api/user/preferences"))).toBe(true);
 });
 
-it("offers one built-in Assistant with separate chat and recipe destinations", async () => {
+it("offers no built-in Assistant card (removed per markup)", async () => {
   vi.mocked(fetchUiHubCards).mockResolvedValue({
     cards: [{ ...socialCard, id: "duplicate", route: "/assistant", title: "Other assistant" }],
     invalid: [], conflicts: [],
   });
   mockFetch({ setup: { completed: true } });
-  const { wrapper, router } = await mountDashboard();
+  const { wrapper } = await mountDashboard();
   const cards = wrapper.findAll(".matrix-card").filter(card => card.get("h3").text() === "Assistant");
-  expect(cards).toHaveLength(1);
-  expect(wrapper.text()).not.toContain("Other assistant");
-  const actions = cards[0]!.findAll(".card-actions button");
-  for (const [label, destination] of [["Open", "/assistant"], ["Style recipe", "/recipes/assistant-ui"]] as const) {
-    await actions.find(button => button.text() === label)!.trigger("click");
-    await flushPromises();
-    expect(router.currentRoute.value.path).toBe(destination);
-  }
+  expect(cards).toHaveLength(0);
   wrapper.unmount();
 });

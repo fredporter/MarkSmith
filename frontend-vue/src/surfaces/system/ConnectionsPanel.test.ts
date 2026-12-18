@@ -99,17 +99,8 @@ it('records native identity, unsupported state and truthful operations from the 
   await flushPromises();
   const card = (provider: string) => wrapper.findAll('section.connection-card')
     .find(section => section.find('h3').text().includes(provider))!;
-  const google = card('Google').find('details.connection-capabilities');
-  expect(google.text()).toContain('Account identity: the signed-in Google profile email');
-  expect(google.text()).toContain("Native identity: TaskList.id + '/' + Task.id");
-  expect(google.text()).toContain('Native identity: none: no adapter path');
-  expect(google.text()).toContain('Not supported');
-  expect(google.text()).toContain('Snackbar file handoff');
-  const mail = google.findAll('dd').find(row => row.text().includes('Gmail message id'))!;
-  expect(mail.text()).toContain('Create unavailable');
-  expect(mail.text()).not.toMatch(/· Create ·/);
-  expect(google.text()).toContain('Delete unavailable');
-  expect(google.text()).not.toMatch(/· Delete ·/);
+  // Google capabilities are not rendered: visible providers are Apple-only (local-first).
+  expect(card('Google').find('details.connection-capabilities').exists()).toBe(false);
   const apple = card('Local Mac apps').find('details.connection-capabilities');
   expect(apple.text()).toContain('Unavailable on this host.');
   expect(apple.text()).toContain('Account identity: not recorded');

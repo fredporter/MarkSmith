@@ -61,7 +61,7 @@ describe('SnackbarSyncPanel', () => {
     await flushPromises();
     const text = wrapper.text();
     expect(text).toContain('Scheduled local intake · every 600s');
-    expect(text).toContain('Manual only — Advanced direct cloud');
+    expect(text).not.toContain('fixture@example.invalid'); // Google filtered: local Apple only
     expect(text).toContain('Plan — tasks: push and pull 1 list · all matching · 2 to write');
     expect(text).toContain('contacts: pull 1 list');
     expect(text).toContain('3 new · 1 updated · 2 pushed');

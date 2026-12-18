@@ -306,7 +306,7 @@ router.beforeEach((to) => {
     }
   }
 
-  if (to.name === "system" && ["interests", "connections", "feeds"].includes(String(to.query.tab))) {
+  if (to.name === "system" && ["interests", "feeds"].includes(String(to.query.tab))) {
     return { path: "/feeds", query: { section: String(to.query.tab) }, hash: to.hash, replace: true };
   }
   if (to.name === "system" && to.query.tab === "skills") {

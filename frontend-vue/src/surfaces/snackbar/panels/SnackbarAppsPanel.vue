@@ -7,10 +7,10 @@
       </div>
       <div v-if="loaded && apps.length" class="matrix-views" role="group" aria-label="Catalogue view">
         <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
-          :aria-pressed="view === 'cards'" @click="view = 'cards'">
+          :aria-pressed="view === 'cards'" aria-label="Cards view" title="Cards view" @click="view = 'cards'">
           <UIcon name="grid_view" aria-hidden="true" /></button>
         <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
-          :aria-pressed="view === 'list'" @click="view = 'list'">
+          :aria-pressed="view === 'list'" aria-label="List view" title="List view" @click="view = 'list'">
           <UIcon name="view_list" aria-hidden="true" /></button>
       </div>
     </header>

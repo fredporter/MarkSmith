@@ -78,8 +78,7 @@ it("renders the Cards view by default with a List alternative", async () => {
   const wrapper = await mountSnacks();
   expect(wrapper.findAll(".snack-card")).toHaveLength(2);
   expect(wrapper.find(".server-table-wrap").exists()).toBe(false);
-  const listToggle = wrapper.findAll("button").find((b) => b.text().includes("List"));
-  await listToggle!.trigger("click");
+  await wrapper.get('button[aria-label="List view"]').trigger("click");
   expect(wrapper.find(".server-table-wrap").exists()).toBe(true);
   expect(wrapper.findAll(".snack-card")).toHaveLength(0);
 });

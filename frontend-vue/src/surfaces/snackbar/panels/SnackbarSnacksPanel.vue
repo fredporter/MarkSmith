@@ -13,10 +13,10 @@
       <div class="snacks-tools">
         <div class="matrix-views" role="group" aria-label="View">
           <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': viewMode === 'cards' }"
-            :aria-pressed="viewMode === 'cards'" @click="viewMode = 'cards'">
+            :aria-pressed="viewMode === 'cards'" aria-label="Cards view" title="Cards view" @click="viewMode = 'cards'">
             <UIcon name="grid_view" aria-hidden="true" /></button>
           <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': viewMode === 'list' }"
-            :aria-pressed="viewMode === 'list'" @click="viewMode = 'list'">
+            :aria-pressed="viewMode === 'list'" aria-label="List view" title="List view" @click="viewMode = 'list'">
             <UIcon name="view_list" aria-hidden="true" /></button>
         </div>
         <UButton

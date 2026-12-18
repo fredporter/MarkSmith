@@ -24,22 +24,24 @@ async function mountPanel(query: Record<string, string> = {}) {
   return { router, wrapper };
 }
 
-it("orders the left column Lists, Inbox, Contacts, Clipboard, Applications, Install", async () => {
+it("orders the left column Reminders, Contacts, Notes, Mail, Calendar, Applications, Install", async () => {
   expect(DEVICE_SECTIONS.map((s) => s.id)).toEqual([
     "lists",
-    "inbox",
     "contacts",
-    "clipboard",
+    "notes",
+    "mail",
+    "calendar",
     "apps",
     "install",
   ]);
   const { wrapper } = await mountPanel();
   const buttons = wrapper.findAll(".device-panel__btn");
   expect(buttons.map((b) => b.get(".device-panel__label").text().trim())).toEqual([
-    "Lists",
-    "Inbox",
+    "Reminders",
     "Contacts",
-    "Clipboard",
+    "Notes",
+    "Mail",
+    "Calendar",
     "Applications",
     "Install",
   ]);
@@ -51,21 +53,21 @@ it("honours the section query and falls back to lists", async () => {
   const active = wrapper.find(".device-panel__btn--active");
   expect(active.get(".device-panel__label").text()).toBe("Contacts");
   const fallback = await mountPanel({ section: "bogus" });
-  expect(fallback.wrapper.find(".device-panel__btn--active .device-panel__label").text()).toBe("Lists");
-  expect(fallback.wrapper.text()).toContain("Your task lists live in Workflow.");
+  expect(fallback.wrapper.find(".device-panel__btn--active .device-panel__label").text()).toBe("Reminders");
+  expect(fallback.wrapper.text()).toContain("Binder lists appear in Workflow.");
   fallback.wrapper.unmount();
   wrapper.unmount();
 });
 
 it("selecting a section writes tab=device and the section to the query", async () => {
   const { router, wrapper } = await mountPanel();
-  const inbox = wrapper
+  const notes = wrapper
     .findAll(".device-panel__btn")
-    .find((b) => b.text().includes("Inbox"))!;
-  await inbox.trigger("click");
+    .find((b) => b.text().includes("Notes"))!;
+  await notes.trigger("click");
   await flushPromises();
   expect(router.currentRoute.value.query.tab).toBe("device");
-  expect(router.currentRoute.value.query.section).toBe("inbox");
-  expect(wrapper.find(".device-panel__btn--active .device-panel__label").text()).toBe("Inbox");
+  expect(router.currentRoute.value.query.section).toBe("notes");
+  expect(wrapper.find(".device-panel__btn--active .device-panel__label").text()).toBe("Notes");
   wrapper.unmount();
 });

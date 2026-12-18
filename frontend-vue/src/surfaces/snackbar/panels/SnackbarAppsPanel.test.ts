@@ -394,8 +394,8 @@ it('toggles between cards and list views', async () => {
   const wrapper = mount(SnackbarAppsPanel)
   await flushPromises()
 
-  const listButton = wrapper.findAll('button').find((b) => b.text().includes('List'))
-  expect(listButton).toBeDefined()
-  await listButton!.trigger('click')
+  const listButton = wrapper.find('button[aria-label="List view"]')
+  expect(listButton.exists()).toBe(true)
+  await listButton.trigger('click')
   expect(wrapper.find('.catalogue--list').exists()).toBe(true)
 })

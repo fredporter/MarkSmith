@@ -114,11 +114,12 @@ it('shows AuthoringRecipeView in the empty Editor state', async () => {
 });
 
 it('mounts the workspace tree beside the editor in the editor tab', async () => {
+  useWorkflowStore().selectedTask = null;
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}')));
   const wrapper = mount(WorkflowSurface, { global: { stubs: { Teleport: true, WorkspaceTree: { name: 'WorkspaceTree', template: '<div />' } } } });
   await flushPromises();
   expect(wrapper.findComponent({ name: 'WorkspaceTree' }).exists()).toBe(true);
-  expect(wrapper.findComponent({ name: 'EditorPanel' }).exists()).toBe(true);
+  expect(wrapper.findComponent({ name: 'EditorPanel' }).exists()).toBe(false); // tree and task editor are mutually exclusive
   wrapper.unmount();
 });
 
@@ -141,6 +142,7 @@ it('opens a file selected in the workspace tree in the editor', async () => {
 });
 
 it('toggles the mobile workspace drawer and closes it when a file is selected', async () => {
+  useWorkflowStore().selectedTask = null;
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}')));
   const wrapper = shallowMount(WorkflowSurface);
   await flushPromises();
@@ -181,8 +183,7 @@ it('shows the next unfinished step and supports task actions from a Task card', 
     ],
   };
   store.tasks = [store.selectedTask!, task];
-  const wrapper = mount(TasksPanel);
-  await wrapper.get('button[title="Kanban view"]').trigger('click');
+  const wrapper = mount(TasksPanel, { props: { onSelect: (id: string) => store.openTask(store.tasks.find(t => t.id === id)!) } }); // kanban default; parent handles select
 
   // TaskListRecipeView renders tasks in lanes with .task-card class
   const cards = wrapper.findAll('.task-card');

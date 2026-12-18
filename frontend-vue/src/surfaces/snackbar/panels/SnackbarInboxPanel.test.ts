@@ -50,6 +50,6 @@ it('distinguishes backend outage from an empty inbox', async () => {
   await router.isReady();
   const wrapper = mount(SnackbarInboxPanel, { global: { plugins: [router] } });
   await flushPromises();
-  expect(wrapper.text()).toContain('Inbox backend unavailable');
+  expect(wrapper.text()).toContain('Inbox unavailable.');
   wrapper.unmount();
 });

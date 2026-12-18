@@ -690,6 +690,8 @@ def register_routes(app: web.Application) -> None:
         from .interest_api import register as register_interest_routes
 
         register_interest_routes(app)
+        from .contracts_api import register_contract_routes
+        register_contract_routes(app)
         log.debug("Interest digest API routes registered")
     except ImportError as e:
         log.debug("Interest digest API routes not available: %s", e)

@@ -11,14 +11,14 @@
     </div>
     <div class="usx-top-row__actions">
       <slot name="actions" />
-      <ListCardToggle v-if="view" :model-value="view" :label="viewLabel"
-        @update:model-value="$emit('update:view', $event)" />
     </div>
+    <ListCardToggle v-if="view" class="usx-top-row__view-toggle" :model-value="view" :label="viewLabel"
+      @update:model-value="$emit('update:view', $event)" />
   </header>
 </template>
 <script setup lang="ts">
 /** USX recipe top row: one header for every Workflow tab.
- * Title/copy left, actions then List/Card icon toggle right, same row. */
+ * Title/copy left, header buttons/icons on one line, List/Card icons pinned very far right. */
 import ListCardToggle from "./ListCardToggle.vue";
 withDefaults(defineProps<{
   title: string;
@@ -30,12 +30,18 @@ withDefaults(defineProps<{
 defineEmits<{ "update:view": [value: "list" | "cards"] }>();
 </script>
 <style scoped>
-.usx-top-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--usx-spacing-sm) var(--usx-spacing-md); min-width: 0; }
-.usx-top-row__copy { display: grid; gap: var(--usx-spacing-xs); min-width: 0; }
-.usx-top-row__kicker { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); letter-spacing: .08em; text-transform: uppercase; }
-.usx-top-row__title-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
-.usx-top-row__title { margin: 0; font-size: var(--usx-font-size-lg); line-height: var(--usx-line-height-tight); }
-.usx-top-row__description { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
-.usx-top-row__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--usx-spacing-xs); margin-inline-start: auto; min-width: 0; }
-.usx-top-row__actions > .usx-btn { margin: 0; }
+/* One line, always: copy shrinks/truncates first, header buttons/icons
+   never wrap to a second line, and the List/Card toggle is a direct
+   flex child after the actions so it stays at the very far right. */
+.usx-top-row { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--usx-spacing-sm) var(--usx-spacing-md); min-width: 0; }
+.usx-top-row__copy { display: grid; gap: var(--usx-spacing-xs); flex: 1 1 auto; min-width: 0; }
+.usx-top-row__kicker { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.usx-top-row__title-row { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--usx-spacing-sm); min-width: 0; overflow: hidden; }
+.usx-top-row__title { margin: 0; font-size: var(--usx-font-size-lg); line-height: var(--usx-line-height-tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.usx-top-row__description { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.usx-top-row__actions { display: flex; align-items: center; flex-wrap: nowrap; justify-content: flex-end; gap: var(--usx-spacing-xs); flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.usx-top-row__actions:empty { display: none; }
+.usx-top-row__actions::-webkit-scrollbar { display: none; }
+.usx-top-row__actions :slotted(*) { flex: none; white-space: nowrap; margin: 0; }
+.usx-top-row__view-toggle { flex: none; margin-inline-start: auto; }
 </style>

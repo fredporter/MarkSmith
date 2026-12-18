@@ -3,7 +3,7 @@
     <UsxTopRow :title="heading" kanban :view="view" view-label="Task display"
       @update:view="switchView" @show-kanban="emit('navigate', 'kanban')">
       <template #actions>
-        <select v-if="view === 'kanban'" aria-label="Mission" :value="wf.currentTaskList"
+        <select v-if="view === 'kanban' && !settings.advancedView" aria-label="Mission" :value="wf.currentTaskList"
           @change="wf.selectTaskList(($event.target as HTMLSelectElement).value)">
           <option v-if="!wf.taskListEntries.length" disabled value="">No missions</option>
           <option v-for="entry in wf.taskListEntries" :key="entry.id" :value="entry.id">{{ entry.title }}</option>

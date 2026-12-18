@@ -1,14 +1,14 @@
 <template>
   <section class="task-list-catalogue" aria-label="Tasks">
     <UsxTopRow :title="heading" kanban :view="view" view-label="Task display"
-      @update:view="switchView" @show-kanban="wf.setTab('kanban')">
+      @update:view="switchView" @show-kanban="emit('navigate', 'kanban')">
       <template #actions>
         <select v-if="view === 'kanban'" aria-label="Mission" :value="wf.currentTaskList"
           @change="wf.selectTaskList(($event.target as HTMLSelectElement).value)">
           <option v-if="!wf.taskListEntries.length" disabled value="">No missions</option>
           <option v-for="entry in wf.taskListEntries" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
         </select>
-        <button v-else class="usx-btn" title="Task Lists" aria-label="Task Lists" @click="showLists"><UIcon name="list_alt" /></button>
+        <button v-else class="usx-btn" title="Task Lists" aria-label="Task Lists" @click="emit('navigate', 'tasks')"><UIcon name="list_alt" /></button>
       </template>
     </UsxTopRow>
     <p v-if="view === 'kanban' && !wf.currentTaskList" role="status">
@@ -37,13 +37,12 @@ import SystemCatalogue from "../../system/SystemCatalogue.vue";
 import UBadge from "../../../skills/atoms/UBadge.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
-import { useShellStore } from "../../../stores/shell";
 import { useWorkflowStore } from "../../../stores/workflow";
 
 const TasksPanel = defineAsyncComponent(() => import("./TasksPanel.vue"));
 const TaskReader = defineAsyncComponent(() => import("./TaskReader.vue"));
 const wf = useWorkflowStore();
-const shell = useShellStore();
+const emit = defineEmits<{ navigate: [tab: "tasks" | "kanban"] }>();
 const query = ref("");
 const catalogueView = ref<"list" | "cards">("list");
 const view = computed(() => wf.activeTab === "kanban" ? "kanban" : catalogueView.value);
@@ -55,7 +54,7 @@ const props = defineProps<{ creating: boolean }>();
 const readerId = ref("");
 watch([() => props.creating, () => wf.activeTab], () => { readerId.value = ""; });
 const readerTask = computed(() => wf.orderedContextTasks.find(task => task.id === readerId.value));
-const heading = computed(() => view.value === "kanban" ? "Kanban"
+const heading = computed(() => view.value === "kanban" ? "Board"
   : wf.taskListEntries.find(item => item.id === wf.currentTaskList)?.title || "Tasks");
 const filteredTasks = computed(() => {
   const filter = query.value.trim().toLowerCase();
@@ -75,12 +74,6 @@ watch(() => [wf.activeList, wf.activeBinderId, wf.activeMissionId], () => {
   catalogueView.value = "list";
   query.value = "";
 });
-
-function showLists() {
-  if (shell.sidebarMode === "binders") shell.setSidebarOpen(false);
-  wf.selectMission("");
-  wf.showList();
-}
 </script>
 
 <style scoped>

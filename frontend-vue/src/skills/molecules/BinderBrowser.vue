@@ -115,7 +115,7 @@ const binderGroups = computed(() => {
 });
 const taskMode = computed(() => router.currentRoute.value.path === "/workflow" && ["tasks", "kanban"].includes(wf.activeTab));
 const listNav = ref<HTMLElement>();
-const currentList = computed(() => wf.currentTaskList);
+const currentList = computed(() => wf.currentTaskList || wf.lastTaskList);
 watch([listNav, currentList, () => wf.taskListEntries.length], () => {
   listNav.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
 }, { flush: "post" });

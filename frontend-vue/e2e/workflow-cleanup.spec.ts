@@ -515,7 +515,24 @@ for (const width of [360, 647, 1200]) {
     await expect(choice).toHaveValue('binder:a');
     await tabs.nth(1).click();
     await page.locator('.catalogue-card').filter({ hasText: 'Apple' }).click();
+    const sidebar = page.locator('.app-sidebar');
+    const selected = sidebar.locator('.binder-browser [aria-current=page]');
+    await expect(selected).toContainText('Apple');
+    await page.getByTitle('Kanban view', { exact: true }).click();
+    await expect(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveURL(/tab=kanban/);
+    await expect(selected).toContainText('Apple');
+    await tabs.nth(1).click();
+    await expect(selected).toContainText('Apple');
+    await expect(page.locator('.workflow-lists')).toBeVisible();
     await tabs.nth(2).click();
+    await expect(choice).toHaveValue('binder:a');
+    await sidebar.getByLabel('Vault', { exact: true }).click();
+    await tabs.nth(3).click();
+    await expect(sidebar.getByLabel('Vault', { exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.global-toolbar [title="Finder"]').click();
+    await tabs.nth(2).click();
+    await expect(sidebar).toBeHidden();
     await expect(choice).toHaveValue('binder:a');
     await expect(page.locator('.task-card')).toHaveCount(1);
     await page.goto('/workflow?tab=kanban');
@@ -528,7 +545,7 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   await page.setViewportSize({ width: 647, height: 583 });
   await page.goto('/workflow?tab=queue');
   const tabs = page.locator('.surface-tab-nav__link');
-  const titles = ['Mission Control', 'Task Lists', 'Kanban', 'Workflow Skills', 'Workflow Queue', 'Code Builder'];
+  const titles = ['Mission Control', 'Task Lists', 'Board', 'Workflow Skills', 'Workflow Queue', 'Code Builder'];
   const names = ['Control', 'Missions', 'Tasks', 'Skills', 'Queue', 'Builder'];
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {

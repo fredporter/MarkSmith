@@ -77,7 +77,7 @@
             :start-story="missionIntakeRevision > 0"
             :quick-intake="quickIntake && missionIntakeRevision === 0" :initial-question="missionIntakeRevision === 0 ? intakeQuestion : ''" />
           <template v-else-if="wf.activeTab === 'tasks' || wf.activeTab === 'kanban'">
-            <WorkflowTaskList :creating="!!creation" v-if="wf.activeTab === 'kanban' || wf.activeList || wf.activeBinderId || wf.activeMissionId" />
+            <WorkflowTaskList @navigate="selectNavigation" :creating="!!creation" v-if="wf.activeTab === 'kanban' || wf.activeList || wf.activeBinderId || wf.activeMissionId" />
             <WorkflowListsPanel v-else @create="beginCreation('mission')" />
           </template>
           <ConnectionsPanel v-else-if="wf.activeTab === 'contacts'" collection-only initial-kind="contacts" />
@@ -284,7 +284,7 @@ const navigationTab = computed(() => {
 
 function selectNavigation(tab: WorkflowTab) {
   if (tab === "tasks") {
-    if (shell.sidebarMode === "binders") shell.setSidebarOpen(false);
+    if (wf.currentTaskList) wf.lastTaskList = wf.currentTaskList;
     wf.selectMission("");
     wf.showList();
   } else {
@@ -374,7 +374,8 @@ onMounted(async () => {
 function ensureKanbanSelection() {
   if (restoringLocation || wf.activeTab !== "kanban" || !wf.taskListEntries.length) return;
   if (!wf.taskListEntries.some(item => item.id === wf.currentTaskList)) {
-    wf.selectTaskList(wf.taskListEntries[0].id);
+    const previous = wf.taskListEntries.find(item => item.id === wf.lastTaskList);
+    wf.selectTaskList(previous?.id ?? wf.taskListEntries[0].id);
   }
 }
 watch([() => wf.activeTab, () => wf.currentTaskList, () => wf.taskListEntries], ensureKanbanSelection);

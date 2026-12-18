@@ -442,6 +442,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
     return groupBinders(taskListEntries.value, entry => ids.has(entry.id));
   });
   const orderedTaskLists = computed(() => taskListGroups.value.flatMap(group => group.items));
+  const lastTaskList = ref("");
   const currentTaskList = computed(() => {
     if (activeBinderId.value) return "binder:" + activeBinderId.value;
     if (activeMissionId.value) return "mission:" + activeMissionId.value;
@@ -1468,7 +1469,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
 
   return {
     activeList, activeBinderId, binderStage, binderCreateRequested, binders, binderDocument, editorDrafts,
-    taskListEntries: orderedTaskLists, taskListGroups, missionEntries, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
+    taskListEntries: orderedTaskLists, taskListGroups, missionEntries, lastTaskList, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
     missionStoryRequest, setTaskContext, showList, showBinder, requestBinderCreation, openTask, openBinderDocument, saveBinderDocument, fetchBinders, renameBinder, deleteBinder,
     createTask, duplicateTask, startTaskDrag, dropTask, fetchLists, createList,
     activeTab,

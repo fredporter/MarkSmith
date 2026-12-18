@@ -22,6 +22,7 @@
       </template>
       <SnackbarDevicePanel v-else-if="tab==='device'" />
       <template v-else-if="tab==='snacks'"><SnackbarDeviceSkillsPanel /><SnackbarSnacksPanel /></template>
+      <SnackbarSecretStorePanel v-else-if="tab==='secrets'" />
       <SnackbarRoutinesPanel v-else-if="tab==='automation'" />
       <SnackbarLogsPanel v-else-if="tab==='logs'" />
     </div>
@@ -42,12 +43,14 @@ import MacFileMonitor from "./panels/MacFileMonitor.vue";
 import CloudOfficeHandoff from "./panels/CloudOfficeHandoff.vue";
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
 import SnackbarRoutinesPanel from './panels/SnackbarRoutinesPanel.vue';
+import SnackbarSecretStorePanel from './panels/SnackbarSecretStorePanel.vue';
 import SnackbarLogsPanel from './panels/SnackbarLogsPanel.vue';
 const shell=useShellStore(),srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
 const tabs = [
   { id: 'dashboard', label: 'Snackbar', icon: 'storefront' },
   { id: 'device', label: 'Device', icon: 'devices' },
   { id: 'snacks', label: 'Snacks', icon: 'cookie' },
+  { id: 'secrets', label: 'Secrets', icon: 'key' },
   { id: 'automation', label: 'Routines', icon: 'auto_mode' },
 ];
 const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):route.query.tab==='logs'?'logs':'dashboard');

@@ -82,6 +82,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../composables/usePanelView";
 import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from "vue";
 import { UCORE_BASE } from "../../api/base";
 import SystemCatalogue from "./SystemCatalogue.vue";
@@ -103,7 +104,7 @@ watch(() => settings.advancedView, enabled => {
 });
 const props = defineProps<{ workflowOnly?: boolean }>();
 const heading = computed(() => props.workflowOnly ? "Workflow Skills" : "Skills");
-const skillsView = ref<"list" | "cards">("cards");
+const skillsView = usePanelView("skills", "cards");
 
 const workflowSkillIds = new Set([
   "ask_vault", "vault_discovery", "vault_sync", "prose_edit",

@@ -699,3 +699,36 @@ test('Workflow keeps six labels when they fit and restores them after resizing',
     await expect(page.locator('.workflow-create-actions button > span:not(.u-icon)')).toHaveCount(0);
   }
 });
+
+test('Toolbar restores the last surface tab and independent panel layouts after reload', async ({ page }) => {
+  await mockApi(page, 'light', fixtureState());
+  await page.goto('/workflow?tab=queue');
+  await page.getByTitle('Card view', { exact: true }).click();
+  await expect(page.locator('.workflow-queue--cards')).toBeVisible();
+  await page.locator('.global-toolbar [title="Dashboard"]').click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.reload();
+  await page.locator('.global-toolbar [title="Workflow"]').click();
+  await expect(page).toHaveURL(/tab=queue/);
+  await expect(page.locator('.workflow-queue--cards')).toBeVisible();
+  await page.goto('/workflow?tab=skills');
+  await page.getByTitle('List view', { exact: true }).click();
+  await page.reload();
+  await expect(page.getByTitle('List view', { exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/workflow?tab=queue');
+  await expect(page.locator('.workflow-queue--cards')).toBeVisible();
+});
+
+test('Local theme and layout survive a reload with preference sync offline', async ({ page }) => {
+  await mockApi(page, 'light', fixtureState());
+  await page.route('**/api/user/preferences', route => route.request().method() === 'POST'
+    ? reply(route, 503, {}) : reply(route, 200, { preferences: { themeMode: 'light' } }));
+  await page.goto('/workflow?tab=queue');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.locator('.global-toolbar__theme-toggle').click();
+  await page.getByTitle('Switch to vertical tab layout').click();
+  await page.reload();
+  await expect(page.getByTitle('Switch to horizontal tab layout')).toBeAttached();
+  await expect(page.locator('.workflow-queue')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});

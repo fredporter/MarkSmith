@@ -1,3 +1,4 @@
+import { finishWorkflow } from "./surfaceHistory";
 import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
 import { useWorkflowStore, type WorkflowDefinition } from "./workflow";
@@ -122,6 +123,7 @@ export const useChipScheduler = defineStore("chipScheduler", () => {
         }
         current.value = "";
       }
+      if (!stopping.value) finishWorkflow({ tab: "automation" });
       message.value = stopping.value ? "Sequence stopped." : "Sequence completed.";
     } catch (error) {
       problem.value = error instanceof Error ? error.message : "Sequence stopped.";

@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../../composables/usePanelView";
 import { computed, defineAsyncComponent, ref, watch } from "vue";
 import SystemCatalogue from "../../system/SystemCatalogue.vue";
 import UBadge from "../../../skills/atoms/UBadge.vue";
@@ -46,7 +47,7 @@ const wf = useWorkflowStore();
 const settings = useSettingsStore();
 const emit = defineEmits<{ navigate: [tab: "tasks" | "kanban"] }>();
 const query = ref("");
-const catalogueView = ref<"list" | "cards">("list");
+const catalogueView = usePanelView("tasks", "list");
 const view = computed(() => wf.activeTab === "kanban" ? "kanban" : catalogueView.value);
 function switchView(mode: "list" | "cards") {
   catalogueView.value = mode;
@@ -73,7 +74,6 @@ const items = computed(() => filteredTasks.value.map(task => ({
 
 watch(() => [wf.activeList, wf.activeBinderId, wf.activeMissionId], () => {
   readerId.value = "";
-  catalogueView.value = "list";
   query.value = "";
 });
 </script>

@@ -116,7 +116,8 @@
  * to the SurfaceTabNav component rendered by each surface.
  * @category organisms
  */
-import { computed, onMounted } from "vue";
+import { lastSurfaceQuery, rememberSurface } from "../../stores/surfaceHistory";
+import { computed, onMounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useShellStore } from "../../stores/shell";
 import { useSettingsStore } from "../../stores/settings";
@@ -153,8 +154,17 @@ function toggleTheme() {
   settings.setThemeMode(isDark.value ? "light" : "dark");
 }
 
+watch(() => route.fullPath, () => rememberSurface(route.path, route.query), { immediate: true });
+
 function navigate(path: string) {
-  router.push(path);
+  const target = router.resolve(path);
+  const query = lastSurfaceQuery(target.path);
+  // Reselecting the current surface goes home. Setup disappears once finished.
+  if (target.path === route.path || !query.tab) return router.push(path);
+  if (target.path === "/system" && query.tab === "setup" && !setupStories.hasOutstanding) {
+    return router.push("/system?tab=identity");
+  }
+  return router.push({ path: target.path, query });
 }
 </script>
 

@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePanelView } from "../../../composables/usePanelView";
 import { computed, onMounted, ref, watch } from "vue";
 import ChipScheduler from "./ChipScheduler.vue";
 import { useChipScheduler } from "../../../stores/chipScheduler";
@@ -102,7 +103,7 @@ import CodeEditorCore from "../../../skills/molecules/editor/CodeEditorCore.vue"
 import { SNACKBAR_BASE } from "../../../api/base";
 import { useWorkflowStore } from "../../../stores/workflow";
 
-const viewMode = ref<"list" | "cards">("list");
+const viewMode = usePanelView("builder", "list");
 const STARTER_RECIPE = `RECIPE "Preview incoming document"
 VERSION 1
 INPUT $FILE AS inbox.item

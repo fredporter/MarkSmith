@@ -227,6 +227,8 @@ export interface SocialQueueItem {
   draftId?: string;
   status?: string;
   runAt?: string;
+  scheduledFor?: string;
+  scheduled_for?: string;
   connectionId?: string;
   [key: string]: unknown;
 }
@@ -242,7 +244,7 @@ export async function getSocialDrafts(name: string): Promise<SocialDraft[]> {
 }
 
 export async function getSocialQueue(name: string): Promise<SocialQueueItem[]> {
-  return rows(await request(`${WORKSPACES}/${encodeURIComponent(name)}/queue`), "queue");
+  return rows(await request(`${WORKSPACES}/${encodeURIComponent(name)}/queue`), "targets");
 }
 
 /** Direct Feedmachine scheduling — never a Snackbar snack. */

@@ -415,6 +415,12 @@ router.afterEach((to, _from, failure) => {
   if (failure) return;
   if (typeof window !== "undefined") {
     window.sessionStorage.removeItem(DYNAMIC_IMPORT_RELOAD_KEY);
+    // A surface loaded successfully: clear any stale failure warning so it
+    // does not persist across every page for the rest of the session.
+    if (window.sessionStorage.getItem(RUNTIME_WARNING_KEY)) {
+      window.sessionStorage.removeItem(RUNTIME_WARNING_KEY);
+      window.dispatchEvent(new CustomEvent("ucore:runtime-warning", { detail: { message: "" } }));
+    }
   }
 
   const title = to.meta.title as string | undefined;

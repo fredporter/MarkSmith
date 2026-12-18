@@ -116,7 +116,7 @@
         <h3>{{ readerTask.title }}</h3>
         <div class="task-reader__actions">
           <button type="button" class="usx-btn" :title="readerExpanded ? 'Collapse to reader' : 'Edit'" :aria-label="readerExpanded ? 'Collapse to reader' : 'Edit task'" @click="readerExpanded = !readerExpanded"><UIcon :name="readerExpanded ? 'right_panel_close' : 'edit'" /></button>
-          <button type="button" class="usx-btn" title="Close" aria-label="Close reader" @click="readerTask = null; readerExpanded = false"><UIcon name="close" /></button>
+          <button v-if="readerExpanded" type="button" class="usx-btn" :disabled="readerSaving" @click="saveReader">Save</button><span v-if="readerStatus">{{ readerStatus }}</span><button type="button" class="usx-btn" title="Close" aria-label="Close reader" @click="readerTask = null; readerExpanded = false"><UIcon name="close" /></button>
         </div>
       </header>
       <div class="task-reader__body">
@@ -157,6 +157,8 @@ const viewMode = ref<"list" | "kanban">("kanban");
 const readerTask = ref<WorkflowTask | null>(null);
 const readerExpanded = ref(false);
 const readerDraft = ref("");
+const readerSaving = ref(false);
+const readerStatus = ref("");
 const statuses = ["todo", "in-progress", "review", "blocked", "completed"];
 const dragError = ref<string | null>(null);
 
@@ -363,6 +365,17 @@ function openTaskEditor(task: WorkflowTask) {
   readerExpanded.value = false;
 }
 
+async function saveReader() {
+  if (!readerTask.value || readerSaving.value) return;
+  readerSaving.value = true; readerStatus.value = "";
+  try {
+    const updated = await wf.patchTask(readerTask.value.id, { body: readerDraft.value });
+    readerTask.value = { ...readerTask.value, description: updated.description || readerDraft.value };
+    const t = wf.tasks.find(x => x.id === readerTask.value?.id); if (t) t.description = readerTask.value.description;
+    readerStatus.value = "Saved";
+  } catch (e) { readerStatus.value = "Save failed"; }
+  finally { readerSaving.value = false; }
+}
 function openTaskEditorFromRecipe(item: { id: string; title: string }) {
   const task = wf.tasks.find(t => t.id === item.id);
   if (task) openTaskEditor(task);

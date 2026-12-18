@@ -77,7 +77,7 @@
         <h4>Scheduling queue</h4>
         <ul v-if="queue.length" class="cogsend__list">
           <li v-for="item in queue" :key="item.id">
-            <strong>{{ item.runAt || item.id }}</strong>
+            <strong>{{ item.runAt || item.scheduledFor || item.scheduled_for || item.id }}</strong>
             <span>{{ item.status || "queued" }}</span>
           </li>
         </ul>

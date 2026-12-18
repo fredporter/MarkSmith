@@ -30,3 +30,17 @@ it.each(['lists', 'contacts', 'clipboard', 'apps', 'install', 'inbox'])('redirec
   expect(router.currentRoute.value.query).toEqual({ record: 'record-7', tab: 'device', section: kind });
   wrapper.unmount();
 });
+
+it('dashboard has no duplicate section nav buttons or Inbox widget', async () => {
+  const router = createRouter({ history: createMemoryHistory(), routes: [
+    { path: '/snackbar', component: SnackbarSurface },
+  ] });
+  await router.push({ path: '/snackbar' });
+  await router.isReady();
+  const wrapper = shallowMount(SnackbarSurface, { global: { plugins: [router] } });
+  await flushPromises();
+  expect(wrapper.find('.snackbar-dashboard__nav').exists()).toBe(false);
+  expect(wrapper.findAll('.snackbar-nav-card')).toHaveLength(0);
+  expect(wrapper.html()).not.toContain('snackbar-inbox-panel');
+  wrapper.unmount();
+});

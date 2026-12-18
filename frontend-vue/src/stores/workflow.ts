@@ -16,6 +16,7 @@ import { getEditorSurface } from "@/composables/useEditorSurface";
 export type WorkflowTab =
   | "mission-control"
   | "tasks"
+  | "kanban"
   | "binder"
   | "contacts"
   | "notes"
@@ -233,14 +234,15 @@ export interface WorkflowStatus {
 export const WORKFLOW_TABS: { id: WorkflowTab; label: string; icon: string }[] =
   [
     { id: "mission-control", label: "Mission Control", icon: "schedule" },
-    { id: "tasks", label: "Task List", icon: "list_alt" },
-    { id: "binder", label: "Binders", icon: "book" },
+    { id: "tasks", label: "Task Lists", icon: "list_alt" },
+    { id: "kanban", label: "Kanban", icon: "view_kanban" },
+    { id: "binder", label: "Missions", icon: "book" },
     { id: "research", label: "Research", icon: "search" },
-    { id: "queue", label: "Queue", icon: "pending_actions" },
     { id: "editor", label: "Editor", icon: "diamond" },
     { id: "ai", label: "Assistant", icon: "chat" },
-    { id: "skills", label: "Skills", icon: "extension" },
-    { id: "automation", label: "Automation", icon: "auto_mode" },
+    { id: "skills", label: "Mission Skills", icon: "extension" },
+    { id: "queue", label: "Queue", icon: "pending_actions" },
+    { id: "automation", label: "Code Builder", icon: "code" },
   ];
 
 import { SNACKBAR_BASE } from "@/api/base";
@@ -362,37 +364,68 @@ export const useWorkflowStore = defineStore("workflow", () => {
   const capabilityRepairs = ref<Record<string, CapabilityPreflightResult>>({});
 
   const taskLists = computed(() => [...new Set([...listNames.value, ...tasks.value.map(task => task.board), activeList.value])].filter(Boolean).sort());
-  const scopedTasks = computed(() => missionTasks.value.filter(task =>
-    (activeBinderId.value || !activeList.value || task.board === activeList.value) &&
-    (!activeBinderId.value || task.binder === activeBinderId.value),
-  ));
+  const missionBinders = computed(() => new Map(missions.value.map(m => [m.id, m.binder])));
+  function taskBinder(task: WorkflowTask) {
+    return task.binder || (task.mission && missionBinders.value.get(task.mission)) || "";
+  }
+  const scopedTasks = computed(() => {
+    if (activeBinderId.value && ["tasks", "kanban", "queue"].includes(activeTab.value)) {
+      return tasks.value.filter(task => taskBinder(task) === activeBinderId.value);
+    }
+    return missionTasks.value.filter(task =>
+      (activeBinderId.value || !activeList.value || task.board === activeList.value) &&
+      (!activeBinderId.value || task.binder === activeBinderId.value),
+    );
+  });
   const orderedContextTasks = computed(() => [...scopedTasks.value].sort((a, b) => {
     const ranks: Record<string, number> = { "in-progress": 0, todo: 1, blocked: 2, review: 3, completed: 4 };
     return (ranks[a.status] ?? 5) - (ranks[b.status] ?? 5) || a.title.localeCompare(b.title);
   }));
   const binderChoices = computed(() => [...new Set([...binders.value.map(binder => binder.id), ...tasks.value.map(task => task.binder || "")])].filter(id => id && !trashedBinderIds.value.includes(id)).map(id => ({ id, title: binders.value.find(binder => binder.id === id)?.title || id, hasContent: binders.value.some(binder => binder.id === id) })));
-  // Both the catalogue and the Filepicker use these keys. A Binder can
-  // span provider boards, and a standalone list need not have a Binder.
+  // One presentation for linked records. Keep provider boards and older
+  // mission-only records addressable without rewriting their stored IDs.
   const taskListEntries = computed(() => {
-    const counts = new Map<string, number>();
-    const binderIds = new Set(binderChoices.value.map(item => item.id));
-    for (const task of tasks.value) {
-      if (task.binder) counts.set(task.binder, (counts.get(task.binder) ?? 0) + 1);
-      if (!binderIds.has(task.board)) counts.set(task.board, (counts.get(task.board) ?? 0) + 1);
+    const entries = new Map<string, { id: string; title: string; binder: string; mission: string; board: string; count: number }>();
+    function add(id: string, title: string, binder = "", mission = "", board = "") {
+      if (!entries.has(id)) entries.set(id, { id, title, binder, mission, board, count: 0 });
     }
-    return [
-      ...binderChoices.value.map(({ id, title }) => ({ id, title, binder: true })),
-      ...taskLists.value.filter(id => !binderIds.has(id)).map(id => ({ id, title: id, binder: false })),
-    ].map(item => {
-      const count = counts.get(item.id) ?? 0;
-      return { ...item, description: `${count} ${count === 1 ? "task" : "tasks"}`, icon: item.binder ? "book" : "list_alt" };
+    for (const item of binderChoices.value) add("binder:" + item.id, item.title, item.id);
+    for (const mission of missions.value) {
+      if (mission.binder && trashedBinderIds.value.includes(mission.binder)) continue;
+      if (mission.binder) add("binder:" + mission.binder, mission.title, mission.binder);
+      else add("mission:" + mission.id, mission.title, "", mission.id);
+    }
+    const boards = new Set<string>();
+    for (const task of tasks.value) {
+      boards.add(task.board);
+      const binder = taskBinder(task);
+      const entry = entries.get(binder ? "binder:" + binder : "mission:" + task.mission);
+      if (entry) entry.count++;
+      else if (!binder && task.board) add("board:" + task.board, task.board, "", "", task.board);
+    }
+    for (const board of taskLists.value) {
+      if ((!boards.has(board) && !entries.has("binder:" + board)) || activeList.value === board)
+        add("board:" + board, board, "", "", board);
+    }
+    return [...entries.values()].map(item => {
+      const count = item.board ? tasks.value.filter(t => t.board === item.board).length : item.count;
+      return { ...item, description: `${count} ${count === 1 ? "task" : "tasks"}`, icon: "book" };
     });
   });
-  function openTaskList(id: string) {
+  const currentTaskList = computed(() => {
+    if (activeBinderId.value) return "binder:" + activeBinderId.value;
+    if (activeMissionId.value) return "mission:" + activeMissionId.value;
+    return activeList.value ? "board:" + activeList.value : "";
+  });
+  function selectTaskList(id: string) {
     const entry = taskListEntries.value.find(item => item.id === id);
-    if (!entry) return;
-    activeMissionId.value = "";
-    showList(entry.binder ? "" : id, entry.binder ? id : "");
+    const linked = entry?.binder ? missions.value.filter(m => m.binder === entry.binder) : [];
+    activeMissionId.value = entry?.mission || (linked.length === 1 ? linked[0].id : "");
+    setTaskContext(entry?.board, entry?.binder, false);
+  }
+  function openTaskList(id: string) {
+    selectTaskList(id);
+    if (activeTab.value !== "kanban") activeTab.value = "tasks";
   }
   const relatedTasks = computed(() => selectedTask.value
     ? orderedContextTasks.value.filter(task => (task.group || "") === (selectedTask.value?.group || ""))
@@ -445,7 +478,9 @@ export const useWorkflowStore = defineStore("workflow", () => {
     activeList.value = "";
     setTab("binder");
   }
+  const missionStoryRequest = ref(0);
   function requestBinderCreation() {
+    missionStoryRequest.value++;
     setTab("mission-control");
   }
   function openTask(task: WorkflowTask) {
@@ -1206,6 +1241,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
   async function fetchAll(): Promise<void> {
     await Promise.allSettled([
       fetchBinders(),
+      fetchLists(),
       fetchMissions(),
       fetchWorkflowStatus(),
       fetchTasks(),
@@ -1402,8 +1438,8 @@ export const useWorkflowStore = defineStore("workflow", () => {
 
   return {
     activeList, activeBinderId, binderStage, binderCreateRequested, binders, binderDocument, editorDrafts,
-    taskListEntries, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
-    setTaskContext, showList, showBinder, requestBinderCreation, openTask, openBinderDocument, saveBinderDocument, fetchBinders, renameBinder, deleteBinder,
+    taskListEntries, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
+    missionStoryRequest, setTaskContext, showList, showBinder, requestBinderCreation, openTask, openBinderDocument, saveBinderDocument, fetchBinders, renameBinder, deleteBinder,
     createTask, duplicateTask, startTaskDrag, dropTask, fetchLists, createList,
     activeTab,
     tasks,

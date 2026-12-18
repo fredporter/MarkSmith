@@ -1,6 +1,6 @@
 <template>
-  <section class="skills-settings" aria-label="Skills">
-    <UsxTopRow title="Skills" v-model:view="skillsView" view-label="Skills view" />
+  <section class="skills-settings" :aria-label="heading">
+    <UsxTopRow :title="heading" v-model:view="skillsView" view-label="Skills view" />
     <SystemCatalogue hide-view-toggle v-model:view="skillsView" v-model:query="query" :items="catalogueItems" :selected-id="selectedId"
       filter-label="Filter skills" view-label="Skills view" empty-message="No skills match your filter."
       :unavailable="loading || !!error || !skills.length" @select="showSkill" />
@@ -102,6 +102,7 @@ watch(() => settings.advancedView, enabled => {
   }
 });
 const props = defineProps<{ workflowOnly?: boolean }>();
+const heading = computed(() => props.workflowOnly ? "Mission Skills" : "Skills");
 const skillsView = ref<"list" | "cards">("cards");
 
 const workflowSkillIds = new Set([

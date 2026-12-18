@@ -10,10 +10,10 @@
         </template>
         <template #actions>
           <button class="usx-btn usx-btn--secondary" :disabled="syncingReminders"
-            :title="wf.activeBinderId ? 'Sync all collections assigned to this binder' : 'Sync task connections'"
+            :title="wf.activeBinderId ? 'Sync all collections assigned to this mission' : 'Sync task connections'"
             @click="triggerRemindersSync">
             <UIcon :name="syncingReminders ? 'sync' : 'alarm'" :class="{ 'wf-spin': syncingReminders }" />
-            <span>{{ syncingReminders ? "Syncing..." : wf.activeBinderId ? "Sync binder" : "Sync connections" }}</span>
+            <span>{{ syncingReminders ? "Syncing..." : wf.activeBinderId ? "Sync mission" : "Sync connections" }}</span>
           </button>
           <button class="usx-btn usx-btn--primary" type="button" title="New Task" aria-label="New Task" @click="newTask">
             <UIcon name="add" />
@@ -37,17 +37,17 @@
       <component :is="groupTasks ? 'details' : 'div'">
         <summary v-if="groupTasks">Task options</summary>
         <button v-if="groupTasks" class="usx-btn" :disabled="syncingReminders" @click="triggerRemindersSync">
-          <UIcon name="alarm" /> {{ wf.activeBinderId ? "Sync binder" : "Sync connections" }}
+          <UIcon name="alarm" /> {{ wf.activeBinderId ? "Sync mission" : "Sync connections" }}
         </button>
-        <p v-if="wf.activeMissionId" class="task-scope">Mission: {{ wf.missions.find(mission => mission.id === wf.activeMissionId)?.title }} <button class="usx-btn" @click="wf.selectMission('')">All missions</button></p>
+        <p v-if="!groupTasks && wf.activeMissionId" class="task-scope">Mission: {{ wf.missions.find(mission => mission.id === wf.activeMissionId)?.title }} <button class="usx-btn" @click="wf.selectMission('')">All missions</button></p>
         <div class="task-scope" role="toolbar" aria-label="Task filters">
 
-          <label><span>Binder</span><span class="task-scope__select"><select :value="wf.activeBinderId" @change="wf.showList('', ($event.target as HTMLSelectElement).value)" aria-label="Task binder"><option value="">All binders</option><option v-for="binder in wf.binderChoices" :key="binder.id" :value="binder.id">{{ binder.title || binder.id }}</option></select><UIcon name="expand_more" /></span></label>
+          <label v-if="!groupTasks"><span>Mission</span><span class="task-scope__select"><select :value="wf.activeBinderId" @change="wf.showList('', ($event.target as HTMLSelectElement).value)" aria-label="Task mission"><option value="">All missions</option><option v-for="binder in wf.binderChoices" :key="binder.id" :value="binder.id">{{ binder.title || binder.id }}</option></select><UIcon name="expand_more" /></span></label>
           <label><span>Show</span><span class="task-scope__select"><select v-model="completionFilter" aria-label="Task completion"><option value="active">Open</option><option value="done">Done</option><option value="all">All</option></select><UIcon name="expand_more" /></span></label>
-          <button class="usx-btn" @click="wf.requestBinderCreation()"><UIcon name="add" /> New Binder</button>
+          <button class="usx-btn" @click="wf.requestBinderCreation()"><UIcon name="add" /> New Mission</button>
           <span>{{ visibleTasks.length }} tasks · {{ wf.scopedTasks.filter(task => task.status === 'completed').length }} done</span>
         </div>
-        <div v-if="wf.binderChoices.length" class="task-destinations" aria-label="Move or copy to a Binder"><span>Move to Binder:</span><button v-for="binder in wf.binderChoices" :key="binder.id" class="usx-btn" @click="wf.showList('',binder.id)" @dragover.prevent @drop.prevent="dropInto($event, { binder: binder.id })">{{ binder.title || binder.id }}</button><small>Hold Option/Alt while dropping to copy.</small></div>
+        <div v-if="wf.binderChoices.length" class="task-destinations" aria-label="Move or copy to a Mission"><span>Move to Mission:</span><button v-for="binder in wf.binderChoices" :key="binder.id" class="usx-btn" @click="wf.openTaskList('binder:' + binder.id)" @dragover.prevent @drop.prevent="dropInto($event, { binder: binder.id })">{{ binder.title || binder.id }}</button><small>Hold Option/Alt while dropping to copy.</small></div>
       </component>
 
       <section v-if="storyTask" class="surface__panel workflow-task-story" aria-label="Workflow Story Form">
@@ -177,7 +177,7 @@ const taskListRecipe = computed<TaskListRecipe>(() => ({
   paradigm: 'usx',
   version: 2,
   title: 'Workflow tasks',
-  description: `Tasks for ${wf.activeBinderId ? wf.binders.find(b => b.id === wf.activeBinderId)?.title || wf.activeBinderId : 'all binders'}`,
+  description: `Tasks for ${wf.activeBinderId ? wf.binders.find(b => b.id === wf.activeBinderId)?.title || wf.activeBinderId : 'all missions'}`,
   columns: 1,
   collapsibleHistory: true,
   variableExamples: [
@@ -192,7 +192,7 @@ const taskListRecipe = computed<TaskListRecipe>(() => ({
   items: visibleTasks.value.map(task => ({
     id: task.id,
     title: task.title,
-    subtitle: task.binder ? wf.binders.find(b => b.id === task.binder)?.title || task.binder : 'No Binder',
+    subtitle: task.binder ? wf.binders.find(b => b.id === task.binder)?.title || task.binder : 'No Mission',
     status: mapTaskStatus(task.status),
     badge: task.priority === 'high' ? 'High priority' : undefined,
     tags: task.tags,
@@ -298,11 +298,11 @@ async function groupTask(task: WorkflowTask) {
   if (group !== null) await changeTask(task, { group: group.trim() });
 }
 async function moveTask(task: WorkflowTask) {
-  const board = window.prompt("Move to Binder ID", task.binder || "");
+  const board = window.prompt("Move to Mission ID", task.binder || "");
   if (board?.trim()) await changeTask(task, { binder: board.trim() });
 }
 async function copyTask(task: WorkflowTask) {
-  const board = window.prompt("Copy to Binder ID", task.binder || "");
+  const board = window.prompt("Copy to Mission ID", task.binder || "");
   if (!board?.trim()) return;
   try { await wf.duplicateTask(task.id, { binder: board.trim() }); }
   catch (error) { dragError.value = error instanceof Error ? error.message : "Could not copy task"; }
@@ -358,11 +358,11 @@ async function triggerRemindersSync() {
       ? Object.values(item.config.collections).some((scope: any) =>
           scope.binder_id === binderId && scope.lists?.length)
       : !item.config.apple_binder && item.config.collections.tasks);
-    if (!connections.length) { syncFeedback.value = binderId ? 'Assign collections to this binder in Settings → Feeds.' : 'Choose Apple or Google lists in Settings → Feeds.'; return; }
+    if (!connections.length) { syncFeedback.value = binderId ? 'Assign collections to this mission in Settings → Feeds.' : 'Choose Apple or Google lists in Settings → Feeds.'; return; }
     const results = [];
     // F10/A07: the Tasks panel is mission-scoped (Mission line above), so the
     // selected Mission tags these runs; with no Mission selected they stay
-    // mission-free. Never inferred from a Binder or connection.
+    // mission-free. Never inferred from a Mission or connection.
     const missionId = wf.activeMissionId?.trim() || "";
     for (const item of connections) {
       const response = await fetch(`/api/connections/${item.id}/sync`, { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ ...(missionId ? { mission_id: missionId } : {}), ...(binderId ? { binder_id: binderId } : {}) }) });

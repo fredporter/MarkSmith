@@ -1,14 +1,14 @@
 <template>
   <div v-if="activeBinder" class="binder-management" :class="{ 'binder-management--icons': iconOnly }">
       <form v-if="renaming" class="binder-rename" @submit.prevent="saveName">
-        <label :for="inputId">Binder name</label>
+        <label :for="inputId">{{ label }} name</label>
         <input :id="inputId" v-model="binderName" ref="nameInput" maxlength="200" required :disabled="renameBusy" />
         <button class="usx-btn" :disabled="renameBusy || !binderName.trim()">Save name</button>
         <button type="button" class="usx-btn" :disabled="renameBusy" @click="renaming = false">Cancel</button>
       </form>
       <div v-else class="binder-actions">
-        <button type="button" class="usx-btn" :disabled="deleting" aria-label="Rename Binder" title="Rename Binder" @click="beginRename"><UIcon name="edit" aria-hidden="true" /><span v-if="!iconOnly">Rename Binder</span></button>
-        <button type="button" class="usx-btn" :disabled="deleting" aria-label="Delete Binder" title="Delete Binder" @click="deleteActiveBinder"><UIcon name="delete" aria-hidden="true" /><span v-if="!iconOnly">Delete Binder</span></button>
+        <button type="button" class="usx-btn" :disabled="deleting" :aria-label="'Rename ' + label" :title="'Rename ' + label" @click="beginRename"><UIcon name="edit" aria-hidden="true" /><span v-if="!iconOnly">Rename {{ label }}</span></button>
+        <button type="button" class="usx-btn" :disabled="deleting" :aria-label="'Delete ' + label" :title="'Delete ' + label" @click="deleteActiveBinder"><UIcon name="delete" aria-hidden="true" /><span v-if="!iconOnly">Delete {{ label }}</span></button>
       </div>
     <p v-if="notice" role="alert">{{ notice }}</p>
   </div>
@@ -19,7 +19,7 @@ import { computed, nextTick, ref, useId, watch } from "vue";
 import { useWorkflowStore } from "../../stores/workflow";
 import UIcon from "../atoms/UIcon.vue";
 
-defineProps<{ iconOnly?: boolean }>();
+const props = withDefaults(defineProps<{ iconOnly?: boolean; label?: string }>(), { label: "Binder" });
 const wf = useWorkflowStore();
 const inputId = useId();
 const nameInput = ref<HTMLInputElement | null>(null);
@@ -42,7 +42,7 @@ async function saveName() {
   try {
     await wf.renameBinder(renameId.value, binderName.value.trim());
     renaming.value = false;
-  } catch (error) { notice.value = error instanceof Error ? error.message : "Could not rename Binder"; }
+  } catch (error) { notice.value = error instanceof Error ? error.message : "Could not rename " + props.label; }
   finally { renameBusy.value = false; }
 }
 async function deleteActiveBinder() {
@@ -54,7 +54,7 @@ async function deleteActiveBinder() {
   try {
     await wf.deleteBinder(binder.id);
   } catch (error) {
-    notice.value = error instanceof Error ? error.message : "Could not delete Binder";
+    notice.value = error instanceof Error ? error.message : "Could not delete " + props.label;
   } finally {
     deleting.value = false;
   }

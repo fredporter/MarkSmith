@@ -1,6 +1,6 @@
 <template>
   <section class="wf-feeds wf-zen-surface">
-    <UsxTopRow title="Feeds" description="Incoming and outgoing feeds, normalised by Feedmachine. Review signals here, route only what matters into binders and work."
+    <UsxTopRow title="Feeds" description="Incoming and outgoing feeds, normalised by Feedmachine. Review signals here, route only what matters into missions."
       v-model:view="viewMode" view-label="Feed list or card view">
       <template #actions>
         <button class="usx-btn" type="button" :disabled="loading" @click="load"><UIcon name="refresh" /> Refresh</button>
@@ -68,9 +68,9 @@
     <div v-if="selectedActivity" class="feed-binder-intake">
       <strong>{{ selectedActivity.title || selectedActivity.type }}</strong>
       <label>
-        Destination Binder
+        Destination Mission
         <select v-model="destinationBinder" :disabled="sending">
-          <option value="" disabled>Choose a Binder</option>
+          <option value="" disabled>Choose a Mission</option>
           <option v-for="binder in wf.binders" :key="binder.id" :value="binder.id">
             {{ binder.title || binder.id }}
           </option>
@@ -82,11 +82,11 @@
         </button>
         <button type="button" class="usx-btn" :disabled="sending" @click="selectedActivity = null">Cancel</button>
       </div>
-      <p v-if="!wf.binders.length"><RouterLink to="/workflow?tab=binder">Open Binders</RouterLink> to create a destination.</p>
+      <p v-if="!wf.binders.length"><RouterLink to="/workflow?tab=binder">Open Missions</RouterLink> to create a destination.</p>
     </div>
     <p v-if="binderNotice" role="status">
       {{ binderNotice }}
-      <RouterLink :to="{ path: '/workflow', query: { tab: 'binder', binder: savedBinder } }">Open Binder</RouterLink>
+      <RouterLink :to="{ path: '/workflow', query: { tab: 'binder', binder: savedBinder } }">Open Mission</RouterLink>
     </p>
     <div v-if="!loading && activities.length === 0" class="wf-feeds__empty">
       No feed items yet. Sync a source when you are ready.
@@ -111,7 +111,7 @@
         </button>
         <div class="feed-row-actions">
           <RouterLink v-if="collectionLink(item)" class="usx-btn" :to="collectionLink(item)!" title="Open in collection" aria-label="Open in collection"><UIcon name="collections_bookmark" aria-hidden="true" /></RouterLink>
-          <button class="usx-btn" type="button" title="Send to Binder" aria-label="Send to Binder"
+          <button class="usx-btn" type="button" title="Send to Mission" aria-label="Send to Mission"
             :disabled="sending" @click="chooseBinder(item)"><UIcon name="book" aria-hidden="true" /></button>
           <button class="usx-btn" type="button" title="Add to tasks" aria-label="Add to tasks"
             :disabled="promoting || refreshingTask" @click="toTask(item)"><UIcon name="add_task" aria-hidden="true" /></button>
@@ -215,7 +215,7 @@ async function chooseBinder(item: Activity) {
       destinationBinder.value = wf.activeBinderId;
     }
   } catch {
-    error.value = "Could not load Binders.";
+    error.value = "Could not load Missions.";
   }
 }
 
@@ -231,14 +231,14 @@ async function sendToBinder() {
     });
     if (!response.ok) {
       const result = await response.json().catch(() => null);
-      throw new Error(result?.error || "Could not save to Binder.");
+      throw new Error(result?.error || "Could not save to Mission.");
     }
     const result = await response.json();
     savedBinder.value = result.binder;
-    binderNotice.value = result.duplicate ? "This revision is already in the Binder." : "Markdown saved to Binder.";
+    binderNotice.value = result.duplicate ? "This revision is already in the Mission." : "Markdown saved to Mission.";
     selectedActivity.value = null;
   } catch (exc) {
-    error.value = exc instanceof Error ? exc.message : "Could not save to Binder.";
+    error.value = exc instanceof Error ? exc.message : "Could not save to Mission.";
   } finally {
     sending.value = false;
   }

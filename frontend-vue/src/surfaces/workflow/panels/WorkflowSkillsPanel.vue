@@ -19,11 +19,11 @@
       <p v-if="indexMessage" :role="indexFailed ? 'alert' : 'status'">{{ indexMessage }}</p>
     </section>
     <section>
-      <h3>Import a saved feed into a Binder</h3>
+      <h3>Import a saved feed into a Mission</h3>
       <form @submit.prevent="importFeed">
-        <label>Destination Binder
+        <label>Destination Mission
           <select v-model="binder" required>
-            <option value="" disabled>Choose a Binder</option>
+            <option value="" disabled>Choose a Mission</option>
             <option v-for="item in wf.binders" :key="item.id" :value="item.id">{{ item.title || item.name || item.id }}</option>
           </select>
         </label>
@@ -37,8 +37,8 @@
       <h3>Package and publish feeds</h3>
       <p>Run from uCorePub with a reviewed edition manifest.</p>
       <pre>python3 -m udos_publishing.src.edition_feed --manifest reviewed.json --edition-root edition --package output</pre>
-      <p>The package includes RSS, Atom and JSON Feed files. Open the Binder to review and publish an edition.</p>
-      <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder || undefined } }">Open Binders</RouterLink>
+      <p>The package includes RSS, Atom and JSON Feed files. Open the Mission to review and publish an edition.</p>
+      <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'binder', binder: binder || undefined } }">Open Missions</RouterLink>
     </section>
     <section>
       <h3>Spool activity</h3>

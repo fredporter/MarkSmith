@@ -2,33 +2,33 @@
   <div class="wf-panel notebook-binder-panel">
     <div class="wf-panel__main wf-zen-surface">
       <!-- Standard Header -->
-      <UsxTopRow title="Binders" :view="binderTaskViewMode === 'kanban' ? 'cards' : 'list'"
-        view-label="Binder task list or card view"
+      <UsxTopRow title="Missions" :view="binderTaskViewMode === 'kanban' ? 'cards' : 'list'"
+        view-label="Mission task list or card view"
         @update:view="binderTaskViewMode = $event === 'cards' ? 'kanban' : 'list'">
         <template #meta>
           <span v-if="activeBinder" class="binder-status-badge" :class="`binder-status-badge--${activeBinder.metadata.state}`">
             {{ activeBinder.metadata.state.replaceAll('_', ' ') }}
           </span>
-          <span v-else>Select or create a binder.</span>
+          <span v-else>Select or create a mission.</span>
         </template>
         <template #actions>
-          <select v-if="binders.length" v-model="selectedBinderId" class="binder-select binder-select--current" aria-label="Current binder">
-            <option v-if="!binders.some(b => (b.id || b.name) === selectedBinderId)" :value="selectedBinderId" disabled>Choose a Binder</option>
+          <select v-if="binders.length" v-model="selectedBinderId" class="binder-select binder-select--current" aria-label="Current mission">
+            <option v-if="!binders.some(b => (b.id || b.name) === selectedBinderId)" :value="selectedBinderId" disabled>Choose a Mission</option>
             <option v-for="b in binders" :key="b.id || b.name" :value="b.id || b.name">{{ b.title || b.name }}</option>
           </select>
           <RouterLink class="usx-btn" :to="{ name: 'reference-library', query: { binder: selectedBinderId || undefined } }">
             <UIcon name="book" aria-hidden="true" /> Reference Library
           </RouterLink>
-          <BinderActions icon-only />
+          <BinderActions icon-only label="Mission" />
           <button class="usx-btn" type="button" @click="wf.requestBinderCreation()">
-            <UIcon name="add" aria-hidden="true" /> New Binder
+            <UIcon name="add" aria-hidden="true" /> New Mission
           </button>
         </template>
       </UsxTopRow>
 
       <!-- Loading / Error states -->
       <div v-if="loading" class="wf-loading">
-        <UIcon name="sync" /> Loading binder data...
+        <UIcon name="sync" /> Loading mission data...
       </div>
       <div v-if="errorMessage" class="wf-error">
         <UIcon name="error" /> {{ errorMessage }}
@@ -37,8 +37,8 @@
         <UIcon name="check_circle" /> {{ successMessage }}
       </div>
 
-      <section v-if="activeBinder && !loading" class="binder-card" aria-label="Binder missions">
-        <h3>Missions</h3>
+      <section v-if="activeBinder && !loading && binderMissions.length" class="binder-card" aria-label="Mission activity">
+        <h3>Activity</h3>
         <div v-for="mission in binderMissions" :key="mission.id">
           <strong>{{ mission.title }}</strong> · {{ mission.status }}
           <RouterLink class="usx-btn" :to="{ path: '/snackbar', query: { tab: 'feeds', binder: selectedBinderId, mission: mission.id } }">
@@ -48,24 +48,18 @@
             <UIcon name="pending_actions" aria-hidden="true" /> Open queue
           </RouterLink>
         </div>
-        <form @submit.prevent="startBinderMission">
-          <label>Mission objective <input v-model.trim="missionObjective" maxlength="500" required /></label>
-          <button class="usx-btn" type="submit" :disabled="creatingMission || !missionObjective">
-            <UIcon name="flag" aria-hidden="true" /> Start mission
-          </button>
-        </form>
       </section>
-      <section v-if="activeBinder && !loading" class="binder-card" aria-label="Tasks in this Binder" @dragover.prevent @drop.prevent="dropRelatedTask">
-        <div class="binder-card__toolbar" role="group" aria-label="Binder task actions">
+      <section v-if="activeBinder && !loading" class="binder-card" aria-label="Tasks in this Mission" @dragover.prevent @drop.prevent="dropRelatedTask">
+        <div class="binder-card__toolbar" role="group" aria-label="Mission task actions">
           <div class="binder-card__heading">
-            <h3>Tasks in this Binder</h3>
+            <h3>Tasks in this Mission</h3>
             <small>{{ relatedTasks.filter(task => task.status === 'completed').length }} of {{ relatedTasks.length }} done</small>
           </div>
           <button class="usx-btn" @click="addBinderTask"><UIcon name="add" /> Add task</button>
           <button class="usx-btn" @click="openDraftInEditor"><UIcon name="edit_document" /> Open draft in Editor</button>
         </div>
 
-        <p v-if="!relatedTasks.length">Drop tasks here to link them to this binder.</p>
+        <p v-if="!relatedTasks.length">Drop tasks here to link them to this mission.</p>
 
         <!-- List View -->
         <div v-if="binderTaskViewMode === 'list'" class="binder-task-list">
@@ -90,7 +84,7 @@
               <button class="binder-task-main usx-btn" @click="openBinderTask(task)">
                 <span class="binder-task-copy">
                   <strong>{{ task.title }}</strong>
-                  <small>{{ wf.binders.find(b => b.id === task.binder)?.title || task.binder || "No Binder" }} · {{ formatStatus(task.status) }}</small>
+                  <small>{{ wf.binders.find(b => b.id === task.binder)?.title || task.binder || "No Mission" }} · {{ formatStatus(task.status) }}</small>
                 </span>
               </button>
               <div class="binder-task-controls">
@@ -154,7 +148,7 @@
           </div>
         </div>
       </section>
-      <section v-if="activeBinder && !loading" class="binder-card" aria-label="Binder documents">
+      <section v-if="activeBinder && !loading" class="binder-card" aria-label="Mission documents">
         <h3><UIcon name="description" aria-hidden="true" /> Documents</h3>
         <BinderConnections :key="selectedBinderId" :binder="selectedBinderId" @open-note="openSavedDocument" />
         <p>Stored in the host vault and accessible from any local uCore profile.</p>
@@ -163,7 +157,7 @@
           <UIcon name="description" /> {{ document.filename }}
         </button>
       </section>
-      <!-- Binder Active Workspace -->
+      <!-- Mission Active Workspace -->
       <div v-if="activeBinder && !loading" class="binder-workspace">
         <!-- Stage Navigation Bar -->
         <nav class="stages-nav">
@@ -390,7 +384,7 @@
               <UIcon name="share" />
               <div>
                 <h4>Universal Export Bridges</h4>
-                <p>Download the Binder draft for Jupyter or NotebookLM, or generate a vault index for Obsidian.</p>
+                <p>Download the Mission draft for Jupyter or NotebookLM, or generate a vault index for Obsidian.</p>
               </div>
             </div>
             <div class="export-actions">
@@ -413,7 +407,7 @@
                 <UIcon name="send" />
                 <div>
                   <h4>Invitations</h4>
-                  <p>Publish an ephemeral, tracked-free interactive story or greeting card dispatch directly from this binder's content.</p>
+                  <p>Publish an ephemeral, tracked-free interactive story or greeting card dispatch directly from this mission's content.</p>
                 </div>
               </div>
               <div class="dispatch-header-actions">
@@ -520,7 +514,7 @@
               <!-- Dispatch Markdown Content Preview / Edit -->
               <div class="dispatch-content-field">
                 <div class="field-header">
-                  <label>Dispatch Story Markdown (defaults to active binder draft)</label>
+                  <label>Dispatch Story Markdown (defaults to active mission draft)</label>
                   <button class="usx-btn usx-btn--ghost wf-zen-subtle" type="button" @click="dispatchForm.story_markdown = editableDraft">
                     <UIcon name="refresh" /> Reset from Current Draft
                   </button>
@@ -546,7 +540,7 @@
               </div>
             </div>
 
-            <!-- Existing Dispatches for this Binder -->
+            <!-- Existing Dispatches for this Mission -->
             <div class="binder-dispatches-list">
               <div class="dispatches-header">
                 <h5>Invitations ({{ binderDispatches.length }})</h5>
@@ -556,7 +550,7 @@
               </div>
 
               <div v-if="binderDispatches.length === 0" class="empty-hint">
-                No interactive dispatches published for this binder yet. Click "New Dispatch" above to generate a shareable token.
+                No interactive dispatches published for this mission yet. Click "New Dispatch" above to generate a shareable token.
               </div>
 
               <div v-for="disp in binderDispatches" :key="disp.id" class="dispatch-item-card">
@@ -609,7 +603,7 @@
                   <div class="ledger-header-row">
                     <h6>RSVP &amp; Response Ledger ({{ responsesByDispatch[disp.id]?.length || 0 }} submissions)</h6>
                     <div class="ledger-header-actions">
-                      <label class="sync-reminders-checkbox" title="Automatically push converted task to Apple Reminders under this Binder's list">
+                      <label class="sync-reminders-checkbox" title="Automatically push converted task to Apple Reminders under this Mission's list">
                         <input type="checkbox" v-model="syncToRemindersOnTaskCreation" />
                         <span>Apple Reminders Sync</span>
                       </label>
@@ -802,9 +796,9 @@
           @click.self="!creating && (showCreateModal = false)"
           @keydown.esc.stop="!creating && (showCreateModal = false)">
           <form class="modal-card binder-dialog" role="dialog" aria-modal="true"
-            aria-label="New Binder" @submit.prevent="createBinder">
+            aria-label="New Mission" @submit.prevent="createBinder">
             <header class="modal-header">
-              <h3>New Binder</h3>
+              <h3>New Mission</h3>
               <button class="usx-btn binder-dialog__close" type="button" aria-label="Close"
                 :disabled="creating" @click="showCreateModal = false"><UIcon name="close" /></button>
             </header>
@@ -813,7 +807,7 @@
                 <input v-model="newBinder.title" type="text" placeholder="My learning project" required />
               </label>
               <label>Description (optional)
-                <textarea v-model="newBinder.outcome" rows="2" placeholder="What belongs in this Binder?" />
+                <textarea v-model="newBinder.outcome" rows="2" placeholder="What belongs in this Mission?" />
               </label>
               <label>Audience
                 <input v-model="newBinder.audience" type="text" placeholder="Me, my family or my community" />
@@ -823,7 +817,7 @@
             <footer class="modal-footer">
               <button class="usx-btn" type="button" :disabled="creating" @click="showCreateModal = false">Cancel</button>
               <button class="usx-btn usx-btn--primary" type="submit" :disabled="creating || !newBinder.title.trim()">
-                {{ creating ? 'Creating…' : 'Create Binder' }}
+                {{ creating ? 'Creating…' : 'Create Mission' }}
               </button>
             </footer>
           </form>
@@ -959,26 +953,9 @@ watch(() => wf.binderCreateRequested, requested => {
   if (requested) { showCreateModal.value = true; wf.binderCreateRequested = false; }
 }, { immediate: true });
 const binderMissions = computed(() => wf.missions.filter(mission => mission.binder === selectedBinderId.value));
-const missionObjective = ref("");
-const creatingMission = ref(false);
-
-async function startBinderMission() {
-  if (creatingMission.value || !selectedBinderId.value || !missionObjective.value) return;
-  creatingMission.value = true;
-  errorMessage.value = "";
-  try {
-    await wf.createMission(missionObjective.value, selectedBinderId.value);
-    missionObjective.value = "";
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : String(error);
-  } finally {
-    creatingMission.value = false;
-  }
-}
-
 const relatedTasks = computed(() => wf.tasks.filter(task => task.binder === selectedBinderId.value));
 
-// Binder task view mode
+// Mission task view mode
 const binderTaskViewMode = ref<"list" | "kanban">("list");
 const binderTaskStatuses = ["todo", "in-progress", "review", "blocked", "completed"] as const;
 
@@ -1029,12 +1006,12 @@ async function changeBinderKanbanStatus(task: any, event: Event) {
 }
 
 function moveBinderTask(task: any) {
-  const binder = window.prompt("Move to Binder ID", task.binder || "");
+  const binder = window.prompt("Move to Mission ID", task.binder || "");
   if (binder?.trim()) changeBinderTask(task, { binder: binder.trim() });
 }
 
 function copyBinderTask(task: any) {
-  const binder = window.prompt("Copy to Binder ID", task.binder || "");
+  const binder = window.prompt("Copy to Mission ID", task.binder || "");
   if (!binder?.trim()) return;
   wf.duplicateTask(task.id, { binder: binder.trim() }).catch((e: any) => { errorMessage.value = e instanceof Error ? e.message : "Could not copy task"; });
 }
@@ -1066,11 +1043,11 @@ async function addBinderTask() {
 async function openBinderLink(href: string) {
   try {
     const documentPath = activeBinder.value?.documents?.[0]?.path;
-    if (!documentPath) throw new Error("This Binder has no attached documents.");
+    if (!documentPath) throw new Error("This Mission has no attached documents.");
     const root = documentPath.slice(0, documentPath.lastIndexOf("/docs/") + 1);
     const path = decodeURIComponent(new URL(href, `https://workspace.invalid${root}draft.md`).pathname);
     const document = activeBinder.value?.documents?.find((item: { path: string }) => item.path === path);
-    if (!document) throw new Error("This document is not attached to the selected Binder.");
+    if (!document) throw new Error("This document is not attached to the selected Mission.");
     await openSavedDocument(document);
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "Could not open attached document";
@@ -1089,7 +1066,7 @@ async function fetchBinders(force = false) {
     await wf.fetchBinders(force);
     if (!selectedBinderId.value && binders.value.length) selectedBinderId.value = binders.value[0].id;
     else if (selectedBinderId.value) await loadActiveBinder();
-  } catch (error) { errorMessage.value = error instanceof Error ? error.message : "Could not load binders"; }
+  } catch (error) { errorMessage.value = error instanceof Error ? error.message : "Could not load missions"; }
 }
 let binderRequest = 0;
 watch(selectedBinderId, () => { void loadActiveBinder(); });
@@ -1114,11 +1091,11 @@ async function loadActiveBinder() {
     if (res.status === 404) {
       if (requestId === binderRequest) {
         activeBinder.value = null;
-        errorMessage.value = "Binder unavailable. Choose another Binder or create one.";
+        errorMessage.value = "Mission unavailable. Choose another Mission or create one.";
       }
       return;
     }
-    if (!res.ok) throw new Error(`Failed loading binder (${res.status})`);
+    if (!res.ok) throw new Error(`Failed loading mission (${res.status})`);
     const data = await res.json();
     if (requestId !== binderRequest) return;
     activeBinder.value = data.binder;
@@ -3134,7 +3111,7 @@ onMounted(() => {
   color: var(--accent, var(--usx-color-primary));
 }
 
-/* ── Binder Task View (List/Kanban) ───────────────────────────── */
+/* ── Mission Task View (List/Kanban) ───────────────────────────── */
 
 .binder-card__toolbar .wf-segmented-group {
   display: inline-flex;

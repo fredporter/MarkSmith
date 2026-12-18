@@ -1,7 +1,7 @@
 <template>
   <div class="wf-panel wf-zen-surface">
-    <UsxTopRow title="Automation Feed"
-      v-model:view="viewMode" view-label="Automation list or card view">
+    <UsxTopRow title="Code Builder"
+      v-model:view="viewMode" view-label="Code Builder list or card view">
       <template #actions>
         <button class="usx-btn" type="button" @click="refresh"><UIcon name="refresh" /> Refresh</button>
       </template>

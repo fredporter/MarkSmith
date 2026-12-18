@@ -1,6 +1,6 @@
 <template>
   <StoryWizard v-model="step" :steps="steps" inline :allow-jump="!!question && !submission"
-    :busy="busy" :next-disabled="nextDisabled" :finish-label="quick ? 'Start mission story' : 'Create mission and Binder'"
+    :busy="busy" :next-disabled="nextDisabled" :finish-label="quick ? 'Start mission story' : 'Create mission'"
     @finish="finish">
     <template #step-0>
       <label class="intake-field">Research question or objective
@@ -35,9 +35,9 @@
       </div>
     </template>
     <template #step-4>
-      <p v-if="!outcome">Add the mission outcome in Plan the mission before creating the Binder.</p>
+      <p v-if="!outcome">Add an outcome in Plan the mission before continuing.</p>
       <dl class="intake-review">
-        <dt>Mission and Binder</dt><dd>{{ title || question }}</dd>
+        <dt>Mission</dt><dd>{{ title || question }}</dd>
         <dt>Tasks</dt><dd>{{ taskTitles.length }}</dd>
         <dt>Research matches</dt><dd>{{ local.length }} local · {{ online.length }} online</dd>
       </dl>

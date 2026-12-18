@@ -30,10 +30,10 @@
       <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'feeds', binder: wf.activeBinderId || undefined, mission: wf.activeMissionId || undefined } }">Feeds</RouterLink>
       <RouterLink class="usx-btn" to="/snackbar?tab=automation">Routines</RouterLink>
       <RouterLink class="usx-btn" to="/snackbar?tab=snacks">Snacks</RouterLink>
-      <RouterLink class="usx-btn" to="/workflow?tab=skills">Skills</RouterLink>
+      <RouterLink class="usx-btn" to="/workflow?tab=skills">Mission Skills</RouterLink>
     </nav>
-    <section v-if="wf.activeMissionId" class="queue-section" aria-label="Mission task queue">
-      <h3>{{ wf.missions.find(mission => mission.id === wf.activeMissionId)?.title }}</h3>
+    <section v-if="wf.currentTaskList" class="queue-section" aria-label="Mission task queue">
+      <h3>{{ wf.taskListEntries.find(entry => entry.id === wf.currentTaskList)?.title }}</h3>
       <p v-if="!queuedTasks.length" class="wf-state wf-state--empty">No queued tasks for this mission.</p>
       <button v-for="task in queuedTasks" :key="task.id" class="usx-btn wf-row queue-run" @click="wf.openTask(task)">
         <UIcon name="play_circle" aria-hidden="true" />
@@ -48,7 +48,6 @@
     <section class="queue-section" aria-label="Background jobs">
       <h3>Background jobs</h3>
       <p class="queue-jobs-note">Workflow, research, model-download, roundtable, app and sync jobs in one view.
-        Queued mission tasks above are work planned; jobs below are work executing or awaiting completion.
         Actions stay in each job's own panel.</p>
       <p v-if="!backgroundJobs.length" class="wf-state wf-state--empty">No background jobs.</p>
       <div v-else class="run-board">
@@ -463,7 +462,7 @@ onMounted(() => {
   void wf.fetchQueue();
 });
 
-const queuedTasks = computed(() => wf.missionTasks.filter(
+const queuedTasks = computed(() => wf.scopedTasks.filter(
   task => !['completed', 'archived', 'cancelled', 'superseded'].includes(task.status),
 ));
 

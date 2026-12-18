@@ -21,7 +21,7 @@
     </details>
     <details @toggle="expanded = ($event.target as HTMLDetailsElement).open">
       <summary>Apple sync settings</summary>
-      <p>Select Contacts groups, Reminders lists or Notes folders for this binder. Scheduling starts off. Notes share one Markdown file across binders.</p>
+      <p>Select Contacts groups, Reminders lists or Notes folders for this mission. Scheduling starts off. Notes share one Markdown file across missions.</p>
       <ConnectionsPanel v-if="expanded" :key="identity.activeProfileId" connections-only
         provider-mode="local" :binder-scope="binder" @changed="refresh" />
     </details>
@@ -65,7 +65,7 @@ async function refresh() {
     const result = await response.json();
     if (current === revision && result.contacts && result.notes && result.sheets) links.value = result;
   } catch {
-    if (current === revision) error.value = "Could not load binder connections.";
+    if (current === revision) error.value = "Could not load mission connections.";
   }
 }
 watch(() => [props.binder, identity.activeProfileId], refresh, {immediate: true});

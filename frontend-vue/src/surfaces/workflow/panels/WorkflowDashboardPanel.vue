@@ -1,30 +1,30 @@
 <template>
   <section class="mission-dashboard" aria-label="Mission Control">
-    <UsxTopRow title="Mission Control" v-model:view="binderView" view-label="Binder list or card view">
+    <UsxTopRow title="Mission Control" v-model:view="binderView" view-label="Mission list or card view">
       <template #actions>
-        <select v-if="wf.missions.length" aria-label="Mission" :value="wf.activeMissionId"
-          @change="wf.selectMission(($event.target as HTMLSelectElement).value)">
+        <select v-if="wf.taskListEntries.length" aria-label="Mission" :value="wf.currentTaskList"
+          @change="wf.selectTaskList(($event.target as HTMLSelectElement).value)">
           <option value="">Choose a mission</option>
-          <option v-for="mission in wf.missions" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
+          <option v-for="mission in wf.taskListEntries" :key="mission.id" :value="mission.id">{{ mission.title }}</option>
         </select>
       </template>
     </UsxTopRow>
-    <div v-if="wf.activeMissionId" class="mission-actions">
-      <button class="usx-btn" @click="wf.showList('', wf.activeBinderId)"><UIcon name="list" /> Mission tasks</button>
+    <div v-if="wf.currentTaskList" class="mission-actions">
+      <button class="usx-btn" @click="showTasks(wf.currentTaskList)"><UIcon name="list" /> Mission tasks</button>
     </div>
 
     <div class="usx-prose-columns">
       <div class="mission-columns__left">
         <div class="usx-action-pair">
           <button type="button" class="usx-btn" @click="openBinder">
-            <UIcon name="book" aria-hidden="true" /> Open Binder
+            <UIcon name="book" aria-hidden="true" /> Open Mission
           </button>
           <button type="button" class="usx-btn usx-btn--primary" :aria-expanded="storyOpen" @click="toggleStory">
             <UIcon name="flag" aria-hidden="true" />{{ storyOpen ? 'Hide Story' : 'New Mission' }}
           </button>
         </div>
         <section v-if="storyOpen" class="mission-widget" aria-label="Mission Story">
-          <p v-if="created" role="status">Mission and Binder created.</p>
+          <p v-if="created" role="status">Mission created.</p>
           <button v-if="created" class="usx-btn" @click="created = ''"><UIcon name="add" /> Start another mission</button>
           <MissionIntake v-else :quick="quick" :initial-question="initialQuestion" @continue="quickComplete = true" @created="created = $event" />
         </section>
@@ -49,14 +49,14 @@
 
       <div class="mission-columns__right">
         <section class="mission-widget mission-binders" aria-labelledby="mission-binders-heading">
-          <div class="mission-widget__header"><h3 id="mission-binders-heading">Binders</h3></div>
-          <p v-if="!wf.binders.length">No Binders yet. Start a New Mission to create one.</p>
-          <div class="mission-binder-items" :class="`mission-binder-items--${binderView}`"><article v-for="binder in wf.binders" :key="binder.id" class="mission-binder-card">
-            <h4>Mission · {{ binder.title || binder.id }}</h4>
-            <p>{{ binderTaskCount(binder.id) }} tasks</p>
+          <div class="mission-widget__header"><h3 id="mission-binders-heading">Missions</h3></div>
+          <p v-if="!wf.taskListEntries.length">No missions yet.</p>
+          <div class="mission-binder-items" :class="`mission-binder-items--${binderView}`"><article v-for="entry in wf.taskListEntries" :key="entry.id" class="mission-binder-card">
+            <h4>{{ entry.title }}</h4>
+            <p>{{ entry.description }}</p>
             <div class="mission-actions">
-              <button type="button" class="usx-btn" @click="wf.showList('', binder.id)"><UIcon name="checklist" aria-hidden="true" />Tasks</button>
-              <button type="button" class="usx-btn" @click="wf.showBinder(binder.id)"><UIcon name="book" aria-hidden="true" />Binder</button>
+              <button type="button" class="usx-btn" @click="showTasks(entry.id)"><UIcon name="checklist" aria-hidden="true" />Tasks</button>
+              <button v-if="entry.binder" type="button" class="usx-btn" @click="wf.showBinder(entry.binder)"><UIcon name="book" aria-hidden="true" />Details</button>
             </div>
           </article></div>
         </section>
@@ -95,7 +95,10 @@ function toggleStory() {
 }
 watch(() => props.quickIntake, (value) => { if (value) storyOpen.value = true; });
 
-const binderTaskCount = (binderId: string) => wf.tasks.filter(t => t.binder === binderId).length;
+function showTasks(id: string) {
+  wf.openTaskList(id);
+  openBinder();
+}
 
 const researchJobCount = ref<number | null>(null);
 const researchGapCount = ref<number | null>(null);

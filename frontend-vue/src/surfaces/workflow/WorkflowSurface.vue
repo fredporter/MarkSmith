@@ -26,7 +26,7 @@
       <div class="workflow-context" :class="{ 'workflow-context--compact': !shell.sidebarOpen }" aria-label="Current item">
         <button class="usx-btn" aria-label="Open document index" title="Open document index"
           @click="shell.setSidebarMode('vault'); shell.setSidebarOpen(true)"><UIcon name="folder_open" aria-hidden="true" /></button>
-        <button v-if="wf.activeBinderId" class="usx-btn" aria-label="Open Binder" title="Open Binder" @click="wf.binders.some(binder => binder.id === wf.activeBinderId) ? wf.showBinder(wf.activeBinderId) : wf.showList('', wf.activeBinderId)"><UIcon name="book" aria-hidden="true" /><span class="workflow-context__label">{{ wf.binders.find(b => b.id === wf.activeBinderId)?.title || wf.activeBinderId }}</span></button>
+        <button v-if="wf.activeBinderId" class="usx-btn" aria-label="Open Mission" title="Open Mission" @click="wf.binders.some(binder => binder.id === wf.activeBinderId) ? wf.showBinder(wf.activeBinderId) : wf.showList('', wf.activeBinderId)"><UIcon name="book" aria-hidden="true" /><span class="workflow-context__label">{{ wf.binders.find(b => b.id === wf.activeBinderId)?.title || wf.activeBinderId }}</span></button>
         <button class="usx-btn" aria-label="Tasks" title="Tasks" @click="wf.showList(wf.activeList, wf.activeBinderId)"><UIcon name="list" aria-hidden="true" /><span class="workflow-context__label">Tasks</span></button>
         <small v-if="wf.hasEditorDraft">Unsaved</small>
         <span class="workflow-context__actions" v-if="activeEditorTask">
@@ -76,9 +76,9 @@
           <WorkflowDashboardPanel v-if="wf.activeTab === 'mission-control'" :key="missionIntakeRevision"
             :start-story="missionIntakeRevision > 0"
             :quick-intake="quickIntake && missionIntakeRevision === 0" :initial-question="missionIntakeRevision === 0 ? intakeQuestion : ''" />
-          <template v-else-if="wf.activeTab === 'tasks'">
-            <WorkflowTaskList v-if="wf.activeList || wf.activeBinderId || wf.activeMissionId" />
-            <WorkflowListsPanel v-else />
+          <template v-else-if="wf.activeTab === 'tasks' || wf.activeTab === 'kanban'">
+            <WorkflowTaskList v-if="wf.activeTab === 'kanban' || wf.activeList || wf.activeBinderId || wf.activeMissionId" />
+            <WorkflowListsPanel v-else @create="beginCreation('mission')" />
           </template>
           <ConnectionsPanel v-else-if="wf.activeTab === 'contacts'" collection-only initial-kind="contacts" />
           <ConnectionsPanel v-else-if="wf.activeTab === 'notes'" collection-only initial-kind="notes" />
@@ -274,16 +274,17 @@ watch(() => route.query.tab, tab => {
 }, { immediate: true });
 
 const navigationTabs = computed(() => WORKFLOW_TABS.filter(tab =>
-  tab.id === "tasks" || tab.id === "mission-control" || tab.id === "skills" || tab.id === "automation" || (tab.id === "editor" && activeEditorItem.value),
+  tab.id === "tasks" || tab.id === "kanban" || tab.id === "mission-control" || tab.id === "skills" || tab.id === "queue" || tab.id === "automation" || (tab.id === "editor" && activeEditorItem.value),
 ));
 const navigationTab = computed(() => {
   if (wf.activeTab === "binder") return "mission-control";
-  if (wf.activeTab === "feeds" || wf.activeTab === "queue") return "tasks";
+  if (wf.activeTab === "feeds") return "tasks";
   return wf.activeTab;
 });
 
 function selectNavigation(tab: WorkflowTab) {
   if (tab === "tasks") {
+    if (shell.sidebarMode === "binders") shell.setSidebarOpen(false);
     wf.selectMission("");
     wf.showList();
   } else {
@@ -365,8 +366,18 @@ onMounted(async () => {
     }
   } catch (error) { saveFailed.value = true; saveMessage.value = error instanceof Error ? error.message : "Could not restore item"; }
   restoringLocation = false;
+  ensureKanbanSelection();
   syncLocation();
 });
+
+// Resolve the default only after all three catalogues have hydrated.
+function ensureKanbanSelection() {
+  if (restoringLocation || wf.activeTab !== "kanban" || !wf.taskListEntries.length) return;
+  if (!wf.taskListEntries.some(item => item.id === wf.currentTaskList)) {
+    wf.selectTaskList(wf.taskListEntries[0].id);
+  }
+}
+watch([() => wf.activeTab, () => wf.currentTaskList, () => wf.taskListEntries], ensureKanbanSelection);
 
 function syncLocation() {
   if (restoringLocation) return;
@@ -500,7 +511,7 @@ async function openBinderNotebookLink(event: MouseEvent) {
     await wf.openVaultDocument(source[1] + filename, filename, source[2]);
   } catch (error) {
     saveFailed.value = true;
-    saveMessage.value = error instanceof Error ? error.message : "Could not open the linked Binder document.";
+    saveMessage.value = error instanceof Error ? error.message : "Could not open the linked Mission document.";
   }
 }
 
@@ -514,6 +525,7 @@ const creation = ref<"" | "task" | "file">("");
 const creationName = ref("");
 const creationInput = ref<HTMLInputElement | null>(null);
 const missionIntakeRevision = ref(0);
+watch(() => wf.missionStoryRequest, () => { missionIntakeRevision.value++; });
 watch(() => wf.activeTab, tab => {
   if (tab !== "mission-control") missionIntakeRevision.value = 0;
 });
@@ -522,8 +534,7 @@ async function beginCreation(kind: "task" | "file" | "mission") {
   saveMessage.value = "";
   if (kind === "mission") {
     creation.value = "";
-    missionIntakeRevision.value++;
-    wf.setTab("mission-control");
+    wf.requestBinderCreation();
     return;
   }
   if (wf.activeTab === "editor") wf.showList(wf.activeList, wf.activeBinderId);

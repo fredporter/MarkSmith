@@ -128,19 +128,19 @@ for (const [width, theme] of layouts) {
     state.failRename = true;
     await mockApi(page, theme, state);
     await page.goto('/workflow?tab=binder&binder=garden');
-    await expect(page.getByRole('heading', { name: 'Binders', exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('heading', { name: 'Missions', exact: true })).toBeVisible({ timeout: 20000 });
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    await expect(page.getByLabel('Current binder')).toContainText('Garden');
-    await page.getByRole('button', { name: /Rename Binder/ }).click();
-    await page.getByLabel('Binder name').fill('Spring garden');
+    await expect(page.getByLabel('Current mission')).toContainText('Garden');
+    await page.getByRole('button', { name: /Rename Mission/ }).click();
+    await page.getByLabel('Mission name').fill('Spring garden');
     await page.getByRole('button', { name: 'Save name' }).click();
     await expect(page.getByRole('alert')).toHaveText('Fixture save unavailable');
-    await expect(page.getByLabel('Binder name')).toHaveValue('Spring garden');
+    await expect(page.getByLabel('Mission name')).toHaveValue('Spring garden');
     await page.getByRole('button', { name: 'Save name' }).click();
-    await expect(page.getByLabel('Current binder')).toContainText('Spring garden');
+    await expect(page.getByLabel('Current mission')).toContainText('Spring garden');
     await expect(page).toHaveURL(/binder=garden/);
     await page.reload();
-    await expect(page.getByLabel('Current binder')).toContainText('Spring garden', { timeout: 20000 });
+    await expect(page.getByLabel('Current mission')).toContainText('Spring garden', { timeout: 20000 });
     await expect(page.getByRole('button', { name: /^Plan planting/ })).toBeVisible();
     await page.getByRole('button', { name: /^Plan planting/ }).click();
     await expect(page).toHaveURL(/tab=editor/);
@@ -164,8 +164,8 @@ for (const [width, theme] of layouts) {
     await page.getByLabel('What should the mission deliver?').fill('A planting plan');
     await page.getByLabel('Tasks, one per line').fill('Choose seeds');
     await next.click();
-    await page.getByRole('button', { name: 'Create mission and Binder' }).click();
-    await expect(page.getByText('Mission and Binder created.')).toBeVisible({ timeout: 20000 });
+    await page.getByRole('button', { name: 'Create mission' }).click();
+    await expect(page.getByText('Mission created.')).toBeVisible({ timeout: 20000 });
     expect(state.tasks).toHaveLength(1);
     expect(state.tasks[0].mission).toBe('mission-fixture');
     await page.goto('/workflow?tab=queue&mission=mission-fixture');
@@ -241,7 +241,7 @@ for (const theme of ['light', 'dark']) {
     const state = fixtureState();
     state.missions = [{ id: 'garden', title: 'Plan the community garden '.repeat(6) }];
     await mockApi(page, theme, state);
-    for (const tab of ['mission-control', 'automation', 'lists']) {
+    for (const tab of ['mission-control', 'automation', 'tasks']) {
       await page.goto('/workflow?tab=' + tab);
       const row = page.locator('.usx-top-row').first();
       await expect(row).toBeVisible();
@@ -285,7 +285,7 @@ for (const width of [360, 1200]) {
     const url = '/workflow?tab=mission-control';
     await page.goto(url);
     const dashboard = page.locator('.mission-dashboard');
-    const open = dashboard.getByRole('button', { name: 'Open Binder' });
+    const open = dashboard.getByRole('button', { name: 'Open Mission' });
     const start = dashboard.getByRole('button', { name: 'New Mission', exact: true });
     await expect(open).toBeVisible();
     await expect(start).toBeVisible();
@@ -453,3 +453,60 @@ for (const width of [360, 647, 1200]) {
     await expect(tasks.locator('.catalogue--cards')).toContainText('flowers');
   });
 }
+
+for (const width of [360, 647, 1200]) {
+  test(`Kanban tab follows the first or selected mission at ${width}px`, async ({ page }) => {
+    const state = fixtureState();
+    state.binders = [{ id: 'z', title: 'Zinnia' }, { id: 'a', title: 'Apple' }];
+    state.missions = [{ id: 'linked', binder: 'z', title: 'Older name' }];
+    state.tasks = [
+      { id: 't1', title: 'Plan planting', binder: 'z' },
+      { id: 't2', title: 'Buy seeds', mission: 'linked' },
+      { id: 't3', title: 'Pick apples', binder: 'a' },
+    ].map(task => ({ ...task, board: 'inbox', status: 'todo', tags: [], priority: 'medium', source: 'user' }));
+    await page.setViewportSize({ width, height: 583 });
+    await mockApi(page, 'light', state);
+    await page.goto('/workflow?tab=tasks');
+    const tabs = page.locator('.surface-tab-nav__link');
+    await expect(tabs.nth(1)).toHaveAttribute('aria-label', 'Task Lists');
+    await expect(tabs.nth(2)).toHaveAttribute('aria-label', 'Kanban');
+    await expect(page.locator('.catalogue-card')).toHaveCount(2);
+    await expect(page.locator('.catalogue-card').first()).toContainText('Zinnia');
+    await tabs.nth(2).click();
+    const choice = page.locator('.usx-top-row select[aria-label="Mission"]');
+    await expect(choice).toHaveValue('binder:z');
+    await expect(page.locator('.task-card')).toHaveCount(2);
+    await expect(page).toHaveURL(/tab=kanban/);
+    await choice.selectOption({ label: 'Apple' });
+    await expect(page.locator('.task-card')).toHaveText(/Pick apples/);
+    await expect(page).toHaveURL(/binder=a/);
+    await page.reload();
+    await expect(choice).toHaveValue('binder:a');
+    await tabs.nth(1).click();
+    await page.locator('.catalogue-card').filter({ hasText: 'Apple' }).click();
+    await tabs.nth(2).click();
+    await expect(choice).toHaveValue('binder:a');
+    await expect(page.locator('.task-card')).toHaveCount(1);
+    await page.goto('/workflow?tab=kanban');
+    await expect(choice).toHaveValue('binder:z');
+  });
+}
+
+test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) => {
+  await mockApi(page, 'light', fixtureState());
+  await page.setViewportSize({ width: 647, height: 583 });
+  await page.goto('/workflow?tab=queue');
+  const tabs = page.locator('.surface-tab-nav__link');
+  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Mission Skills', 'Queue', 'Code Builder'];
+  await expect(tabs).toHaveCount(names.length);
+  for (const [index, name] of names.entries()) {
+    await expect(tabs.nth(index)).toHaveAttribute('aria-label', name);
+  }
+  await expect(tabs.nth(4)).toHaveAttribute('aria-current', 'page');
+  for (const [index, key] of [[3, 'skills'], [5, 'automation'], [4, 'queue']] as const) {
+    await tabs.nth(index).click();
+    await expect(page).toHaveURL(new RegExp('tab=' + key));
+    await expect(tabs.nth(index)).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.usx-top-row h2').first()).toHaveText(names[index]);
+  }
+});

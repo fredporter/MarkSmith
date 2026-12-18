@@ -1,12 +1,20 @@
 <template>
   <section class="task-list-catalogue" aria-label="Tasks">
     <UsxTopRow :title="heading" kanban :view="view" view-label="Task display"
-      @update:view="view = $event" @show-kanban="view = 'kanban'">
+      @update:view="switchView" @show-kanban="wf.setTab('kanban')">
       <template #actions>
-        <button class="usx-btn" title="All lists" aria-label="All lists" @click="showLists"><UIcon name="list_alt" /></button>
+        <select v-if="view === 'kanban'" aria-label="Mission" :value="wf.currentTaskList"
+          @change="wf.selectTaskList(($event.target as HTMLSelectElement).value)">
+          <option v-if="!wf.taskListEntries.length" disabled value="">No missions</option>
+          <option v-for="entry in wf.taskListEntries" :key="entry.id" :value="entry.id">{{ entry.title }}</option>
+        </select>
+        <button v-else class="usx-btn" title="Task Lists" aria-label="Task Lists" @click="showLists"><UIcon name="list_alt" /></button>
       </template>
     </UsxTopRow>
-    <template v-if="view === 'kanban'">
+    <p v-if="view === 'kanban' && !wf.currentTaskList" role="status">
+      {{ wf.loading ? 'Loading missions…' : 'Create a mission to start a board.' }}
+    </p>
+    <template v-else-if="view === 'kanban'">
       <input v-model="query" type="search" class="usx-input" aria-label="Filter tasks" placeholder="Filter tasks..." />
       <TasksPanel :group-tasks="filteredTasks" @select="readerId = $event" />
     </template>
@@ -14,7 +22,7 @@
       :empty-message="query.trim() ? 'No tasks match your filter.' : 'No tasks in this list yet.'"
       @select="readerId = $event" />
     <TaskReader v-if="readerTask" :key="readerTask.id" :task="readerTask" @close="readerId = ''" />
-    <form class="task-list-actions" @submit.prevent="create">
+    <form v-if="wf.currentTaskList" class="task-list-actions" @submit.prevent="create">
       <input v-model.trim="title" class="usx-input" aria-label="New task name" placeholder="New task name" required />
       <button class="usx-btn" type="submit" :disabled="busy || !title"><UIcon name="add" /> Create task</button>
     </form>
@@ -38,11 +46,16 @@ const query = ref("");
 const title = ref("");
 const error = ref("");
 const busy = ref(false);
-const view = ref<"list" | "cards" | "kanban">("list");
+const catalogueView = ref<"list" | "cards">("list");
+const view = computed(() => wf.activeTab === "kanban" ? "kanban" : catalogueView.value);
+function switchView(mode: "list" | "cards") {
+  catalogueView.value = mode;
+  wf.setTab("tasks");
+}
 const readerId = ref("");
 const readerTask = computed(() => wf.orderedContextTasks.find(task => task.id === readerId.value));
-const heading = computed(() => wf.missions.find(item => item.id === wf.activeMissionId)?.title
-  || wf.binders.find(item => item.id === wf.activeBinderId)?.title || wf.activeList || "Tasks");
+const heading = computed(() => view.value === "kanban" ? "Kanban"
+  : wf.taskListEntries.find(item => item.id === wf.currentTaskList)?.title || "Tasks");
 const filteredTasks = computed(() => {
   const filter = query.value.trim().toLowerCase();
   return wf.orderedContextTasks.filter(task => !filter
@@ -57,7 +70,7 @@ const items = computed(() => filteredTasks.value.map(task => ({
 
 watch(() => [wf.activeList, wf.activeBinderId, wf.activeMissionId], () => {
   readerId.value = "";
-  view.value = "list";
+  catalogueView.value = "list";
   query.value = "";
 });
 

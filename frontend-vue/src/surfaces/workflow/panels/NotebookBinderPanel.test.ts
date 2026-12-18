@@ -43,7 +43,7 @@ it('opens attached documents through the shared Editor and rejects unrelated lin
   open.mockClear();
   await (wrapper.vm as any).openBinderLink('../../other/private.md');
   expect(open).not.toHaveBeenCalled();
-  expect(wrapper.text()).toContain('not attached to the selected Binder');
+  expect(wrapper.text()).toContain('not attached to the selected Mission');
   wrapper.unmount();
 });
 

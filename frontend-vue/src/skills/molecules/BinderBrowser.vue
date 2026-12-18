@@ -1,5 +1,5 @@
 <template>
-  <nav v-if="taskMode" ref="listNav" class="binder-browser binder-browser--lists" aria-label="Task lists">
+  <nav v-if="taskMode" ref="listNav" class="binder-browser binder-browser--lists" aria-label="Binders">
     <button v-for="entry in wf.taskListEntries" :key="entry.id" class="usx-btn"
       :aria-current="entry.id === currentList ? 'page' : undefined"
       :title="entry.title" @click="wf.openTaskList(entry.id)">
@@ -55,7 +55,7 @@
           </button>
 
           <div class="binder-browser__item-actions">
-            <button class="usx-btn binder-browser__action-btn" @click.stop="toggleBinderMissions(binder.id)" :title="'Missions for ' + (binder.title || binder.id)">
+            <button class="usx-btn binder-browser__action-btn" @click.stop="toggleBinderMissions(binder.id)" :title="'Activity for ' + (binder.title || binder.id)">
               <UIcon name="flag" />
             </button>
             <button class="usx-btn binder-browser__action-btn" @click.stop="toggleBinderTasks(binder.id)" :title="'Tasks for ' + (binder.title || binder.id)">
@@ -64,15 +64,12 @@
           </div>
 
           <div v-if="expandedBinderMissions.has(binder.id)" class="binder-browser__missions">
-            <p v-if="binderMissions(binder.id).length === 0" class="binder-browser__empty-nested">No missions linked to this binder</p>
+            <p v-if="binderMissions(binder.id).length === 0" class="binder-browser__empty-nested">No linked activity</p>
             <button v-for="mission in binderMissions(binder.id)" :key="mission.id" class="usx-btn binder-browser__mission" @click="selectMission(mission, binder.id)" :aria-current="wf.activeMissionId === mission.id ? 'page' : undefined">
               <UIcon name="flag" class="binder-browser__mission-icon" />
               <span class="binder-browser__mission-title">{{ mission.title }}</span>
               <span class="binder-browser__mission-status">{{ mission.status }}</span>
               <UIcon name="chevron_right" class="binder-browser__mission-chevron" />
-            </button>
-            <button class="usx-btn binder-browser__mission binder-browser__mission--new" @click="createMissionForBinder(binder.id)">
-              <UIcon name="add" /> New mission for this binder
             </button>
           </div>
 
@@ -109,9 +106,9 @@ const expandedBinderMissions = ref<Set<string>>(new Set());
 const expandedBinderTasks = ref<Set<string>>(new Set());
 
 const binders = computed(() => wf.binders);
-const taskMode = computed(() => router.currentRoute.value.path === "/workflow" && wf.activeTab === "tasks");
+const taskMode = computed(() => router.currentRoute.value.path === "/workflow" && ["tasks", "kanban"].includes(wf.activeTab));
 const listNav = ref<HTMLElement>();
-const currentList = computed(() => wf.activeBinderId || wf.activeList);
+const currentList = computed(() => wf.currentTaskList);
 watch([listNav, currentList, () => wf.taskListEntries.length], () => {
   listNav.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
 }, { flush: "post" });
@@ -173,16 +170,6 @@ function toggleBinderTasks(binderId: string) {
   const missions = new Set(expandedBinderMissions.value);
   missions.delete(binderId);
   expandedBinderMissions.value = missions;
-}
-
-async function createMissionForBinder(binderId: string) {
-  const title = window.prompt("Mission objective", "");
-  if (!title?.trim()) return;
-  try {
-    await wf.createMission(title.trim(), binderId);
-  } catch (e: any) {
-    error.value = e.message || "Could not create mission";
-  }
 }
 
 function createTaskForBinder(binderId: string) {
@@ -506,7 +493,6 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   color: var(--usx-color-on-surface-muted);
 }
 
-.binder-browser__mission--new,
 .binder-browser__task--new {
   margin-top: var(--usx-spacing-xs);
   padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
@@ -516,7 +502,6 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   background: transparent;
 }
 
-.binder-browser__mission--new:hover,
 .binder-browser__task--new:hover {
   background: color-mix(in srgb, var(--usx-color-primary) 10%, transparent);
 }

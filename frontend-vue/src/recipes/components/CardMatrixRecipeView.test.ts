@@ -27,7 +27,7 @@ it('keeps pins in pinning order and restores the view and pins after remounting'
   expect(wrapper.get('.u-badge--pill').text()).toBe('Available')
   await pin('Zebra')
   await pin('Mango')
-  await wrapper.findAll('.matrix-views button')[1].trigger('click')
+  await wrapper.get('.matrix-views button[aria-label="List view"]').trigger('click')
   expect(titles()).toEqual(['Zebra', 'Mango', 'Apple'])
   wrapper.unmount()
 

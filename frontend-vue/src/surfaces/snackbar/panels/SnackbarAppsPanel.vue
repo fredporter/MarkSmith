@@ -1,19 +1,13 @@
 <template>
   <section class="apps" aria-label="Applications">
-    <header>
-      <div>
-        <h3><UIcon name="apps" aria-hidden="true" /> Applications</h3>
-        <p v-if="loaded && apps.length" class="summary">{{ summary }}</p>
-      </div>
-      <div v-if="loaded && apps.length" class="matrix-views" role="group" aria-label="Catalogue view">
-        <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
-          :aria-pressed="view === 'cards'" aria-label="Cards view" title="Cards view" @click="view = 'cards'">
-          <UIcon name="grid_view" aria-hidden="true" /></button>
-        <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
-          :aria-pressed="view === 'list'" aria-label="List view" title="List view" @click="view = 'list'">
-          <UIcon name="view_list" aria-hidden="true" /></button>
-      </div>
-    </header>
+    <div v-if="loaded && apps.length" class="matrix-views" role="group" aria-label="Catalogue view">
+      <button type="button" class="usx-btn usx-btn--icon matrix-view-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
+        :aria-pressed="view === 'cards'" aria-label="Cards view" title="Cards view" @click="view = 'cards'">
+        <UIcon name="grid_view" aria-hidden="true" /></button>
+      <button type="button" class="usx-btn usx-btn--icon matrix-view-btn" :class="{ 'usx-btn--primary': view === 'list' }"
+        :aria-pressed="view === 'list'" aria-label="List view" title="List view" @click="view = 'list'">
+        <UIcon name="view_list" aria-hidden="true" /></button>
+    </div>
 
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-else-if="!loaded" role="status">Reading the reviewed catalogue…</p>
@@ -357,22 +351,11 @@ const props = defineProps<{ missionId?: string }>()
 const explicitMissionId = computed(() => props.missionId?.trim() || "")
 
 const apps = ref<AppRow[]>([])
-const reviewStamp = ref('')
 const loaded = ref(false)
 const error = ref('')
 const busy = ref('')
 const receipts = ref<Record<string, Step[]>>({})
 const installError = ref<Record<string, string>>({})
-
-const summary = computed(() => {
-  const count = apps.value.length
-  const installable = apps.value.filter((row) => row.installable).length
-  const provided = apps.value.filter((row) => row.state === 'provided-by-host').length
-  const parts = [`${count} application${count === 1 ? '' : 's'}`]
-  if (reviewStamp.value) parts.push(`reviewed ${reviewStamp.value}`)
-  parts.push(`${installable} installable`, `${provided} provided by the host`)
-  return parts.join(' · ')
-})
 
 // USX Recipe cards/list view (CardMatrix pattern): persisted per surface.
 const VIEW_KEY = 'ucore:snackbar-apps:view'
@@ -544,7 +527,6 @@ async function load() {
     apps.value = data.entries
       .filter((row: unknown) => !!row)
       .map((row: Partial<AppRow>) => normalize(row))
-    reviewStamp.value = String(data?.reviewed ?? '')
   } catch {
     error.value = 'Could not reach uCore to read the application catalogue.'
   } finally {
@@ -794,8 +776,8 @@ onBeforeUnmount(() => {
 .apps h3 { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); margin: 0; font-size: var(--usx-font-size-sm); }
 .apps p { margin: 0; }
 .summary, .meta { color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); }
-.matrix-views { display: flex; gap: var(--usx-spacing-xs); }
-.matrix-views > .usx-btn { flex: 1; margin: 0; }
+.matrix-views { display: flex; gap: var(--usx-spacing-xs); justify-content: flex-end; }
+.matrix-view-btn { inline-size: var(--usx-spacing-xl); block-size: var(--usx-spacing-xl); min-height: 0; margin: 0; padding: 0; flex: 0 0 auto; }
 .ollama-section { display: grid; gap: var(--usx-spacing-xs); }
 .ollama-section h4 { display: inline-flex; align-items: center; gap: var(--usx-spacing-xs); margin: 0; font-size: var(--usx-font-size-sm); }
 .catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }

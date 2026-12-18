@@ -179,7 +179,38 @@ async def browser_export(request):
     )
 
 
+async def device_sync_points(request):
+    from app.services.device_sync_points import sync_points
+    return web.json_response(sync_points(owner(request)))
+
+
+async def device_records(request):
+    from app.services.device_sync_points import records_page
+    try:
+        limit = min(max(int(request.query.get("limit", "60")), 1), 200)
+        return web.json_response(records_page(
+            owner(request), request.query.get("kind", "tasks"),
+            request.query.get("binder", ""), limit))
+    except ValueError as exc:
+        raise web.HTTPBadRequest(text=str(exc)) from None
+
+
+async def collections_update(request):
+    from app.services.device_sync_points import update_collection
+    body = await request.json()
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text="Expected an object")
+    try:
+        row = update_collection(str(body.get("slug", "")), body)
+    except ValueError as exc:
+        raise web.HTTPBadRequest(text=str(exc)) from None
+    return web.json_response({"collection": row})
+
+
 def register(app):
+    app.router.add_get("/api/snackbar/device-sync-points", device_sync_points)
+    app.router.add_get("/api/snackbar/device-records", device_records)
+    app.router.add_post("/api/snackbar/collections", collections_update)
     app.router.add_post("/api/snackbar/sync/thunderbird/import", thunderbird_import)
     app.router.add_post("/api/snackbar/sync/standard/import", standard_import)
     app.router.add_get("/api/snackbar/sync", sync_status)

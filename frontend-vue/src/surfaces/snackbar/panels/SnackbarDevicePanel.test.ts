@@ -24,13 +24,14 @@ async function mountPanel(query: Record<string, string> = {}) {
   return { router, wrapper };
 }
 
-it("orders the left column Reminders, Contacts, Notes, Mail, Calendar, Applications, Install", async () => {
+it("orders the left column Reminders, Contacts, Notes, Mail, Calendar, Files, Applications, Install", async () => {
   expect(DEVICE_SECTIONS.map((s) => s.id)).toEqual([
     "lists",
     "contacts",
     "notes",
     "mail",
     "calendar",
+    "files",
     "apps",
     "install",
   ]);
@@ -42,6 +43,7 @@ it("orders the left column Reminders, Contacts, Notes, Mail, Calendar, Applicati
     "Notes",
     "Mail",
     "Calendar",
+    "Files",
     "Applications",
     "Install",
   ]);

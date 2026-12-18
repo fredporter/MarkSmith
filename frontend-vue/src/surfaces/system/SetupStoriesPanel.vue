@@ -1,7 +1,7 @@
 <template>
   <section class="system-panel settings-card" aria-labelledby="setup-stories-heading">
     <div class="settings-heading">
-      <h2 id="setup-stories-heading" class="surface__panel-title">Setup</h2>
+      <h2 id="setup-stories-heading" class="surface__panel-title">Setup Story</h2>
       <button type="button" class="usx-btn" @click="store.refresh()">
         <UIcon name="refresh" />Re-check
       </button>

@@ -228,7 +228,6 @@
 </template>
 
 <script setup lang="ts">
-import { usePanelView } from "../../../composables/usePanelView";
 import { computed, onMounted, ref, watch } from 'vue';
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useWorkflowStore } from '../../../stores/workflow';
@@ -241,7 +240,7 @@ import { useOverlay } from '../../../composables/useOverlay';
 const wf = useWorkflowStore();
 const settings = useSettingsStore();
 const refreshing = ref(false);
-const viewMode = usePanelView("queue", "list");
+const viewMode = ref<"list" | "cards">("list");
 const busyRunId = ref('');
 const error = ref('');
 const RESUMABLE = ['interrupted', 'cancelled', 'timed_out'];

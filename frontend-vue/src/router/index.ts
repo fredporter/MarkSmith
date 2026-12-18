@@ -227,10 +227,20 @@ const routes: RouteRecordRaw[] = [
     redirect: (to) => `/server${to.path.replace("/userver", "")}`,
   },
   {
-    path: "/feeds", redirect: (to) => ({ path: "/workflow", query: { ...to.query, tab: "feeds" } }) }, { path: "/social",
+    path: "/feeds/:pathMatch(.*)*",
+    name: "feedmachine",
+    component: () => import("../surfaces/feedmachine/FeedmachineSurface.vue"),
+    meta: { title: "Feedmachine", icon: "rss_feed" },
+  },
+  {
+    path: "/feedmachine/:pathMatch(.*)*",
+    redirect: (to) => ({ path: "/feeds", query: to.query, hash: to.hash }),
+  },
+  {
+    path: "/social",
     redirect: (to) => ({
-      name: "system",
-      query: { ...to.query, tab: "social-connect" },
+      path: "/feeds",
+      query: { ...to.query, section: "social", tab: undefined },
       hash: to.hash,
     }),
   },
@@ -283,7 +293,7 @@ router.beforeEach(async (to) => {
 
   const suffix = to.fullPath.slice(to.path.length);
   if (match.card.id === "udos-social" && !match.rest && !suffix) {
-    return { name: "system", query: { tab: "social-connect" }, replace: true };
+    return { path: "/feeds", query: { section: "social" }, replace: true };
   }
 
   window.location.assign(cardDestination(match.card, match.rest, suffix));
@@ -291,6 +301,15 @@ router.beforeEach(async (to) => {
 });
 
 router.beforeEach((to) => {
+  // Social moved out of the uiHub dashboard into Feedmachine.
+  if (to.name === "dashboard" && to.query.tab === "social") {
+    const { tab, ...query } = to.query;
+    return { path: "/feeds", query: { ...query, section: "social" }, hash: to.hash, replace: true };
+  }
+  if (to.name === "workflow" && to.query.tab === "feeds") {
+    const { tab, ...query } = to.query;
+    return { path: "/feeds", query, hash: to.hash, replace: true };
+  }
   if (to.name === "workflow") {
     if (typeof to.query.list === "string" && ["dev", "developer", "engineering", "uengineering"].includes(to.query.list.toLowerCase())) {
       return { name: "workflow", query: { tab: "tasks" }, replace: true };
@@ -306,6 +325,9 @@ router.beforeEach((to) => {
     }
   }
 
+  if (to.name === "system" && to.query.tab === "social-connect") {
+    return { path: "/feeds", query: { section: "workspace-settings" }, hash: to.hash, replace: true };
+  }
   if (to.name === "system" && ["interests", "feeds"].includes(String(to.query.tab))) {
     return { path: "/feeds", query: { section: String(to.query.tab) }, hash: to.hash, replace: true };
   }

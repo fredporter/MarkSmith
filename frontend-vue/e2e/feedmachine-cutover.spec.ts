@@ -76,7 +76,7 @@ for (const [width, theme] of layouts) {
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page, theme, seen);
     await page.goto('/feeds?section=interests');
-    await expect(page).toHaveURL(/tab=feeds/);
+    await expect(page).toHaveURL(/\/feeds\?section=interests/);
     await expect(page.getByRole('heading', { name: 'Interest digest' })).toBeVisible({ timeout: 20000 });
     const panel = page.locator('.interests-settings');
     await expect(panel).toContainText('Example');

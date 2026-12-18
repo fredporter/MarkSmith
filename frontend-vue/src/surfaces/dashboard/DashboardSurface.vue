@@ -14,8 +14,6 @@
     />
     <div class="surface__content">
       <div class="dashboard-surface">
-        <SocialDashboardPanel v-if="activeHubTab === 'social'" />
-
         <section
           v-if="activeHubTab === 'dashboard' && cardReportIssues.length"
           class="dashboard-surface__section dashboard-surface__card-issues"
@@ -68,7 +66,6 @@ import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import UBadge from "../../skills/atoms/UBadge.vue";
 import CardMatrixRecipeView from "../../recipes/components/CardMatrixRecipeView.vue";
-import SocialDashboardPanel from "./SocialDashboardPanel.vue";
 import { assistantRecipe } from "../../recipes/assistant";
 import type { CardMatrixRecipe } from "../../recipes/recipes";
 
@@ -84,10 +81,10 @@ const HUB_TABS = [
   { id: "workflow", label: "Workflow", icon: "schedule" },
   { id: "server", label: "Server", icon: "dns" },
   { id: "snackbar", label: "Snackbar", icon: "storefront" },
-  { id: "social", label: "Social", icon: "share" },
+  { id: "feedmachine", label: "Feedmachine", icon: "rss_feed" },
 ];
 
-const activeHubTab = ref(String(route.query.tab) === "social" ? "social" : "dashboard");
+const activeHubTab = ref("dashboard");
 
 const visibleHubTabs = computed(() => HUB_TABS);
 
@@ -97,21 +94,19 @@ watch(activeHubTab, (tabId) => {
     if (route.query.tab) void router.replace({ path: "/", query: {} });
     return;
   }
-  if (tabId === "social") {
-    if (route.query.tab !== "social") void router.replace({ path: "/", query: { tab: "social" } });
-    return;
-  }
   const routes: Record<string, string> = {
     workflow: "/workflow?tab=tasks",
     snackbar: "/snackbar",
     server: "/server",
+    feedmachine: "/feeds",
   };
   const path = routes[tabId];
   if (path) router.push(path);
 });
 
-watch(() => route.query.tab, (tab) => {
-  activeHubTab.value = tab === "social" ? "social" : "dashboard";
+// Social lives in Feedmachine now; /?tab=social redirects there in the router.
+watch(() => route.query.tab, () => {
+  activeHubTab.value = "dashboard";
 });
 
 // Surface cards — driven by extension store: required OR running

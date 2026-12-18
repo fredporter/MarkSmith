@@ -86,7 +86,6 @@
           <ConnectionsPanel v-else-if="wf.activeTab === 'notes'" collection-only initial-kind="notes" />
           <DevSkillsPanel v-else-if="developer && wf.activeTab === 'skills'" />
           <SkillsSettingsPanel v-else-if="wf.activeTab === 'skills'" workflow-only />
-          <FeedsPanel v-else-if="wf.activeTab === 'feeds'" />
           <WorkflowQueuePanel v-else-if="wf.activeTab === 'queue'" class="workflow-panel__queue" />
           <NotebookBinderPanel v-else-if="wf.activeTab === 'binder'" />
           <AutomationPanel v-else-if="wf.activeTab === 'automation'" />
@@ -180,7 +179,6 @@ import WorkspaceTree from "../../skills/molecules/editor/WorkspaceTree.vue";
 import { officeEditor } from "../../utils/officeFiles";
 import ConnectionsPanel from "../system/ConnectionsPanel.vue";
 import SkillsSettingsPanel from "../system/SkillsSettingsPanel.vue";
-import FeedsPanel from "./panels/FeedsPanel.vue";
 import WorkflowQueuePanel from "./panels/WorkflowQueuePanel.vue";
 import AutomationPanel from "./panels/AutomationPanel.vue";
 import { useWorkflowStore, WORKFLOW_TABS } from "../../stores/workflow";

@@ -267,6 +267,13 @@ export function createServer(): McpServer {
     { description: "Plan a plugin update as a Deploy card. Never executes.", inputSchema: z.object({ site: wpSite, slug: z.string().min(1).max(100) }) },
     async (body) => write("/api/wordpress/plugins/update-plan", body));
 
+  server.registerTool("wp.share.grant",
+    { description: "Share an attachment with a WP user (protected delivery).", inputSchema: z.object({ site: wpSite, attachment_id: z.number().int(), user_id: z.number().int() }) },
+    async (body) => write("/api/wordpress/share", { ...body, action: "grant" }));
+  server.registerTool("wp.share.revoke",
+    { description: "Revoke attachment sharing from a WP user.", inputSchema: z.object({ site: wpSite, attachment_id: z.number().int(), user_id: z.number().int() }) },
+    async (body) => write("/api/wordpress/share", { ...body, action: "revoke" }));
+
   return server;
 }
 

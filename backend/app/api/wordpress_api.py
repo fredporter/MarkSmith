@@ -71,6 +71,12 @@ async def update_plan(request):
             f"-- plugin update {slug}, then check + verify-source.\n")
     return web.json_response({"plan_only": True, "site": site, "slug": slug, "card": card})
 
+async def share(request):
+    body = await request.json()
+    site = body.get("site", "cdn")
+    return await _run(lambda: _client(site)[0].share(
+        site, body["attachment_id"], body["user_id"], body["action"]))
+
 def register_wordpress_routes(app):
     app.router.add_get("/api/wordpress/whoami", whoami)
     app.router.add_get("/api/wordpress/posts", posts)
@@ -78,3 +84,4 @@ def register_wordpress_routes(app):
     app.router.add_post("/api/wordpress/posts/publish", publish)
     app.router.add_get("/api/wordpress/media/search", media_search)
     app.router.add_post("/api/wordpress/plugins/update-plan", update_plan)
+    app.router.add_post("/api/wordpress/share", share)

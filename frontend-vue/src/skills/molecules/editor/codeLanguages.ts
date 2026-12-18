@@ -11,6 +11,7 @@ import { markdown } from "@codemirror/lang-markdown";
 type LanguageLoader = () => Promise<Extension | Extension[]>;
 
 const languageLoaders: Record<string, LanguageLoader> = {
+  ucode: async () => [],
   // JavaScript / TypeScript family
   javascript: async () => {
     const { javascript } = await import("@codemirror/lang-javascript");

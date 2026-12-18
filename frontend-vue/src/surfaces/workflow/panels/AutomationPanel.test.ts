@@ -22,7 +22,7 @@ it('shows line diagnostics and cannot run an invalid recipe', async () => {
   const wrapper = mount(AutomationPanel, { global: { plugins: [router], stubs: { CodeEditorCore: true } } });
   await flushPromises();
   expect(wrapper.text()).toContain('Line 3');
-  expect(wrapper.text()).not.toContain('Save & run once');
+  expect(wrapper.text()).not.toContain('Save chip');
   wrapper.unmount();
 });
 
@@ -38,6 +38,6 @@ it('reviews resolved inputs, steps and output before running', async () => {
   const wrapper = mount(AutomationPanel, { global: { plugins: [router], stubs: { CodeEditorCore: true } } });
   await flushPromises();
   expect(wrapper.text()).toContain('inbox_validate');
-  expect(wrapper.text()).toContain('Save & run once');
+  expect(wrapper.text()).toContain('Save chip');
   wrapper.unmount();
 });

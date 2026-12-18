@@ -548,7 +548,7 @@ test('Code Builder keeps actions above pipeline rows', async ({ page }) => {
     { id: 'review', name: 'Daily Review Pipeline', description: 'Daily markdown review and planning loop.', steps: [{}] },
   ] }));
   await page.goto('/workflow?tab=automation');
-  const recipe = page.getByLabel('Recipe authoring');
+  const recipe = page.getByLabel('uCode Block');
   const row = page.locator('.wf-card').first();
   await expect(row).toContainText('1 step · manual');
   await expect(recipe.locator('.cm-editor')).toBeVisible();
@@ -580,4 +580,89 @@ test('Toolbar labels and first Workflow click at phone width', async ({ page }) 
   await expect(page.locator('.mission-dashboard')).toBeVisible();
   await page.locator('.surface-tab-nav__link').nth(1).hover();
   await expect(page.getByRole('tooltip')).toHaveText('Task Lists');
+});
+
+test('Workflow Queue switches between full rows and columns', async ({ page }) => {
+  await mockApi(page, 'dark', fixtureState());
+  await page.route('**/api/queue?*', route => reply(route, 200, { jobs:
+    ['queued', 'executing', 'completed'].map(bucket => ({ bucket, source_id: bucket, title: bucket, kind: 'workflow' })) }));
+  await page.setViewportSize({ width: 647, height: 583 });
+  await page.goto('/workflow?tab=queue');
+  const board = page.getByLabel('Background jobs').locator('.run-board');
+  const columns = board.locator('.run-board__column');
+  await expect(columns).toHaveCount(4);
+  for (const mode of ['List', 'Card', 'List']) {
+    await page.getByTitle(mode + ' view', { exact: true }).click();
+    const a = (await columns.first().boundingBox())!;
+    const b = (await columns.nth(1).boundingBox())!;
+    if (mode === 'List') {
+      expect(a.x).toBe(b.x);
+      expect(b.y).toBeGreaterThan(a.y);
+    } else expect(b.x).toBeGreaterThan(a.x);
+  }
+});
+
+test('Chip Scheduler requires a build and manual run, in dependency order', async ({ page }) => {
+  const state = fixtureState();
+  await mockApi(page, 'dark', state);
+  const ids = ['first', 'second'];
+  const calls: string[] = [];
+  await page.route('**/api/workflows', route => reply(route, 200, { workflows: ids.map(id => ({
+    id, name: id, created_at: id, recipe_text: 'RECIPE "' + id + '"', recipe_version_hash: id, steps: [],
+  })) }));
+  await page.route('**/api/workflows/*/run', route => {
+    const id = new URL(route.request().url()).pathname.split('/').at(-2)!;
+    calls.push(id);
+    state.runs.push({ run_id: id, workflow_id: id, workflow_name: id, status: 'completed' });
+    return reply(route, 202, { run_id: id });
+  });
+  await page.setViewportSize({ width: 647, height: 583 });
+  await page.goto('/workflow?tab=automation');
+  const scheduler = page.getByRole('region', { name: 'Chip Scheduler' });
+  const button = (name: string) => scheduler.getByRole('button', { name, exact: true });
+  for (const id of ids) {
+    await scheduler.getByLabel('Saved chips').selectOption(id);
+    await button('Add').click();
+  }
+  const second = scheduler.getByRole('listitem').nth(1);
+  await expect(second).toContainText(/#\d{8}/);
+  await second.locator('summary').click();
+  await second.getByRole('checkbox').check();
+  await button('Move left').nth(1).click();
+  await button('Build').click();
+  await expect(scheduler.getByRole('alert')).toContainText('Place first before second');
+  await button('Move right').first().click();
+  await button('Build').click();
+  await expect(button('Run')).toBeEnabled();
+  expect(calls).toEqual([]);
+  await button('Run').click();
+  await expect(scheduler.getByRole('status')).toHaveText('Sequence completed.');
+  expect(calls).toEqual(ids);
+  await expect(button('Run')).toBeDisabled();
+});
+
+test('uCode Block saves a numbered chip without starting it', async ({ page }) => {
+  await mockApi(page, 'light', fixtureState());
+  const workflows: object[] = [];
+  const name = 'Preview incoming document';
+  await page.route('**/api/workflows/recipes/compile', route => reply(route, 200, {
+    ok: true, version: '1', version_hash: 'abc', name, steps: [], inputs: { FILE: 'inbox.item' }, outputs: {},
+  }));
+  await page.route('**/api/workflows', route => {
+    if (route.request().method() === 'POST') {
+      const chip = { ...route.request().postDataJSON(), id: 'demo', recipe_version_hash: 'abc', created_at: 'now' };
+      workflows.push(chip);
+      return reply(route, 201, chip);
+    }
+    return reply(route, 200, { workflows });
+  });
+  await page.goto('/workflow?tab=automation');
+  const block = page.getByLabel('uCode Block');
+  await block.getByText('Validate', { exact: true }).last().click();
+  await block.getByText('Save chip', { exact: true }).click();
+  const scheduler = page.getByRole('region', { name: 'Chip Scheduler' });
+  await expect(scheduler.getByRole('listitem')).toContainText(/#\d{8}.*Preview incoming document/);
+  await scheduler.getByText('Build', { exact: true }).click();
+  await expect(scheduler.getByRole('alert')).toContainText('$FILE');
+  await expect(scheduler.getByRole('button', { name: 'Run', exact: true })).toBeDisabled();
 });

@@ -350,3 +350,10 @@
   line-height: 1.25;
   letter-spacing: normal;
 }
+
+#app .workflow-layout .workflow-queue--list .run-board__card {
+  border: 0;
+  border-block-start: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: 0;
+  padding-inline: 0;
+}

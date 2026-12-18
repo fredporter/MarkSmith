@@ -133,6 +133,8 @@ export interface MissionTaskBinderRow {
 }
 
 export interface WorkflowDefinition {
+  recipe_text?: string;
+  recipe_version_hash?: string;
   id: string;
   name: string;
   description: string;

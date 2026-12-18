@@ -684,9 +684,21 @@ p {
   opacity: 0;
   transform: translateY(-12px);
 }
-</style>
 
-<style scoped>
-.workflow-queue--cards .queue-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--usx-spacing-sm)}
-.workflow-queue--cards .queue-section>h3{grid-column:1/-1}
+.workflow-queue--list .run-board { grid-template-columns: minmax(0, 1fr); }
+.workflow-queue--list .run-board__column { padding: 0; gap: 0; }
+.workflow-queue--list .run-board__column h4 {
+  padding-block: var(--usx-spacing-sm);
+  font-size: var(--usx-font-size-base);
+}
+.workflow-queue--list .run-board__card {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.workflow-queue--list .run-board__card > :is(.run-board__details, .queue-run__actions) { grid-column: 2; }
+.workflow-queue--cards .queue-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--usx-spacing-sm);
+}
+.workflow-queue--cards .queue-section > :is(h3, p, .run-board, .schedule-form) { grid-column: 1 / -1; }
 </style>

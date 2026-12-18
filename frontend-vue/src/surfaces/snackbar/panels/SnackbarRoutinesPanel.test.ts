@@ -26,6 +26,13 @@ function respond(runStatus = 200, runBody: unknown = { success: true }) {
         headers: { "Content-Type": "application/json" },
       });
     }
+    if (target.includes("/api/registry")) {
+      return new Response(JSON.stringify({ schedules: [
+        { id: "clipboard_maintenance", title: "Clipboard", lane: "snack", kind: "snack", schedule: "04:30 daily" },
+        { id: "engineering_reconcile", title: "Engineering Reconcile", lane: "developer", kind: "skill", schedule: "04:50 daily" },
+        { id: "usx-lint", title: "Usx Lint", lane: "developer", kind: "wizard-agent", schedule: "Cronova scheduled · report only" },
+      ] }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
     if (target.includes("/api/system/hosts")) {
       return new Response(JSON.stringify({ hosts: [] }), {
         status: 200,
@@ -108,4 +115,21 @@ it("shows the administrator message when the server refuses with 403", async () 
   await flushPromises();
 
   expect(wrapper.text()).toContain("Choose a local administrator profile");
+});
+
+it("groups scheduled Snacks and Skills under the Cronova scheduler", async () => {
+  respond();
+  const wrapper = await mountPanel();
+  const text = wrapper.text();
+  expect(text).toContain("Cronova scheduler");
+  expect(text).toContain("Scheduled Snacks");
+  expect(text).toContain("Workflow Skills");
+  expect(text).toContain("Developer Skills");
+  // Wizard agents are scheduled Skills too, shown with their schedule label.
+  expect(text).toContain("Usx Lint");
+  expect(text).toContain("Cronova scheduled");
+  // The developer job lands in Developer Skills, not Workflow.
+  const developer = wrapper.get('[aria-label="Developer Skills"]');
+  expect(developer.text()).toContain("Engineering Reconcile");
+  expect(wrapper.get('[aria-label="Workflow Skills"]').text()).not.toContain("Engineering Reconcile");
 });

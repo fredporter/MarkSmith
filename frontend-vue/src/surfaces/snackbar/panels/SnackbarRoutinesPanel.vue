@@ -3,7 +3,7 @@
     <header>
       <div>
         <h2>Routines</h2>
-        <p v-if="scheduler">Maintenance scheduler {{ scheduler }}</p>
+        <p>Cronova scheduler<span v-if="scheduler"> · {{ scheduler }}</span> — scheduled Snacks and Skills</p>
       </div>
       <button class="usx-btn" type="button" :disabled="loading" @click="load">
         <UIcon name="refresh" aria-hidden="true" /> Refresh
@@ -11,10 +11,14 @@
     </header>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-else-if="loading && !jobs.length" role="status">Loading routines…</p>
-    <p v-else-if="!jobs.length">No maintenance routines configured.</p>
-    <ul v-else class="routine-list">
-      <li v-for="job in jobs" :key="job.skill_id">
-        <strong>{{ job.skill_id.replaceAll('_', ' ') }}</strong>
+    <p v-else-if="!jobs.length && !wizardAgents.length">No routines configured.</p>
+    <template v-else>
+    <section v-for="group in groups" :key="group.lane" class="routine-group" :aria-label="group.title">
+      <h3>{{ group.title }}</h3>
+      <p v-if="!group.jobs.length && !(group.lane === 'developer' && wizardAgents.length)" class="routine-empty">Nothing scheduled.</p>
+      <ul v-if="group.jobs.length" class="routine-list">
+      <li v-for="job in group.jobs" :key="job.skill_id">
+        <strong>{{ jobTitle(job) }}</strong>
         <span>{{ job.time }} daily · {{ job.last_result?.state.replaceAll('_', ' ') || 'Awaiting first run' }}</span>
         <small v-if="job.last_result?.timestamp">Last attempt {{ formatTime(job.last_result.timestamp) }}</small>
         <small v-if="job.last_result?.next_retry">Next retry {{ formatTime(job.last_result.next_retry) }}</small>
@@ -43,7 +47,15 @@
           </button>
         </template>
       </li>
-    </ul>
+      </ul>
+      <ul v-if="group.lane === 'developer' && wizardAgents.length" class="routine-list">
+        <li v-for="agent in wizardAgents" :key="agent.id">
+          <strong>{{ agent.title }}</strong>
+          <span>{{ agent.schedule }}</span>
+        </li>
+      </ul>
+    </section>
+    </template>
     <p v-if="runNotice" :role="runFailed ? 'alert' : 'status'">{{ runNotice }}</p>
     <SnackbarHostsPanel />
     <CronovaSupervisor />
@@ -86,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { UCORE_BASE } from "../../../api/base";
 import { useWorkflowStore } from "../../../stores/workflow";
 import UIcon from "../../../skills/atoms/UIcon.vue";
@@ -97,6 +109,45 @@ interface Routine {
   skill_id: string;
   time: string;
   last_result?: { state: string; timestamp?: string; next_retry?: string; error?: string } | null;
+}
+
+// Routines is the Cronova scheduler: scheduled Snacks first, then any other
+// Skills on schedules, grouped by lane from /api/registry `schedules`.
+interface Schedule {
+  id: string;
+  title: string;
+  lane: "snack" | "workflow" | "developer";
+  kind: string;
+  schedule: string;
+}
+
+const schedules = ref<Schedule[]>([]);
+const scheduleById = computed(() => new Map(schedules.value.map(row => [row.id, row])));
+const wizardAgents = computed(() => schedules.value.filter(row => row.kind === "wizard-agent"));
+const groups = computed(() => [
+  { lane: "snack", title: "Scheduled Snacks" },
+  { lane: "workflow", title: "Workflow Skills" },
+  { lane: "developer", title: "Developer Skills" },
+].map(group => ({
+  ...group,
+  jobs: jobs.value.filter(job => (scheduleById.value.get(job.skill_id)?.lane || "workflow") === group.lane),
+})));
+
+function jobTitle(job: Routine) {
+  return scheduleById.value.get(job.skill_id)?.title || job.skill_id.replaceAll("_", " ");
+}
+
+async function loadSchedules() {
+  try {
+    const response = await fetch(`${UCORE_BASE}/api/registry`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return;
+    const result = await response.json();
+    schedules.value = Array.isArray(result.schedules) ? result.schedules : [];
+  } catch {
+    schedules.value = [];
+  }
 }
 
 const jobs = ref<Routine[]>([]);
@@ -215,6 +266,7 @@ async function checkBinder() {
 
 onMounted(() => {
   void load();
+  void loadSchedules();
   void wf.fetchBinders().then(() => {
     if (!binderId.value && wf.binders.some(binder => binder.id === wf.activeBinderId)) {
       binderId.value = wf.activeBinderId;
@@ -232,6 +284,9 @@ onMounted(() => {
 .routine-list { list-style: none; margin: 0; padding: 0; }
 .routine-list li { display: grid; gap: 3px; padding: var(--usx-spacing-sm) 0; border-bottom: 1px solid var(--usx-color-border); overflow-wrap: anywhere; }
 .routine-list strong, .routine-list span { text-transform: capitalize; }
+.routine-group { display: grid; gap: var(--usx-spacing-xs); min-width: 0; }
+.routine-group h3 { margin: 0; font-size: var(--usx-font-size-base); }
+.routine-empty { color: var(--usx-color-on-surface-muted); }
 .intake-check { display: grid; gap: var(--usx-spacing-sm); min-width: 0; }
 .intake-check form { display: flex; align-items: end; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
 .intake-check select { max-width: 100%; }

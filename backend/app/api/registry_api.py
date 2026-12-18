@@ -37,7 +37,22 @@ def skills():
             if p.is_dir(): out[classify(p.name)].append({"id":p.name,"owner":"Snackbar" if classify(p.name)=="device" else "Wizard" if classify(p.name)=="dev" else "Workflow"})
     out["device"] = snacks() + [d for d in out["device"] if d["id"] not in {x["id"] for x in SNACKS}]
     return out
+WIZARD_AGENTS=["usx-lint","usx-layout","gridcore-layout","markup-triage","feed-validator","binder-librarian","secret-auditor","docs-indexer"]
+# Routines is the Cronova scheduler view: every scheduled Snack and Skill in
+# one list. Maintenance jobs carry their real daily time; Wizard agents are
+# Cronova-scheduled report-only runs (docs/WIZARD-AGENTS.md) with no time
+# published here, so none is invented.
+JOB_LANES={"clipboard_maintenance":("snack","snackbar-clipboard"),"engineering_reconcile":("developer",None)}
+def schedules():
+    from app.services.maintenance_scheduler import DEFAULT_JOBS
+    snack_titles={x["id"]:x["title"] for x in SNACKS}
+    out=[]
+    for job in DEFAULT_JOBS:
+        lane,snack_id=JOB_LANES.get(job.skill_id,("workflow",None))
+        out.append({"id":job.skill_id,"title":snack_titles.get(snack_id,job.skill_id.replace("_"," ").title()),"lane":lane,"kind":"snack" if lane=="snack" else "skill","snack_id":snack_id,"schedule":f"{job.time_hhmm} daily","time":job.time_hhmm,"source":"Cronova"})
+    out += [{"id":a,"title":a.replace("-"," ").title(),"lane":"developer","kind":"wizard-agent","snack_id":None,"schedule":"Cronova scheduled · report only","time":None,"source":"Cronova"} for a in WIZARD_AGENTS]
+    return out
 async def handle_registry(request):
-    return web.json_response({"skills":skills(),"snacks":snacks(),"agents":[{"id":a,"workspace":"wizard","owner":"Cronova"} for a in ["usx-lint","usx-layout","gridcore-layout","markup-triage","feed-validator","binder-librarian","secret-auditor","docs-indexer"]],"feeds":{"owner":"Feedmachine","consumer":"MarkSmith","workspaces":["fredporter","fitzroysttheatre","wizard"]},"secretStore":{"owner":"Snackbar","status":"broker verified in repo docs; Keychain GUI verification pending, MarkSmith copy retained fail-closed until GUI proof + frontend migration"}})
+    return web.json_response({"skills":skills(),"snacks":snacks(),"schedules":schedules(),"agents":[{"id":a,"workspace":"wizard","owner":"Cronova"} for a in WIZARD_AGENTS],"feeds":{"owner":"Feedmachine","consumer":"MarkSmith","workspaces":["fredporter","fitzroysttheatre","wizard"]},"secretStore":{"owner":"Snackbar","status":"broker verified in repo docs; Keychain GUI verification pending, MarkSmith copy retained fail-closed until GUI proof + frontend migration"}})
 def register_registry_routes(app):
     app.router.add_get("/api/registry", handle_registry)

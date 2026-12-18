@@ -65,7 +65,7 @@ async function create() {
 </script>
 
 <style scoped>
-.workflow-lists { display: grid; gap: var(--usx-spacing-md); min-width: 0; padding: 0; }
+.workflow-lists { display: grid; align-content: start; gap: var(--usx-spacing-md); min-width: 0; padding: 0; }
 header, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
 header { justify-content: space-between; }
 h2, .list-actions :is(input, button) { margin: 0; }

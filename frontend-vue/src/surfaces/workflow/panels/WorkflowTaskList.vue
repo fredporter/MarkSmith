@@ -74,7 +74,7 @@ async function create() {
 </script>
 
 <style scoped>
-.task-list-catalogue { display: grid; gap: var(--usx-spacing-md); padding: 0; min-width: 0; }
+.task-list-catalogue { display: grid; align-content: start; gap: var(--usx-spacing-md); padding: 0; min-width: 0; }
 header, .task-list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
 header { justify-content: space-between; }
 h2, .task-list-actions :is(input, button) { margin: 0; }

@@ -326,9 +326,6 @@
     <!-- ─── Curated Software Library ─── -->
     <SoftwareLibraryPanel v-else-if="activeTab === 'library'" @launch="launchCapsuleInTerminal" />
 
-    <!-- ─── App Runs: read-only executor status (A02 step 3; no Docker needed) ─── -->
-    <AppRunsPanel v-else-if="activeTab === 'appruns'" />
-
     <!-- ─── Grid Builder tab: Layer Editor ─── -->
     <div v-else-if="activeTab === 'grid'" class="grid-editor-layout editor-prose-layout">
       <!-- Slide-in preset popover (floats over editor) -->
@@ -761,7 +758,6 @@ import TeletextGenerationMatrix from "./TeletextGenerationMatrix.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import LayerLinksPanel from "./LayerLinksPanel.vue";
 import SoftwareLibraryPanel from "./SoftwareLibraryPanel.vue";
-import AppRunsPanel from "./AppRunsPanel.vue";
 import {
   describeHandoff,
   dominantColour,
@@ -946,7 +942,6 @@ const UCODE_TABS: TabDef[] = [
   { id: "grid", label: "Grid", icon: "dashboard" },
   { id: "layer", label: "Layer", icon: "layers" },
   { id: "tools", label: "Tools", icon: "build" },
-  { id: "appruns", label: "App Runs", icon: "play_circle" },
 ];
 
 const VALID_UCODE_TABS = new Set(UCODE_TABS.map((tab) => tab.id));
@@ -961,7 +956,6 @@ const tabTitles: Record<string, string> = {
   layer: "uCode — Layer Surface",
   glyphs: "uCode — Glyph Inspector",
   library: "uCode — Software Library",
-  appruns: "uCode — App Runs",
 };
 
 const currentTitle = computed(

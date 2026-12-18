@@ -5,8 +5,8 @@ Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and upd
 ## Doing
 - [x] Backend contracts registry dispatch/interest/secret (GET /api/contracts)
 - [ ] Secret-store Snackbar wiring verified, strip MarkSmith copy
-- [ ] Interest Feedmachine/Muse equivalent, then strip
-- [ ] Dispatch Feedmachine equivalent, then strip
+- [x] Interest Feedmachine/Muse equivalent, then strip
+- [x] Dispatch Feedmachine equivalent, then strip
 - [ ] Snackbar surface markup pass
 - [ ] Feedmachine workspaces fredporter / fitzroysttheatre / grindrparody
 

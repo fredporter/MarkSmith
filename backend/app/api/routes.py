@@ -535,14 +535,14 @@ def register_routes(app: web.Application) -> None:
 
     # ── uCodePlus API (Vector Illustration & GridCore Engine) ──────────
 
-    # ── Sovereign Dispatch & Device Capability API ────────────────────
+    # ── Feedmachine dispatch + interests (Feedmachine-owned routes) ──
     try:
-        from .dispatch_api import register_dispatch_routes
+        from .feedmachine_adapter import register_feedmachine_routes
 
-        register_dispatch_routes(app)
-        log.debug("Dispatch API routes registered")
+        register_feedmachine_routes(app)
+        log.debug("Feedmachine dispatch/interests routes registered")
     except ImportError as e:
-        log.debug("Dispatch API routes not available: %s", e)
+        log.warning("Feedmachine routes not available: %s", e)
 
     # ── BitChat & Decentralized Mesh Transport API ───────────────────
     try:
@@ -608,20 +608,17 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Curation API routes not available: %s", e)
 
-    # ── Interest Digest API (K01/C13: opt-in profile/Binder preferences) ──
+    # ── Contract registry (dispatch/interests registered above) ─────
     try:
-        from .interest_api import register as register_interest_routes
-
-        register_interest_routes(app)
         from .contracts_api import register_contract_routes
         register_contract_routes(app)
         from .registry_api import register_registry_routes
         register_registry_routes(app)
         from .setup_stories_api import register_setup_stories_routes
         register_setup_stories_routes(app)
-        log.debug("Interest digest API routes registered")
+        log.debug("Contract registry routes registered")
     except ImportError as e:
-        log.debug("Interest digest API routes not available: %s", e)
+        log.debug("Contract registry routes not available: %s", e)
 
     # ── Snackbar Inbox API (ac963 S1: durable staging + Binder attach) ──
     try:

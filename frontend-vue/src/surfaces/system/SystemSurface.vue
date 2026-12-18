@@ -346,9 +346,6 @@
       <div v-if="currentTab === 'advanced'" class="system-tab-shell">
         <SyncHealthPanel />
       </div>
-      <div v-if="currentTab === 'interests'" class="system-panel system-tab-shell">
-        <InterestsSettingsPanel />
-      </div>
       <template v-if="currentTab === 'connections'"><ConnectionSettingsPanel feeds /><FeedsPanel /></template>
       <!-- Pages Browser -->
       <div v-if="currentTab === 'pages'" class="system-panel system-tab-shell">
@@ -578,7 +575,6 @@ import {
   type CapabilityPreflightResult,
 } from "../../api/preflight";
 import ConnectionSettingsPanel from "./ConnectionSettingsPanel.vue";
-import InterestsSettingsPanel from "./InterestsSettingsPanel.vue";
 import SocialConnectPanel from "./SocialConnectPanel.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import USelectChevron from "../../skills/atoms/USelectChevron.vue";

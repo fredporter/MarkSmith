@@ -317,7 +317,7 @@ onMounted(async () => {
   } else {
     router.replace({
       path: "/workflow",
-      query: { ...route.query, tab: "tasks" },
+      query: { ...route.query, tab: "mission-control" },
     });
   }
 

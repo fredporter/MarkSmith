@@ -1,11 +1,11 @@
 <template>
   <section class="workflow-lists" aria-label="Task lists">
-    <UsxTopRow title="Task Lists" v-model:view="listView" view-label="List display">
+    <UsxTopRow title="Task Lists">
       <template #actions>
         <button class="usx-btn" title="Feeds" aria-label="Feeds" @click="wf.setTab('feeds')"><UIcon name="rss_feed" /></button>
       </template>
     </UsxTopRow>
-    <SystemCatalogue hide-view-toggle v-model:view="listView" v-model:query="query" :items="items" view-label="List display" filter-label="Filter missions"
+    <SystemCatalogue hide-view-toggle view="cards" v-model:query="query" :items="items" view-label="List display" filter-label="Filter missions"
       empty-message="No missions match your filter." @select="openList" />
     <button type="button" class="usx-btn" @click="$emit('create')"><UIcon name="add" /> New Mission</button>
   </section>
@@ -23,7 +23,6 @@ defineEmits<{ create: [] }>();
 const wf = useWorkflowStore();
 const shell = useShellStore();
 const query = ref("");
-const listView = ref<"list" | "cards">("list");
 const items = computed(() => {
   const filter = query.value.trim().toLowerCase();
   return wf.taskListEntries.filter(item => [item.title, item.id].some(text => text.toLowerCase().includes(filter)));

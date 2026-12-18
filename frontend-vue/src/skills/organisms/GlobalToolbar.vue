@@ -44,7 +44,7 @@
         :class="{
           'global-toolbar__tab--active': route.path.includes('/workflow'),
         }"
-        @click="navigate('/workflow')"
+        @click="navigate('/workflow?tab=mission-control')"
         title="Workflow"
       >
         <UIcon name="schedule" class="global-toolbar__icon" />
@@ -88,7 +88,7 @@
           ? `Settings — ${setupStories.count} setup ${setupStories.count === 1 ? 'story' : 'stories'} outstanding`
           : 'Settings'"
         :aria-label="setupStories.hasOutstanding
-          ? `Settings, ${setupStories.count} setup stories outstanding`
+          ? `Settings, ${setupStories.count} setup ${setupStories.count === 1 ? 'story' : 'stories'} outstanding`
           : 'Settings'"
         @click="navigate(setupStories.hasOutstanding
           ? '/system?tab=setup'
@@ -98,7 +98,7 @@
         <UBadge
           v-if="setupStories.hasOutstanding"
           type="warning"
-          size="sm"
+          size="xs"
           circle
           class="global-toolbar__setup-badge"
         >{{ setupStories.count }}</UBadge>
@@ -166,8 +166,9 @@ function navigate(path: string) {
 }
 .global-toolbar__setup-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  box-shadow: 0 0 0 var(--usx-border-width) var(--usx-color-surface);
   pointer-events: none;
 }
 

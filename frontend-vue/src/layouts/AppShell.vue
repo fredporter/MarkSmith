@@ -5,6 +5,7 @@
     </SurfaceErrorBoundary>
   </div>
   <div v-else ref="shellEl" class="app-shell" :class="{ 'sidebar-open': globalSidebarOpen }">
+    <IconTooltip />
     <GlobalToolbar
       :chat-mode="shell.chatMode"
       :sidebar-open="globalSidebarOpen"
@@ -88,6 +89,7 @@ import { useWorkflowStore } from "../stores/workflow";
 import { useRouter, useRoute } from "vue-router";
 import SurfaceErrorBoundary from "./SurfaceErrorBoundary.vue";
 import RecoverySurface from "../surfaces/recovery/RecoverySurface.vue";
+import IconTooltip from "../skills/molecules/IconTooltip.vue";
 import GlobalToolbar from "../skills/organisms/GlobalToolbar.vue";
 import FilepickerSidebar from "../skills/molecules/FilepickerSidebar.vue";
 import SnackbarHost from "../skills/molecules/SnackbarHost.vue";

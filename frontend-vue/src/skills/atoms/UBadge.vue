@@ -29,7 +29,7 @@
 
 interface Props {
   type?: 'info' | 'success' | 'warning' | 'error' | 'danger' | 'neutral'
-  size?: 'sm' | 'md'
+  size?: 'xs' | 'sm' | 'md'
   circle?: boolean
   pill?: boolean
 }
@@ -125,5 +125,17 @@ withDefaults(defineProps<Props>(), {
   background: var(--usx-color-surface-variant);
   border-color: var(--usx-color-border);
   color: var(--usx-color-on-surface-muted);
+}
+
+.u-badge--xs.u-badge--circle {
+  box-sizing: border-box;
+  font-size: calc(var(--usx-font-size-xs) * 0.8);
+  font-variant-numeric: tabular-nums;
+  width: auto;
+  min-width: 1.5em;
+  min-height: 1.5em;
+  height: 1.5em;
+  padding-inline: 0.2em;
+  border-radius: 1em;
 }
 </style>

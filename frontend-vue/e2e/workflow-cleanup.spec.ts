@@ -16,7 +16,7 @@ const reply = (route: Route, status: number, body: unknown) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
 type FixtureState = {
-  binders: Array<{ id: string; title: string }>;
+  binders: Array<{ id: string; title: string; has_mission?: boolean }>;
   binderTitle: string;
   missions: any[];
   tasks: any[];
@@ -399,7 +399,7 @@ for (const width of [360, 647, 1200]) {
   test(`Binder task navigation at ${width}px`, async ({ page }) => {
     const state = fixtureState();
     state.binders = [
-      { id: 'garden', title: 'Community garden planning' },
+      { id: 'garden', title: 'Community garden planning', has_mission: true },
       { id: 'other', title: 'Other projects' },
     ];
     state.tasks = state.binders.map(({ id }, index) => ({
@@ -414,9 +414,11 @@ for (const width of [360, 647, 1200]) {
       return reply(route, 200, { updated: task });
     });
     await page.goto('/workflow?tab=tasks');
-    await page.getByTitle('Card view').click();
+    await expect(page.locator('.workflow-lists .catalogue--cards')).toBeVisible();
+    await expect(page.locator('.workflow-lists .list-card-toggle')).toHaveCount(0);
     await page.locator('.catalogue-card').filter({ hasText: 'Community garden' }).click();
     const nav = page.locator('.app-sidebar .binder-browser');
+    await expect(nav.locator('h2')).toHaveText(['Missions', 'Binders']);
     await expect(nav.locator('[aria-current=page]')).toContainText('Community garden');
     const tasks = page.locator('.task-list-catalogue');
     await expect(tasks.locator('.catalogue-card')).toHaveCount(1);
@@ -497,7 +499,7 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   await page.setViewportSize({ width: 647, height: 583 });
   await page.goto('/workflow?tab=queue');
   const tabs = page.locator('.surface-tab-nav__link');
-  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Mission Skills', 'Queue', 'Code Builder'];
+  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Workflow Skills', 'Queue', 'Code Builder'];
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
     await expect(tabs.nth(index)).toHaveAttribute('aria-label', name);
@@ -509,4 +511,44 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
     await expect(tabs.nth(index)).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.usx-top-row h2').first()).toHaveText(names[index]);
   }
+});
+
+test('Code Builder keeps actions above pipeline rows', async ({ page }) => {
+  await mockApi(page, 'dark', fixtureState());
+  await page.route('**/api/workflows', route => reply(route, 200, { workflows: [
+    { id: 'review', name: 'Daily Review Pipeline', description: 'Daily markdown review and planning loop.', steps: [{}] },
+  ] }));
+  await page.goto('/workflow?tab=automation');
+  const recipe = page.getByLabel('Recipe authoring');
+  const row = page.locator('.wf-card').first();
+  await expect(row).toContainText('1 step · manual');
+  await expect(recipe.locator('.cm-editor')).toBeVisible();
+  for (const mode of ['List', 'Card']) {
+    await page.getByTitle(mode + ' view', { exact: true }).click();
+    for (const width of [360, 647, 1200]) {
+      await page.setViewportSize({ width, height: 583 });
+      const editor = (await recipe.locator('.cm-editor').boundingBox())!;
+      const actions = (await recipe.locator('.recipe-actions').first().boundingBox())!;
+      const card = (await row.boundingBox())!;
+      const body = (await row.locator('.wf-card__body').boundingBox())!;
+      expect(actions.y).toBeGreaterThan(editor.y + editor.height);
+      expect(card.y).toBeGreaterThan(actions.y + actions.height);
+      expect(body.y + body.height).toBeLessThanOrEqual(card.y + card.height);
+      expect(card.x + card.width).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test('Toolbar labels and first Workflow click at phone width', async ({ page }) => {
+  await mockApi(page, 'light', fixtureState());
+  await page.setViewportSize({ width: 380, height: 583 });
+  await page.goto('/workflow?tab=tasks');
+  const workflow = page.getByTitle('Workflow', { exact: true });
+  await workflow.hover();
+  await expect(page.getByRole('tooltip')).toHaveText('Workflow');
+  await workflow.click();
+  await expect(page).toHaveURL(/tab=mission-control/);
+  await expect(page.locator('.mission-dashboard')).toBeVisible();
+  await page.locator('.surface-tab-nav__link').nth(1).hover();
+  await expect(page.getByRole('tooltip')).toHaveText('Task Lists');
 });

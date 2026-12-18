@@ -1,15 +1,18 @@
 <template>
   <nav v-if="taskMode" ref="listNav" class="binder-browser binder-browser--lists" aria-label="Binders">
-    <button v-for="entry in wf.taskListEntries" :key="entry.id" class="usx-btn"
-      :aria-current="entry.id === currentList ? 'page' : undefined"
-      :title="entry.title" @click="wf.openTaskList(entry.id)">
-      <span>{{ entry.title }}</span>
-      <small>{{ entry.description }}</small>
-    </button>
+    <template v-for="group in taskGroups" :key="group.label">
+      <h2 class="binder-browser__title">{{ group.label }}</h2>
+      <button v-for="entry in group.items" :key="entry.id" class="usx-btn"
+        :aria-current="entry.id === currentList ? 'page' : undefined"
+        :title="entry.title" @click="wf.openTaskList(entry.id)">
+        <span>{{ entry.title }}</span>
+        <small>{{ entry.description }}</small>
+      </button>
+    </template>
   </nav>
   <nav v-else class="binder-browser" aria-label="Binders">
     <header class="binder-browser__header">
-      <h2 class="binder-browser__title">Binders</h2>
+      <h2 class="binder-browser__title">Library</h2>
       <button class="usx-btn binder-browser__new" @click="createBinder" aria-label="Create new binder">
         <UIcon name="add" /><span>New Binder</span>
       </button>
@@ -31,13 +34,13 @@
         <UButton size="sm" variant="primary" @click="createBinder">Create your first binder</UButton>
       </section>
 
-      <section v-else class="binder-browser__list" role="list" aria-label="All binders">
+      <section v-else v-for="group in binderGroups" :key="group.label" class="binder-browser__list" :aria-label="group.label">
+        <h2 class="binder-browser__title">{{ group.label }}</h2>
         <article
-          v-for="binder in binders"
+          v-for="binder in group.items"
           :key="binder.id"
           class="binder-browser__item"
           :class="{ 'binder-browser__item--active': wf.activeBinderId === binder.id }"
-          role="listitem"
         >
           <button type="button" class="usx-btn binder-browser__item-main" @click="openBinder(binder.id)">
             <span class="binder-browser__item-tile" aria-hidden="true"><UIcon name="book" class="binder-browser__item-icon" /></span>
@@ -106,6 +109,21 @@ const expandedBinderMissions = ref<Set<string>>(new Set());
 const expandedBinderTasks = ref<Set<string>>(new Set());
 
 const binders = computed(() => wf.binders);
+function grouped<T>(items: T[], isMission: (item: T) => boolean) {
+  const missions: T[] = [];
+  const collections: T[] = [];
+  for (const item of items) (isMission(item) ? missions : collections).push(item);
+  return [{ label: "Missions", items: missions }, { label: "Binders", items: collections }]
+    .filter(group => group.items.length);
+}
+const taskGroups = computed(() => {
+  const ids = new Set(wf.missionEntries.map(entry => entry.id));
+  return grouped(wf.taskListEntries, entry => ids.has(entry.id));
+});
+const binderGroups = computed(() => {
+  const ids = new Set(wf.missionEntries.map(entry => entry.binder));
+  return grouped(binders.value, binder => ids.has(binder.id));
+});
 const taskMode = computed(() => router.currentRoute.value.path === "/workflow" && ["tasks", "kanban"].includes(wf.activeTab));
 const listNav = ref<HTMLElement>();
 const currentList = computed(() => wf.currentTaskList);

@@ -85,7 +85,7 @@
           >
             <div class="wf-card__body">
               <strong>{{ definition.name }}</strong>
-              <p class="wf-card__detail">{{ definition.description || "No description" }} · {{ definition.steps.length }} steps · {{ definition.schedule || "manual" }}</p>
+              <p class="wf-card__detail">{{ definition.description || "No description" }} · {{ definition.steps.length }} {{ definition.steps.length === 1 ? 'step' : 'steps' }} · {{ definition.schedule || "manual" }}</p>
             </div>
             <button class="usx-btn usx-btn--ghost wf-canonical-action" type="button" :title="`Open ${definition.name}`" @click="selectedDefinition = definition"><UIcon name="view_sidebar" /></button>
           </article>
@@ -219,14 +219,12 @@ onMounted(() => { void refresh(); void loadTriggers(); });
 
 <style scoped>
 .wf-panel { display: grid; gap: var(--usx-spacing-xl); overflow: auto; width: min(100%, 60rem); margin: 0 auto; padding: clamp(var(--usx-spacing-md), 4vw, var(--usx-spacing-2xl)); align-content: start; }
-.wf-section { display: grid; gap: var(--usx-spacing-sm); padding-top: var(--usx-spacing-lg); border-top: var(--usx-border-width) solid var(--usx-color-border); }
 .wf-section-title { margin: 0; }
 .wf-section-intro { padding: var(--usx-spacing-sm) var(--usx-spacing-xs); }
 .wf-section-intro .wf-muted { margin-top: 2px; }
 .wf-muted, .wf-card p, .wf-card__meta { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
 .wf-list { display: grid; gap: var(--usx-spacing-sm); }
 .wf-list--cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-.wf-card { display: flex; align-items: center; justify-content: space-between; gap: var(--usx-spacing-md); min-height: 4rem; padding: var(--usx-spacing-sm) var(--usx-spacing-xs); border: 0; border-bottom: var(--usx-border-width) solid var(--usx-color-border); background: transparent; }
 .wf-card__meta { display: flex; align-items: center; gap: var(--usx-spacing-sm); }
 .wf-starter { color: var(--usx-color-primary); }
 .recipe-diagnostics { color: var(--usx-color-warning); }

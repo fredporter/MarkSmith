@@ -73,10 +73,16 @@
  * rhythm therefore wins by selector specificity, not by `!important`.
  */
 #app .workflow-layout .wf-zen-surface > .wf-section {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--usx-spacing-sm);
   padding: 0;
   margin: 0;
-  gap: 0;
+}
+
+/* A fill-height editor needs a definite track in a scrolling recipe. */
+#app .workflow-layout .wf-section > .code-editor-core {
+  height: clamp(calc(4 * var(--usx-control-size-md)), 45dvh, calc(10 * var(--usx-control-size-md)));
 }
 
 #app .workflow-layout .wf-zen-surface button { font-family: var(--usx-font-family-sans); }
@@ -98,9 +104,9 @@
   width: 100%;
   padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
 }
-#app .workflow-layout .wf-zen-surface :is(.wf-card, .wf-feed-card) {
-  min-height: var(--wf-zen-row);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+#app .workflow-layout .wf-zen-surface .wf-card {
+  height: auto;
+  padding: var(--usx-spacing-sm) var(--usx-spacing-xs);
 }
 #app .workflow-layout .wf-zen-surface :is(.wf-card__body, .wf-feed-card__body) {
   display: grid;
@@ -122,6 +128,10 @@
   line-height: var(--usx-line-height-normal);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+#app .workflow-layout .wf-zen-surface .wf-card__body :is(strong, .wf-card__detail) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #app .workflow-layout .wf-zen-surface .task-list {
   width: 100%;

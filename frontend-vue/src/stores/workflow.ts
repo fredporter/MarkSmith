@@ -240,7 +240,7 @@ export const WORKFLOW_TABS: { id: WorkflowTab; label: string; icon: string }[] =
     { id: "research", label: "Research", icon: "search" },
     { id: "editor", label: "Editor", icon: "diamond" },
     { id: "ai", label: "Assistant", icon: "chat" },
-    { id: "skills", label: "Mission Skills", icon: "extension" },
+    { id: "skills", label: "Workflow Skills", icon: "extension" },
     { id: "queue", label: "Queue", icon: "pending_actions" },
     { id: "automation", label: "Code Builder", icon: "code" },
   ];
@@ -321,7 +321,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
     }
   }
 
-  const activeTab = ref<WorkflowTab>("tasks");
+  const activeTab = ref<WorkflowTab>("mission-control");
   const activeList = ref("");
   const listNames = ref<string[]>([]);
   const activeBinderId = ref("");

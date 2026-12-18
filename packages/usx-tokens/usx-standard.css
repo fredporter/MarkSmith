@@ -857,3 +857,18 @@ button[type="submit"]:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Paired actions share a row even when their labels need to wrap. */
+.usx-action-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--usx-spacing-sm);
+}
+.usx-action-pair > .usx-btn {
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline: var(--usx-spacing-sm);
+  gap: var(--usx-spacing-xs);
+  font-size: var(--usx-font-size-sm);
+  white-space: normal;
+}

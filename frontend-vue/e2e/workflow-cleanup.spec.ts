@@ -277,3 +277,34 @@ for (const theme of ['light', 'dark']) {
     }
   });
 }
+
+for (const width of [360, 1200]) {
+  test(`Mission actions at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await mockApi(page, 'light', fixtureState());
+    const url = '/workflow?tab=mission-control';
+    await page.goto(url);
+    const dashboard = page.locator('.mission-dashboard');
+    const open = dashboard.getByRole('button', { name: 'Open Binder' });
+    const start = dashboard.getByRole('button', { name: 'New Mission', exact: true });
+    await expect(open).toBeVisible();
+    await expect(start).toBeVisible();
+    const box = (await open.boundingBox())!;
+    const next = (await start.boundingBox())!;
+    expect(next.y).toBeCloseTo(box.y);
+    expect(next.x).toBeGreaterThan(box.x + box.width);
+    expect(next.x + next.width).toBeLessThanOrEqual(width);
+    for (const action of [open, start]) {
+      expect(await action.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    await open.click();
+    await expect(page.locator('.filepicker-sidebar .binder-browser')).toBeVisible();
+    await page.reload();
+    await start.click();
+    const objective = dashboard.getByPlaceholder('What do you want to know?');
+    await expect(objective).toBeVisible();
+    await objective.fill('Test objective');
+    await page.getByTitle('New Mission', { exact: true }).click();
+    await expect(objective).toHaveValue('');
+  });
+}

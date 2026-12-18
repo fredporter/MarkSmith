@@ -73,7 +73,9 @@
 
         <!-- Left/Main panel: the active tab content -->
         <div v-if="wf.activeTab !== 'editor'" class="workflow-panel">
-          <WorkflowDashboardPanel v-if="wf.activeTab === 'mission-control'" :key="missionIntakeRevision" :quick-intake="quickIntake && missionIntakeRevision === 0" :initial-question="missionIntakeRevision === 0 ? intakeQuestion : ''" />
+          <WorkflowDashboardPanel v-if="wf.activeTab === 'mission-control'" :key="missionIntakeRevision"
+            :start-story="missionIntakeRevision > 0"
+            :quick-intake="quickIntake && missionIntakeRevision === 0" :initial-question="missionIntakeRevision === 0 ? intakeQuestion : ''" />
           <template v-else-if="wf.activeTab === 'tasks'">
             <WorkflowTaskList v-if="wf.activeList || wf.activeBinderId || wf.activeMissionId" />
             <WorkflowListsPanel v-else />
@@ -512,6 +514,9 @@ const creation = ref<"" | "task" | "file">("");
 const creationName = ref("");
 const creationInput = ref<HTMLInputElement | null>(null);
 const missionIntakeRevision = ref(0);
+watch(() => wf.activeTab, tab => {
+  if (tab !== "mission-control") missionIntakeRevision.value = 0;
+});
 
 async function beginCreation(kind: "task" | "file" | "mission") {
   saveMessage.value = "";
@@ -816,5 +821,5 @@ function onRetryPreflight() {
 .workflow-context button.usx-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 4px; box-sizing: border-box; height: 32px; min-height: 32px; margin: 0; padding: 0 8px; border: 0; box-shadow: none; background: transparent; font-size: inherit; line-height: 1; }
 .workflow-context button.usx-btn[aria-pressed="true"] { color: var(--usx-color-primary); background: var(--usx-color-surface-variant); }
 .workflow-context button.usx-btn:hover { background: var(--usx-color-surface-variant); }
-.workflow-context :deep(.u-icon) { width: 20px; height: 20px; font-size: 20px; line-height: 1; }
+.workflow-context :deep(.u-icon) { width: var(--usx-icon-size-sm); height: var(--usx-icon-size-sm); font-size: var(--usx-icon-size-sm); line-height: 1; }
 </style>

@@ -9,17 +9,20 @@
         </select>
       </template>
     </UsxTopRow>
-    <div v-if="wf.activeMissionId || wf.activeBinderId" class="mission-actions">
-      <button v-if="wf.activeMissionId" class="usx-btn" @click="wf.showList('', wf.activeBinderId)"><UIcon name="list" /> Mission tasks</button>
-      <button v-if="wf.activeBinderId && wf.binders.some(binder => binder.id === wf.activeBinderId)"
-        class="usx-btn" @click="wf.showBinder(wf.activeBinderId)"><UIcon name="book" /> Open Binder</button>
+    <div v-if="wf.activeMissionId" class="mission-actions">
+      <button class="usx-btn" @click="wf.showList('', wf.activeBinderId)"><UIcon name="list" /> Mission tasks</button>
     </div>
 
     <div class="usx-prose-columns">
       <div class="mission-columns__left">
-        <button type="button" class="usx-btn usx-btn--primary mission-story-start" @click="storyOpen = !storyOpen">
-          <UIcon name="flag" aria-hidden="true" />{{ storyOpen ? 'Hide New Mission' : 'Start New Mission' }}
-        </button>
+        <div class="usx-action-pair">
+          <button type="button" class="usx-btn" @click="openBinder">
+            <UIcon name="book" aria-hidden="true" /> Open Binder
+          </button>
+          <button type="button" class="usx-btn usx-btn--primary" :aria-expanded="storyOpen" @click="toggleStory">
+            <UIcon name="flag" aria-hidden="true" />{{ storyOpen ? 'Hide Story' : 'New Mission' }}
+          </button>
+        </div>
         <section v-if="storyOpen" class="mission-widget" aria-label="Mission Story">
           <p v-if="created" role="status">Mission and Binder created.</p>
           <button v-if="created" class="usx-btn" @click="created = ''"><UIcon name="add" /> Start another mission</button>
@@ -64,6 +67,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { useShellStore } from "../../../stores/shell";
 import { useWorkflowStore } from "../../../stores/workflow";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
@@ -72,14 +76,23 @@ import SnackbarInboxPanel from "../../snackbar/panels/SnackbarInboxPanel.vue";
 import { listResearchGaps, listResearchJobs } from "../../browserui/ApiBridge";
 
 const wf = useWorkflowStore();
-const props = defineProps<{ quickIntake?: boolean; initialQuestion?: string }>();
+const shell = useShellStore();
+function openBinder() {
+  shell.setSidebarMode("binders");
+  shell.setSidebarOpen(true);
+}
+const props = defineProps<{ startStory?: boolean; quickIntake?: boolean; initialQuestion?: string }>();
 const quickComplete = ref(false);
 const quick = computed(() => props.quickIntake === true && !quickComplete.value);
 const created = ref("");
 const binderView = ref<"list" | "cards">("cards");
 // Mission Story opens straight away for quick/research intake links,
 // otherwise it starts from the button above Inbox.
-const storyOpen = ref(Boolean(props.quickIntake || props.initialQuestion));
+const storyOpen = ref(Boolean(props.startStory || props.quickIntake || props.initialQuestion));
+function toggleStory() {
+  if (!storyOpen.value) created.value = "";
+  storyOpen.value = !storyOpen.value;
+}
 watch(() => props.quickIntake, (value) => { if (value) storyOpen.value = true; });
 
 const binderTaskCount = (binderId: string) => wf.tasks.filter(t => t.binder === binderId).length;
@@ -110,7 +123,7 @@ onMounted(() => {
   gap: var(--usx-spacing-md);
   min-width: 0;
 }
-.mission-story-start { justify-self: start; }
+
 
 .mission-widget {
   display: grid;

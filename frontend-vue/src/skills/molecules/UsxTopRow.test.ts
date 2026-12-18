@@ -13,6 +13,17 @@ describe("UsxTopRow", () => {
     await buttons[1].trigger("click");
     expect(wrapper.emitted("update:view")).toEqual([["cards"]]);
   });
+  it("keeps header actions on one line with the toggle last, far right", () => {
+    const wrapper = mount(UsxTopRow, {
+      props: { title: "Binders", view: "list" },
+      slots: { actions: '<button class="usx-btn">New Binder</button>' },
+    });
+    const header = wrapper.find("header.usx-top-row");
+    const children = Array.from(header.element.children);
+    expect(children[children.length - 1].classList.contains("list-card-toggle")).toBe(true);
+    expect(wrapper.find(".usx-top-row__actions .list-card-toggle").exists()).toBe(false);
+    expect(wrapper.find(".usx-top-row__actions").text()).toContain("New Binder");
+  });
   it("omits the toggle when no view is bound", () => {
     const wrapper = mount(UsxTopRow, { props: { title: "Editor" } });
     expect(wrapper.find(".list-card-toggle").exists()).toBe(false);

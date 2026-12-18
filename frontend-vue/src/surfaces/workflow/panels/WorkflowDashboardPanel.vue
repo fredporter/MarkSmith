@@ -47,16 +47,17 @@
 
       <div class="mission-columns__right">
         <section class="mission-widget mission-binders" aria-labelledby="mission-binders-heading">
-          <h3 id="mission-binders-heading">Binders</h3>
+          <div class="mission-widget__header"><h3 id="mission-binders-heading">Binders</h3>
+            <ListCardToggle v-model="binderView" label="Binder list or card view" /></div>
           <p v-if="!wf.binders.length">No Binders yet. Start a Mission Story to create one.</p>
-          <article v-for="binder in wf.binders" :key="binder.id" class="mission-binder-card">
+          <div class="mission-binder-items" :class="`mission-binder-items--${binderView}`"><article v-for="binder in wf.binders" :key="binder.id" class="mission-binder-card">
             <h4>Mission · {{ binder.title || binder.id }}</h4>
             <p>{{ binderTaskCount(binder.id) }} tasks</p>
             <div class="mission-actions">
               <button type="button" class="usx-btn" @click="wf.showList('', binder.id)"><UIcon name="checklist" aria-hidden="true" />Tasks</button>
               <button type="button" class="usx-btn" @click="wf.showBinder(binder.id)"><UIcon name="book" aria-hidden="true" />Binder</button>
             </div>
-          </article>
+          </article></div>
         </section>
       </div>
     </div>
@@ -67,6 +68,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useWorkflowStore } from "../../../stores/workflow";
 import UIcon from "../../../skills/atoms/UIcon.vue";
+import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
 import MissionIntake from "./MissionIntake.vue";
 import SnackbarInboxPanel from "../../snackbar/panels/SnackbarInboxPanel.vue";
 import { listResearchGaps, listResearchJobs } from "../../browserui/ApiBridge";
@@ -76,6 +78,7 @@ const props = defineProps<{ quickIntake?: boolean; initialQuestion?: string }>()
 const quickComplete = ref(false);
 const quick = computed(() => props.quickIntake === true && !quickComplete.value);
 const created = ref("");
+const binderView = ref<"list" | "cards">("cards");
 // Mission Story opens straight away for quick/research intake links,
 // otherwise it starts from the button above Inbox.
 const storyOpen = ref(Boolean(props.quickIntake || props.initialQuestion));
@@ -168,4 +171,11 @@ onMounted(() => {
 @media (max-width: 48rem) {
   .mission-columns { grid-template-columns: minmax(0, 1fr); }
 }
+</style>
+
+<style scoped>
+.mission-binder-items{display:grid;gap:var(--usx-spacing-sm)}
+.mission-binder-items--cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.mission-binder-items--list{grid-template-columns:minmax(0,1fr)}
+.mission-binder-items--list .mission-binder-card{padding-block:var(--usx-spacing-sm)}
 </style>

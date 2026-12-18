@@ -4,9 +4,8 @@
       <h2>{{ heading }}</h2>
       <div class="task-list-actions">
         <button class="usx-btn" title="All lists" aria-label="All lists" @click="showLists"><UIcon name="list_alt" /></button>
-        <button class="usx-btn" :aria-pressed="showBoard" @click="showBoard = !showBoard">
-          <UIcon name="view_kanban" />
-        </button>
+        <ListCardToggle :model-value="showBoard ? 'cards' : 'list'" label="Task list or card view"
+          @update:model-value="showBoard = $event === 'cards'" />
       </div>
     </header>
     <TasksPanel v-if="showBoard" />
@@ -27,6 +26,7 @@
 import { computed, defineAsyncComponent, ref, watch } from "vue";
 import SystemCatalogue from "../../system/SystemCatalogue.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
+import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
 import { useWorkflowStore } from "../../../stores/workflow";
 
 const TasksPanel = defineAsyncComponent(() => import("./TasksPanel.vue"));

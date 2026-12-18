@@ -1,13 +1,6 @@
 <template>
   <div class="system-catalogue">
-    <div class="catalogue-actions" role="group" :aria-label="viewLabel">
-      <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'cards' }"
-        :aria-pressed="view === 'cards'" @click="view = 'cards'">
-        <UIcon name="grid_view" aria-hidden="true" /></button>
-      <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': view === 'list' }"
-        :aria-pressed="view === 'list'" @click="view = 'list'">
-        <UIcon name="view_list" aria-hidden="true" /></button>
-    </div>
+    <div class="catalogue-actions"><ListCardToggle v-model="view" :label="viewLabel" /></div>
     <template v-if="!unavailable">
       <input v-model="query" class="usx-input catalogue-filter" type="search"
         :aria-label="filterLabel" :placeholder="filterLabel + '...'" />
@@ -33,6 +26,7 @@
 import { ref } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
 import UIcon from "../../skills/atoms/UIcon.vue";
+import ListCardToggle from "../../skills/molecules/ListCardToggle.vue";
 
 const props = defineProps<{
   items: { id: string; title: string; description: string; icon: string; to?: RouteLocationRaw }[];

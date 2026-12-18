@@ -7,6 +7,7 @@
         <p>Incoming and outgoing feeds, normalised by Feedmachine. Review signals here, route only what matters into binders and work.</p>
       </div>
       <div class="wf-feeds__actions">
+        <ListCardToggle v-model="viewMode" label="Feed list or card view" />
         <button class="usx-btn wf-standard-header__action" type="button" :disabled="loading" @click="load"><UIcon name="refresh" /> Refresh</button>
         <UButton
           size="sm"
@@ -102,7 +103,7 @@
     </div>
 
     <article v-if="viewedRecord" class="feed-detail"><header><h3>{{ viewedRecord.data.title }}</h3><button class="usx-btn" @click="viewedRecord=null">Close details</button></header><p v-if="viewedRecord.data.sender">{{ viewedRecord.data.sender }}</p><p v-if="viewedRecord.data.start">{{ viewedRecord.data.start.dateTime || viewedRecord.data.start.date }}</p><p>{{ viewedRecord.data.body }}</p></article>
-    <div class="wf-feed-list">
+    <div class="wf-feed-list" :class="`wf-feed-list--${viewMode}`">
       <article v-for="item in activities" :key="item.id" class="wf-feed-row">
         <a v-if="feedLink(item)" class="usx-btn wf-feed-row__main" :href="feedLink(item)" target="_blank" rel="noopener noreferrer">
           <span class="wf-feed-row__state" />
@@ -137,12 +138,14 @@ import { useWorkflowStore } from "../../../stores/workflow";
 import { useRoute, useRouter } from "vue-router";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
+import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
 
 interface Activity { url?: string; metadata?: string | Record<string,any>; id: number; source: string; type: string; title: string; content: string; timestamp: string }
 interface Source { id: string; label: string; state: string; available: boolean }
 
 const wf = useWorkflowStore();
 const activities = ref<Activity[]>([]);
+const viewMode = ref<"list" | "cards">("list");
 const sources = ref<Source[]>([]);
 const connections = ref<any[]>([]);
 const router = useRouter();
@@ -513,6 +516,7 @@ onMounted(load);
 .wf-feeds__source span { margin-left: var(--usx-spacing-xs); color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); }
 .wf-feeds__source--active { background: var(--usx-color-primary); color: var(--usx-color-on-primary); }
 .wf-feed-list { border-top: var(--usx-border-width) solid var(--usx-color-border); }
+.wf-feed-list--cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:var(--usx-spacing-sm); border-top:0; }
 .wf-feed-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

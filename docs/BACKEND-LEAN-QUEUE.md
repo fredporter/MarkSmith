@@ -4,5 +4,5 @@
 - interest_api: to Feedmachine / Muse interest curation.
 - developer_api + advanced_tools: Wizard/Dev workspace only, gated by MARKSMITH_DEV_MODE.
 - secret_store_api: Snackbar owns store; MarkSmith consumes contract, strip copy after wiring.
-- catalogue/catalog/apps/extensions: merge into one catalogue API (SnackMachine boundary).
+- ~~catalogue/catalog/apps/extensions~~: merged into one catalogue API `app/api/catalogue.py` (2026-12-18).
 - Keep: federation/BitChat, binder/tasker/user_workflow/feed, archive_sync.

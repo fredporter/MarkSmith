@@ -48,11 +48,6 @@ def register_routes(app: web.Application) -> None:
         handle_search_repo,
     )
     from .exec import handle_exec
-    from .extensions_api import (
-        handle_capabilities_readiness,
-        handle_capability_preflight,
-        handle_extensions_status,
-    )
     from .flow_router import (
         handle_api_registry_list,
         handle_api_registry_resolve,
@@ -203,15 +198,6 @@ def register_routes(app: web.Application) -> None:
     app.router.add_get("/api/skills", handle_list_skills)
     app.router.add_get("/api/tools", handle_list_tools)
     app.router.add_get("/api/tools/{tool_id}/status", handle_tool_status)
-    app.router.add_get("/api/extensions/status", handle_extensions_status)
-    app.router.add_get(
-        "/api/capabilities/readiness",
-        handle_capabilities_readiness,
-    )
-    app.router.add_get(
-        "/api/capabilities/{capability}/preflight",
-        handle_capability_preflight,
-    )
     app.router.add_get("/api/agents", handle_list_agents)
     app.router.add_get("/api/agents/stats", handle_agents_stats)
 
@@ -510,14 +496,6 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Portal routes not available: %s", e)
 
-    # ── Catalog Service (skills, MCP servers, LLMs) ──────────────────
-    try:
-        from .catalog import setup_routes as setup_catalog_routes
-
-        setup_catalog_routes(app)
-        log.debug("Catalog API routes registered")
-    except ImportError as e:
-        log.debug("Catalog routes not available: %s", e)
 
     # ── Tasker API (backend data for Kanban) ─────────────────────────
     try:
@@ -642,23 +620,15 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Knowledge Edition routes not available: %s", e)
 
-    # ── Reviewed Application Catalogue API ─────────────────────────────
+    # ── Catalogue API (one API: catalogue/runs/extensions/catalog/apps) ─────────────────────────────
     try:
-        from .catalogue_api import register_catalogue_routes
+        from .catalogue import register_catalogue_routes
 
         register_catalogue_routes(app)
-        log.debug("Application catalogue API routes registered")
+        log.debug("Catalogue API routes registered")
     except ImportError as e:
-        log.debug("Application catalogue routes not available: %s", e)
+        log.debug("Catalogue routes not available: %s", e)
 
-    # ── Isolated App Executor API (A02/C05 runs) ───────────────────────
-    try:
-        from .app_runs_api import register_app_run_routes
-
-        register_app_run_routes(app)
-        log.debug("App run API routes registered")
-    except ImportError as e:
-        log.debug("App run routes not available: %s", e)
 
     # ── Publishing & Library Delivery API ─────────────────────────────
     try:

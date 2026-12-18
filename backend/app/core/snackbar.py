@@ -548,13 +548,6 @@ def create_app() -> web.Application:
     except ImportError as e:
         log.debug("API module not yet available: %s", e)
 
-    # Register catalog routes
-    try:
-        from ..api.catalog import setup_routes
-        setup_routes(app)
-        log.debug("Catalog routes registered")
-    except ImportError as e:
-        log.debug("Catalog API not yet available: %s", e)
 
     return app
 

@@ -3,7 +3,10 @@
 Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and update this file; Fred approves moves.
 
 ## Doing
-- [ ] Secret-store contract Snackbar -> MarkSmith, strip copy
+- [x] Backend contracts registry dispatch/interest/secret (GET /api/contracts)
+- [ ] Secret-store Snackbar wiring verified, strip MarkSmith copy
+- [ ] Interest Feedmachine/Muse equivalent, then strip
+- [ ] Dispatch Feedmachine equivalent, then strip
 - [ ] Snackbar surface markup pass
 - [ ] Feedmachine workspaces fredporter / fitzroysttheatre / grindrparody
 

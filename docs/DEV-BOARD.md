@@ -33,6 +33,6 @@ Roles: Wizard role/profile swaps in during Dev/Advanced mode. Otherwise the User
 ## Backend lean merges queued
 - dispatch_api -> Feedmachine dispatch/feed, remove uCodePlus path
 - interest_api -> Feedmachine research/interest curation, linked to Muse interest
-- developer_api + advanced_tools_api gated Wizard/Dev workspace only
+- ~~developer_api + advanced_tools_api gated Wizard/Dev workspace only~~ done 2026-12-18 (MARKSMITH_DEV_MODE, `register_developer_routes`)
 - secret_store_api -> Snackbar contract, strip MarkSmith copy
 - ~~catalogue/catalog/apps/extensions -> one catalogue API~~ done 2026-12-18 (PR catalogue-one-api)

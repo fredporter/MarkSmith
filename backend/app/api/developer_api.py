@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import os
 import json
 import subprocess
 from pathlib import Path
@@ -1159,3 +1160,54 @@ async def handle_cancel_developer_command(request: web.Request) -> web.Response:
     except KeyError as exc:
         return web.json_response({"error": str(exc)}, status=404)
     return web.json_response(run.public())
+
+
+# ─── Wizard/Dev gate ─────────────────────────────────────────────
+# Developer routes are Wizard-workspace only. MARKSMITH_DEV_MODE is the
+# install-level proxy until workspace identity reaches the backend:
+# Fred's Mac is the Wizard install (default on); User-workspace installs
+# set MARKSMITH_DEV_MODE=0 and these routes are never registered.
+
+def wizard_dev_enabled() -> bool:
+    return os.environ.get("MARKSMITH_DEV_MODE", "1").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+
+
+def register_developer_routes(app: web.Application) -> bool:
+    """Register /api/developer/* only in Wizard/Dev mode. Returns registered."""
+    if not wizard_dev_enabled():
+        return False
+    app.router.add_get("/api/developer/repos", handle_list_repos)
+    app.router.add_get("/api/developer/repos/{repo_name}/files", handle_list_repo_files)
+    app.router.add_get(
+        "/api/developer/repos/{repo_name}/file-preview", handle_get_repo_file_preview
+    )
+    app.router.add_get("/api/developer/repos/{repo_name}/diagnostics", handle_diagnose_repo_file)
+    app.router.add_get("/api/developer/repos/{repo_name}/diff", handle_get_repo_file_diff)
+    app.router.add_get("/api/developer/repos/{repo_name}/diffs", handle_get_repo_diffs)
+    app.router.add_get("/api/developer/repos/{repo_name}/review", handle_list_repo_review)
+    app.router.add_get("/api/developer/repos/{repo_name}/status", handle_repo_status)
+    app.router.add_get("/api/developer/repos/{repo_name}/search", handle_search_repo)
+    app.router.add_get("/api/developer/repos/{repo_name}/github", handle_repo_github_status)
+    app.router.add_get("/api/developer/status", handle_developer_status)
+    app.router.add_get("/api/developer/conversations", handle_list_developer_conversations)
+    app.router.add_get(
+        "/api/developer/conversations/{conversation_id}",
+        handle_get_developer_conversation,
+    )
+    app.router.add_get(
+        "/api/developer/operations/capabilities", handle_developer_operation_capabilities
+    )
+    app.router.add_get("/api/developer/operations", handle_list_developer_operations)
+    app.router.add_get("/api/developer/operations/{operation_id}", handle_get_developer_operation)
+    app.router.add_post(
+        "/api/developer/operations/{operation_id}/cancel", handle_cancel_developer_operation
+    )
+    app.router.add_get("/api/developer/repos/{repo_name}/actions", handle_developer_command_actions)
+    app.router.add_get("/api/developer/command-runs", handle_list_developer_command_runs)
+    app.router.add_get("/api/developer/command-runs/{run_id}", handle_get_developer_command_run)
+    app.router.add_post(
+        "/api/developer/command-runs/{run_id}/cancel", handle_cancel_developer_command
+    )
+    return True

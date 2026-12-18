@@ -245,7 +245,7 @@ export const WORKFLOW_TABS: { id: WorkflowTab; label: string; icon: string }[] =
     { id: "ai", label: "Assistant", icon: "chat" },
     { id: "skills", label: "Skills", icon: "extension" },
     { id: "queue", label: "Queue", icon: "pending_actions" },
-    { id: "automation", label: "Builder", icon: "code" },
+    { id: "automation", label: "Blocks", icon: "code" },
   ];
 
 import { SNACKBAR_BASE } from "@/api/base";

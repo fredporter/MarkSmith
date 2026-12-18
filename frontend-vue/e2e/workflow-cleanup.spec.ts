@@ -545,8 +545,8 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   await page.setViewportSize({ width: 647, height: 583 });
   await page.goto('/workflow?tab=queue');
   const tabs = page.locator('.surface-tab-nav__link');
-  const titles = ['Mission Control', 'Task Lists', 'Board', 'Workflow Skills', 'Workflow Queue', 'Code Builder'];
-  const names = ['Control', 'Missions', 'Tasks', 'Skills', 'Queue', 'Builder'];
+  const titles = ['Mission Control', 'Task Lists', 'Board', 'Workflow Skills', 'Workflow Queue', 'Code Block Builder'];
+  const names = ['Control', 'Missions', 'Tasks', 'Skills', 'Queue', 'Blocks'];
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
     await expect(tabs.nth(index)).toHaveAttribute('aria-label', name);
@@ -560,7 +560,7 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   }
 });
 
-test('Code Builder keeps actions above pipeline rows', async ({ page }) => {
+test('Code Block Builder keeps actions above pipeline rows', async ({ page }) => {
   await mockApi(page, 'dark', fixtureState());
   await page.route('**/api/workflows', route => reply(route, 200, { workflows: [
     { id: 'review', name: 'Daily Review Pipeline', description: 'Daily markdown review and planning loop.', steps: [{}] },

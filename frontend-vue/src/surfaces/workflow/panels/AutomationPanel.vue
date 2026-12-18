@@ -1,7 +1,7 @@
 <template>
   <div class="wf-panel wf-zen-surface">
-    <UsxTopRow title="Code Builder"
-      v-model:view="viewMode" view-label="Code Builder list or card view">
+    <UsxTopRow title="Code Block Builder"
+      v-model:view="viewMode" view-label="Code Block Builder list or card view">
       <template #actions>
         <button class="usx-btn" type="button" @click="refresh"><UIcon name="refresh" /> Refresh</button>
       </template>
@@ -38,7 +38,7 @@
       </template>
     </section>
 
-    <div v-if="wf.loading" class="wf-state">Loading Code Builder…</div>
+    <div v-if="wf.loading" class="wf-state">Loading Code Block Builder…</div>
     <div v-else-if="wf.error && !definitions.length" class="wf-state wf-state--error">{{ wf.error }}</div>
     <section v-if="selectedDefinition" class="wf-section" role="region" aria-label="Routine details">
       <h3>{{ selectedDefinition.name }}</h3>

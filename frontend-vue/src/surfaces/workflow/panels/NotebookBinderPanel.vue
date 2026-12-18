@@ -79,21 +79,21 @@
               type="button"
               class="usx-btn wf-segmented-btn"
               :class="{ 'wf-segmented-btn--active': binderTaskViewMode === 'list' }"
-              title="Task rows"
+              title="List view" aria-label="List view" :aria-pressed="binderTaskViewMode === 'list'"
               @click="binderTaskViewMode = 'list'"
             >
               <UIcon name="table_rows" />
-              <span>List</span>
+              
             </button>
             <button
               type="button"
               class="usx-btn wf-segmented-btn"
               :class="{ 'wf-segmented-btn--active': binderTaskViewMode === 'kanban' }"
-              title="Kanban view"
+              title="Kanban view" aria-label="Card view" :aria-pressed="binderTaskViewMode === 'kanban'"
               @click="binderTaskViewMode = 'kanban'"
             >
               <UIcon name="view_kanban" />
-              <span>Kanban</span>
+              
             </button>
           </div>
           <button class="usx-btn" @click="addBinderTask"><UIcon name="add" /> Add task</button>

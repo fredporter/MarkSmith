@@ -6,6 +6,7 @@
         <h2>Automation Feed</h2><p>Routines are device-owned and live in Snackbar.</p>
         <p>Run dependable routines without adding noise to your day.</p>
       </div>
+      <ListCardToggle v-model="viewMode" label="Automation list or card view" />
       <button class="usx-btn wf-standard-header__action" type="button" @click="refresh"><UIcon name="refresh" /> Refresh</button>
     </header>
 
@@ -51,7 +52,7 @@
           <h5>On file arrival</h5>
           <p v-if="triggerError" role="alert">{{ triggerError }}</p>
           <p v-else-if="!triggers.length" class="wf-muted">No reviewed trigger configured for this profile.</p>
-          <ul v-else class="wf-list">
+          <ul v-else class="wf-list" :class="`wf-list--${viewMode}`">
             <li v-for="trigger in triggers" :key="trigger.trigger_id" class="wf-card">
               <div class="wf-card__body">
                 <strong>On file arrival</strong>
@@ -79,7 +80,7 @@
           <p class="wf-muted">Available routines.</p>
         </header>
         <p v-if="!definitions.length" class="wf-state">No routines configured.</p>
-        <div class="wf-list">
+        <div class="wf-list" :class="`wf-list--${viewMode}`">
           <article
             v-for="definition in definitions"
             :key="definition.id"
@@ -99,7 +100,7 @@
           <h4 class="wf-section-title">Recent Runs</h4>
           <p class="wf-muted">Latest automation activity and outcomes.</p>
         </header>
-        <div v-if="wf.workflowRuns.length" class="wf-list">
+        <div v-if="wf.workflowRuns.length" class="wf-list" :class="`wf-list--${viewMode}`">
           <article v-for="run in wf.workflowRuns" :key="run.run_id" class="wf-card">
             <div class="wf-card__body">
               <strong>{{ run.workflow_name }}</strong>
@@ -122,10 +123,12 @@ import { RouterLink } from "vue-router";
 import UBadge from "../../../skills/atoms/UBadge.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
+import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
 import CodeEditorCore from "../../../skills/molecules/editor/CodeEditorCore.vue";
 import { SNACKBAR_BASE } from "../../../api/base";
 import { useWorkflowStore } from "../../../stores/workflow";
 
+const viewMode = ref<"list" | "cards">("list");
 const STARTER_RECIPE = `RECIPE "Preview incoming document"
 VERSION 1
 INPUT $FILE AS inbox.item
@@ -225,6 +228,7 @@ onMounted(() => { void refresh(); void loadTriggers(); });
 .wf-section-intro .wf-muted { margin-top: 2px; }
 .wf-muted, .wf-card p, .wf-card__meta { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
 .wf-list { display: grid; gap: var(--usx-spacing-sm); }
+.wf-list--cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .wf-card { display: flex; align-items: center; justify-content: space-between; gap: var(--usx-spacing-md); min-height: 4rem; padding: var(--usx-spacing-sm) var(--usx-spacing-xs); border: 0; border-bottom: var(--usx-border-width) solid var(--usx-color-border); background: transparent; }
 .wf-card__meta { display: flex; align-items: center; gap: var(--usx-spacing-sm); }
 .wf-starter { color: var(--usx-color-primary); }

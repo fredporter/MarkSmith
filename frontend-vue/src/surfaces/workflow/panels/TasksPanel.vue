@@ -22,7 +22,7 @@
               type="button"
               class="usx-btn wf-segmented-btn"
               :class="{ 'wf-segmented-btn--active': viewMode === 'kanban' }"
-              title="Kanban view"
+              title="Kanban view" aria-label="Card view" :aria-pressed="viewMode === 'kanban'"
               @click="viewMode = 'kanban'"
             >
               <UIcon name="view_kanban" />
@@ -32,7 +32,7 @@
               type="button"
               class="usx-btn wf-segmented-btn"
               :class="{ 'wf-segmented-btn--active': viewMode === 'list' }"
-              title="Task rows"
+              title="List view" aria-label="List view" :aria-pressed="viewMode === 'list'"
               @click="viewMode = 'list'"
             >
               <UIcon name="table_rows" />

@@ -100,7 +100,7 @@
         <p v-else>Choose an account before browsing. A provider workspace never shows another account's records or the local combined collection.</p>
       </template>
       <template v-else>
-        <div class="connection-actions" role="group" aria-label="Collection type"><button v-for="kind in kindButtons" :key="kind" class="usx-btn" :aria-pressed="activeKind === kind" @click="activeKind=kind; loadRecords()">{{ names[kind] }} {{ counts[kind] || 0 }}</button><button v-if="!account" class="usx-btn" @click="newRecord">New record</button></div>
+        <div class="connection-actions" role="group" aria-label="Collection type"><ListCardToggle v-model="recordView" label="Record list or card view" /><button v-for="kind in kindButtons" :key="kind" class="usx-btn" :aria-pressed="activeKind === kind" @click="activeKind=kind; loadRecords()">{{ names[kind] }} {{ counts[kind] || 0 }}</button><button v-if="!account" class="usx-btn" @click="newRecord">New record</button></div>
         <p v-if="account">Native records from {{ accountLabel }} — read-only. They keep their provider identity and are never merged into another account.</p>
         <p v-else>Local combined records. Every row lists the account sources it came from; nothing is matched to an account automatically.</p>
         <p v-if="account && !records.length && !busy && !error">No synced records in this collection.</p>
@@ -112,7 +112,7 @@
           </section>
         </template>
         <ul v-else-if="account"><li v-for="record in records" :key="record.id">{{ record.data.title || 'Untitled record' }} <small>{{ record.id }}</small></li></ul>
-        <template v-else><button v-for="record in records" :key="record.id" class="usx-btn collection-row" @click="openRecord(record)"><span>{{ record.data.title }}</span><small>{{ recordProvenance(record) }}</small></button></template>
+        <div v-else class="collection-records" :class="`collection-records--${recordView}`"><button v-for="record in records" :key="record.id" class="usx-btn collection-row" @click="openRecord(record)"><span>{{ record.data.title }}</span><small>{{ recordProvenance(record) }}</small></button></div>
       </template>
     </section>
     <form v-if="edit && !connectionsOnly && !account" class="connection-box" @submit.prevent="saveRecord"><h3>{{ edit.id ? 'Edit record' : 'New record' }}</h3><button v-if="edit.kind==='notes' && edit.file_path" type="button" class="usx-btn" @click="openInEditor(edit)">Open in Editor</button><p v-if="edit.sources?.length">Connected copies: {{ edit.sources.map((source:any)=>source.account || source.provider).join(' · ') }}</p><details v-if="edit.data.alternatives"><summary>Other preserved values</summary><dl><template v-for="(value,key) in edit.data.alternatives" :key="key"><dt>{{ key }}</dt><dd>{{ displayValue(value) }}</dd></template></dl></details><label>Title<input v-model="edit.data.title" required /></label><template v-if="edit.kind==='contacts'"><label v-for="field in contactFields" :key="field.key">{{ field.label }}<input v-model="edit.data[field.key]" /></label></template><label>Notes<textarea v-model="edit.data.body" rows="5" /></label><label v-if="edit.kind==='tasks'">Status<select v-model="edit.data.status"><option value="todo">Open</option><option value="completed">Done</option></select></label><label v-if="edit.kind==='tasks'">Due<input type="datetime-local" :value="localDate(edit.data.due)" @change="edit.data.due=isoDate(($event.target as HTMLInputElement).value)" /></label><label v-if="edit.kind==='calendar'">Starts<input type="datetime-local" required :value="localDate(edit.data.start?.dateTime || edit.data.start?.date)" @change="edit.data.start={dateTime:isoDate(($event.target as HTMLInputElement).value)}" /></label><label v-if="edit.kind==='calendar'">Ends<input type="datetime-local" required :value="localDate(edit.data.end?.dateTime || edit.data.end?.date)" @change="edit.data.end={dateTime:isoDate(($event.target as HTMLInputElement).value)}" /></label><label v-if="edit.kind==='contacts'">Emails (one per line)<textarea v-model="emails" rows="2" /></label><label v-if="edit.kind==='contacts'">Phones (one per line)<textarea v-model="phones" rows="2" /></label>
@@ -125,6 +125,7 @@
 </template>
 <script setup lang="ts">
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
+import ListCardToggle from "../../skills/molecules/ListCardToggle.vue";
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { UCORE_BASE } from '../../api/base';
 import { useIdentityStore } from '../../stores/identity';
@@ -137,6 +138,7 @@ const emit = defineEmits<{ changed: [] }>();
 const props=withDefaults(defineProps<{binderScope?:string;collectionOnly?:boolean;connectionsOnly?:boolean;feedCatalogue?:boolean;vaultFeedTo?:RouteLocationRaw;initialKind?:string;providerMode?:'all'|'local'|'cloud'|'linux';browsePath?:string}>(),{collectionOnly:false,connectionsOnly:false,initialKind:'tasks',providerMode:'all',browsePath:'/vault'});
 const identity=useIdentityStore();
 const binderChoices = ref<{id:string; title:string}[]>([]);
+const recordView = ref<"list" | "cards">("list");
 async function loadBinderChoices() {
   const profile = identity.activeProfileId;
   const workflow = useWorkflowStore();
@@ -448,4 +450,9 @@ onMounted(load);
 .connection-feed__settings > summary { cursor: pointer; padding-block: var(--usx-spacing-sm); font-size: var(--usx-font-size-sm); }
 .connection-feed__settings[open] { display: grid; gap: var(--usx-spacing-sm); }
 .connection-feed__settings .connection-scope { border: 0; border-left: 2px solid var(--usx-color-border); border-radius: 0; }
+</style>
+
+<style scoped>
+.collection-records{display:grid;gap:var(--usx-spacing-sm)}
+.collection-records--cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
 </style>

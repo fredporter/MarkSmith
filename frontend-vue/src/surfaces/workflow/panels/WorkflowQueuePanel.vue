@@ -1,5 +1,5 @@
 <template>
-  <section class="workflow-queue">
+  <section class="workflow-queue" :class="`workflow-queue--${viewMode}`">
     <!-- Curtain banner for critical alerts -->
     <Transition name="curtain-slide">
       <div v-if="curtainAlert" class="usx-curtain-banner" :class="`usx-curtain-banner--${curtainAlert.severity}`" role="region" aria-label="System alert">
@@ -25,6 +25,7 @@
         <h2 class="wf-surface-head__title">Queue</h2>
       </div>
       <div class="wf-surface-head__actions">
+        <ListCardToggle v-model="viewMode" label="Queue list or card view" />
         <button class="usx-btn" :disabled="refreshing" @click="refresh">
           <UIcon name="refresh" aria-hidden="true" />Refresh queue
         </button>
@@ -234,6 +235,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
+import ListCardToggle from "../../../skills/molecules/ListCardToggle.vue";
 import { useWorkflowStore } from '../../../stores/workflow';
 import BrowserUISurface from '../../browserui/BrowserUISurface.vue';
 import UIcon from '../../../skills/atoms/UIcon.vue';
@@ -242,6 +244,7 @@ import { useOverlay } from '../../../composables/useOverlay';
 
 const wf = useWorkflowStore();
 const refreshing = ref(false);
+const viewMode = ref<"list" | "cards">("list");
 const busyRunId = ref('');
 const error = ref('');
 const RESUMABLE = ['interrupted', 'cancelled', 'timed_out'];
@@ -687,4 +690,9 @@ p {
   opacity: 0;
   transform: translateY(-12px);
 }
+</style>
+
+<style scoped>
+.workflow-queue--cards .queue-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--usx-spacing-sm)}
+.workflow-queue--cards .queue-section>h3{grid-column:1/-1}
 </style>

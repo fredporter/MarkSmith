@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import os
 
 from aiohttp import web
 
@@ -24,29 +23,6 @@ def register_routes(app: web.Application) -> None:
     from .agents import handle_agents_stats, handle_list_agents
     from .chat import handle_models  # chat UI retired, Muse is assistant; helpers kept for research
     from .config_api import handle_get_config
-    from .developer_api import (
-        handle_cancel_developer_command,
-        handle_cancel_developer_operation,
-        handle_developer_command_actions,
-        handle_developer_operation_capabilities,
-        handle_developer_status,
-        handle_diagnose_repo_file,
-        handle_get_developer_command_run,
-        handle_get_developer_conversation,
-        handle_get_developer_operation,
-        handle_get_repo_diffs,
-        handle_get_repo_file_diff,
-        handle_get_repo_file_preview,
-        handle_list_developer_command_runs,
-        handle_list_developer_conversations,
-        handle_list_developer_operations,
-        handle_list_repo_files,
-        handle_list_repo_review,
-        handle_list_repos,
-        handle_repo_github_status,
-        handle_repo_status,
-        handle_search_repo,
-    )
     from .exec import handle_exec
     from .flow_router import (
         handle_api_registry_list,
@@ -162,38 +138,13 @@ def register_routes(app: web.Application) -> None:
     app.router.add_get("/api/variables/user", handle_get_user_variables)
     app.router.add_put("/api/variables/user", handle_update_user_variables)
     app.router.add_get("/api/variables/install", handle_get_install_variables)
-    app.router.add_get("/api/developer/repos", handle_list_repos)
-    app.router.add_get("/api/developer/repos/{repo_name}/files", handle_list_repo_files)
-    app.router.add_get(
-        "/api/developer/repos/{repo_name}/file-preview", handle_get_repo_file_preview
-    )
-    app.router.add_get("/api/developer/repos/{repo_name}/diagnostics", handle_diagnose_repo_file)
-    app.router.add_get("/api/developer/repos/{repo_name}/diff", handle_get_repo_file_diff)
-    app.router.add_get("/api/developer/repos/{repo_name}/diffs", handle_get_repo_diffs)
-    app.router.add_get("/api/developer/repos/{repo_name}/review", handle_list_repo_review)
-    app.router.add_get("/api/developer/repos/{repo_name}/status", handle_repo_status)
-    app.router.add_get("/api/developer/repos/{repo_name}/search", handle_search_repo)
-    app.router.add_get("/api/developer/repos/{repo_name}/github", handle_repo_github_status)
-    app.router.add_get("/api/developer/status", handle_developer_status)
-    app.router.add_get("/api/developer/conversations", handle_list_developer_conversations)
-    app.router.add_get(
-        "/api/developer/conversations/{conversation_id}",
-        handle_get_developer_conversation,
-    )
-    app.router.add_get(
-        "/api/developer/operations/capabilities", handle_developer_operation_capabilities
-    )
-    app.router.add_get("/api/developer/operations", handle_list_developer_operations)
-    app.router.add_get("/api/developer/operations/{operation_id}", handle_get_developer_operation)
-    app.router.add_post(
-        "/api/developer/operations/{operation_id}/cancel", handle_cancel_developer_operation
-    )
-    app.router.add_get("/api/developer/repos/{repo_name}/actions", handle_developer_command_actions)
-    app.router.add_get("/api/developer/command-runs", handle_list_developer_command_runs)
-    app.router.add_get("/api/developer/command-runs/{run_id}", handle_get_developer_command_run)
-    app.router.add_post(
-        "/api/developer/command-runs/{run_id}/cancel", handle_cancel_developer_command
-    )
+    # Developer API — Wizard/Dev workspace only (MARKSMITH_DEV_MODE)
+    from .developer_api import register_developer_routes
+
+    if register_developer_routes(app):
+        log.debug("Developer API routes registered (Wizard/Dev mode)")
+    else:
+        log.debug("Developer API routes gated off (not Wizard/Dev mode)")
 
     app.router.add_get("/api/skills", handle_list_skills)
     app.router.add_get("/api/tools", handle_list_tools)
@@ -685,7 +636,9 @@ def register_routes(app: web.Application) -> None:
     try:
         from .advanced_tools_api import register_advanced_tools_routes
 
-        if os.environ.get("MARKSMITH_DEV_MODE", "1") == "1": register_advanced_tools_routes(app)
+        from .developer_api import wizard_dev_enabled
+
+        if wizard_dev_enabled(): register_advanced_tools_routes(app)
         log.debug("Advanced tools catalogue API routes registered")
     except ImportError as e:
         log.debug("Advanced tools catalogue API routes not available: %s", e)

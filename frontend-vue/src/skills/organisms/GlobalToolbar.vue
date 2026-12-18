@@ -83,11 +83,25 @@
         <UIcon :name="isDark ? 'light_mode' : 'dark_mode'" />
       </button>
       <button
-        class="global-toolbar__icon-only"
-        title="Settings"
-        @click="navigate('/system?tab=preferences')"
+        class="global-toolbar__icon-only global-toolbar__settings-btn"
+        :title="setupStories.hasOutstanding
+          ? `Settings — ${setupStories.count} setup ${setupStories.count === 1 ? 'story' : 'stories'} outstanding`
+          : 'Settings'"
+        :aria-label="setupStories.hasOutstanding
+          ? `Settings, ${setupStories.count} setup stories outstanding`
+          : 'Settings'"
+        @click="navigate(setupStories.hasOutstanding
+          ? '/system?tab=setup'
+          : '/system?tab=preferences')"
       >
         <UIcon name="settings" />
+        <UBadge
+          v-if="setupStories.hasOutstanding"
+          type="warning"
+          size="sm"
+          circle
+          class="global-toolbar__setup-badge"
+        >{{ setupStories.count }}</UBadge>
       </button>
     </div>
   </header>
@@ -101,11 +115,13 @@
  * to the SurfaceTabNav component rendered by each surface.
  * @category organisms
  */
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useShellStore } from "../../stores/shell";
 import { useSettingsStore } from "../../stores/settings";
 import UIcon from "../atoms/UIcon.vue";
+import UBadge from "../atoms/UBadge.vue";
+import { useSetupStoriesStore } from "../../stores/setupStories";
 
 interface Props {
   chatMode?: string;
@@ -121,6 +137,8 @@ const router = useRouter();
 const route = useRoute();
 const shell = useShellStore();
 const settings = useSettingsStore();
+const setupStories = useSetupStoriesStore();
+onMounted(() => setupStories.refresh());
 
 const isDark = computed(() => settings.themeMode === "dark");
 const sidebarDisabled = computed(() => false);
@@ -142,6 +160,15 @@ function navigate(path: string) {
 <style scoped>
 .global-toolbar__sync-btn {
   position: relative;
+}
+.global-toolbar__settings-btn {
+  position: relative;
+}
+.global-toolbar__setup-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  pointer-events: none;
 }
 
 .global-toolbar__sync-dot {

@@ -71,3 +71,14 @@ it("selecting a section writes tab=device and the section to the query", async (
   expect(wrapper.find(".device-panel__btn--active .device-panel__label").text()).toBe("Notes");
   wrapper.unmount();
 });
+
+it("card/list view toggle switches the main-area record layout", async () => {
+  const { wrapper } = await mountPanel({ section: "mail" });
+  expect(wrapper.find(".device-panel__records--cards").exists()).toBe(true);
+  expect(wrapper.text()).toContain("Apple Mail");
+  await wrapper.get('[aria-label="List view"]').trigger("click");
+  expect(wrapper.find(".device-panel__records--list").exists()).toBe(true);
+  await wrapper.get('[aria-label="Cards view"]').trigger("click");
+  expect(wrapper.find(".device-panel__records--cards").exists()).toBe(true);
+  wrapper.unmount();
+});

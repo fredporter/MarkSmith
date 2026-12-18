@@ -38,10 +38,12 @@ import UBadge from "../../../skills/atoms/UBadge.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useWorkflowStore } from "../../../stores/workflow";
+import { useSettingsStore } from "../../../stores/settings";
 
 const TasksPanel = defineAsyncComponent(() => import("./TasksPanel.vue"));
 const TaskReader = defineAsyncComponent(() => import("./TaskReader.vue"));
 const wf = useWorkflowStore();
+const settings = useSettingsStore();
 const emit = defineEmits<{ navigate: [tab: "tasks" | "kanban"] }>();
 const query = ref("");
 const catalogueView = ref<"list" | "cards">("list");
@@ -54,7 +56,7 @@ const props = defineProps<{ creating: boolean }>();
 const readerId = ref("");
 watch([() => props.creating, () => wf.activeTab], () => { readerId.value = ""; });
 const readerTask = computed(() => wf.orderedContextTasks.find(task => task.id === readerId.value));
-const heading = computed(() => view.value === "kanban" ? "Board"
+const heading = computed(() => view.value === "kanban" ? (settings.advancedView ? "Developer Board" : "Board")
   : wf.taskListEntries.find(item => item.id === wf.currentTaskList)?.title || "Tasks");
 const filteredTasks = computed(() => {
   const filter = query.value.trim().toLowerCase();

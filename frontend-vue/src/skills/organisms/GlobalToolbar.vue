@@ -67,6 +67,7 @@
 
     <!-- Right: explicit global mode + display controls -->
     <div class="global-toolbar__right">
+      <button v-if="settings.advancedView" type="button" class="usx-btn" aria-label="Developer Mode ON, turn off" title="Developer Mode ON — turn off (re-enable in User Settings)" @click="settings.setAdvancedView(false)">Developer ON</button>
       <button
         class="global-toolbar__icon-only global-toolbar__sync-btn"
         title="Sync active (Dashboard)"

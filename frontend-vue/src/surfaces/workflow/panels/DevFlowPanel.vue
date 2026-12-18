@@ -1,8 +1,6 @@
 <template>
   <section class="dev-flow" aria-labelledby="dev-flow-heading">
-    <h2 id="dev-flow-heading">Developer</h2>
-    <p class="dev-flow__note">Developer Mode · Wizard workspace · signed in as {{ identity.displayName }} (profile unchanged). Dev tasks stay in the Wizard workspace and are excluded from Muse goal/task lists.</p>
-    <h3>Dev Task Lists</h3>
+    <h2 id="dev-flow-heading">Developer Tasks</h2>
     <div class="dev-flow__grid">
       <button v-for="entry in wf.taskListEntries" :key="entry.id" type="button" class="dev-flow__card" @click="open(entry.id)">
         <strong>{{ entry.title }}</strong><span>{{ entry.description }}</span>

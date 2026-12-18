@@ -241,7 +241,7 @@ export const WORKFLOW_TABS: { id: WorkflowTab; label: string; icon: string }[] =
     { id: "editor", label: "Editor", icon: "diamond" },
     { id: "ai", label: "Assistant", icon: "chat" },
     { id: "skills", label: "Workflow Skills", icon: "extension" },
-    { id: "queue", label: "Queue", icon: "pending_actions" },
+    { id: "queue", label: "Workflow Queue", icon: "pending_actions" },
     { id: "automation", label: "Code Builder", icon: "code" },
   ];
 

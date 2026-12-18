@@ -25,7 +25,9 @@
         <UBadge v-if="completed.has(id)" type="success" pill size="sm">Completed</UBadge>
       </template>
     </SystemCatalogue>
-    <TaskReader v-if="readerTask" :key="readerTask.id" :task="readerTask" @close="readerId = ''" />
+    <Teleport v-if="readerTask" to=".workflow-layout">
+      <TaskReader :key="readerTask.id" :task="readerTask" @close="readerId = ''" />
+    </Teleport>
   </section>
 </template>
 
@@ -49,7 +51,9 @@ function switchView(mode: "list" | "cards") {
   catalogueView.value = mode;
   wf.setTab("tasks");
 }
+const props = defineProps<{ creating: boolean }>();
 const readerId = ref("");
+watch([() => props.creating, () => wf.activeTab], () => { readerId.value = ""; });
 const readerTask = computed(() => wf.orderedContextTasks.find(task => task.id === readerId.value));
 const heading = computed(() => view.value === "kanban" ? "Kanban"
   : wf.taskListEntries.find(item => item.id === wf.currentTaskList)?.title || "Tasks");

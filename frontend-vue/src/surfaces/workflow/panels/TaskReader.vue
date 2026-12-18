@@ -1,6 +1,6 @@
 <template>
   <dialog ref="drawer" class="usx-side-sheet task-reader" :class="{ 'usx-side-sheet--wide': editing }"
-    aria-label="Task Prose Reader" @close="$emit('close')" @cancel="saving && $event.preventDefault()">
+    aria-label="Task Prose Reader" @close="$emit('close')" @keydown.esc.stop.prevent="!saving && drawer?.close()">
     <header class="usx-flex-between">
       <h3>{{ task.title }}</h3>
       <div class="task-reader__actions">
@@ -65,7 +65,7 @@ const text = computed({
   },
 });
 
-onMounted(() => drawer.value?.showModal());
+onMounted(() => drawer.value?.show());
 async function toggleEdit() {
   editing.value = !editing.value;
   await nextTick();
@@ -88,12 +88,20 @@ async function save() {
 
 <style scoped>
 dialog.task-reader[open] {
-  grid-template-rows: auto auto minmax(var(--usx-grid-min-col-width), 1fr);
+  position: absolute;
+  z-index: 1;
+  block-size: 100%;
+  max-block-size: 100%;
+  padding: var(--usx-spacing-md);
+  gap: var(--usx-spacing-sm);
+  overflow: auto;
+  grid-template-rows: max-content max-content minmax(calc(4 * var(--usx-control-size-md)), 1fr);
   align-items: stretch;
 }
 dialog.task-reader.usx-side-sheet--wide[open] {
-  grid-template-rows: auto auto auto minmax(var(--usx-grid-min-col-width), 1fr);
+  grid-template-rows: max-content max-content max-content minmax(calc(4 * var(--usx-control-size-md)), 1fr);
 }
+.task-reader .markdown-format-bar { margin: 0; min-height: var(--usx-control-size-sm); }
 .task-reader__body textarea.usx-input:focus {
   outline: var(--usx-border-width-thick) solid var(--usx-color-primary);
   outline-offset: calc(-1 * var(--usx-border-width-thick));
@@ -118,7 +126,7 @@ dialog.task-reader.usx-side-sheet--wide[open] {
 .task-reader__actions { display: flex; gap: var(--usx-spacing-xs); }
 .task-reader__body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .task-reader__body--editing {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--usx-grid-min-col-width)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(4 * var(--usx-control-size-md))), 1fr));
   grid-auto-rows: minmax(0, 1fr);
   gap: var(--usx-spacing-md);
 }

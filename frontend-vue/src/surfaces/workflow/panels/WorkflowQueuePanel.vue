@@ -19,7 +19,7 @@
       </div>
     </Transition>
 
-    <UsxTopRow title="Queue" v-model:view="viewMode" view-label="Queue list or card view">
+    <UsxTopRow title="Workflow Queue" v-model:view="viewMode" view-label="Queue list or card view">
       <template #actions>
         <button class="usx-btn" :disabled="refreshing" title="Refresh queue" aria-label="Refresh queue" @click="refresh">
           <UIcon name="refresh" aria-hidden="true" />

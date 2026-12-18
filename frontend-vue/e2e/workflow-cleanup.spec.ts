@@ -201,14 +201,14 @@ for (const [width, theme] of layouts) {
     await expect(page.locator('.wf-state--error')).toHaveCount(0);
     await noOverflow(page);
     await page.goto('/workflow?tab=queue');
-    await expect(page.getByRole('heading', { name: 'Queue', exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('heading', { name: 'Workflow Queue', exact: true })).toBeVisible({ timeout: 20000 });
     await expect(page.getByText('No workflow runs yet.')).toBeVisible();
     await expect(page.getByText('No reviewed schedules.')).toBeVisible();
     const refresh = page.getByRole('button', { name: 'Refresh queue' });
     await refresh.focus();
     await expect(refresh).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Queue', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Workflow Queue', exact: true })).toBeVisible();
     await noOverflow(page);
     await page.goto('/workflow?tab=editor');
     await expect(page.locator('.workflow-panel--editor')).toBeVisible({ timeout: 20000 });
@@ -448,9 +448,19 @@ for (const width of [360, 647, 1200]) {
     await tasks.locator('.catalogue-card').click();
     const reader = page.getByRole('dialog', { name: 'Task Prose Reader' });
     await expect(reader).toHaveCSS("box-shadow", "none");
+    const checkNavigation = async () => {
+      const sheet = (await reader.boundingBox())!;
+      for (const control of [finder, page.locator('.surface-tab-nav__link').first()]) {
+        const rect = (await control.boundingBox())!;
+        expect(sheet.y).toBeGreaterThanOrEqual(rect.y + rect.height);
+        await control.click({ trial: true });
+      }
+    };
+    await checkNavigation();
     await expect(reader.locator('.usx-prose strong')).toHaveText('seeds');
     await reader.getByLabel('Edit task').click();
     const editor = reader.getByRole('textbox');
+    await checkNavigation();
     await editor.fill('Plant flowers');
     await editor.evaluate((node: HTMLTextAreaElement) => node.setSelectionRange(6, 13));
     await reader.getByRole('button', { name: 'Bold', exact: true }).click();
@@ -460,7 +470,9 @@ for (const width of [360, 647, 1200]) {
     if (width >= 647) {
       const box = (await editor.boundingBox())!;
       expect((await preview.boundingBox())!.x).toBeGreaterThan(box.x + box.width);
-      expect(box.height).toBeGreaterThan(250);
+      const sheet = (await reader.boundingBox())!;
+      expect(box.height).toBeGreaterThan(sheet.height * 0.4);
+      expect(sheet.y + sheet.height - box.y - box.height).toBeLessThan(20);
       const prose = (await reader.locator('.document-renderer').boundingBox())!;
       expect(Math.abs(prose.y - box.y)).toBeLessThan(2);
       expect(Math.abs(prose.height - box.height)).toBeLessThan(2);
@@ -516,7 +528,7 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   await page.setViewportSize({ width: 647, height: 583 });
   await page.goto('/workflow?tab=queue');
   const tabs = page.locator('.surface-tab-nav__link');
-  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Workflow Skills', 'Queue', 'Code Builder'];
+  const names = ['Mission Control', 'Task Lists', 'Kanban', 'Workflow Skills', 'Workflow Queue', 'Code Builder'];
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
     await expect(tabs.nth(index)).toHaveAttribute('aria-label', name);

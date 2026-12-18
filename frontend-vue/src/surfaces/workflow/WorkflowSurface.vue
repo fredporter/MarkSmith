@@ -77,7 +77,7 @@
             :start-story="missionIntakeRevision > 0"
             :quick-intake="quickIntake && missionIntakeRevision === 0" :initial-question="missionIntakeRevision === 0 ? intakeQuestion : ''" />
           <template v-else-if="wf.activeTab === 'tasks' || wf.activeTab === 'kanban'">
-            <WorkflowTaskList v-if="wf.activeTab === 'kanban' || wf.activeList || wf.activeBinderId || wf.activeMissionId" />
+            <WorkflowTaskList :creating="!!creation" v-if="wf.activeTab === 'kanban' || wf.activeList || wf.activeBinderId || wf.activeMissionId" />
             <WorkflowListsPanel v-else @create="beginCreation('mission')" />
           </template>
           <ConnectionsPanel v-else-if="wf.activeTab === 'contacts'" collection-only initial-kind="contacts" />
@@ -695,6 +695,7 @@ function onRetryPreflight() {
 
 /* ─── Layout ──────────────────────────────────────────────────────── */
 .workflow-layout {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;

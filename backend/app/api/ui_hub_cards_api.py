@@ -15,7 +15,7 @@ Design notes:
 
 * An invalid card is reported, never silently dropped: a card that "just does not
   appear" is the failure mode that wastes an afternoon.
-* Two cards claiming one route is a conflict; the first wins by (order, id) and
+* Two different cards claiming one route is a conflict; the first wins by (order, id) and
   the loser is named in `conflicts` rather than half-rendering.
 * Nothing is cached: the directory is small, and a card must disappear the moment
   its file is removed.
@@ -58,6 +58,11 @@ _ROUTE = re.compile(r"^/[a-z0-9][a-z0-9/_-]*$")
 _COLOUR = re.compile(r"^var\(--usx-color-[a-z-]+\)$")
 _HTTPS = re.compile(r"^https://[^\s]+$")
 _ICON = re.compile(r"^[a-z0-9_]+$")
+
+
+def code_root():
+    """Where product repositories declare card.json. Separate so tests can move it."""
+    return pathlib.Path.home() / "Code"
 
 
 def cards_directory():
@@ -143,9 +148,9 @@ def load_cards() -> dict[str, Any]:
     conflicts: list[dict] = []
 
     sources = sorted(directory.glob("*.json")) if directory.is_dir() else []
-    code_root = pathlib.Path.home() / "Code"
-    if code_root.is_dir():
-        sources += sorted(code_root.glob("*/card.json"))
+    root = code_root()
+    if root.is_dir():
+        sources += sorted(root.glob("*/card.json"))
     if True:
         for path in sources:
             try:
@@ -166,6 +171,20 @@ def load_cards() -> dict[str, Any]:
                 )
                 continue
             cards.append(card)
+
+    # One card, declared twice: an installed copy in the cards directory and
+    # the repository card.json are the same declaration. Serve it once
+    # (installed wins, it came first) instead of reporting the card as
+    # conflicting with itself, e.g. feedmachine (/feeds) held by feedmachine.
+    seen: set[tuple[str, str]] = set()
+    unique: list[dict] = []
+    for card in cards:
+        key = (card["id"], card["route"])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(card)
+    cards = unique
 
     cards.sort(key=lambda card: (card.get("order", 9999), card["id"]))
 

@@ -4,8 +4,8 @@
     <div class="surface__content">
       <ServerOverviewPanel v-if="tab==='overview'" />
       <ServerServicesPanel v-else-if="tab==='services'" />
-      <SnackbarLogsPanel v-else-if="tab==='logs'" />
-      <SystemPagePanel v-else-if="tab==='system'" :srv="srv" />
+      <ServerLogsPanel v-else-if="tab==='logs'" />
+      <ServerSystemPagesPanel v-else-if="tab==='pages'" />
     </div>
   </div>
 </template>
@@ -17,11 +17,11 @@ import { useSnackbarOpsStore } from '../../stores/snackbarOps';
 import SurfaceTabNav from '../../skills/molecules/SurfaceTabNav.vue';
 import ServerOverviewPanel from './ServerOverviewPanel.vue';
 import ServerServicesPanel from './ServerServicesPanel.vue';
-import SnackbarLogsPanel from '../snackbar/panels/SnackbarLogsPanel.vue';
-import SystemPagePanel from './SystemPagePanel.vue';
+import ServerLogsPanel from './ServerLogsPanel.vue';
+import ServerSystemPagesPanel from './ServerSystemPagesPanel.vue';
 const shell=useShellStore(), srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
-const tabs=[{id:'overview',label:'Overview',icon:'dns'},{id:'services',label:'Services',icon:'settings_applications'},{id:'logs',label:'Logs',icon:'receipt_long'},{id:'system',label:'System',icon:'health_and_safety'}];
-// Legacy tab=dashboard lands on Overview; unknown tabs fall back there too.
+const tabs=[{id:'overview',label:'Overview',icon:'dns'},{id:'services',label:'Services',icon:'settings_applications'},{id:'logs',label:'Logs',icon:'receipt_long'},{id:'pages',label:'System Pages',icon:'dashboard'}];
+// Legacy tab=dashboard and tab=system land on Overview; unknown tabs too.
 const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):'overview');
 onMounted(()=>{void srv.fetchHealth();void srv.fetchUnifiedServices();void srv.fetchLogs();srv.startHealthPolling(15000);});
 onBeforeUnmount(()=>srv.stopHealthPolling());

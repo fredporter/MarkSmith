@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-// Server surface geometry: Overview/Services/Logs/System tabs, health cards
+// Server surface geometry: Overview/Services/Logs/System Pages tabs, health
 // only on Overview (no duplicate services/apps/activity sections), legacy
 // tab=dashboard lands on Overview, no overflow phone + desktop, light/dark.
 const reply = (route: Route, body: unknown) =>
@@ -31,8 +31,8 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     await expect(page.getByRole('heading', { name: 'Server Overview' })).toBeVisible({ timeout: 20000 });
     await expect(page.getByText('Managed Endpoints')).toHaveCount(0);
     await expect(page.getByText('Apple Activity')).toHaveCount(0);
-    for (const tab of ['Overview', 'Services', 'Logs', 'System']) {
-      await expect(page.getByText(tab, { exact: true }).first()).toBeVisible();
+    for (const tab of ['Overview', 'Services', 'Logs', 'System Pages']) {
+      await expect(page.getByRole('link', { name: tab, exact: true }).first()).toBeVisible();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
 
@@ -41,8 +41,11 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     await expect(page.getByText('Connected apps and sync')).toHaveCount(0);
 
     await page.goto('/server?tab=system');
-    await expect(page.getByRole('heading', { name: 'System Healthy' }).first()).toBeVisible({ timeout: 20000 });
-    await expect(page.getByText('System Pages')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Server Overview' })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText('System Healthy')).toBeVisible();
+    await page.goto('/server?tab=pages');
+    await expect(page.getByRole('heading', { name: 'System Pages' })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText('Service Crash Recovery')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   });
 }

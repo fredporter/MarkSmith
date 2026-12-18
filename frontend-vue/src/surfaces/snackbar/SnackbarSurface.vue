@@ -20,7 +20,6 @@
       <template v-else-if="tab==='snacks'"><SnackbarDeviceSkillsPanel /><SnackbarSnacksPanel /></template>
       <SnackbarSecretStorePanel v-else-if="tab==='secrets'" />
       <SnackbarRoutinesPanel v-else-if="tab==='automation'" />
-      <SnackbarLogsPanel v-else-if="tab==='logs'" />
     </div>
   </div>
 </template>
@@ -28,7 +27,6 @@
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useShellStore } from '../../stores/shell';
-import { useSnackbarOpsStore } from '../../stores/snackbarOps';
 import UIcon from '../../skills/atoms/UIcon.vue';
 import SurfaceTabNav from '../../skills/molecules/SurfaceTabNav.vue';
 import SnackbarDevicePanel from './panels/SnackbarDevicePanel.vue';
@@ -37,20 +35,17 @@ import SnackbarDeviceSkillsPanel from './panels/SnackbarDeviceSkillsPanel.vue';
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
 import SnackbarRoutinesPanel from './panels/SnackbarRoutinesPanel.vue';
 import SnackbarSecretStorePanel from './panels/SnackbarSecretStorePanel.vue';
-import SnackbarLogsPanel from './panels/SnackbarLogsPanel.vue';
 import SnackbarStatusPanel from './panels/SnackbarStatusPanel.vue';
-const shell=useShellStore(),srv=useSnackbarOpsStore(),route=useRoute(),router=useRouter();
+const shell=useShellStore(),route=useRoute(),router=useRouter();
 const tabs = [
   { id: 'dashboard', label: 'Snackbar', icon: 'storefront' },
   { id: 'device', label: 'Device', icon: 'devices' },
   { id: 'snacks', label: 'Snacks', icon: 'cookie' },
   { id: 'secrets', label: 'Secrets', icon: 'key' },
   { id: 'automation', label: 'Routines', icon: 'auto_mode' },
-  { id: 'logs', label: 'Logs', icon: 'receipt_long' },
 ];
 const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.tab):'dashboard');
-watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='skills')void router.replace({path:'/snackbar',query:{...route.query,tab:'snacks'}});if(value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions')void router.replace('/snackmachine?tab=skills');if(value==='feeds')void router.replace('/feeds');},{immediate:true});
-watch(tab,value=>{if(value==='logs')void srv.fetchLogs();},{immediate:true});
+watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='logs')void router.replace('/server?tab=logs');if(value==='skills')void router.replace({path:'/snackbar',query:{...route.query,tab:'snacks'}});if(value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions')void router.replace('/snackmachine?tab=skills');if(value==='feeds')void router.replace('/feeds');},{immediate:true});
 </script>
 <style scoped>
 .snackbar-content { padding:var(--usx-spacing-md); }

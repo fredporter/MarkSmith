@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-// Snackbar surface geometry: status-card dashboard, tab bar incl. Logs,
+// Snackbar surface geometry: status-card dashboard, no Logs tab (Server only),
 // no horizontal overflow at phone and desktop widths, light and dark.
 const reply = (route: Route, body: unknown) =>
   route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
@@ -36,6 +36,7 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     for (const title of ['Sync', 'Popcorn menu', 'Secret Store', 'Routines']) {
       await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible({ timeout: 20000 });
     }
+    await expect(page.getByText('Logs', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Thunderbird')).toHaveCount(0);
     await expect(page.getByText('Cloud Office')).toHaveCount(0);
     const cards = page.locator('.snackbar-status__card');

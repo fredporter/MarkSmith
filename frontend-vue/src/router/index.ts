@@ -34,7 +34,7 @@ const routes: RouteRecordRaw[] = [
     redirect: (to) => {
       const tab = String(to.query.tab || "chat");
       if (["agents", "models", "budget"].includes(tab)) return "/snackbar?tab=ai";
-      if (tab === "history") return "/snackbar?tab=logs";
+      if (tab === "history") return "/server?tab=logs";
       return "/";
     },
   },
@@ -43,7 +43,7 @@ const routes: RouteRecordRaw[] = [
     redirect: (to) => {
       const tab = String(to.query.tab || "chat");
       if (["agents", "models", "budget", "intel"].includes(tab)) return "/snackbar?tab=ai";
-      if (tab === "history") return "/snackbar?tab=logs";
+      if (tab === "history") return "/server?tab=logs";
       return "/";
     },
   },
@@ -335,7 +335,7 @@ router.beforeEach((to) => {
     return { path: "/snackmachine", query: { tab: "skills" }, hash: to.hash, replace: true };
   }
   if (to.name === "system" && to.query.tab === "pages") {
-    return { path: "/server", query: { tab: "system" }, hash: to.hash, replace: true };
+    return { path: "/server", query: { tab: "pages" }, hash: to.hash, replace: true };
   }
   if (to.name === "system" && ["configuration", "variables", "secrets", "global-settings"].includes(String(to.query.tab))) {
     return { name: "system", query: { ...to.query, tab: "preferences" }, hash: to.hash, replace: true };

@@ -2,7 +2,7 @@
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import SystemPagePanel from './SystemPagePanel.vue';
+import ServerOverviewPanel from './ServerOverviewPanel.vue';
 import { useSnackbarOpsStore } from '../../stores/snackbarOps';
 
 vi.mock('vue-router', () => ({
@@ -15,10 +15,13 @@ function seedServices() {
     { name: 'MarkSmith', status: 'up', port: 8484, uptime: 10, type: 'system', description: '' },
     { name: 'Feedmachine', status: 'down', port: 0, uptime: 0, type: 'system', description: '' },
   ] as never;
+  srv.healthPct = 50;
+  srv.upCount = 1;
+  srv.downCount = 1;
   return srv;
 }
 
-describe('SystemPagePanel (Server system page)', () => {
+describe('ServerOverviewPanel (system status on Overview)', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
   });
@@ -29,9 +32,8 @@ describe('SystemPagePanel (Server system page)', () => {
     const fetchUnified = vi.spyOn(srv, 'fetchUnifiedServices').mockResolvedValue();
     const restart = vi.spyOn(srv, 'restartService').mockResolvedValue(true);
 
-    const wrapper = mount(SystemPagePanel, {
-      props: { srv },
-      global: { plugins: [createPinia()] },
+    const wrapper = mount(ServerOverviewPanel, {
+      global: { stubs: { RouterLink: true } },
     });
 
     const restartButton = wrapper.findAll('button').find((b) => b.text().includes('Restart 1 unhealthy'));
@@ -48,9 +50,8 @@ describe('SystemPagePanel (Server system page)', () => {
     srv.services = [
       { name: 'MarkSmith', status: 'up', port: 8484, uptime: 10, type: 'system', description: '' },
     ] as never;
-    const wrapper = mount(SystemPagePanel, {
-      props: { srv },
-      global: { plugins: [createPinia()] },
+    const wrapper = mount(ServerOverviewPanel, {
+      global: { stubs: { RouterLink: true } },
     });
     expect(wrapper.findAll('button').some((b) => b.text().includes('Restart'))).toBe(false);
     expect(wrapper.text()).toContain('Refresh Health');
@@ -60,9 +61,8 @@ describe('SystemPagePanel (Server system page)', () => {
     const srv = seedServices();
     const fetchHealth = vi.spyOn(srv, 'fetchHealth').mockResolvedValue();
     const fetchUnified = vi.spyOn(srv, 'fetchUnifiedServices').mockResolvedValue();
-    const wrapper = mount(SystemPagePanel, {
-      props: { srv },
-      global: { plugins: [createPinia()] },
+    const wrapper = mount(ServerOverviewPanel, {
+      global: { stubs: { RouterLink: true } },
     });
     const refresh = wrapper.findAll('button').find((b) => b.text().includes('Refresh Health'));
     expect(refresh).toBeDefined();

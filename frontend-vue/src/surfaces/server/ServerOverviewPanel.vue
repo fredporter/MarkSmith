@@ -7,12 +7,23 @@
         <div>
           <h2 class="recipe-title">Server Overview</h2>
           <p class="recipe-desc">
-            {{ srv.services.length }} services &middot; {{ srv.upCount }} online &middot; local
+            {{ statusHeading }} &middot; {{ statusSummary }}
+          </p>
+          <p class="recipe-desc">
+            {{ srv.services.length }} services &middot; {{ srv.upCount }} online &middot; checked {{ lastCheck }}
           </p>
         </div>
       </div>
       <div class="header-meta">
-        <span class="recipe-badge">Local processing</span>
+        <span class="recipe-badge">{{ statusCode }}</span>
+        <button class="usx-btn usx-btn--secondary" @click="refreshHealth">Refresh Health</button>
+        <button
+          v-if="unhealthy.length"
+          class="usx-btn usx-btn--danger"
+          @click="restartUnhealthy"
+        >
+          Restart {{ unhealthy.length }} unhealthy service{{ unhealthy.length === 1 ? '' : 's' }}
+        </button>
       </div>
     </div>
 
@@ -83,10 +94,14 @@
       </div>
     </div>
 
+    <p v-if="unhealthy.length" class="overview-unhealthy">
+      Unhealthy: {{ unhealthy.map((s) => s.name).join(', ') }} — review in Services,
+      check Logs, or open System Pages for recovery guidance.
+    </p>
     <nav class="overview-links" aria-label="Server sections">
       <RouterLink class="usx-btn usx-btn--secondary" to="/server?tab=services">Services</RouterLink>
       <RouterLink class="usx-btn usx-btn--secondary" to="/server?tab=logs">Logs</RouterLink>
-      <RouterLink class="usx-btn usx-btn--secondary" to="/server?tab=system">System Status</RouterLink>
+      <RouterLink class="usx-btn usx-btn--secondary" to="/server?tab=pages">System Pages</RouterLink>
     </nav>
   </div>
 
@@ -97,15 +112,68 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useSnackbarOpsStore } from "../../stores/snackbarOps";
+import { useToast } from "../../composables/useToast";
 
 const srv = useSnackbarOpsStore();
+const { toast } = useToast();
+const lastCheck = ref(new Date().toLocaleString());
 
 const healthClass = computed(() => {
   const pct = srv.healthPct;
   return pct >= 80 ? "success" : pct >= 50 ? "warning" : "danger";
 });
+
+const unhealthy = computed(() => srv.services.filter((s) => s.status !== "up"));
+
+const statusCode = computed(() =>
+  srv.healthPct < 50 ? "S500" : srv.healthPct < 80 ? "S300" : srv.healthPct < 100 ? "S101" : "S100",
+);
+const statusHeading = computed(() =>
+  srv.healthPct < 50
+    ? "System Critical"
+    : srv.healthPct < 80
+      ? "System Degraded"
+      : srv.healthPct < 100
+        ? "System Partially Healthy"
+        : "System Healthy",
+);
+const statusSummary = computed(() =>
+  srv.healthPct < 50
+    ? "Multiple services are down or degraded. Immediate attention required."
+    : srv.healthPct < 80
+      ? "Some services are experiencing issues. Investigation recommended."
+      : srv.healthPct < 100
+        ? "Most services operational with minor issues."
+        : "All services are operating normally.",
+);
+
+async function refreshHealth() {
+  await Promise.all([srv.fetchHealth(), srv.fetchUnifiedServices()]);
+  lastCheck.value = new Date().toLocaleString();
+  toast("Health refreshed.", "info");
+}
+
+async function restartUnhealthy() {
+  if (!unhealthy.value.length) {
+    toast("Every service is already up; nothing was restarted.", "info");
+    return;
+  }
+  const restarted: string[] = [];
+  const failed: string[] = [];
+  for (const service of unhealthy.value) {
+    const ok = await srv.restartService(service.name);
+    (ok ? restarted : failed).push(service.name);
+  }
+  await Promise.all([srv.fetchHealth(), srv.fetchUnifiedServices()]);
+  lastCheck.value = new Date().toLocaleString();
+  if (failed.length) {
+    toast(`Restart failed for ${failed.join(", ")}.`, "error");
+  } else {
+    toast(`Restarted ${restarted.join(", ")}.`, "success");
+  }
+}
 </script>
 
 <style scoped>
@@ -309,6 +377,11 @@ const healthClass = computed(() => {
 .metric--warning { color: var(--usx-color-warning); }
 .metric--danger { color: var(--usx-color-danger); }
 
+.overview-unhealthy {
+  margin: 0;
+  font-size: var(--usx-font-size-sm);
+  color: var(--usx-color-warning);
+}
 .overview-links {
   display: flex;
   gap: 0.5rem;

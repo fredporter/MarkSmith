@@ -106,7 +106,7 @@
             </button>
             <button
               class="system-page-action"
-              @click="goTo('/snackbar?tab=logs')"
+              @click="goTo('/server?tab=logs')"
             >
               System Logs
             </button>
@@ -155,7 +155,7 @@
             <button class="system-page-action" @click="goHome">Home</button>
             <button
               class="system-page-action"
-              @click="goTo('/server?tab=system')"
+              @click="goTo('/server?tab=pages')"
             >
               Browse Fallback Pages
             </button>
@@ -177,6 +177,7 @@ import UBadge from "../../skills/atoms/UBadge.vue";
 import { SNACKBAR_BASE } from "../../api/base";
 import { useSnackbarOpsStore } from "../../stores/snackbarOps";
 import { useSnackbarStore } from "../../stores/snackbar";
+import { SYSTEM_PAGES } from "./systemPages";
 
 interface PageMeta {
   id: string;
@@ -200,21 +201,7 @@ const router = useRouter();
 const srv = useSnackbarOpsStore();
 const toast = useSnackbarStore();
 
-const LOCAL_FALLBACK_PAGES: PageMeta[] = [
-  { id: "S100", title: "Page Not Found", icon: "search_off" },
-  { id: "S101", title: "Server Offline", icon: "cloud_off" },
-  { id: "S300", title: "Internal Server Error", icon: "error" },
-  { id: "S310", title: "Clipboard Full History", icon: "content_paste" },
-  { id: "S320", title: "Access Restricted", icon: "lock" },
-  { id: "S330", title: "Configuration Missing", icon: "settings" },
-  { id: "S340", title: "Dependency Unavailable", icon: "link_off" },
-  { id: "S500", title: "Service Crash Recovery", icon: "bug_report" },
-  { id: "S600", title: "Help and Recovery", icon: "help" },
-  { id: "S102", title: "Workspace Not Found", icon: "workspaces" },
-  { id: "S103", title: "Feed Unavailable", icon: "rss_feed" },
-  { id: "S104", title: "Secret Missing", icon: "key_off" },
-  { id: "S105", title: "Device Offline", icon: "devices_off" },
-];
+const LOCAL_FALLBACK_PAGES = SYSTEM_PAGES;
 
 const LEGACY_P_TO_S_ALIAS: Record<string, string> = {
   P001: "S101",
@@ -398,7 +385,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       ],
       suggestions: [
         { label: "SnackMachine", to: "/snackbar?tab=snacks" },
-        { label: "System Pages", to: "/server?tab=system" },
+        { label: "System Pages", to: "/server?tab=pages" },
       ],
       footnote: "Clipboard orchestration surface.",
     };
@@ -471,7 +458,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       ],
       suggestions: [
         { label: "Snackbar Dashboard", to: "/snackbar?tab=dashboard" },
-        { label: "System Logs", to: "/snackbar?tab=logs" },
+        { label: "System Logs", to: "/server?tab=logs" },
         { label: "All Services", to: "/snackbar?tab=services" },
       ],
       footnote:
@@ -507,7 +494,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       "Add a local template for this page code if needed.",
     ],
     suggestions: [
-      { label: "Browse Fallback Pages", to: "/server?tab=system" },
+      { label: "Browse Fallback Pages", to: "/server?tab=pages" },
       { label: "Home", to: "/" },
     ],
     footnote: "Unknown fallback template.",
@@ -523,7 +510,7 @@ function goBack() {
     window.history.back();
     return;
   }
-  router.push("/server?tab=system");
+  router.push("/server?tab=pages");
 }
 
 function retry() {

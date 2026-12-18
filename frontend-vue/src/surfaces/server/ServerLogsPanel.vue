@@ -41,8 +41,8 @@
 </template>
 
 <script setup lang="ts">
-import { useSnackbarOpsStore } from "../../../stores/snackbarOps";
-import UButton from "../../../skills/atoms/UButton.vue";
+import { useSnackbarOpsStore } from "../../stores/snackbarOps";
+import UButton from "../../skills/atoms/UButton.vue";
 
 const srv = useSnackbarOpsStore();
 </script>

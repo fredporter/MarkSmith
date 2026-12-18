@@ -63,7 +63,7 @@
             <div class="workflow-task-story__actions">
               <button class="usx-btn" @click="wf.openTask(storyTask)"><UIcon name="description" /> Open task</button>
               <RouterLink class="usx-btn" to="/system?tab=preferences"><UIcon name="settings" /> Settings</RouterLink>
-              <RouterLink v-if="preferences.advancedView" class="usx-btn" to="/server?tab=system"><UIcon name="dashboard" /> System Pages</RouterLink>
+              <RouterLink v-if="preferences.advancedView" class="usx-btn" to="/server?tab=pages"><UIcon name="dashboard" /> System Pages</RouterLink>
               <RouterLink v-if="preferences.advancedView" class="usx-btn" to="/system?tab=preferences"><UIcon name="admin_panel_settings" /> Settings</RouterLink>
               <button v-if="needsApproval(storyTask)" class="usx-btn" :disabled="storyBusy" @click="advanceStory(false)"><UIcon name="close" /> Reject action</button>
               <button class="usx-btn" :disabled="storyBusy" @click="storyTask = null"><UIcon name="close" /> Close form</button>

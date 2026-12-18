@@ -237,7 +237,7 @@
           <section id="secret-store" class="system-panel settings-card" aria-labelledby="secret-store-heading">
             <h2 id="secret-store-heading" class="surface__panel-title">Secret Store</h2>
             <p class="system-muted-copy">
-              Encrypted secret storage. Values are masked by default.
+              Snackbar Keychain secret storage. Values are masked by default.
             </p>
             <h4 class="system-section-title">GitHub integration token</h4>
             <p class="system-muted-copy">{{ loadingSecrets ? 'Loading credentials…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'GitHub token stored. Connection status is unverified.' : 'Add a token for uCore integrations.' }}</p>
@@ -505,7 +505,7 @@
               <UIcon name="open_in_new" aria-hidden="true" /> Sign in to GitHub
             </a>
             <p class="system-muted-copy">For Git and Actions on this device, sign in on the host with <code>gh auth login</code>.</p>
-            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
+            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in Snackbar Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
             <form @submit.prevent="saveGitHubProfileToken">
               <label for="profile-github-token">GitHub API token</label>
               <div class="profile-card-actions">
@@ -803,7 +803,7 @@ async function addSecret() {
     newSecretKey.value = "";
     newSecretValue.value = "";
     showAddSecret.value = false;
-    secretSaved.value = `${key} saved to the uCore Secret Store.`;
+    secretSaved.value = `${key} saved to the Snackbar Secret Store.`;
   } catch {
     secretSaveError.value = "The local secret service is unavailable. Check the connection and retry.";
   } finally {

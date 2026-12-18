@@ -1,368 +1,292 @@
-"""AES-256-GCM encrypted secret store for uCore.
+"""Snackbar secret-store broker client for MarkSmith.
 
-Stores API keys and credentials encrypted beneath ``$UDOS_HOME/secrets``.
-Uses a product-owned 256-bit key with owner-only file permissions.
+Snackbar owns secrets (macOS Keychain, namespaces
+``snackbar/marksmith/<service>/<key>``, client ``marksmith``). MarkSmith
+consumes through the Snackbar broker contract (``snackbar.secrets``) and
+keeps no encrypted secret file of its own.
+
+Transition: a legacy AES-256-GCM store file, if present, is migrated into
+Keychain on load (hash-verified per key, legacy files removed only after
+every key verifies). Keychain needs a GUI (Aqua) session, so migration
+succeeds from the LaunchAgent backend or Fred's Terminal
+(``python -m app.secret.migrate``) and fails closed from SSH: the legacy
+file stays untouched and reads fall back to it read-only until migration
+completes. Writes always go to Keychain and raise if it is unavailable —
+never to a local file.
+
+Only secret *names* are kept locally (metadata index); values never touch
+disk outside Keychain.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
-import secrets as pysecrets
-import sys
-import tempfile
-from datetime import UTC, datetime
+import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
 from app.core.settings import settings
 
-AESGCM: Any
-try:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM as _AESGCM
+log = logging.getLogger("marksmith.secret")
 
-    AESGCM = _AESGCM
-except ImportError:
-    AESGCM = None
-
-log = logging.getLogger("ucore.secret")
-
+CLIENT = "marksmith"
 SECRETS_DIR = settings.secrets_dir
-SECRETS_FILE = settings.secrets_file
-KEY_FILE = settings.secret_key_file
-DATA_DIR = settings.data_dir
-AUDIT_FILE = settings.secrets_dir / "secrets.audit.jsonl"
+INDEX_FILE = SECRETS_DIR / "secret-index.json"
+LEGACY_FILE = settings.secrets_file
+LEGACY_KEY_FILE = settings.secret_key_file
+AUDIT_FILE = Path.home() / "Code/.udos/runtime/secret-audit.log"
+
+# Names already registered in Snackbar keep their canonical namespace.
+NAMESPACE_OVERRIDES = {
+    "GITHUB_TOKEN": "snackbar/marksmith/github/token",
+    "GITHUB_WEBHOOK_SECRET": "snackbar/marksmith/github/webhook-secret",
+}
+
+KNOWN_ENV_KEYS = [
+    "OPENROUTER_API_KEY", "GITHUB_TOKEN", "ANTHROPIC_API_KEY",
+    "MISTRAL_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY",
+    "GEMINI_API_KEY", "GROQ_API_KEY", "HUGGINGFACE_TOKEN",
+    "REPLICATE_API_KEY", "COHERE_API_KEY", "AI21_API_KEY",
+]
 
 
-def _refuse_to_clobber_live_secrets() -> None:
-    """Stop a test from writing the production store.
-
-    ``test_sync_from_env`` built a store against the real ``$UDOS_HOME/secrets`` file and
-    left its placeholder key in place, which silently destroyed the working OpenRouter and
-    GitHub keys — the writing pipeline then failed with 401 an hour later and looked like an
-    upstream outage. Tests must point the module's paths at a temporary directory; if one
-    forgets, this stops it at the point of damage rather than after.
-    """
-    if "pytest" not in sys.modules or not os.environ.get("PYTEST_CURRENT_TEST"):
-        return
-    temp_root = tempfile.gettempdir()
-    try:
-        SECRETS_FILE.resolve().relative_to(Path(temp_root).resolve())
-    except ValueError:
-        raise RuntimeError(
-            "refusing to write live secrets during a test: point store.SECRETS_FILE "
-            f"and store.KEY_FILE at a temporary directory (was {SECRETS_FILE})"
-        ) from None
+def namespace_for(name: str) -> str:
+    if name in NAMESPACE_OVERRIDES:
+        return NAMESPACE_OVERRIDES[name]
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    return f"snackbar/marksmith/env/{slug}"
 
 
-def _derive_key(master_key: bytes) -> bytes:
-    """Derive a 256-bit AES key using HKDF."""
-    if len(master_key) == 32:
-        return master_key
-    from cryptography.hazmat.primitives import hashes  # type: ignore
-    from cryptography.hazmat.primitives.hkdf import HKDF  # type: ignore
+class _SnackbarBroker:
+    """Thin wrapper over the Snackbar broker contract."""
 
-    hkdf = HKDF(
-        algorithm=hashes.SHA256(),
-        length=32,
-        salt=None,
-        info=b"ucore-secret-store-v1",
-    )
-    return hkdf.derive(master_key)
+    def _secrets(self):
+        from snackbar import secrets
+
+        return secrets
+
+    def use(self, namespace: str) -> str:
+        return self._secrets().use(namespace, CLIENT)
+
+    def store(self, namespace: str, value: str) -> None:
+        self._secrets().store(namespace, CLIENT, value)
+
+    def exists(self, namespace: str) -> bool:
+        return self._secrets().exists(namespace, CLIENT)
+
+    def delete(self, namespace: str) -> bool:
+        out = subprocess.run(
+            ["security", "delete-generic-password", "-a", CLIENT, "-s", namespace],
+            capture_output=True, text=True, timeout=30,
+        )
+        return out.returncode == 0
 
 
-def _generate_key() -> bytes:
-    """Generate a new 256-bit master key."""
-    return pysecrets.token_bytes(32)
+_broker: Any = _SnackbarBroker()
 
 
-def _get_or_create_key() -> bytes:
-    """Get existing key or create a new one."""
-    SECRETS_DIR.mkdir(parents=True, exist_ok=True)
-    if KEY_FILE.exists():
-        return KEY_FILE.read_bytes()
-    if SECRETS_FILE.exists():
-        raise RuntimeError("Secret encryption key is missing; restore it before starting")
-    key = _generate_key()
-    try:
-        fd = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:
-        return KEY_FILE.read_bytes()
-    with os.fdopen(fd, "wb") as stream:
-        stream.write(key)
-    return key
+def _read_legacy() -> dict[str, str]:
+    """Decrypt the legacy store read-only; {} when absent."""
+    if not LEGACY_FILE.exists():
+        return {}
+    if not LEGACY_KEY_FILE.exists():
+        raise RuntimeError("Legacy secret key missing; cannot migrate")
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    master = LEGACY_KEY_FILE.read_bytes()
+    if len(master) == 32:
+        key = master
+    else:
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.hkdf import HKDF
+
+        key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None,
+                   info=b"ucore-secret-store-v1").derive(master)
+    data = LEGACY_FILE.read_bytes()
+    payload = json.loads(AESGCM(key).decrypt(data[:12], data[12:], None))
+    if not isinstance(payload, dict):
+        raise RuntimeError("Invalid legacy secret payload")
+    return {str(k): str(v) for k, v in payload.items()}
 
 
 class SecretStore:
-    """Encrypted key-value store for secrets."""
+    """Broker-backed secret store; same interface callers already use."""
 
-    def __init__(self):
-        self._key = None
-        self._secrets: dict[str, str] = {}
+    def __init__(self, broker: Any = None):
+        self._broker = broker or _broker
+        self._names: set[str] = set()
+        self._legacy: dict[str, str] = {}
+        self.migration_pending = False
         self._dirty = False
-        self._audit_file = AUDIT_FILE
-        self._loaded_stamp: tuple[int, int] | None = None
 
-    def _file_stamp(self) -> tuple[int, int] | None:
+    # -- index (names only) -------------------------------------------------
+    def _load_index(self) -> None:
         try:
-            stat = SECRETS_FILE.stat()
-        except OSError:
-            return None
-        return (stat.st_mtime_ns, stat.st_size)
+            names = json.loads(INDEX_FILE.read_text(encoding="utf-8"))
+            self._names = {str(n) for n in names} if isinstance(names, list) else set()
+        except (OSError, ValueError):
+            self._names = set()
 
-    def _record_audit(
-        self,
-        action: str,
-        key: str,
-        actor: str = "system",
-        metadata: dict | None = None,
-    ) -> None:
-        """Append a minimal audit event without persisting secret values."""
+    def _save_index(self) -> None:
+        INDEX_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = INDEX_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(sorted(self._names)) + "\n", encoding="utf-8")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, INDEX_FILE)
+
+    # -- lifecycle ----------------------------------------------------------
+    def load(self) -> None:
+        self._load_index()
+        self._legacy = {}
+        self.migration_pending = False
+        if LEGACY_FILE.exists():
+            try:
+                self._legacy = _read_legacy()
+            except Exception as exc:
+                log.error("Legacy secret store unreadable: %s", exc)
+                self.migration_pending = True
+                return
+            if self._legacy:
+                self.migration_pending = not self._migrate_legacy()
+
+    def _migrate_legacy(self) -> bool:
+        """Copy every legacy secret to Keychain, verify, remove legacy files."""
         try:
-            self._audit_file.parent.mkdir(parents=True, exist_ok=True)
-            event = {
-                "timestamp": datetime.now(UTC).isoformat(),
-                "action": action,
-                "key": key,
-                "actor": actor,
-                "metadata": metadata or {},
-            }
-            with self._audit_file.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(event, ensure_ascii=True) + "\n")
-        except Exception as e:
-            log.debug("Failed to write secret audit event: %s", e)
+            for name, value in sorted(self._legacy.items()):
+                ns = namespace_for(name)
+                self._broker.store(ns, value)
+                check = self._broker.use(ns)
+                if hashlib.sha256(check.encode()).digest() != \
+                        hashlib.sha256(value.encode()).digest():
+                    raise RuntimeError(f"Verification mismatch for {name}")
+                self._names.add(name)
+            self._save_index()
+        except Exception as exc:
+            log.warning(
+                "Secret migration to Snackbar pending (GUI session required?): %s",
+                exc,
+            )
+            return False
+        LEGACY_FILE.unlink(missing_ok=True)
+        LEGACY_KEY_FILE.unlink(missing_ok=True)
+        self._legacy = {}
+        log.info("Legacy secrets migrated to Snackbar Keychain store")
+        return True
+
+    def reload(self) -> None:
+        self.load()
+
+    def save(self) -> None:
+        """No local secret file to save; writes persist via the broker."""
+        self._dirty = False
+
+    def status(self) -> dict:
+        return {
+            "owner": "Snackbar",
+            "broker": "snackbar.secrets",
+            "client": CLIENT,
+            "count": len(self.names()),
+            "migration_pending": self.migration_pending,
+            "legacy_present": LEGACY_FILE.exists(),
+        }
+
+    # -- CRUD ---------------------------------------------------------------
+    def names(self) -> list[str]:
+        return sorted(self._names | set(self._legacy))
+
+    @property
+    def _secrets(self) -> dict[str, str]:
+        """Name-only view for legacy callers that enumerate keys."""
+        return {name: "" for name in self.names()}
+
+    def get(self, key: str, default: str | None = None,
+            actor: str = "system") -> str | None:
+        try:
+            return self._broker.use(namespace_for(key))
+        except KeyError:
+            pass
+        except Exception as exc:
+            log.warning("Snackbar broker read failed for %s: %s", key, exc)
+        if key in self._legacy:
+            return self._legacy[key]
+        return default
+
+    def set(self, key: str, value: str, actor: str = "system",
+            *, persist: bool = True) -> None:
+        ns = namespace_for(key)
+        self._broker.store(ns, value)  # raises if Keychain unavailable
+        if self._broker.use(ns) != value:
+            raise RuntimeError(f"Verification mismatch for {key}")
+        self._names.add(key)
+        self._legacy.pop(key, None)
+        if persist:
+            self._save_index()
+
+    def delete(self, key: str, actor: str = "system",
+               *, persist: bool = True) -> bool:
+        deleted = self._broker.delete(namespace_for(key))
+        was_indexed = key in self._names
+        self._names.discard(key)
+        if persist and was_indexed:
+            self._save_index()
+        if key in self._legacy:
+            # Still only in the legacy file: migration must land first so
+            # the delete is real, not a silent no-op.
+            if self._migrate_legacy():
+                self.migration_pending = False
+                return self.delete(key, actor=actor, persist=persist)
+            return False
+        return deleted or was_indexed
+
+    def list(self) -> list[dict]:
+        rows = []
+        for name in self.names():
+            value = self.get(name) or ""
+            masked = value[:4] + "****" if len(value) > 8 else "****"
+            rows.append({"name": name, "masked": masked,
+                         "namespace": namespace_for(name), "owner": "Snackbar"})
+        return rows
 
     def list_audit(self, limit: int = 100) -> list[dict]:
-        """Return most recent audit events (newest first)."""
-        if not self._audit_file.exists():
-            return []
-
-        try:
-            lines = self._audit_file.read_text(encoding="utf-8").splitlines()
-        except Exception:
-            return []
-
         events: list[dict] = []
-        for line in reversed(lines[-max(limit * 2, 200) :]):
+        try:
+            lines = AUDIT_FILE.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return events
+        for line in reversed(lines):
             if len(events) >= limit:
                 break
             try:
-                parsed = json.loads(line)
-                if isinstance(parsed, dict):
-                    events.append(parsed)
-            except Exception:
+                event = json.loads(line)
+            except ValueError:
                 continue
+            if isinstance(event, dict) and event.get("client") == CLIENT:
+                events.append(event)
         return events
 
-    def load(self):
-        """Load and decrypt secrets from disk."""
-        if AESGCM is None:
-            raise RuntimeError(
-                "Encrypted secret storage requires cryptography; plaintext fallback is disabled"
-            )
-        self._key = _get_or_create_key()
-        if not SECRETS_FILE.exists():
-            self._secrets = {}
-            self._migrate_legacy()
-            return
-        try:
-            data = SECRETS_FILE.read_bytes()
-            decrypted = AESGCM(_derive_key(self._key)).decrypt(data[:12], data[12:], None)
-            payload = json.loads(decrypted)
-            if not isinstance(payload, dict):
-                raise ValueError("Invalid secret payload")
-        except Exception:
-            raise RuntimeError(
-                "Cannot decrypt secret store; restore the matching key/store before saving"
-            ) from None
-        self._secrets = payload
-        KEY_FILE.chmod(0o600)
-        SECRETS_FILE.chmod(0o600)
-        self._loaded_stamp = self._file_stamp()
-        self._migrate_legacy()
-
-    def _migrate_legacy(self):
-        legacy = DATA_DIR / "secrets.json"
-        if not legacy.exists():
-            return
-        payload = json.loads(legacy.read_text())
-        if not isinstance(payload, dict) or not all(
-            isinstance(k, str) and isinstance(v, str) for k, v in payload.items()
-        ):
-            raise RuntimeError("Legacy secret store is invalid; no files changed")
-        conflicts = {
-            k: v for k, v in payload.items() if k in self._secrets and self._secrets[k] != v
-        }
-        if conflicts:
-            # Keep competing legacy values encrypted without replacing live credentials.
-            backup = "LEGACY_PLAINTEXT_BACKUP_" + pysecrets.token_hex(8)
-            self._secrets[backup] = json.dumps(conflicts)
-        for key, value in payload.items():
-            self._secrets.setdefault(key, value)
-        self._dirty = True
-        self.save()
-        data = SECRETS_FILE.read_bytes()
-        verified = json.loads(AESGCM(_derive_key(self._key)).decrypt(data[:12], data[12:], None))
-        if verified != self._secrets:
-            raise RuntimeError("Secret migration verification failed")
-        legacy.unlink()
-        log.info(
-            "Migrated legacy secrets to encrypted storage; competing values retained in encrypted backup"
-        )
-
-    def save(self):
-        """Write encrypted data atomically; never fall back to plaintext.
-
-        Refuses to overwrite a store file that changed on disk since this
-        instance loaded it — that is how a stale in-memory copy used to
-        silently destroy keys written by another process. Call ``reload()``
-        to adopt the newer state, then re-apply the intended write.
-        """
-        if AESGCM is None:
-            raise RuntimeError("Encrypted secret storage requires cryptography")
-        _refuse_to_clobber_live_secrets()
-        if not self._dirty:
-            return
-        current_stamp = self._file_stamp()
-        if (
-            self._loaded_stamp is not None
-            and current_stamp is not None
-            and current_stamp != self._loaded_stamp
-        ):
-            raise RuntimeError(
-                "Secret store changed on disk since load; reload() before saving "
-                "so newer keys are not clobbered"
-            )
-
-        self._key = _get_or_create_key()
-        nonce = pysecrets.token_bytes(12)
-        ciphertext = AESGCM(_derive_key(self._key)).encrypt(
-            nonce, json.dumps(self._secrets).encode(), None
-        )
-        SECRETS_DIR.mkdir(parents=True, exist_ok=True)
-        temporary = None
-        try:
-            with tempfile.NamedTemporaryFile(
-                dir=SECRETS_DIR, prefix="secrets-", delete=False
-            ) as stream:
-                temporary = stream.name
-                os.fchmod(stream.fileno(), 0o600)
-                stream.write(nonce + ciphertext)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, SECRETS_FILE)
-        finally:
-            if temporary and os.path.exists(temporary):
-                os.unlink(temporary)
-        self._dirty = False
-        self._loaded_stamp = self._file_stamp()
-
-    def get(
-        self,
-        key: str,
-        default: str | None = None,
-        actor: str = "system",
-    ) -> str | None:
-        """Get a secret by key."""
-        value = self._secrets.get(key, default)
-        if actor != "system":
-            self._record_audit(
-                "read",
-                key,
-                actor,
-                {"found": value is not None},
-            )
-        return value
-
-    def set(self, key: str, value: str, actor: str = "system", *, persist: bool = True):
-        """Set a secret and persist immediately by default.
-
-        Persisting on write removes the stale-clobber failure mode where a
-        long-lived in-memory store overwrites newer on-disk state on its next
-        save. Pass ``persist=False`` only for bulk imports that save once.
-        """
-        self._secrets[key] = value
-        self._dirty = True
-        if actor != "system":
-            self._record_audit("write", key, actor)
-        if persist:
-            self.save()
-
-    def delete(self, key: str, actor: str = "system", *, persist: bool = True) -> bool:
-        """Delete a secret and persist immediately by default."""
-        if key in self._secrets:
-            del self._secrets[key]
-            self._dirty = True
-            if actor != "system":
-                self._record_audit("delete", key, actor)
-            if persist:
-                self.save()
-            return True
-        if actor != "system":
-            self._record_audit("delete-miss", key, actor)
-        return False
-
-    def reload(self):
-        """Re-read the encrypted file, discarding unsaved in-memory changes.
-
-        Call before a bulk write when another process may have updated the
-        store, so the next save cannot clobber their keys.
-        """
-        self._secrets = {}
-        self._dirty = False
-        self.load()
-
-    def list(self) -> list[dict]:
-        """List all secret keys (values masked)."""
-        return [
-            {"name": k, "masked": v[:4] + "****" if len(v) > 8 else "****"}
-            for k, v in sorted(self._secrets.items())
-        ]
-
     def get_all_env_vars(self) -> dict[str, str]:
-        """Get all secrets + matching env vars."""
         result = {}
-        # From store
-        for k, v in self._secrets.items():
-            result[k] = v
-        # From env (override)
-        for k in list(result.keys()):
-            env_val = os.environ.get(k)
-            if env_val:
-                result[k] = env_val
+        for name in self.names():
+            value = os.environ.get(name) or self.get(name)
+            if value:
+                result[name] = value
         return result
 
-    def sync_from_env(self):
-        """Import known env vars into the store."""
-        known_keys = [
-            "OPENROUTER_API_KEY",
-            "GITHUB_TOKEN",
-            "ANTHROPIC_API_KEY",
-            "MISTRAL_API_KEY",
-            "DEEPSEEK_API_KEY",
-            "OPENAI_API_KEY",
-            "GEMINI_API_KEY",
-            "GROQ_API_KEY",
-            "HUGGINGFACE_TOKEN",
-            "REPLICATE_API_KEY",
-            "COHERE_API_KEY",
-            "AI21_API_KEY",
-        ]
-        changed = False
-        for key in known_keys:
-            val = os.environ.get(key)
-            if val and key not in self._secrets:
-                self._secrets[key] = val
-                self._record_audit("import-env", key, "startup")
-                changed = True
-                log.info(f"Imported {key} from environment")
-        if changed:
-            self._dirty = True
-            self.save()
+    def sync_from_env(self) -> None:
+        for key in KNOWN_ENV_KEYS:
+            value = os.environ.get(key)
+            if value and self.get(key) is None:
+                try:
+                    self.set(key, value, actor="startup")
+                    log.info("Imported %s from environment into Snackbar store", key)
+                except Exception as exc:
+                    log.warning("Env import for %s failed closed: %s", key, exc)
 
 
-# Singleton
 _store: SecretStore | None = None
 
 

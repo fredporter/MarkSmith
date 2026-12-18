@@ -1,210 +1,123 @@
-"""Unit tests for the SecretStore (AES-256-GCM encrypted).
-
-Every test here is pointed at a temporary directory. The store writes by default to the
-live ``$UDOS_HOME/secrets`` file, and a test that forgets this destroys real keys: an
-earlier version of ``test_sync_from_env`` left ``sk-or-test`` in the production store and
-the writing pipeline failed with 401 for an hour afterwards, looking like an outage.
-"""
+"""Snackbar broker client tests: fake broker, temp index, no Keychain."""
 from __future__ import annotations
+
+import json
 
 import pytest
 
 from app.secret import store as store_module
-from app.secret.store import SecretStore
+from app.secret.store import SecretStore, namespace_for
+
+
+class FakeBroker:
+    def __init__(self):
+        self.data: dict[str, str] = {}
+        self.fail = False
+
+    def use(self, namespace):
+        if self.fail:
+            raise RuntimeError("User interaction is not allowed")
+        if namespace not in self.data:
+            raise KeyError(namespace)
+        return self.data[namespace]
+
+    def store(self, namespace, value):
+        if self.fail:
+            raise RuntimeError("User interaction is not allowed")
+        self.data[namespace] = value
+
+    def exists(self, namespace):
+        return namespace in self.data
+
+    def delete(self, namespace):
+        return self.data.pop(namespace, None) is not None
 
 
 @pytest.fixture(autouse=True)
-def isolated_store(tmp_path, monkeypatch):
-    """Point the module at a temporary secrets directory for every test in this file."""
-    secrets_dir = tmp_path / "secrets"
-    secrets_dir.mkdir()
-    monkeypatch.setattr(store_module, "SECRETS_DIR", secrets_dir)
-    monkeypatch.setattr(store_module, "SECRETS_FILE", secrets_dir / "secrets.enc")
-    monkeypatch.setattr(store_module, "KEY_FILE", secrets_dir / ".store_key")
-    monkeypatch.setattr(store_module, "AUDIT_FILE", secrets_dir / "secrets.audit.jsonl")
-    monkeypatch.setattr(store_module, "DATA_DIR", tmp_path)
-    return secrets_dir
+def isolated(tmp_path, monkeypatch):
+    monkeypatch.setattr(store_module, "INDEX_FILE", tmp_path / "secret-index.json")
+    monkeypatch.setattr(store_module, "LEGACY_FILE", tmp_path / "secrets.enc")
+    monkeypatch.setattr(store_module, "LEGACY_KEY_FILE", tmp_path / ".store_key")
+    monkeypatch.setattr(store_module, "AUDIT_FILE", tmp_path / "audit.log")
+    return tmp_path
 
 
-class TestSecretStore:
-    """Test SecretStore in in-memory mode (no file I/O)."""
-
-    def setup_method(self):
-        self.store = SecretStore()
-        self.store._secrets = {}
-        self.store._dirty = False
-
-    def test_set_and_get(self):
-        self.store.set("API_KEY", "sk-test-12345")
-        assert self.store.get("API_KEY") == "sk-test-12345"
-
-    def test_get_nonexistent(self):
-        assert self.store.get("DOES_NOT_EXIST") is None
-
-    def test_get_default(self):
-        assert self.store.get("MISSING", "default_val") == "default_val"
-
-    def test_delete_existing(self):
-        self.store.set("DELETE_ME", "value")
-        assert self.store.delete("DELETE_ME") is True
-        assert self.store.get("DELETE_ME") is None
-
-    def test_delete_nonexistent(self):
-        assert self.store.delete("ALREADY_GONE") is False
-
-    def test_list_empty(self):
-        assert self.store.list() == []
-
-    def test_list_masked(self):
-        self.store.set("LONG_KEY", "abcdefghijklmnop")
-        self.store.set("SHORT", "ab")
-        secrets = self.store.list()
-        assert len(secrets) == 2
-        names = {s["name"] for s in secrets}
-        assert "LONG_KEY" in names
-        assert "SHORT" in names
-        long_secret = next(s for s in secrets if s["name"] == "LONG_KEY")
-        assert "****" in long_secret["masked"]
-        assert long_secret["masked"].startswith("abcd")
-
-    def test_set_dirty_flag(self):
-        assert self.store._dirty is False
-        self.store.set("KEY", "val", persist=False)
-        assert self.store._dirty is True
-
-    def test_delete_dirty_flag(self):
-        self.store.set("KEY", "val", persist=False)
-        self.store._dirty = False
-        self.store.delete("KEY", persist=False)
-        assert self.store._dirty is True
-
-    def test_set_persists_by_default(self, tmp_path):
-        self.store.load()
-        self.store.set("PERSISTED", "value-123")
-        assert self.store._dirty is False
-        fresh = SecretStore()
-        fresh.load()
-        assert fresh.get("PERSISTED") == "value-123"
-
-    def test_save_refuses_stale_clobber(self):
-        self.store.load()
-        self.store.set("FIRST", "one", persist=False)
-        self.store.save()
-        stale = SecretStore()
-        stale.load()
-        # Another writer updates the file after `stale` loaded.
-        self.store.set("SECOND", "two")
-        stale.set("THIRD", "three", persist=False)
-        with pytest.raises(RuntimeError, match="changed on disk"):
-            stale.save()
-        # reload() adopts the newer state without losing the other key.
-        stale.reload()
-        assert stale.get("SECOND") == "two"
-        stale.set("THIRD", "three")
-        assert stale.get("THIRD") == "three"
-
-    def test_multiple_keys(self):
-        self.store.set("A", "1")
-        self.store.set("B", "2")
-        self.store.set("C", "3")
-        assert len(self.store.list()) == 3
-        assert self.store.get("A") == "1"
-        assert self.store.get("B") == "2"
-        assert self.store.get("C") == "3"
-
-    def test_overwrite_key(self):
-        self.store.set("KEY", "old_value")
-        self.store.set("KEY", "new_value")
-        assert self.store.get("KEY") == "new_value"
-        assert len(self.store.list()) == 1
-
-
-def test_sync_from_env(monkeypatch):
-    """Test that sync_from_env imports known env vars."""
-    from app.secret.store import SecretStore
-
-    store = SecretStore()
-    store._secrets = {}
-    store._dirty = False
-
-    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
-    monkeypatch.setenv("GITHUB_TOKEN", "gh_test_token")
-    monkeypatch.setenv("RANDOM_VAR", "should_not_import")
-
-    store.sync_from_env()
-
-    assert store.get("OPENROUTER_API_KEY") == "sk-or-test"
-    assert store.get("GITHUB_TOKEN") == "gh_test_token"
-    assert store.get("RANDOM_VAR") is None
-
-
-def test_get_all_env_vars(monkeypatch):
-    """get_all_env_vars returns store values + env overrides."""
-    from app.secret.store import SecretStore
-
-    store = SecretStore()
-    store._secrets = {}
-    store.set("STORE_KEY", "store_value")
-    monkeypatch.setenv("STORE_KEY", "env_override")
-    monkeypatch.setenv("EXTRA_ENV", "extra")
-
-    all_vars = store.get_all_env_vars()
-    assert all_vars["STORE_KEY"] == "env_override"
-    assert "EXTRA_ENV" not in all_vars
-
-
-def test_encrypted_roundtrip_and_tamper_fails_closed(tmp_path, monkeypatch):
-    import pytest
-
-    import app.secret.store as module
-
-    monkeypatch.setattr(module, "SECRETS_DIR", tmp_path)
-    monkeypatch.setattr(module, "SECRETS_FILE", tmp_path / "secrets.enc")
-    monkeypatch.setattr(module, "KEY_FILE", tmp_path / "key")
-    monkeypatch.setattr(module, "DATA_DIR", tmp_path / "data")
-    original = module.SecretStore()
-    original.set("EXAMPLE", "private-value")
-    original.save()
-    assert b"private-value" not in module.SECRETS_FILE.read_bytes()
-    assert module.SECRETS_FILE.stat().st_mode & 0o777 == 0o600
-    loaded = module.SecretStore()
-    loaded.load()
-    assert loaded.get("EXAMPLE") == "private-value"
-    before = module.SECRETS_FILE.read_bytes()
-    module.SECRETS_FILE.write_bytes(before[:-1] + bytes([before[-1] ^ 1]))
-    with pytest.raises(RuntimeError, match="Cannot decrypt"):
-        loaded.load()
-    module.KEY_FILE.unlink()
-    with pytest.raises(RuntimeError, match="key is missing"):
-        module.SecretStore().load()
-
-
-def test_encryption_unavailable_never_writes_plaintext(tmp_path, monkeypatch):
-    import pytest
-
-    import app.secret.store as module
-
-    monkeypatch.setattr(module, "AESGCM", None)
-    monkeypatch.setattr(module, "DATA_DIR", tmp_path)
-    store = module.SecretStore()
-    store.set("EXAMPLE", "private-value", persist=False)
-    with pytest.raises(RuntimeError, match="cryptography"):
-        store.save()
-    assert not (tmp_path / "secrets.json").exists()
-
-
-def test_legacy_migration_verifies_before_removing_plaintext(tmp_path, monkeypatch):
-    import json
-
-    import app.secret.store as module
-
-    monkeypatch.setattr(module, "SECRETS_DIR", tmp_path)
-    monkeypatch.setattr(module, "SECRETS_FILE", tmp_path / "secrets.enc")
-    monkeypatch.setattr(module, "KEY_FILE", tmp_path / "key")
-    monkeypatch.setattr(module, "DATA_DIR", tmp_path)
-    legacy = tmp_path / "secrets.json"
-    legacy.write_text(json.dumps({"EXAMPLE": "private-value"}))
-    store = module.SecretStore()
+def make_store():
+    broker = FakeBroker()
+    store = SecretStore(broker=broker)
     store.load()
-    assert store.get("EXAMPLE") == "private-value"
-    assert module.SECRETS_FILE.exists() and not legacy.exists()
+    return store, broker
+
+
+def test_namespace_mapping():
+    assert namespace_for("GITHUB_TOKEN") == "snackbar/marksmith/github/token"
+    assert namespace_for("OPENROUTER_API_KEY") == \
+        "snackbar/marksmith/env/openrouter-api-key"
+
+
+def test_set_get_delete_via_broker():
+    store, broker = make_store()
+    store.set("API_KEY", "sk-test-12345")
+    assert broker.data["snackbar/marksmith/env/api-key"] == "sk-test-12345"
+    assert store.get("API_KEY") == "sk-test-12345"
+    assert store.delete("API_KEY") is True
+    assert store.get("API_KEY") is None
+    assert store.delete("API_KEY") is False
+
+
+def test_index_holds_names_only(isolated):
+    store, _ = make_store()
+    store.set("API_KEY", "sk-test-12345")
+    raw = (isolated / "secret-index.json").read_text()
+    assert json.loads(raw) == ["API_KEY"]
+    assert "sk-test" not in raw
+
+
+def test_list_masked_with_namespace():
+    store, _ = make_store()
+    store.set("LONG_KEY", "abcdefghijklmnop")
+    rows = store.list()
+    assert rows[0]["name"] == "LONG_KEY"
+    assert rows[0]["masked"].startswith("abcd")
+    assert rows[0]["owner"] == "Snackbar"
+
+
+def test_write_fails_closed_without_keychain():
+    store, broker = make_store()
+    broker.fail = True
+    with pytest.raises(RuntimeError):
+        store.set("API_KEY", "sk-test")
+    assert store.names() == []
+
+
+def _write_legacy(tmp_path, payload):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    import secrets as pysecrets
+
+    key = pysecrets.token_bytes(32)
+    (tmp_path / ".store_key").write_bytes(key)
+    nonce = pysecrets.token_bytes(12)
+    (tmp_path / "secrets.enc").write_bytes(
+        nonce + AESGCM(key).encrypt(nonce, json.dumps(payload).encode(), None))
+
+
+def test_legacy_migrates_and_files_removed(isolated):
+    _write_legacy(isolated, {"OPENROUTER_API_KEY": "sk-or-legacy"})
+    store, broker = make_store()
+    assert store.migration_pending is False
+    assert broker.data["snackbar/marksmith/env/openrouter-api-key"] == "sk-or-legacy"
+    assert not (isolated / "secrets.enc").exists()
+    assert not (isolated / ".store_key").exists()
+    assert store.get("OPENROUTER_API_KEY") == "sk-or-legacy"
+
+
+def test_legacy_pending_when_keychain_unavailable(isolated):
+    _write_legacy(isolated, {"OPENROUTER_API_KEY": "sk-or-legacy"})
+    broker = FakeBroker()
+    broker.fail = True
+    store = SecretStore(broker=broker)
+    store.load()
+    assert store.migration_pending is True
+    assert (isolated / "secrets.enc").exists()  # untouched, fail closed
+    assert store.get("OPENROUTER_API_KEY") == "sk-or-legacy"  # read-only fallback
+    assert store.status()["owner"] == "Snackbar"

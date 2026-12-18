@@ -6,35 +6,16 @@
     <template v-else>
       <div :id="`${vaultContentId}-public-actions`" class="filepicker-sidebar__public-actions" />
       <div class="filepicker-sidebar__actions filepicker-sidebar__toolbar" role="toolbar" aria-label="Vault actions">
-        <button
-          class="usx-btn filepicker-sidebar__action-btn"
-          title="New file"
-          @click="handleNewFile"
-        >
-          <UIcon name="note_add" />
+        <button type="button" class="usx-btn filepicker-sidebar__action-btn" title="New file" aria-label="New file" @click="handleNewFile">
+          <UIcon name="note_add" aria-hidden="true" />
         </button>
-        <button
-          class="usx-btn filepicker-sidebar__action-btn"
-          title="New binder"
-          @click="handleNewBinder"
-        >
-          <UIcon name="create_new_folder" />
+        <button type="button" class="usx-btn filepicker-sidebar__action-btn" title="New binder" aria-label="New binder" @click="handleNewBinder">
+          <UIcon name="create_new_folder" aria-hidden="true" />
         </button>
-        <button
-          class="usx-btn filepicker-sidebar__action-btn"
-          title="Add Workspace"
-          @click="pickerOpen = true"
-        >
-          <UIcon name="add_box" />
-        </button>
-        <button type="button" class="usx-btn filepicker-sidebar__action-btn" title="Refresh document index"
-          aria-label="Refresh document index" :disabled="loading" @click="buildIndex">
+        <button type="button" class="usx-btn filepicker-sidebar__action-btn" title="Refresh document index" aria-label="Refresh document index" :disabled="loading" @click="buildIndex">
           <UIcon name="refresh" aria-hidden="true" />
         </button>
-        <RouterLink class="usx-btn filepicker-sidebar__action-btn" to="/workflow?tab=skills&skill=vault_discovery"
-          title="Vault Skills" aria-label="Vault Skills">
-          <UIcon name="extension" aria-hidden="true" />
-        </RouterLink>
+        <button type="button" class="usx-btn filepicker-sidebar__add-workspace" @click="pickerOpen = true">Add workspace</button>
       </div>
     <form v-if="moveSelection" class="filepicker-sidebar__move" @submit.prevent="moveAcrossVaults">
       <strong :title="moveSelection.name">{{ moveSelection.name }}</strong>
@@ -1213,8 +1194,8 @@ function getFileIcon(ext: string, filename?: string): string {
   color: var(--usx-color-on-surface);
 }
 .filepicker-sidebar__toolbar {
-  justify-content: flex-end;
-  padding: 2px 8px;
+  justify-content: flex-start;
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
 }
 .filepicker-sidebar__toolbar .usx-btn { margin: 0; }
@@ -1237,21 +1218,23 @@ function getFileIcon(ext: string, filename?: string): string {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  min-height: 0;
+  width: var(--usx-control-size-md);
+  height: var(--usx-control-size-md);
+  min-height: var(--usx-control-size-md);
   padding: 0;
   border: none;
   background: transparent;
-  border-radius: var(--usx-radius-sm);
+  border-radius: var(--usx-radius-md);
   color: var(--usx-color-on-surface-muted);
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--usx-font-size-lg);
   transition: all 120ms ease;
 }
 
+.filepicker-sidebar__add-workspace { min-height: var(--usx-control-size-md); margin: 0 0 0 auto; padding: 0 var(--usx-spacing-sm); border: 0; background: transparent; box-shadow: none; color: var(--usx-color-primary); font-size: var(--usx-font-size-sm); font-weight: var(--usx-font-weight-medium); }
+.filepicker-sidebar__add-workspace:hover { background: var(--usx-color-surface-hover); }
 .filepicker-sidebar__action-btn:hover {
-  background-color: var(--usx-color-border);
+  background-color: var(--usx-color-surface-hover);
   color: var(--usx-color-on-surface);
 }
 
@@ -1441,9 +1424,9 @@ function getFileIcon(ext: string, filename?: string): string {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  min-height: 0;
+  width: var(--usx-control-size-md);
+  height: var(--usx-control-size-md);
+  min-height: var(--usx-control-size-md);
   border-radius: var(--usx-radius-sm);
   cursor: pointer;
   font-size: var(--usx-font-size-sm);

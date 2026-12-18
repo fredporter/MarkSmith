@@ -31,8 +31,8 @@
           :class="{ 'binder-browser__item--active': wf.activeBinderId === binder.id }"
           role="listitem"
         >
-          <div class="binder-browser__item-main" @click="openBinder(binder.id)">
-            <UIcon name="book" class="binder-browser__item-icon" />
+          <button type="button" class="binder-browser__item-main" @click="openBinder(binder.id)">
+            <span class="binder-browser__item-tile" aria-hidden="true"><UIcon name="book" class="binder-browser__item-icon" /></span>
             <div class="binder-browser__item-info">
               <strong class="binder-browser__item-title">{{ binder.title || binder.id }}</strong>
               <div class="binder-browser__item-meta">
@@ -44,7 +44,7 @@
                 </span>
               </div>
             </div>
-          </div>
+          </button>
 
           <div class="binder-browser__item-actions">
             <button class="usx-btn binder-browser__action-btn" @click.stop="openBinder(binder.id)" :aria-pressed="wf.activeBinderId === binder.id" :title="wf.activeBinderId === binder.id ? 'Current binder' : 'Open binder'">
@@ -204,11 +204,11 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 .binder-browser {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--usx-spacing-sm);
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--usx-spacing-sm);
+  padding: var(--usx-spacing-md);
 }
 
 .binder-browser__header {
@@ -216,8 +216,8 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   align-items: center;
   justify-content: space-between;
   gap: var(--usx-spacing-sm);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
-  border-bottom: 1px solid var(--usx-color-border);
+  padding: 0;
+  border-bottom: 0;
   flex-shrink: 0;
 }
 
@@ -231,7 +231,7 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 }
 
 .binder-browser__new {
-  min-height: 28px;
+  min-height: var(--usx-control-size-md);
   padding: 0 var(--usx-spacing-sm);
   font-size: var(--usx-font-size-xs);
 }
@@ -263,23 +263,24 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 }
 
 .binder-browser__empty .u-icon {
-  font-size: 32px;
+  font-size: var(--usx-font-size-2xl);
   opacity: 0.5;
 }
 
 .binder-browser__list {
   display: flex;
   flex-direction: column;
-  gap: var(--usx-spacing-xs);
+  gap: var(--usx-spacing-sm);
 }
 
 .binder-browser__item {
   display: flex;
   flex-direction: column;
-  gap: var(--usx-spacing-xs);
+  gap: 0;
   border: 1px solid var(--usx-color-border);
-  border-radius: var(--usx-radius-md);
-  background: var(--usx-color-surface);
+  border-radius: var(--usx-radius-lg);
+  background: var(--usx-color-surface-raised);
+  box-shadow: var(--usx-shadow-sm);
   overflow: hidden;
   transition: border-color var(--usx-transition-fast), box-shadow var(--usx-transition-fast);
 }
@@ -292,18 +293,26 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 .binder-browser__item-main {
   display: flex;
   align-items: center;
-  gap: var(--usx-spacing-sm);
-  padding: var(--usx-spacing-sm);
+  gap: var(--usx-spacing-md);
+  padding: var(--usx-spacing-md);
   cursor: pointer;
-  min-height: 44px;
+  min-height: var(--usx-control-size-md);
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
 }
+.binder-browser__item-main:focus-visible { outline: 2px solid var(--usx-color-primary); outline-offset: -2px; }
+.binder-browser__item-tile { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--usx-control-size-md); height: var(--usx-control-size-md); border-radius: var(--usx-radius-md); background: color-mix(in srgb, var(--usx-color-primary) 12%, transparent); }
 
 .binder-browser__item-main:hover {
   background: var(--usx-color-surface-hover);
 }
 
 .binder-browser__item-icon {
-  font-size: 20px;
+  font-size: var(--usx-font-size-xl);
   color: var(--usx-color-primary);
   flex-shrink: 0;
 }
@@ -311,7 +320,7 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 .binder-browser__item-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--usx-spacing-xs);
   min-width: 0;
   flex: 1;
 }
@@ -335,7 +344,7 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 .binder-status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
   border-radius: var(--usx-radius-full);
   font-size: var(--usx-font-size-xs);
   font-weight: var(--usx-font-weight-medium);
@@ -358,22 +367,23 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   display: flex;
   align-items: center;
   gap: var(--usx-spacing-xs);
-  padding: 0 var(--usx-spacing-sm) var(--usx-spacing-sm);
-  border-top: 1px solid var(--usx-color-border);
-  background: var(--usx-color-surface-variant);
+  padding: var(--usx-spacing-xs) var(--usx-spacing-md) var(--usx-spacing-md);
+  border-top: 0;
+  background: transparent;
 }
 
 .binder-browser__action-btn {
-  min-height: 28px;
-  min-width: 28px;
+  min-height: var(--usx-control-size-md);
+  min-width: var(--usx-control-size-md);
   padding: 0;
+  border-radius: var(--usx-radius-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .binder-browser__action-btn :deep(.u-icon) {
-  font-size: 16px;
+  font-size: var(--usx-font-size-lg);
 }
 
 .binder-browser__missions,
@@ -381,7 +391,7 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   display: flex;
   flex-direction: column;
   gap: var(--usx-spacing-xs);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm) var(--usx-spacing-sm);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md) var(--usx-spacing-md);
   border-top: 1px solid var(--usx-color-border);
   background: var(--usx-color-background);
 }
@@ -407,7 +417,7 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   border-radius: var(--usx-radius-sm);
   color: var(--usx-color-on-surface);
   font-size: var(--usx-font-size-sm);
-  min-height: 32px;
+  min-height: var(--usx-control-size-md);
 }
 
 .binder-browser__mission:hover,
@@ -423,7 +433,7 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 
 .binder-browser__mission-icon,
 .binder-browser__task-icon {
-  font-size: 16px;
+  font-size: var(--usx-font-size-lg);
   flex-shrink: 0;
 }
 
@@ -444,7 +454,7 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 }
 
 .binder-browser__mission-chevron {
-  font-size: 14px;
+  font-size: var(--usx-font-size-base);
   color: var(--usx-color-on-surface-muted);
 }
 

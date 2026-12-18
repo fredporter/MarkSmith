@@ -76,7 +76,7 @@
       <TaskListRecipeView
         :recipe="taskListRecipe" :embedded="!!groupTasks"
         :view="viewMode === 'kanban' ? 'board' : 'rows'"
-        @task-click="openTaskEditorFromRecipe"
+        @task-click="$emit('select', $event.id)"
       />
 
       <div v-if="pendingApprovals.length" class="wf-approvals">
@@ -117,26 +117,11 @@
 
     </div>
 
-    <Teleport to="body">
-    <aside v-if="readerTask" class="task-reader" :class="{ 'task-reader--expanded': readerExpanded }" aria-label="Task Prose Reader">
-      <header class="task-reader__header">
-        <h3>{{ readerTask.title }}</h3>
-        <div class="task-reader__actions">
-          <button type="button" class="usx-btn" :title="readerExpanded ? 'Collapse to reader' : 'Edit'" :aria-label="readerExpanded ? 'Collapse to reader' : 'Edit task'" @click="readerExpanded = !readerExpanded"><UIcon :name="readerExpanded ? 'right_panel_close' : 'edit'" /></button>
-          <button v-if="readerExpanded" type="button" class="usx-btn" :disabled="readerSaving" @click="saveReader">Save</button><span v-if="readerStatus">{{ readerStatus }}</span><button type="button" class="usx-btn" title="Close" aria-label="Close reader" @click="readerTask = null; readerExpanded = false"><UIcon name="close" /></button>
-        </div>
-      </header>
-      <div class="task-reader__body">
-        <textarea v-if="readerExpanded" v-model="readerDraft" class="task-reader__code" aria-label="Task code editor" spellcheck="false" />
-        <div class="task-reader__prose"><MarkdownPreview :content="readerExpanded ? readerDraft : (readerTask.description || readerTask.summary || '')" /></div>
-      </div>
-    </aside>
-    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { RouterLink } from "vue-router";
 import StoryWizard from "../../../skills/organisms/StoryWizard.vue";
 import { useSettingsStore } from "../../../stores/settings";
@@ -152,10 +137,10 @@ import {
   syncTaskReminders,
 } from "../../browserui/ApiBridge";
 import TaskListRecipeView from "../../../recipes/components/TaskListRecipeView.vue";
-import MarkdownPreview from "../../../skills/molecules/MarkdownPreview.vue";
 import type { TaskListRecipe } from "../../../recipes/recipes";
 
-const props = defineProps<{ groupTasks?: WorkflowTask[]; initialTaskId?: string }>();
+const props = defineProps<{ groupTasks?: WorkflowTask[] }>();
+defineEmits<{ select: [id: string] }>();
 const wf = useWorkflowStore();
 const preferences = useSettingsStore();
 const storyTask = ref<WorkflowTask | null>(null);
@@ -163,11 +148,6 @@ const storyBusy = ref(false);
 const storyStatus = ref("in-progress");
 const storyError = ref("");
 const viewMode = ref<"list" | "kanban">("kanban");
-const readerTask = ref<WorkflowTask | null>(null);
-const readerExpanded = ref(false);
-const readerDraft = ref("");
-const readerSaving = ref(false);
-const readerStatus = ref("");
 const statuses = ["todo", "in-progress", "review", "blocked", "completed"];
 const dragError = ref<string | null>(null);
 
@@ -367,34 +347,6 @@ function priorityBadgeType(priority: string): "error" | "warning" | "info" {
   if (priority === "medium") return "warning";
   return "info";
 }
-
-function openTaskEditor(task: WorkflowTask) {
-  readerTask.value = task;
-  readerDraft.value = task.description || task.summary || "";
-  readerExpanded.value = false;
-}
-
-async function saveReader() {
-  if (!readerTask.value || readerSaving.value) return;
-  readerSaving.value = true; readerStatus.value = "";
-  try {
-    const updated = await wf.patchTask(readerTask.value.id, { body: readerDraft.value });
-    readerTask.value = { ...readerTask.value, description: updated.description || readerDraft.value };
-    const t = wf.tasks.find(x => x.id === readerTask.value?.id); if (t) t.description = readerTask.value.description;
-    readerStatus.value = "Saved";
-  } catch (e) { readerStatus.value = "Save failed"; }
-  finally { readerSaving.value = false; }
-}
-function openTaskEditorFromRecipe(item: { id: string; title: string }) {
-  const task = wf.tasks.find(t => t.id === item.id);
-  if (task) openTaskEditor(task);
-}
-
-onMounted(() => {
-  const task = props.groupTasks?.find(item => item.id === props.initialTaskId);
-  if (task) openTaskEditor(task);
-});
-function openInEditorTab(task: WorkflowTask) { wf.openTask(task); }
 
 async function triggerRemindersSync() {
   syncingReminders.value = true;
@@ -972,17 +924,4 @@ async function handleApproveAction(task: WorkflowTask) {
 .wf-segmented-group { padding: 0; border: 0; background: transparent; }
 .wf-unified-header__right button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; height: 36px; min-height: 36px; margin: 0; padding: 0 8px; font-size: var(--usx-font-size-sm); line-height: 1; white-space: nowrap; }
 .wf-unified-header__right :deep(.u-icon) { font-size: var(--usx-font-size-xl); width: 20px; height: 20px; line-height: 1; }
-</style>
-
-<style scoped>
-.task-reader{position:fixed;top:0;right:0;height:100dvh;width:min(50vw,44rem);z-index:var(--usx-z-index-modal);background:var(--usx-color-surface);border-left:1px solid var(--usx-color-border);display:flex;flex-direction:column;box-shadow:-1rem 0 2rem rgb(0 0 0/.12)}
-.task-reader--expanded{width:100vw}
-.task-reader__header{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-bottom:1px solid var(--usx-color-border)}
-.task-reader__header h3{margin:0;margin-right:auto;font-size: var(--usx-font-size-lg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.task-reader__actions{display:flex;gap:.25rem}
-.task-reader__body{flex:1;display:grid;grid-template-columns:1fr;min-height:0}
-.task-reader--expanded .task-reader__body{grid-template-columns:1fr 1fr}
-.task-reader__code{font-family:ui-monospace,monospace;font-size: var(--usx-font-size-sm);padding:1rem;border:0;border-right:1px solid var(--usx-color-border);resize:none;min-height:0}
-.task-reader__prose{overflow:auto;padding:1rem;min-height:0}
-@media(max-width:60rem){.task-reader{width:100vw}.task-reader--expanded .task-reader__body{grid-template-columns:1fr}}
 </style>

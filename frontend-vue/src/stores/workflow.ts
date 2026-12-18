@@ -371,6 +371,29 @@ export const useWorkflowStore = defineStore("workflow", () => {
     return (ranks[a.status] ?? 5) - (ranks[b.status] ?? 5) || a.title.localeCompare(b.title);
   }));
   const binderChoices = computed(() => [...new Set([...binders.value.map(binder => binder.id), ...tasks.value.map(task => task.binder || "")])].filter(id => id && !trashedBinderIds.value.includes(id)).map(id => ({ id, title: binders.value.find(binder => binder.id === id)?.title || id, hasContent: binders.value.some(binder => binder.id === id) })));
+  // Both the catalogue and the Filepicker use these keys. A Binder can
+  // span provider boards, and a standalone list need not have a Binder.
+  const taskListEntries = computed(() => {
+    const counts = new Map<string, number>();
+    const binderIds = new Set(binderChoices.value.map(item => item.id));
+    for (const task of tasks.value) {
+      if (task.binder) counts.set(task.binder, (counts.get(task.binder) ?? 0) + 1);
+      if (!binderIds.has(task.board)) counts.set(task.board, (counts.get(task.board) ?? 0) + 1);
+    }
+    return [
+      ...binderChoices.value.map(({ id, title }) => ({ id, title, binder: true })),
+      ...taskLists.value.filter(id => !binderIds.has(id)).map(id => ({ id, title: id, binder: false })),
+    ].map(item => {
+      const count = counts.get(item.id) ?? 0;
+      return { ...item, description: `${count} ${count === 1 ? "task" : "tasks"}`, icon: item.binder ? "book" : "list_alt" };
+    });
+  });
+  function openTaskList(id: string) {
+    const entry = taskListEntries.value.find(item => item.id === id);
+    if (!entry) return;
+    activeMissionId.value = "";
+    showList(entry.binder ? "" : id, entry.binder ? id : "");
+  }
   const relatedTasks = computed(() => selectedTask.value
     ? orderedContextTasks.value.filter(task => (task.group || "") === (selectedTask.value?.group || ""))
     : orderedContextTasks.value);
@@ -775,7 +798,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
             tags: Array.isArray(t.tags)
               ? t.tags.map((tag: unknown) => String(tag))
               : [],
-            description: t.description || t.summary || "",
+            description: t.description || t.body || t.summary || "",
             due: t.due,
             binder: t.binder,
             mission: t.mission,
@@ -1379,7 +1402,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
 
   return {
     activeList, activeBinderId, binderStage, binderCreateRequested, binders, binderDocument, editorDrafts,
-    taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
+    taskListEntries, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
     setTaskContext, showList, showBinder, requestBinderCreation, openTask, openBinderDocument, saveBinderDocument, fetchBinders, renameBinder, deleteBinder,
     createTask, duplicateTask, startTaskDrag, dropTask, fetchLists, createList,
     activeTab,

@@ -22,21 +22,18 @@ import SystemCatalogue from "../../system/SystemCatalogue.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import { useWorkflowStore } from "../../../stores/workflow";
+import { useShellStore } from "../../../stores/shell";
 
 const wf = useWorkflowStore();
+const shell = useShellStore();
 const query = ref("");
 const listView = ref<"list" | "cards">("list");
 const newList = ref("");
 const busy = ref(false);
 const error = ref("");
 const items = computed(() => {
-  const counts = new Map<string, number>();
-  for (const task of wf.tasks) counts.set(task.board, (counts.get(task.board) ?? 0) + 1);
   const filter = query.value.trim().toLowerCase();
-  return wf.taskLists.filter(name => name.toLowerCase().includes(filter)).map(name => {
-    const count = counts.get(name) ?? 0;
-    return { id: name, title: name, description: `${count} ${count === 1 ? "task" : "tasks"}`, icon: "list_alt" };
-  });
+  return wf.taskListEntries.filter(item => [item.title, item.id].some(text => text.toLowerCase().includes(filter)));
 });
 
 onMounted(async () => {
@@ -45,8 +42,9 @@ onMounted(async () => {
 });
 
 function openList(name: string) {
-  wf.selectMission("");
-  wf.showList(name);
+  wf.openTaskList(name);
+  shell.setSidebarMode("binders");
+  shell.setSidebarOpen(true);
 }
 
 async function create() {
@@ -66,8 +64,7 @@ async function create() {
 
 <style scoped>
 .workflow-lists { display: grid; align-content: start; gap: var(--usx-spacing-md); min-width: 0; padding: 0; }
-header, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
-header { justify-content: space-between; }
-h2, .list-actions :is(input, button) { margin: 0; }
+.list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); }
+.list-actions :is(input, button) { margin: 0; }
 .list-actions input { min-width: 0; max-width: 100%; }
 </style>

@@ -7,8 +7,8 @@
           <p>Drop files to stage for review.</p>
         </div>
       </slot>
-      <button class="usx-btn" type="button" :disabled="busy" @click="load">
-        <UIcon name="refresh" aria-hidden="true" /> Refresh
+      <button class="usx-btn" type="button" aria-label="Refresh" title="Refresh" :disabled="busy" @click="load">
+        <UIcon name="refresh" aria-hidden="true" /><span>Refresh</span>
       </button>
     </header>
 
@@ -233,7 +233,7 @@ defineExpose({ items, upload, load });
 </script>
 
 <style scoped>
-.snackbar-inbox { display: grid; gap: var(--usx-spacing-md); }
+.snackbar-inbox { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--usx-spacing-md); }
 .snackbar-inbox header { display: flex; align-items: center; justify-content: space-between; gap: var(--usx-spacing-md); }
 .inbox-dropzone { display: grid; gap: var(--usx-spacing-sm); justify-items: center; padding: var(--usx-spacing-xl); border: 1px dashed var(--usx-color-border); border-radius: var(--usx-radius-md); text-align: center; }
 .inbox-dropzone--active { border-color: var(--usx-color-primary); }
@@ -245,4 +245,8 @@ defineExpose({ items, upload, load });
 .inbox-item__actions { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm); align-items: center; }
 .inbox-preview { max-height: 16rem; overflow: auto; padding: var(--usx-spacing-sm); border: 1px solid var(--usx-color-border); border-radius: var(--usx-radius-md); white-space: pre-wrap; }
 .inbox-binder-pick { display: inline-flex; gap: var(--usx-spacing-xs); align-items: center; }
+@container (max-width: 12rem) {
+  header button > span:not(.u-icon) { display: none; }
+  .inbox-dropzone { padding: var(--usx-spacing-sm); }
+}
 </style>

@@ -43,7 +43,7 @@ defineEmits<{ showKanban: []; "update:view": [value: "list" | "cards"] }>();
   min-width: 0;
 }
 .usx-top-row:has(.usx-top-row__view-toggle):has(.usx-top-row__actions:not(:empty)) {
-  grid-template-columns: minmax(min(40%, var(--usx-dropdown-min-width)), 1fr) minmax(0, auto) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
 }
 .usx-top-row__copy { display: grid; gap: var(--usx-spacing-xs); min-width: 0; }
 .usx-top-row__kicker { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-xs); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -66,11 +66,17 @@ defineEmits<{ showKanban: []; "update:view": [value: "list" | "cards"] }>();
   text-overflow: ellipsis;
 }
 /* CSS queries cannot resolve var(--usx-breakpoint-md). */
+@container (width > 768px) {
+  .usx-top-row__actions { max-inline-size: 60cqi; }
+}
 @container (max-width: 768px) {
   .usx-top-row__copy { grid-column: 1 / -1; }
   .usx-top-row__actions { grid-column: 1 / -2; justify-content: flex-start; }
   .usx-top-row__actions:last-child { grid-column: 1 / -1; }
   .usx-top-row__view-toggle { grid-column: -2 / -1; }
   .usx-top-row__actions :slotted(select) { width: 100%; max-width: 100%; }
+}
+@container (max-width: 11rem) {
+  .usx-top-row__actions, .usx-top-row__view-toggle { grid-column: 1 / -1; }
 }
 </style>

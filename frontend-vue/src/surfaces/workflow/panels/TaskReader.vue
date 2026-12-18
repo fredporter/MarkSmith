@@ -1,0 +1,92 @@
+<template>
+  <dialog ref="drawer" class="usx-side-sheet task-reader" :class="{ 'usx-side-sheet--wide': editing }"
+    aria-label="Task Prose Reader" @close="$emit('close')" @cancel="saving && $event.preventDefault()">
+    <header class="usx-flex-between">
+      <h3>{{ task.title }}</h3>
+      <div class="task-reader__actions">
+        <button type="button" class="usx-btn" :disabled="saving" :aria-pressed="editing"
+          :aria-label="editing ? 'Collapse to reader' : 'Edit task'" :title="editing ? 'Collapse to reader' : 'Edit task'"
+          @click="toggleEdit">
+          <UIcon :name="editing ? 'right_panel_close' : 'edit'" aria-hidden="true" />
+        </button>
+        <button v-if="editing" type="button" class="usx-btn usx-btn--primary" :disabled="saving || !dirty" @click="save">Save</button>
+        <button type="button" class="usx-btn" aria-label="Close reader" :disabled="saving" @click="drawer?.close()">
+          <UIcon name="close" aria-hidden="true" />
+        </button>
+      </div>
+    </header>
+    <p role="status">{{ status || (dirty ? "Unsaved draft" : task.status.replaceAll("-", " ")) }}</p>
+    <div class="task-reader__body" :class="{ 'task-reader__body--editing': editing }">
+      <textarea v-if="editing" ref="editor" v-model="text" class="usx-input" aria-label="Task text"
+        :readonly="saving" @keydown.ctrl.enter.prevent="save" @keydown.meta.enter.prevent="save" />
+      <DocumentRenderer :content="text" format="prose" />
+    </div>
+  </dialog>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref } from "vue";
+import UIcon from "../../../skills/atoms/UIcon.vue";
+import DocumentRenderer from "../../../skills/organisms/DocumentRenderer.vue";
+import { useWorkflowStore, type WorkflowTask } from "../../../stores/workflow";
+
+const props = defineProps<{ task: WorkflowTask }>();
+defineEmits<{ close: [] }>();
+const wf = useWorkflowStore();
+const drawer = ref<HTMLDialogElement>();
+const editor = ref<HTMLTextAreaElement>();
+const editing = ref(false);
+const saving = ref(false);
+const status = ref("");
+const key = `task:${props.task.id}`;
+const original = computed(() => props.task.description || props.task.summary || "");
+const dirty = computed(() => wf.editorDrafts[key] !== undefined);
+const text = computed({
+  get: () => wf.editorDrafts[key] ?? original.value,
+  set: value => {
+    status.value = "";
+    if (value === original.value) delete wf.editorDrafts[key];
+    else wf.editorDrafts[key] = value;
+  },
+});
+
+onMounted(() => drawer.value?.showModal());
+async function toggleEdit() {
+  editing.value = !editing.value;
+  await nextTick();
+  editor.value?.focus();
+}
+async function save() {
+  if (saving.value || !dirty.value) return;
+  saving.value = true;
+  status.value = "Saving…";
+  try {
+    await wf.patchTask(props.task.id, { body: text.value });
+    status.value = "Saved";
+  } catch {
+    status.value = "Save failed. Your draft is still available.";
+  } finally {
+    saving.value = false;
+  }
+}
+</script>
+
+<style scoped>
+.task-reader h3, .task-reader p { margin: 0; }
+.task-reader h3 { min-width: 0; font-size: var(--usx-font-size-lg); }
+.task-reader p { color: var(--usx-color-on-surface-muted); }
+.task-reader__actions { display: flex; gap: var(--usx-spacing-xs); }
+.task-reader__body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.task-reader__body--editing {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--usx-grid-min-col-width)), 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--usx-spacing-md);
+}
+.task-reader__body textarea {
+  min-height: 0;
+  height: 100%;
+  resize: none;
+  font-family: var(--usx-font-family-mono);
+  line-height: var(--usx-line-height-code);
+}
+</style>

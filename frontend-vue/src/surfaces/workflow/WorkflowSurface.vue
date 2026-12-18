@@ -762,7 +762,7 @@ function onRetryPreflight() {
 .workflow-publish-enter-active, .workflow-publish-leave-active { transition: transform 160ms ease; }
 .workflow-publish-enter-from, .workflow-publish-leave-to { transform: translateX(100%); }
 
-.workflow-panel > :is(.workflow-panel__queue, .mission-dashboard) { flex: 0 0 auto; }
+.workflow-panel > :is(.workflow-panel__queue, .mission-dashboard, .task-list-catalogue, .workflow-lists) { flex: 0 0 auto; }
 
 .workflow-panel > * {
   flex: 1;

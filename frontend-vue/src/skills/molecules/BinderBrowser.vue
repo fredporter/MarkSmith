@@ -1,9 +1,17 @@
 <template>
-  <nav class="binder-browser" aria-label="Binders">
+  <nav v-if="taskMode" ref="listNav" class="binder-browser binder-browser--lists" aria-label="Task lists">
+    <button v-for="entry in wf.taskListEntries" :key="entry.id" class="usx-btn"
+      :aria-current="entry.id === currentList ? 'page' : undefined"
+      :title="entry.title" @click="wf.openTaskList(entry.id)">
+      <span>{{ entry.title }}</span>
+      <small>{{ entry.description }}</small>
+    </button>
+  </nav>
+  <nav v-else class="binder-browser" aria-label="Binders">
     <header class="binder-browser__header">
       <h2 class="binder-browser__title">Binders</h2>
       <button class="usx-btn binder-browser__new" @click="createBinder" aria-label="Create new binder">
-        <UIcon name="add" /> New Binder
+        <UIcon name="add" /><span>New Binder</span>
       </button>
     </header>
 
@@ -31,7 +39,7 @@
           :class="{ 'binder-browser__item--active': wf.activeBinderId === binder.id }"
           role="listitem"
         >
-          <button type="button" class="binder-browser__item-main" @click="openBinder(binder.id)">
+          <button type="button" class="usx-btn binder-browser__item-main" @click="openBinder(binder.id)">
             <span class="binder-browser__item-tile" aria-hidden="true"><UIcon name="book" class="binder-browser__item-icon" /></span>
             <div class="binder-browser__item-info">
               <strong class="binder-browser__item-title">{{ binder.title || binder.id }}</strong>
@@ -47,9 +55,6 @@
           </button>
 
           <div class="binder-browser__item-actions">
-            <button class="usx-btn binder-browser__action-btn" @click.stop="openBinder(binder.id)" :aria-pressed="wf.activeBinderId === binder.id" :title="wf.activeBinderId === binder.id ? 'Current binder' : 'Open binder'">
-              <UIcon :name="wf.activeBinderId === binder.id ? 'check' : 'open_in_new'" />
-            </button>
             <button class="usx-btn binder-browser__action-btn" @click.stop="toggleBinderMissions(binder.id)" :title="'Missions for ' + (binder.title || binder.id)">
               <UIcon name="flag" />
             </button>
@@ -91,14 +96,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import { useWorkflowStore } from "@/stores/workflow";
-import { useShellStore } from "@/stores/shell";
 import UIcon from "../atoms/UIcon.vue";
 import UButton from "../atoms/UButton.vue";
 import USpinner from "../atoms/USpinner.vue";
 import { router } from "@/router";
 
 const wf = useWorkflowStore();
-const shell = useShellStore();
 
 const loading = ref(false);
 const error = ref<string | null>(null);
@@ -106,6 +109,12 @@ const expandedBinderMissions = ref<Set<string>>(new Set());
 const expandedBinderTasks = ref<Set<string>>(new Set());
 
 const binders = computed(() => wf.binders);
+const taskMode = computed(() => router.currentRoute.value.path === "/workflow" && wf.activeTab === "tasks");
+const listNav = ref<HTMLElement>();
+const currentList = computed(() => wf.activeBinderId || wf.activeList);
+watch([listNav, currentList, () => wf.taskListEntries.length], () => {
+  listNav.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+}, { flush: "post" });
 
 function binderMissions(binderId: string) {
   return wf.missions.filter(mission => mission.binder === binderId);
@@ -202,14 +211,43 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 
 <style scoped>
 .binder-browser {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--usx-spacing-sm);
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--usx-spacing-md);
+  padding: var(--usx-spacing-xs);
 }
+
+.binder-browser--lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  padding: var(--usx-spacing-xs);
+}
+.binder-browser--lists .usx-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  max-height: none;
+  min-width: 0;
+  gap: var(--usx-spacing-xs);
+  font-size: var(--usx-font-size-sm);
+  text-align: start;
+  justify-items: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: var(--usx-spacing-sm);
+  margin: 0;
+}
+.binder-browser--lists .usx-btn[aria-current] {
+  border-color: var(--usx-color-primary);
+  color: var(--usx-color-primary);
+}
+.binder-browser--lists small { font-size: var(--usx-font-size-xs); }
 
 .binder-browser__header {
   display: flex;
@@ -267,13 +305,19 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   opacity: 0.5;
 }
 
-.binder-browser__list {
-  display: flex;
-  flex-direction: column;
+.binder-browser .binder-browser__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  margin: 0;
+  padding: 0;
   gap: var(--usx-spacing-sm);
 }
 
-.binder-browser__item {
+.binder-browser .binder-browser__item {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -290,7 +334,11 @@ watch(() => wf.activeBinderId, (newBinderId) => {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--usx-color-primary) 30%, transparent);
 }
 
-.binder-browser__item-main {
+.binder-browser .binder-browser__item-main {
+  margin: 0;
+  height: auto;
+  max-height: none;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--usx-spacing-md);
@@ -471,5 +519,28 @@ watch(() => wf.activeBinderId, (newBinderId) => {
 .binder-browser__mission--new:hover,
 .binder-browser__task--new:hover {
   background: color-mix(in srgb, var(--usx-color-primary) 10%, transparent);
+}
+@container (max-width: 16rem) {
+  .binder-browser__item-tile, .binder-status-badge, .binder-browser__new span:not(.u-icon),
+  .binder-browser__mission-status, .binder-browser__task-status, .binder-browser__mission-chevron { display: none; }
+  .binder-browser__header { flex-wrap: wrap; gap: var(--usx-spacing-xs); }
+  .binder-browser .binder-browser__item-main { padding: var(--usx-spacing-sm); }
+  .binder-browser__item-title, .binder-browser__mission-title, .binder-browser__task-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .binder-browser__item-actions {
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    padding: 0;
+  }
+  .binder-browser__item-actions .usx-btn { margin: 0; }
+  .binder-browser__missions, .binder-browser__tasks { padding: var(--usx-spacing-xs); }
+  .binder-browser__missions .usx-btn, .binder-browser__tasks .usx-btn {
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
 }
 </style>

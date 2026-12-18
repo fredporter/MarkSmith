@@ -4,7 +4,6 @@
     <div id="workflow-editor-sidebar-context" />
     <BinderBrowser v-if="shell.sidebarMode === 'binders'" />
     <template v-else>
-      <div :id="`${vaultContentId}-public-actions`" class="filepicker-sidebar__public-actions" />
       <div class="filepicker-sidebar__actions filepicker-sidebar__toolbar" role="toolbar" aria-label="Vault actions">
         <button type="button" class="usx-btn filepicker-sidebar__action-btn" title="New file" aria-label="New file" @click="handleNewFile">
           <UIcon name="note_add" aria-hidden="true" />
@@ -169,36 +168,33 @@
             <span :class="{ 'filepicker-sidebar__label-full': ws.shortLabel }">{{ ws.label }}</span>
             <span v-if="ws.shortLabel" class="filepicker-sidebar__label-short">{{ ws.shortLabel }}</span>
           </button>
-          <Teleport v-if="!ws.builtIn" defer :to="`#${vaultContentId}-public-actions`" :disabled="ws.source !== 'public'">
-            <div class="filepicker-sidebar__actions"
-              :class="{ 'filepicker-sidebar__workspace-toolbar': ws.source === 'public' }"
-              role="group" :aria-label="`${ws.label} actions`">
-              <button
-                class="filepicker-sidebar__action-btn"
-                :title="`New file in ${ws.label}`"
-                @click="handleWorkspaceNewFile(ws.source)"
-              >
-                <UIcon name="note_add" />
-              </button>
-              <button
-                class="filepicker-sidebar__action-btn"
-                :title="`New binder in ${ws.label}`"
-                @click="handleWorkspaceNewBinder(ws.source)"
-              >
-                <UIcon name="create_new_folder" />
-              </button>
-              <button
-                class="filepicker-sidebar__action-btn"
-                :title="`Remove ${ws.label}`"
-                @click="handleRemoveWorkspace(ws.source)"
-              >
-                <UIcon name="close" />
-              </button>
-            </div>
-          </Teleport>
         </div>
         <div v-show="expandedSections.has(ws.source)" :id="`${vaultContentId}-${ws.source}`"
           class="filepicker-sidebar__workspace-body">
+          <div v-if="!ws.builtIn" class="filepicker-sidebar__actions filepicker-sidebar__workspace-toolbar"
+            role="group" :aria-label="`${ws.label} actions`">
+            <button v-if="ws.source !== 'public'"
+              type="button" class="usx-btn filepicker-sidebar__action-btn"
+              :title="`New file in ${ws.label}`"
+              @click="handleWorkspaceNewFile(ws.source)"
+            >
+              <UIcon name="note_add" />
+            </button>
+            <button
+              type="button" class="usx-btn filepicker-sidebar__action-btn"
+              :title="`New binder in ${ws.label}`"
+              @click="handleWorkspaceNewBinder(ws.source)"
+            >
+              <UIcon name="create_new_folder" />
+            </button>
+            <button
+              type="button" class="usx-btn filepicker-sidebar__action-btn"
+              :title="`Remove ${ws.label}`"
+              @click="handleRemoveWorkspace(ws.source)"
+            >
+              <UIcon name="close" />
+            </button>
+          </div>
           <p v-if="!ws.count" class="filepicker-sidebar__empty">No indexed Markdown files</p>
           <div
             v-for="row in ws.rows"
@@ -1200,11 +1196,11 @@ function getFileIcon(ext: string, filename?: string): string {
 }
 .filepicker-sidebar__toolbar .usx-btn { margin: 0; }
 
-.filepicker-sidebar__public-actions:empty { display: none; }
 
 .filepicker-sidebar .filepicker-sidebar__workspace-toolbar {
   justify-content: space-evenly;
-  padding: 2px 4px;
+  flex-wrap: wrap;
+  padding: var(--usx-spacing-xs);
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
 }
 .filepicker-sidebar__actions {
@@ -1266,7 +1262,7 @@ function getFileIcon(ext: string, filename?: string): string {
 
 .filepicker-sidebar__content::-webkit-scrollbar-thumb {
   background-color: var(--usx-color-border);
-  border-radius: 2px;
+  border-radius: var(--usx-radius-sm);
 }
 
 /* ─── Added workspaces — each its own row like Vault ─────────────── */
@@ -1334,14 +1330,14 @@ function getFileIcon(ext: string, filename?: string): string {
 }
 
 .filepicker-sidebar__folder-chevron {
-  font-size: 16px;
+  font-size: var(--usx-font-size-base);
   color: var(--usx-color-on-surface-muted);
   flex-shrink: 0;
   width: 16px;
 }
 
 .filepicker-sidebar__folder-icon {
-  font-size: 14px;
+  font-size: var(--usx-font-size-sm);
   color: var(--usx-color-warning);
   flex-shrink: 0;
 }
@@ -1400,7 +1396,7 @@ function getFileIcon(ext: string, filename?: string): string {
 .filepicker-sidebar__item-icon {
   flex-shrink: 0;
   color: var(--usx-color-on-surface-muted);
-  font-size: 14px;
+  font-size: var(--usx-font-size-sm);
 }
 
 .filepicker-sidebar__item--active .filepicker-sidebar__item-icon {

@@ -394,3 +394,62 @@ for (const advancedView of [false, true]) {
     await expect(card).toBeFocused();
   });
 }
+
+for (const width of [360, 647, 1200]) {
+  test(`Binder task navigation at ${width}px`, async ({ page }) => {
+    const state = fixtureState();
+    state.binders = [
+      { id: 'garden', title: 'Community garden planning' },
+      { id: 'other', title: 'Other projects' },
+    ];
+    state.tasks = state.binders.map(({ id }, index) => ({
+      id: 'task-' + index, title: 'Planning ' + id, board: 'shared-board', binder: id,
+      status: 'todo', priority: 'medium', tags: [], source: 'user', body: 'Plant **seeds**',
+    }));
+    await page.setViewportSize({ width, height: 583 });
+    await mockApi(page, 'light', state);
+    await page.route('**/api/workflow/tasks/task-0', route => {
+      const task = state.tasks[0];
+      task.body = route.request().postDataJSON().body;
+      return reply(route, 200, { updated: task });
+    });
+    await page.goto('/workflow?tab=tasks');
+    await page.getByTitle('Card view').click();
+    await page.locator('.catalogue-card').filter({ hasText: 'Community garden' }).click();
+    const nav = page.locator('.app-sidebar .binder-browser');
+    await expect(nav.locator('[aria-current=page]')).toContainText('Community garden');
+    const tasks = page.locator('.task-list-catalogue');
+    await expect(tasks.locator('.catalogue-card')).toHaveCount(1);
+    await expect(tasks).toContainText('Planning garden');
+    for (const el of [nav, nav.locator('[aria-current=page]'), page.locator('.sidebar-mode'), tasks.locator('.usx-top-row')]) {
+      expect(await el.evaluate(node => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+    }
+    await nav.getByText('Other projects').click();
+    await expect(tasks).toContainText('Planning other');
+    await nav.getByText('Community garden planning').click();
+    const finder = page.locator('.global-toolbar [title="Finder"]');
+    await finder.click();
+    await expect(nav).toBeHidden();
+    await finder.click();
+    await expect(nav.locator('[aria-current=page]')).toContainText('Community garden');
+    await tasks.getByTitle('Card view').click();
+    await tasks.getByRole('searchbox').fill('garden');
+    await tasks.locator('.catalogue-card').click();
+    const reader = page.getByRole('dialog', { name: 'Task Prose Reader' });
+    await expect(reader.locator('.usx-prose strong')).toHaveText('seeds');
+    await reader.getByLabel('Edit task').click();
+    const editor = reader.getByRole('textbox');
+    await editor.fill('Plant **flowers**');
+    const preview = reader.locator('.usx-prose strong');
+    await expect(preview).toHaveText('flowers');
+    if (width >= 647) {
+      const box = (await editor.boundingBox())!;
+      expect((await preview.boundingBox())!.x).toBeGreaterThan(box.x + box.width);
+    }
+    await reader.getByText('Save', { exact: true }).click();
+    await expect(reader.getByRole('status')).toHaveText('Saved');
+    await reader.getByLabel('Close reader').click();
+    await expect(tasks.getByRole('searchbox')).toHaveValue('garden');
+    await expect(tasks.locator('.catalogue--cards')).toContainText('flowers');
+  });
+}

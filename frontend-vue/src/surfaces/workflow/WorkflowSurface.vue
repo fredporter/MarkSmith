@@ -283,8 +283,9 @@ watch(() => route.query.tab, tab => {
 }, { immediate: true });
 
 const navigationTabs = computed(() => WORKFLOW_TABS
-  .filter(tab =>
-    tab.id === "tasks" || tab.id === "kanban" || tab.id === "mission-control" || tab.id === "skills" || tab.id === "queue" || tab.id === "automation" || (tab.id === "editor" && activeEditorItem.value),
+  .filter(tab => developer.value
+    ? tab.id === "mission-control" || tab.id === "kanban" || tab.id === "skills" || tab.id === "queue" || (tab.id === "editor" && activeEditorItem.value)
+    : tab.id === "tasks" || tab.id === "kanban" || tab.id === "mission-control" || tab.id === "skills" || tab.id === "queue" || tab.id === "automation" || (tab.id === "editor" && activeEditorItem.value),
   )
   .map(tab => ({ ...tab, label: workflowTabLabel(tab.id, tab.label, developer.value) })));
 const navigationTab = computed(() => {

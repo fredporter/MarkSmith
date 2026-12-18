@@ -1,11 +1,11 @@
 <template>
   <section class="dev-skills" aria-labelledby="dev-skills-heading">
-    <h2 id="dev-skills-heading">Dev Skills</h2>
+    <h2 id="dev-skills-heading">Developer Skills</h2>
     <p class="dev-skills__note">
-      Developer Mode replaces Workflow Skills with Dev Skills (Wizard workspace).
+      Developer Mode replaces Workflow Skills with Developer Skills (Wizard workspace).
       Device Skills stay in Snackbar in both modes; turn Developer Mode off for Workflow Skills.
     </p>
-    <p v-if="loading" role="status">Loading Dev Skills…</p>
+    <p v-if="loading" role="status">Loading Developer Skills…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <ul v-else class="dev-skills__list">
       <li v-for="skill in skills" :key="skill.id">
@@ -29,8 +29,8 @@ onMounted(async () => {
     if (!r.ok) throw new Error("registry unavailable");
     const data = await r.json();
     skills.value = Array.isArray(data?.skills?.dev) ? data.skills.dev : [];
-    if (!skills.value.length) error.value = "No Dev Skills are registered yet.";
-  } catch { error.value = "Dev Skills registry unavailable. Reload to try again."; }
+    if (!skills.value.length) error.value = "No Developer Skills are registered yet.";
+  } catch { error.value = "Developer Skills registry unavailable. Reload to try again."; }
   finally { loading.value = false; }
 });
 </script>

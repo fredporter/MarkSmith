@@ -21,18 +21,16 @@ export interface ModeView {
 export function modeFor(developer: boolean): ModeView {
   return developer
     ? { developer: true, roleLabel: "Wizard", workspace: "wizard",
-        skillsLane: "dev", skillsLabel: "Dev Skills", workflowLabel: "Dev Flow" }
+        skillsLane: "dev", skillsLabel: "Developer Skills", workflowLabel: "Developer" }
     : { developer: false, roleLabel: "User", workspace: "user",
         skillsLane: "workflow", skillsLabel: "Workflow Skills", workflowLabel: "User Workflow" };
 }
 
 const DEV_TAB_LABELS: Record<string, string> = {
-  "mission-control": "Dev Flow",
-  tasks: "Roadmap",
-  kanban: "Dev Tasks",
-  skills: "Dev Skills",
-  queue: "Dev Queue",
-  automation: "Builder",
+  "mission-control": "Developer",
+  kanban: "Tasks",
+  skills: "Skills",
+  queue: "Queue",
   editor: "Editor",
 };
 

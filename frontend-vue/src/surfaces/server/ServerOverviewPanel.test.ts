@@ -55,6 +55,8 @@ describe('ServerOverviewPanel (system status on Overview)', () => {
     });
     expect(wrapper.findAll('button').some((b) => b.text().includes('Restart'))).toBe(false);
     expect(wrapper.text()).toContain('Refresh Health');
+    expect(wrapper.find('.overview-links').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('System Pages');
   });
 
   it('refreshes health through the store instead of a fake alert', async () => {

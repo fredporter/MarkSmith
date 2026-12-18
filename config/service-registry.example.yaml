@@ -61,15 +61,6 @@ services:
       timeout_seconds: 2
     description: Background job supervisor (DAGs, retries, attempt logs)
 
-  - id: ollama
-    name: Ollama
-    category: system
-    host: localhost
-    port: 11434
-    health:
-      path: /api/tags
-      accept_status: [200]
-    description: Local LLM inference runtime
 
   # Per-host uCore consoles. The existing Services Health item already renders
   # `downServices.length`, so each host becomes a row and the item's down count

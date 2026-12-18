@@ -34,7 +34,7 @@ class ServerSurfaceAPITest(AioHTTPTestCase):
         assert data["count"] >= 1
         names = [s["name"] for s in data["services"]]
         assert "snackbar" in names
-        assert "ollama" in names
+        assert "ollama" not in names
         assert "feed-spool" not in names
         assert "secret-server" not in names
 

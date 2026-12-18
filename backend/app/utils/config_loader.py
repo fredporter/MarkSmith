@@ -57,15 +57,6 @@ _DEFAULT_SERVICES: list[dict[str, Any]] = [
         "health": {"path": "/api/health"},
         "description": "Container orchestrator and workflow runner",
     },
-    {
-        "id": "ollama",
-        "name": "Ollama",
-        "category": "system",
-        "host": "localhost",
-        "port": 11434,
-        "health": {"path": "/api/tags", "accept_status": [200]},
-        "description": "Local LLM inference runtime",
-    },
     # Cronova is registered here, not only in a machine-local YAML, because this
     # list is the reviewable default: an operator's service-registry.yaml is
     # untracked, so a registration that lives only there evaporates on the next

@@ -1,6 +1,7 @@
 import { UCORE_BASE } from "./base";
 
-const WORKSPACES = `${UCORE_BASE}/api/system/social/workspaces`;
+/** CogSend workspaces are Feedmachine-owned; snacks are Snackbar-only. */
+const WORKSPACES = `${UCORE_BASE}/api/feedmachine/social/workspaces`;
 
 export interface SocialFeedSettings {
   title: string;
@@ -29,6 +30,8 @@ export interface SocialWorkspace {
   feed: SocialFeedSettings;
   feed_url: string;
   capabilities?: SocialCapabilities;
+  /** True once each secret lives in snackbar/feedmachine/<workspace>/*. */
+  secret_migration?: { encryption_key: boolean; cogsend_api_key: boolean };
 }
 
 export interface SocialMediaItem {
@@ -210,18 +213,68 @@ export async function getSocialConnections(name: string): Promise<SocialConnecti
   return report.connections || [];
 }
 
-export async function queueCogsendSchedule(body: {
+export interface SocialDraft {
+  id: string;
+  title?: string;
+  status?: string;
+  updatedAt?: string;
+  scheduledAt?: string | null;
+  [key: string]: unknown;
+}
+
+export interface SocialQueueItem {
+  id: string;
+  draftId?: string;
+  status?: string;
+  runAt?: string;
+  connectionId?: string;
+  [key: string]: unknown;
+}
+
+function rows<T>(payload: unknown, key: string): T[] {
+  if (Array.isArray(payload)) return payload as T[];
+  const value = (payload as Record<string, unknown>)?.[key];
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
+export async function getSocialDrafts(name: string): Promise<SocialDraft[]> {
+  return rows(await request(`${WORKSPACES}/${encodeURIComponent(name)}/drafts`), "drafts");
+}
+
+export async function getSocialQueue(name: string): Promise<SocialQueueItem[]> {
+  return rows(await request(`${WORKSPACES}/${encodeURIComponent(name)}/queue`), "queue");
+}
+
+/** Direct Feedmachine scheduling — never a Snackbar snack. */
+export async function scheduleFeedItem(body: {
   workspace: string;
   feed_id: string;
   run_at: string;
   connection_ids: string[];
   task_id?: string;
-}): Promise<{ id: string }> {
-  return request(`${UCORE_BASE}/api/snacks/cogsend`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ snack: "cogsend.schedule", ...body }),
+}): Promise<{ draft_id?: string; run_at?: string }> {
+  return socialAction(body.workspace, "feed-schedule", {
+    feed_id: body.feed_id,
+    run_at: body.run_at,
+    connection_ids: body.connection_ids,
+    task_id: body.task_id || "",
   });
+}
+
+export interface SetupStoryStatus {
+  id: string;
+  title: string;
+  workspace: string;
+  start: string;
+  url: string;
+  missingSteps: string[];
+}
+
+export async function getSetupStories(): Promise<SetupStoryStatus[]> {
+  const report = await request<{ outstanding: SetupStoryStatus[] }>(
+    `${UCORE_BASE}/api/setup-stories`,
+  );
+  return report.outstanding || [];
 }
 
 export async function socialAction<T = SocialWorkspace>(

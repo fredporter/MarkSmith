@@ -1,4 +1,4 @@
-"""MarkSmith host adapter for Feedmachine-owned dispatch + interests.
+"""MarkSmith host adapter for Feedmachine-owned dispatch/interests/social.
 
 Feedmachine owns the HTTP routes and domain logic. MarkSmith only supplies
 host paths/integrations (vault locations, identity, research queue, task
@@ -115,6 +115,54 @@ def _profile_ids() -> list[str]:
     return [profile.id for profile in load_identity().profiles]
 
 
+def _secret_use(namespace: str, client: str):
+    from snackbar import secrets
+    return secrets.use(namespace, client)
+
+
+def _secret_store(namespace: str, client: str, value: str) -> None:
+    from snackbar import secrets
+    secrets.store(namespace, client, value)
+
+
+def _secret_exists(namespace: str, client: str) -> bool:
+    from snackbar import secrets
+    return secrets.exists(namespace, client)
+
+
+def _secret_delete(namespace: str, client: str) -> bool:
+    import subprocess
+    return subprocess.run(
+        ["security", "delete-generic-password", "-a", client, "-s", namespace],
+        capture_output=True, text=True, timeout=30).returncode == 0
+
+
+def _record_evidence(task_id: str, *, title: str, detail: str, refs: list) -> None:
+    from app.flow.task_evidence import append
+    append(task_id, kind="run", title=title, detail=detail,
+           actor="cogsend-schedule", refs=refs,
+           capabilities=["social.schedule"])
+
+
+def _create_social_task(*, title, workspace, feed_id, run_at,
+                        connection_ids, board="inbox") -> dict:
+    from app.flow.task_store import write_task_markdown
+    from app.services.social_task_template import render_social_task
+    rendered = render_social_task(
+        title=title, workspace=workspace, feed_id=feed_id, run_at=run_at,
+        connection_ids=connection_ids)
+    written = write_task_markdown(
+        title=title, board=board, status="todo",
+        body=rendered.split("---\n", 2)[-1].strip(),
+        source="usocial", source_id=feed_id,
+        metadata={
+            "workspace": workspace, "feed_id": feed_id, "run_at": run_at,
+            "connection_ids": ", ".join(connection_ids), "due": run_at,
+            "tags": ["social", workspace], "capability": "social.schedule",
+        })
+    return {**written, "run_at": run_at}
+
+
 def _assert_writable(path: Path) -> Path:
     from app.core.canon_guard import assert_writable
     return assert_writable(path)
@@ -154,6 +202,16 @@ def build_host():
         research_queue=_research_queue,
         profile_ids=_profile_ids,
         assert_writable=_assert_writable,
+        social_workspaces_root=settings.udos_home / "usocialfeed" / "workspaces",
+        social_root=feedmachine_root() / "social",
+        udos_home=settings.udos_home,
+        vault_root=settings.vault_root,
+        secret_use=_secret_use,
+        secret_store=_secret_store,
+        secret_exists=_secret_exists,
+        secret_delete=_secret_delete,
+        record_evidence=_record_evidence,
+        create_social_task=_create_social_task,
         write_denied_exceptions=(CanonWriteDenied,),
     )
     return _host

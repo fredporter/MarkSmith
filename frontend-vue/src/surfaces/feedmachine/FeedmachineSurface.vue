@@ -50,19 +50,15 @@
 
       <section v-else-if="section === 'social'" class="feedmachine-section"
         aria-labelledby="feedmachine-social-heading">
-        <div class="feedmachine-carousel" aria-label="Carousel rule">
-          <div class="feedmachine-section__intro">
-            <h3 id="feedmachine-social-heading">Social carousel</h3>
-            <p>
-              Feed item media is an ordered carousel: slide order is preserved
-              as authored, up to {{ CAROUSEL_MAX_SLIDES }} slides per post.
-              Pick and order media in the publication feed below.
-            </p>
-          </div>
-          <ol class="feedmachine-carousel__slides">
-            <li v-for="slide in CAROUSEL_MAX_SLIDES" :key="slide">{{ slide }}</li>
-          </ol>
+        <div class="feedmachine-section__intro">
+          <h3 id="feedmachine-social-heading">Social</h3>
+          <p>
+            CogSend workspaces, channels, drafts and scheduling, owned by
+            Feedmachine. Carousels keep authored order, up to
+            {{ CAROUSEL_MAX_SLIDES }} slides per post.
+          </p>
         </div>
+        <CogSendPanel />
         <SocialDashboardPanel />
       </section>
 
@@ -88,6 +84,7 @@ import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import InterestsSettingsPanel from "../system/InterestsSettingsPanel.vue";
 import SocialConnectPanel from "../system/SocialConnectPanel.vue";
 import SocialDashboardPanel from "../dashboard/SocialDashboardPanel.vue";
+import CogSendPanel from "./panels/CogSendPanel.vue";
 import DispatchPanel from "./panels/DispatchPanel.vue";
 import {
   CAROUSEL_MAX_SLIDES,
@@ -187,33 +184,6 @@ function selectSection(next: FeedmachineSection) {
 }
 .feedmachine-workspace__copy span,
 .feedmachine-workspace__mode {
-  color: var(--usx-color-on-surface-muted);
-  font-size: var(--usx-font-size-sm);
-}
-.feedmachine-carousel {
-  display: grid;
-  gap: var(--usx-spacing-sm);
-  min-width: 0;
-  padding: var(--usx-card-padding);
-  border: var(--usx-border-width) solid var(--usx-color-border);
-  border-radius: var(--usx-radius-md);
-  background: var(--usx-color-surface-variant);
-}
-.feedmachine-carousel__slides {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 3rem), 1fr));
-  gap: var(--usx-spacing-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.feedmachine-carousel__slides li {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  min-height: var(--usx-touch-min);
-  border: var(--usx-border-width) solid var(--usx-color-border);
-  border-radius: var(--usx-radius-sm);
   color: var(--usx-color-on-surface-muted);
   font-size: var(--usx-font-size-sm);
 }

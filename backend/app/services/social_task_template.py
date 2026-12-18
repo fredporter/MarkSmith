@@ -2,7 +2,7 @@
 
 The task is the durable plan (what, where, when, which accounts); the vault
 manifest written at schedule time is the receipt. Evidence records join the
-two with the Cronova run id so an operator can trace task -> snack -> draft
+two with the Cronova run id so an operator can trace task -> draft
 -> deliveries without guessing.
 """
 
@@ -29,7 +29,7 @@ def render_social_task(
             "",
             f"- scheduled for: {run_at}",
             f"- accounts: {', '.join(connection_ids) or 'none selected'}",
-            "- flow: vault feed item -> cogsend.schedule snack -> CogSend draft -> delivery",
+            "- flow: vault feed item -> Feedmachine feed-schedule -> CogSend draft -> delivery",
             "- receipt: manifests/ record + uFlow evidence (kind=run)",
             "",
             "Do not publish directly from the task; scheduling hands off to CogSend.",

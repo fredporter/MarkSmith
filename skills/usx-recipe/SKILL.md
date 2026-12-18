@@ -74,3 +74,8 @@ summarise-local`.
 Escalate with the fixture, the exact failed check and the smallest relevant
 diff. Keep the existing CI and review gates; a passing illustration in
 uEngineering is not evidence the uCore renderer is correct.
+
+## Audit gate (enforced)
+No inline styling. Recipe components only (UIcon, .usx-btn, ListCardToggle, recipe manifest IDs), semantic --usx-* tokens only. Never invent styles inline or per-surface.
+Gate: python3 skills/usx-recipe/scripts/audit_gate.py [--strict] [--files <changed>]
+Fails strict on inline style=, raw hex, literal font-size/radius, text-amber outside GridCore. PRs touching frontend must pass --strict on changed files; full-tree report tracks legacy debt. Visual verification on actual surface required before claiming done.

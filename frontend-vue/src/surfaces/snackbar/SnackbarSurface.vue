@@ -17,7 +17,7 @@
         <SnackbarSyncPanel class="snackbar-dashboard__sync" />
       </template>
       <SnackbarDevicePanel v-else-if="tab==='device'" />
-      <template v-else-if="tab==='snacks'"><SnackbarDeviceSkillsPanel /><SnackbarSnacksPanel /></template>
+      <SnackbarSnacksPanel v-else-if="tab==='snacks'" />
       <SnackbarSecretStorePanel v-else-if="tab==='secrets'" />
       <SnackbarRoutinesPanel v-else-if="tab==='automation'" />
     </div>
@@ -31,7 +31,6 @@ import UIcon from '../../skills/atoms/UIcon.vue';
 import SurfaceTabNav from '../../skills/molecules/SurfaceTabNav.vue';
 import SnackbarDevicePanel from './panels/SnackbarDevicePanel.vue';
 import SnackbarSnacksPanel from './panels/SnackbarSnacksPanel.vue';
-import SnackbarDeviceSkillsPanel from './panels/SnackbarDeviceSkillsPanel.vue';
 import SnackbarSyncPanel from '../../skills/molecules/SnackbarSyncPanel.vue';
 import SnackbarRoutinesPanel from './panels/SnackbarRoutinesPanel.vue';
 import SnackbarSecretStorePanel from './panels/SnackbarSecretStorePanel.vue';

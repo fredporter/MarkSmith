@@ -21,6 +21,7 @@
         <strong>{{ jobTitle(job) }}</strong>
         <span>{{ job.time }} daily · {{ job.last_result?.state.replaceAll('_', ' ') || 'Awaiting first run' }}</span>
         <small v-if="job.last_result?.timestamp">Last attempt {{ formatTime(job.last_result.timestamp) }}</small>
+        <small v-if="job.last_success">Last success {{ formatTime(job.last_success) }}</small>
         <small v-if="job.last_result?.next_retry">Next retry {{ formatTime(job.last_result.next_retry) }}</small>
         <small v-if="job.last_result?.state === 'needs_approval'">A local administrator can approve this run.</small>
         <small v-else-if="job.last_result?.state === 'held-uncertain'" class="routine-error">
@@ -108,6 +109,7 @@ import SnackbarHostsPanel from "./SnackbarHostsPanel.vue";
 interface Routine {
   skill_id: string;
   time: string;
+  last_success?: string;
   last_result?: { state: string; timestamp?: string; next_retry?: string; error?: string } | null;
 }
 

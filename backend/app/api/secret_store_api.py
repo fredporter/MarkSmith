@@ -1,6 +1,6 @@
 """Secret Store API — manage API keys and credentials through the UI.
 
-The encrypted store is the single source of truth. Values are write-only
+Snackbar Keychain store is the single source of truth (MarkSmith consumes via broker). Values are write-only
 over HTTP: reads return masked metadata, never plaintext. Environment
 variables may be *imported* into the store (one-way migration), but secrets
 are never exported back to ``.env`` files or process environment.
@@ -79,7 +79,7 @@ def _build_provider_matrix(store) -> list[dict]:
     returned. ``.env`` files are not read — the store is the only source.
     """
     known = set(PROVIDER_SECRET_KEYS)
-    known.update(store._secrets.keys())
+    known.update(store.names())
     known.update(k for k in os.environ.keys() if "_API_KEY" in k)
     known.update(k for k in os.environ.keys() if "_OAUTH_" in k)
 
@@ -91,7 +91,7 @@ def _build_provider_matrix(store) -> list[dict]:
             "name": name,
             "present": bool(store_val),
             "missing": not bool(store_val),
-            "source": "store" if store_val else "missing",
+            "source": "snackbar" if store_val else "missing",
             "in_store": bool(store_val),
             "in_env": bool(env_val),
             "masked": _mask(store_val) if store_val else "",
@@ -103,7 +103,7 @@ async def handle_list_secrets(request: web.Request) -> web.Response:
     """GET /api/secrets — list all stored secrets (masked)."""
     store = get_store()
     secrets = store.list()
-    return web.json_response({"secrets": secrets, "count": len(secrets)})
+    return web.json_response({"secrets": secrets, "count": len(secrets), **store.status()})
 
 
 async def handle_get_secret(request: web.Request) -> web.Response:

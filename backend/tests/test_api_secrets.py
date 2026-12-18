@@ -22,19 +22,19 @@ def setUpModule():  # noqa: N802 - unittest hook
 
     directory = Path(tempfile.mkdtemp(prefix="ucore-secret-api-test-"))
     atexit.register(shutil.rmtree, directory, True)
-    store_module.SECRETS_DIR = directory
-    store_module.SECRETS_FILE = directory / "secrets.enc"
-    store_module.KEY_FILE = directory / ".store_key"
-    store_module.AUDIT_FILE = directory / "secrets.audit.jsonl"
-    store_module.DATA_DIR = directory
+    store_module.INDEX_FILE = directory / "secret-index.json"
+    store_module.LEGACY_FILE = directory / "secrets.enc"
+    store_module.LEGACY_KEY_FILE = directory / ".store_key"
+    store_module.AUDIT_FILE = directory / "secret-audit.log"
 
 
 class SecretsAPITest(AioHTTPTestCase):
     async def get_application(self):
         # Create a fresh in-memory secret store for tests
-        self._store = SecretStore()
-        self._store._secrets = {}
-        self._store._dirty = False
+        from tests.test_secret_store import FakeBroker
+        store_module.INDEX_FILE.unlink(missing_ok=True)
+        self._store = SecretStore(broker=FakeBroker())
+        self._store.load()
         import app.secret.store as store_mod
         store_mod._store = self._store
 
@@ -57,7 +57,7 @@ class SecretsAPITest(AioHTTPTestCase):
         return app
 
     async def asyncTearDown(self):
-        self._store._secrets = {}
+        self._store._names = set()
         await super().asyncTearDown()
 
     async def test_list_secrets_empty(self):

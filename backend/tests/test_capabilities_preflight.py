@@ -8,7 +8,7 @@ from unittest.mock import patch
 from aiohttp import web
 from aiohttp.test_utils import AioHTTPTestCase
 
-from app.api.extensions_api import (
+from app.api.catalogue import (
     handle_capabilities_readiness,
     handle_capability_preflight,
 )
@@ -32,7 +32,7 @@ class CapabilitiesPreflightAPITest(AioHTTPTestCase):
         return app
 
     async def test_capability_requirements_consolidated_repos_contract(self):
-        from app.api.extensions_api import CONSOLIDATED_REPOS, _load_capability_requirements
+        from app.api.catalogue import CONSOLIDATED_REPOS, _load_capability_requirements
         reqs, _ = _load_capability_requirements()
         assert reqs["workflow.run"]["repos"] == []
         assert reqs["knowledge.search"]["repos"] == []
@@ -76,7 +76,7 @@ class CapabilitiesPreflightAPITest(AioHTTPTestCase):
             (root / "uCore").mkdir()
             (root / "uCode").mkdir()
             with patch.object(settings, "udos_root", root), \
-                 patch("app.api.extensions_api.check_tool", side_effect=fake_check_tool):
+                 patch("app.api.catalogue.check_tool", side_effect=fake_check_tool):
                 resp = await self.client.get("/api/capabilities/developer.guided/preflight")
                 assert resp.status == 200
                 data = await resp.json()

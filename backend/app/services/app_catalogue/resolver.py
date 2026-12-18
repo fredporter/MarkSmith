@@ -113,7 +113,7 @@ def _skill_dependency_blocking(
     is the catalogue gate's job (``scripts/check_app_catalogue.py``): one
     entry evaluation cannot see the whole catalogue.
     """
-    from app.api.extensions_api import _load_capability_requirements
+    from app.api.catalogue import _load_capability_requirements
 
     blocking: list[dict[str, str]] = []
     capability_requirements, _source = _load_capability_requirements()

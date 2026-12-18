@@ -20,7 +20,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from app.api.catalogue_api import register_catalogue_routes
+from app.api.catalogue import register_catalogue_routes
 from app.core.settings import settings
 from app.services.app_catalogue import installer
 from app.services.app_catalogue.manifest import CATALOGUE_SCHEMA, find_entry, load_catalogue
@@ -379,13 +379,13 @@ async def test_catalogue_routes_require_the_application_capability(
 async def test_catalogue_api_installs_and_reports_every_step(
     client, tmp_path: Path, udos_home: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    from app.api import catalogue_api
+    from app.api import catalogue
     from app.services import identity
 
     monkeypatch.setattr(identity, "get_full_identity", lambda: _identity(True))
     depot = _depot(tmp_path, V1)
     monkeypatch.setattr(installer, "DEFAULT_DEPOT_ROOT", depot)
-    monkeypatch.setattr(catalogue_api, "CATALOGUE_PATH", _catalogue_file(tmp_path, _entry(V1)))
+    monkeypatch.setattr(catalogue, "CATALOGUE_PATH", _catalogue_file(tmp_path, _entry(V1)))
 
     listing = await client.get("/api/catalogue")
     assert listing.status == 200
@@ -411,13 +411,13 @@ async def test_catalogue_api_installs_and_reports_every_step(
 async def test_catalogue_api_answers_409_when_the_payload_was_tampered(
     client, tmp_path: Path, udos_home: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    from app.api import catalogue_api
+    from app.api import catalogue
     from app.services import identity
 
     monkeypatch.setattr(identity, "get_full_identity", lambda: _identity(True))
     depot = _depot(tmp_path, V1)
     monkeypatch.setattr(installer, "DEFAULT_DEPOT_ROOT", depot)
-    monkeypatch.setattr(catalogue_api, "CATALOGUE_PATH", _catalogue_file(tmp_path, _entry(V1)))
+    monkeypatch.setattr(catalogue, "CATALOGUE_PATH", _catalogue_file(tmp_path, _entry(V1)))
 
     assert (await client.post("/api/catalogue/demo-app/install")).status == 200
     (udos_home / "apps" / "demo-app" / "payload" / "1.0.0" / "demo-1.0.0.tar.gz").write_bytes(

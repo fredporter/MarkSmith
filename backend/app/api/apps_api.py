@@ -1,4 +1,4 @@
-"""Settings app inventory and Snackbar-owned local exchange endpoints."""
+"""Snackbar-owned local exchange endpoints (/api/apps lives in catalogue)."""
 
 from aiohttp import web
 
@@ -9,13 +9,6 @@ def owner(request):
     from app.api.connections_api import profile
 
     return profile(request)
-
-
-async def apps(request):
-    owner(request)
-    from app.services.app_catalog import catalog
-
-    return web.json_response(catalog())
 
 
 def _sync_status_payload(profile):
@@ -187,7 +180,6 @@ async def browser_export(request):
 
 
 def register(app):
-    app.router.add_get("/api/apps", apps)
     app.router.add_post("/api/snackbar/sync/thunderbird/import", thunderbird_import)
     app.router.add_post("/api/snackbar/sync/standard/import", standard_import)
     app.router.add_get("/api/snackbar/sync", sync_status)

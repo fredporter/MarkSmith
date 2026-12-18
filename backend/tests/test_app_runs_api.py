@@ -8,7 +8,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from app.api import app_runs_api, catalogue_api
+from app.api import catalogue
 from app.core.settings import settings
 from app.services.app_catalogue.runs import AppRunQueue
 from tests.test_app_runs import FakeRunner, FakeSecretStore, _entry, _input_file
@@ -29,16 +29,14 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def _app(queue: AppRunQueue, monkeypatch: pytest.MonkeyPatch, *, capability: bool = True,
          entry: dict | None = None) -> web.Application:
-    monkeypatch.setattr(catalogue_api, "_has_capability", lambda: capability)
-    monkeypatch.setattr(app_runs_api, "_has_capability", lambda: capability)
-    monkeypatch.setattr(catalogue_api, "_entry", lambda app_id: (entry or _entry()) if app_id == "demo-app" else None)
-    monkeypatch.setattr(app_runs_api, "_entry", lambda app_id: (entry or _entry()) if app_id == "demo-app" else None)
+    monkeypatch.setattr(catalogue, "_has_capability", lambda: capability)
+    monkeypatch.setattr(catalogue, "_entry", lambda app_id: (entry or _entry()) if app_id == "demo-app" else None)
     # Enqueue re-reads the entry through the queue's provider; keep one source.
     real = entry or _entry()
     queue._entry_provider = lambda app_id: real if app_id == "demo-app" else None
     app = web.Application()
     app["app_run_queue"] = queue
-    app_runs_api.register_app_run_routes(app)
+    catalogue.register_catalogue_routes(app)
     return app
 
 

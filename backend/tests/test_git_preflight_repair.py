@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from app.api.extensions_api import _evaluate_capability
+from app.api.catalogue import _evaluate_capability
 from app.tools.git_tool import GitTool
 
 
@@ -18,7 +18,7 @@ async def test_xcode_licence_error_reaches_repair_card():
         result = await GitTool().check()
     assert not result.installed
     assert "Xcode license" in result.error
-    with patch("app.api.extensions_api.check_tool", return_value=result):
+    with patch("app.api.catalogue.check_tool", return_value=result):
         payload, status = await _evaluate_capability(
             "workflow.run", {"workflow.run": {"tools": ["git"]}}, "test"
         )
@@ -34,7 +34,7 @@ async def test_working_git_clears_repair():
     process.communicate.return_value = (b"git version 2.50.0", b"")
     with patch("app.tools.git_tool.asyncio.create_subprocess_exec", return_value=process):
         result = await GitTool().check()
-    with patch("app.api.extensions_api.check_tool", return_value=result):
+    with patch("app.api.catalogue.check_tool", return_value=result):
         payload, status = await _evaluate_capability(
             "workflow.run", {"workflow.run": {"tools": ["git"]}}, "test"
         )

@@ -63,7 +63,7 @@ async def preflight_capabilities(
     capabilities: list[str] | tuple[str, ...],
 ) -> dict[str, dict[str, Any]]:
     """Ask the existing capability evaluator whether each capability is ready."""
-    from app.api.extensions_api import (
+    from app.api.catalogue import (
         _evaluate_capability,
         _load_capability_requirements,
     )

@@ -9,7 +9,7 @@ import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
-from app.api import app_runs_api, catalogue_api
+from app.api import catalogue
 from app.core.settings import settings
 from app.flow import binder_engine
 from app.services.app_catalogue.adoption import AdoptionRefused, adopt_run_output
@@ -79,13 +79,11 @@ async def test_adopt_api_lifecycle(home: Path, tmp_path: Path, monkeypatch: pyte
     source = _input_file(home)
     job = await queue.enqueue("demo-app", inputs=[{"mount": "input", "path": str(source)}])
     await queue.process_next()
-    monkeypatch.setattr(catalogue_api, "_has_capability", lambda: True)
-    monkeypatch.setattr(app_runs_api, "_has_capability", lambda: True)
-    monkeypatch.setattr(catalogue_api, "_entry", lambda a: _entry() if a == "demo-app" else None)
-    monkeypatch.setattr(app_runs_api, "_entry", lambda a: _entry() if a == "demo-app" else None)
+    monkeypatch.setattr(catalogue, "_has_capability", lambda: True)
+    monkeypatch.setattr(catalogue, "_entry", lambda a: _entry() if a == "demo-app" else None)
     app = web.Application()
     app["app_run_queue"] = queue
-    app_runs_api.register_app_run_routes(app)
+    catalogue.register_catalogue_routes(app)
     async with TestClient(TestServer(app)) as client:
         missing = await client.post(
             f"/api/catalogue/demo-app/runs/{job['id']}/adopt", json={}

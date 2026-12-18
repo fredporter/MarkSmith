@@ -325,7 +325,7 @@ class AppRunQueue:
         if self._entry_provider is not None:
             entry = self._entry_provider(app_id)
         else:
-            from app.api.catalogue_api import _entry as catalogue_entry
+            from app.api.catalogue import _entry as catalogue_entry
 
             entry = catalogue_entry(app_id)
         if entry is None:

@@ -362,7 +362,7 @@ import {
   getSocialMedia,
   listSocialWorkspaces,
   uploadSocialMedia,
-  queueCogsendSchedule,
+  scheduleFeedItem,
   slotAccepts,
   slotAspectCss,
   slotFamily,
@@ -736,7 +736,7 @@ async function scheduleItem(item: SocialFeedItem) {
   }
   busy.value = true;
   error.value = "";
-  notice.value = "Creating uFlow task and queueing CogSend schedule…";
+  notice.value = "Creating task and scheduling via CogSend…";
   try {
     const task = await socialAction<{ task: { source_id?: string } }>(
       selected.value.name,
@@ -747,14 +747,14 @@ async function scheduleItem(item: SocialFeedItem) {
         connection_ids: accounts,
       },
     );
-    const snack = await queueCogsendSchedule({
+    const scheduled = await scheduleFeedItem({
       workspace: selected.value.name,
       feed_id: item.id,
       run_at: new Date(runAt).toISOString(),
       connection_ids: accounts,
       task_id: task.task.source_id || item.id,
     });
-    notice.value = `Queued ${snack.id} for ${item.title}. Deliver it from Snackbar to create the CogSend draft.`;
+    notice.value = `Scheduled ${item.title} via CogSend${scheduled.draft_id ? ` (draft ${scheduled.draft_id})` : ""}.`;
   } catch (failure) {
     notice.value = "";
     error.value = message(failure);

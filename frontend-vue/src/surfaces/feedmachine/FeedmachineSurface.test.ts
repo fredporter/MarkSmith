@@ -55,12 +55,13 @@ describe("FeedmachineSurface", () => {
     expect(router.currentRoute.value.query).toEqual({ binder: "garden", section: "social" });
   });
 
-  it("shows the workspace roster and carousel cap in their sections", async () => {
+  it("shows the workspace roster and CogSend panel in their sections", async () => {
     const workspaces = await mountSurface("/feeds?section=workspaces");
     expect(workspaces.wrapper.text()).toContain("fitzroysttheatre");
     expect(workspaces.wrapper.text()).toContain("wizard");
     const social = await mountSurface("/feeds?section=social");
-    expect(social.wrapper.text()).toContain("Social carousel");
-    expect(social.wrapper.findAll(".feedmachine-carousel__slides li")).toHaveLength(12);
+    expect(social.wrapper.text()).toContain("CogSend workspaces");
+    expect(social.wrapper.text()).toContain("12 slides");
+    expect(social.wrapper.findComponent({ name: "CogSendPanel" }).exists()).toBe(true);
   });
 });

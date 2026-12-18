@@ -32,6 +32,7 @@ VALID = {
 def card_dir(tmp_path, monkeypatch):
     """Point the lane at a temporary UDOS_HOME so the live directory is untouched."""
     monkeypatch.setattr(cards_api.settings, "udos_home", tmp_path, raising=False)
+    monkeypatch.setattr(cards_api, "code_root", lambda: tmp_path / "code")
     directory = tmp_path / "ui-hub" / "cards"
     directory.mkdir(parents=True)
     return directory
@@ -67,6 +68,7 @@ def test_an_empty_directory_is_not_an_error(card_dir):
 
 def test_a_missing_directory_is_not_an_error(tmp_path, monkeypatch):
     monkeypatch.setattr(cards_api.settings, "udos_home", tmp_path, raising=False)
+    monkeypatch.setattr(cards_api, "code_root", lambda: tmp_path / "code")
 
     payload = cards_api.load_cards()
 
@@ -164,3 +166,29 @@ def test_order_decides_what_is_served_first(card_dir):
     payload = cards_api.load_cards()
 
     assert [card["id"] for card in payload["cards"]] == ["udos-other", "udos-social"]
+
+
+def test_the_same_card_declared_twice_is_served_once_not_a_conflict(card_dir, tmp_path):
+    # Installed copy plus the repository card.json: one card, honoured once.
+    feedmachine = {
+        "schema": "udos.ui-hub-card/1",
+        "id": "feedmachine",
+        "title": "Feedmachine",
+        "description": "Feeds, social publishing and connectors",
+        "icon": "campaign",
+        "kind": "surface",
+        "route": "/feeds",
+        "owner": "Feedmachine",
+    }
+    write(card_dir, feedmachine)
+    repo = tmp_path / "code" / "Feedmachine"
+    repo.mkdir(parents=True)
+    (repo / "card.json").write_text(json.dumps(feedmachine), encoding="utf-8")
+
+    payload = cards_api.load_cards()
+
+    assert payload["count"] == 1
+    assert payload["cards"][0]["id"] == "feedmachine"
+    assert payload["cards"][0]["route"] == "/feeds"
+    assert payload["conflicts"] == []
+    assert payload["invalid"] == []

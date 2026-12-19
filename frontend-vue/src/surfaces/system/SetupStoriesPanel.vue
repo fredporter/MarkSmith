@@ -76,6 +76,65 @@
             </button>
           </template>
 
+          <template v-else-if="step.kind.startsWith('collections-')">
+            <p v-if="step.kind === 'collections-reminders'">
+              In <strong>Reminders</strong>, create a list named exactly
+              <code>FST</code>, then add a reminder titled
+              <code>K04 pilot test — delete me</code> to it. Disposable
+              pilot only — nothing else syncs.
+            </p>
+            <p v-else-if="step.kind === 'collections-contacts'">
+              In <strong>Contacts</strong>, create a group named exactly
+              <code>FST</code>, then add one known contact to it. The
+              contact itself is not changed.
+            </p>
+            <p v-else-if="step.kind === 'collections-notes'">
+              In <strong>Notes</strong>, create a folder named exactly
+              <code>FST</code>, then add a note titled
+              <code>K04 pilot test — delete me</code> to it.
+            </p>
+            <p v-else>
+              Picker: <code>fst</code> — Reminders list <code>FST</code>,
+              Contacts group <code>FST</code>, Notes folder
+              <code>FST</code>. Enabling verifies all three Apple
+              containers live first, then writes Snackbar
+              <code>collections.toml</code>. Baby Shark and Barrel Well
+              stay off.
+            </p>
+            <div class="setup-steps__actions">
+              <button
+                v-if="step.kind !== 'collections-enable'"
+                type="button"
+                class="usx-btn"
+                :disabled="busy"
+                @click="openCollectionsApp(step.kind)"
+              >
+                <UIcon name="open_in_new" />Open {{ collectionsApp(step.kind) }}
+              </button>
+              <button
+                v-if="step.kind !== 'collections-enable'"
+                type="button"
+                class="usx-btn usx-btn--primary"
+                :disabled="busy"
+                @click="verifyCollections(step.kind)"
+              >
+                <UIcon name="check_circle" />{{ busy ? 'Verifying…' : 'Verify' }}
+              </button>
+              <button
+                v-else
+                type="button"
+                class="usx-btn usx-btn--primary"
+                :disabled="busy"
+                @click="enableCollections"
+              >
+                <UIcon name="check_circle" />{{ busy ? 'Verifying…' : 'Verify all and enable FST' }}
+              </button>
+            </div>
+            <p v-if="verified[step.kind]" class="setup-steps__status" role="status">
+              Verified: {{ verified[step.kind] }}
+            </p>
+          </template>
+
           <template v-else>
             <p>Enter this value here; it goes straight to the Snackbar Secret Store.</p>
             <label class="setup-steps__field">
@@ -133,6 +192,7 @@ const status = ref('')
 const error = ref('')
 const apiKey = ref('')
 const secretValue = ref('')
+const verified = ref<Record<string, string>>({})
 const wizardSteps = computed(() =>
   store.steps.map(step => ({ title: step.label, subtitle: step.storyTitle })),
 )
@@ -198,6 +258,52 @@ function saveSecret(step: SetupStep) {
     })
     secretValue.value = ''
   }, 'Saved to Snackbar.')
+}
+
+function collectionsApp(kind: string) {
+  return {
+    'collections-reminders': 'Reminders',
+    'collections-contacts': 'Contacts',
+    'collections-notes': 'Notes',
+  }[kind] ?? ''
+}
+
+async function openCollectionsApp(kind: string) {
+  error.value = ''
+  try {
+    await post('/api/setup-stories/collections-fst/open-app', { kind })
+    status.value = `${collectionsApp(kind)} opened. Create the FST container, then Verify here.`
+  } catch (exc) {
+    error.value = exc instanceof Error ? exc.message : 'Could not open the app'
+  }
+}
+
+async function verifyCollections(kind: string) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  status.value = ''
+  try {
+    const data = await post('/api/setup-stories/collections-fst/verify', { kind })
+    if (data.verified) {
+      verified.value = { ...verified.value, [kind]: data.detail || 'found' }
+      status.value = `Verified: ${data.detail}`
+      if (current.value < store.totalSteps - 1) current.value += 1
+    } else {
+      error.value = `${data.detail || 'Not found yet'} — create it in ${collectionsApp(kind)}, then Verify again.`
+    }
+  } catch (exc) {
+    error.value = exc instanceof Error ? exc.message : 'Verify failed'
+  } finally {
+    busy.value = false
+  }
+}
+
+function enableCollections() {
+  return run(
+    () => post('/api/setup-stories/collections-fst/enable'),
+    'FST collection enabled and verified. Baby Shark and Barrel Well stay off.',
+  )
 }
 
 onMounted(() => store.refresh())
@@ -282,6 +388,11 @@ onMounted(() => store.refresh())
   outline: none;
   box-shadow: none;
   border-color: var(--usx-color-primary);
+}
+.setup-steps__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--usx-spacing-sm);
 }
 .setup-steps__status {
   color: var(--usx-color-success);

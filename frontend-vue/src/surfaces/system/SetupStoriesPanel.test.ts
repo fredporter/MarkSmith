@@ -88,3 +88,46 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   expect(JSON.parse((call[1] as any).body)).toEqual({ value: 'cog_test' })
   wrapper.unmount()
 })
+
+
+it('collections story: disposable FST steps verify in-page, then enable', async () => {
+  const kinds = ['collections-reminders', 'collections-contacts', 'collections-notes', 'collections-enable']
+  const labels = ['Create the FST Reminders list', 'Create the FST Contacts group', 'Create the FST Notes folder', 'Enable the FST collection']
+  let enabled = false
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    const path = String(url)
+    if (path.endsWith('/collections-fst/enable')) enabled = true
+    if (path.endsWith('/api/setup-stories')) {
+      return { ok: true, json: async () => enabled
+        ? { outstanding: [], count: 0, stepCount: 0 }
+        : { outstanding: [{ id: 'collections-fst', title: 'Collections — FST disposable pilot', workspace: 'fitzroysttheatre', missingSteps: labels, steps: kinds.map((kind, i) => ({ label: labels[i], kind, namespace: '' })) }], count: 1, stepCount: 4 } }
+    }
+    if (path.endsWith('/collections-fst/verify')) {
+      const kind = JSON.parse((init as any).body).kind
+      return { ok: true, json: async () => ({ ok: true, kind, verified: true, detail: 'FST found, 1 pilot' }) }
+    }
+    return { ok: true, json: async () => ({ ok: true }) }
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.text()).toContain('4 steps to complete')
+  expect(wrapper.text()).toContain('Create the FST Reminders list')
+  expect(wrapper.text()).toContain('K04 pilot test — delete me')
+  const button = (label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
+  await button('Verify').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('Create the FST Contacts group')
+  await button('Verify').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('Create the FST Notes folder')
+  await button('Verify').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('Enable the FST collection')
+  expect(wrapper.text()).toContain('Baby Shark and Barrel Well stay off')
+  await button('Verify all and enable FST').trigger('click')
+  await flushPromises()
+  expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/collections-fst/enable'))).toBe(true)
+  expect(wrapper.text()).toContain('All setup steps complete')
+  wrapper.unmount()
+})

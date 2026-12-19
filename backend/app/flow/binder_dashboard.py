@@ -126,6 +126,12 @@ def _imports(meta: dict[str, Any], bdir: Path) -> dict[str, Any]:
     source = meta.get("source_path")
     if isinstance(source, str) and source:
         candidates.append(Path(source).expanduser() / "_imports")
+    # Vault _imports may exist but be empty while the mirror holds the raw
+    # layer; use whichever candidate actually has files.
+    candidates.sort(
+        key=lambda f: sum(1 for p in f.iterdir() if p.is_file()) if f.is_dir() else -1,
+        reverse=True,
+    )
     for folder in candidates:
         if folder.is_dir():
             files = [p for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")]

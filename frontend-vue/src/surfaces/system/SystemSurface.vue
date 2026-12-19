@@ -68,9 +68,6 @@
           </div>
           <p v-if="preferences.syncError" role="status">{{ preferences.syncError }} · Settings are kept on this device.</p>
         </section>
-        <div class="system-panel settings-card">
-          <LocalAssistantPanel settings-only />
-        </div>
         <section class="system-readiness system-panel settings-card" aria-labelledby="readiness-heading">
           <div class="system-readiness-head">
             <h2 id="readiness-heading" class="surface__panel-title">Capability Readiness</h2>

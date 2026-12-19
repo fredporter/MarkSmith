@@ -86,10 +86,10 @@
       <button
         class="global-toolbar__icon-only global-toolbar__settings-btn"
         :title="setupStories.hasOutstanding
-          ? `Settings — ${setupStories.count} setup ${setupStories.count === 1 ? 'story' : 'stories'} outstanding`
+          ? `Settings — ${setupStories.totalSteps} setup ${setupStories.totalSteps === 1 ? 'step' : 'steps'} to complete`
           : 'Settings'"
         :aria-label="setupStories.hasOutstanding
-          ? `Settings, ${setupStories.count} setup ${setupStories.count === 1 ? 'story' : 'stories'} outstanding`
+          ? `Settings, ${setupStories.totalSteps} setup ${setupStories.totalSteps === 1 ? 'step' : 'steps'} to complete`
           : 'Settings'"
         @click="navigate(setupStories.hasOutstanding
           ? '/system?tab=setup'
@@ -102,7 +102,7 @@
           size="xs"
           circle
           class="global-toolbar__setup-badge"
-        >{{ setupStories.count }}</UBadge>
+        >{{ setupStories.totalSteps }}</UBadge>
       </button>
     </div>
   </header>

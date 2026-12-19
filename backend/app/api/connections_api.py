@@ -64,7 +64,8 @@ async def state(request):
             # What each direction would do, from local state only: no adapter, no provider call.
             "plans": {connection["id"]: sync_plan(store, connection) for connection in connections},
             "counts": {
-                kind: sum(r["kind"] == kind and not r["data"].get("merged_into") for r in records)
+                kind: sum(r["kind"] == kind and not r["data"].get("merged_into")
+                      and not r["data"].get("deleted") for r in records)
                 for kind in ["tasks", "contacts", "notes", "calendar", "mail"]
             },
             "pending_exports": store.pending_exports(owner),
@@ -501,7 +502,7 @@ async def records(request):
         items = [
             r
             for r in store.records(owner, request.query.get("kind"))
-            if not r["data"].get("merged_into")
+            if not r["data"].get("merged_into") and not r["data"].get("deleted")
         ]
         if request.query.get("id"):
             items = [r for r in items if r["id"] == request.query["id"]]

@@ -172,3 +172,107 @@ def test_binder_endpoint_returns_only_current_profile_links(local, monkeypatch):
         "contacts": [],
         "notes": [],
     }
+
+
+def test_apple_deletion_tombstones_note_and_reminder(local, tmp_path, monkeypatch):
+    """K04: deleted note/reminder tombstone; completed reminder and contact stay."""
+    import hashlib
+
+    from app.services import device_sync_points
+
+    rows = {
+        "notes": [{"id": "n1", "version": "v1", "data": {
+            "title": "K04 pilot test — delete me", "body": "Edit",
+            "folder": "FST", "source_folder_id": "folder-fst"}}],
+        "tasks": [{"id": "t1", "version": "v1", "data": {
+            "title": "K04 pilot test — delete me", "body": "", "flagged": False,
+            "status": "todo", "due": "", "source_list_id": "list-fst", "list": "FST"}}],
+        "contacts": [{"id": "c1", "version": "v1", "data": {
+            "title": "Pilot Contact", "groups": ["FST"]}}],
+    }
+
+    class Adapter:
+        def pull(self, connection, kind, scope):
+            return rows[kind]
+
+    engine = SyncEngine(local, {"apple": Adapter()})
+    conn = local.configure("alice", "apple", {
+        "enabled": True, "interval": 3600,
+        "collections": {
+            "notes": {"lists": ["folder-fst"], "direction": "pull", "filter": "all",
+                      "selection": "all", "records": [], "binder_id": "fst"},
+            "tasks": {"lists": ["list-fst"], "direction": "pull", "filter": "all",
+                      "selection": "all", "records": [], "binder_id": "fst",
+                      "local_list": "fst"},
+            "contacts": {"lists": ["all"], "direction": "pull", "filter": "all",
+                         "selection": "all", "records": [], "binder_id": "fst"},
+        },
+    })
+
+    def run():
+        result = asyncio.run(engine.sync("alice", conn["id"], manual=True))
+        assert result["state"] == "connected", result
+        return result
+
+    def by_kind():
+        return {r["kind"]: r for r in local.records("alice")}
+
+    run()
+    note = by_kind()["notes"]
+    note_path = (
+        settings.vault_root / "Connections"
+        / hashlib.sha256(b"alice").hexdigest()[:10] / (note["id"] + ".md")
+    )
+    assert note_path.read_text() == "# K04 pilot test — delete me\n\nEdit"
+
+    # Fred deletes the note, completes (not deletes) the reminder, and the
+    # pilot contact leaves the group pull: only the note tombstones.
+    rows["notes"] = []
+    rows["contacts"] = []
+    rows["tasks"] = [{"id": "t1", "version": "v2", "data": {
+        **rows["tasks"][0]["data"], "status": "completed"}}]
+    assert run()["deleted"] == 1
+    records = by_kind()
+    assert records["notes"]["data"]["deleted"] is True
+    assert records["notes"]["data"]["deleted_source"] == "apple-notes"
+    assert not records["tasks"]["data"].get("deleted")
+    assert records["tasks"]["data"]["status"] == "completed"
+    assert not records["contacts"]["data"].get("deleted")
+    tombstone = note_path.read_text()
+    assert "Deleted in Apple Notes" in tombstone and "Edit" not in tombstone
+    assert not linked_records(local, "alice", "fst")["notes"]
+
+    # Idempotent: the tombstone file is not re-imported as a live edit.
+    assert run()["deleted"] == 0
+    assert local.record("alice", note["id"])["data"]["body"] == "Edit"
+
+    # Fred then deletes the reminder: it tombstones and counts drop.
+    rows["tasks"] = []
+    assert run()["deleted"] == 1
+    records = by_kind()
+    assert records["tasks"]["data"]["deleted"] is True
+    assert records["tasks"]["data"]["status"] == "completed"
+    (task_file,) = (tmp_path / "tasks").glob("*/*.md")
+    assert "completed" in task_file.read_text()
+    monkeypatch.setattr(device_sync_points, "read_collections", lambda path=None: [{
+        "slug": "fst", "reminders_list": "FST", "contacts_group": "FST",
+        "notes_folder": "FST", "enabled": True,
+        **{f: "" for f in device_sync_points.MESSAGE_FIELDS.values()},
+    }])
+    points = {
+        p["kind"]: p
+        for p in device_sync_points.sync_points("alice", store=local)["sync_points"]
+    }
+    assert points["notes"]["per_binder"]["fst"] == 0
+    assert points["tasks"]["per_binder"]["fst"] == 0
+    assert points["contacts"]["per_binder"]["fst"] == 1
+
+    # Undeleting the note in Apple clears the tombstone and restores Vault.
+    rows["notes"] = [{"id": "n1", "version": "v3", "data": {
+        "title": "K04 pilot test — delete me", "body": "Back",
+        "folder": "FST", "source_folder_id": "folder-fst"}}]
+    run()
+    restored = local.record("alice", note["id"])
+    assert not restored["data"].get("deleted")
+    assert restored["data"]["body"] == "Back"
+    assert "Back" in note_path.read_text()

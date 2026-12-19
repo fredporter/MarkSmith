@@ -1,7 +1,7 @@
 <template>
   <section class="collections" aria-label="Collections picker">
     <h3>Collections</h3>
-    <p class="collections__intro">Per-binder Apple lists, groups and folders. Saving writes Snackbar collections.toml.</p>
+    <p class="collections__intro">Per-binder Apple lists, groups, folders and message chat allowlists (read-only, empty = none). Saving writes Snackbar collections.toml.</p>
     <ul class="collections__grid">
       <li v-for="row in drafts" :key="row.slug" class="collections__card">
         <header>
@@ -14,6 +14,10 @@
         <label>Reminders list <input v-model="row.reminders_list" type="text" /></label>
         <label>Contacts group <input v-model="row.contacts_group" type="text" /></label>
         <label>Notes folder <input v-model="row.notes_folder" type="text" /></label>
+        <label>iMessage chats (comma-separated, empty = none) <input v-model="row.imessage_chats" type="text" /></label>
+        <label>WhatsApp chats <input v-model="row.whatsapp_chats" type="text" /></label>
+        <label>Messenger threads <input v-model="row.messenger_threads" type="text" /></label>
+        <label>Instagram threads <input v-model="row.instagram_threads" type="text" /></label>
         <button type="button" class="usx-btn usx-btn--primary" @click="save(row)">Save {{ row.slug }}</button>
         <span v-if="saved === row.slug" role="status">Saved</span>
       </li>
@@ -27,6 +31,8 @@ import { ref, watch } from 'vue';
 export interface CollectionRow {
   slug: string; reminders_list: string; contacts_group: string;
   notes_folder: string; enabled: boolean;
+  imessage_chats: string; whatsapp_chats: string;
+  messenger_threads: string; instagram_threads: string;
 }
 const props = defineProps<{ collections: CollectionRow[] }>();
 const emit = defineEmits<{ saved: [CollectionRow] }>();

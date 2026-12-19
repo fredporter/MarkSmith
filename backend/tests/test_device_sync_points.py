@@ -69,3 +69,28 @@ def test_ensure_apple_scopes_wires_reminders_and_notes(tmp_path, monkeypatch):
     result = ensure_apple_scopes("default", "fst", Store(), Adapter())
     assert result["scopes"] == {"tasks": ["list1"], "notes": ["folder1"]}
     assert Store.saved[2]["collections"]["contacts"]["lists"] == ["all"]
+
+
+def test_message_allowlists_roundtrip_and_match(tmp_path, monkeypatch):
+    from app.services.device_sync_points import _binder_match
+    path = tmp_path / "collections.toml"
+    row = update_collection("fst", {"enabled": True, "imessage_chats": "David Venn",
+                                    "whatsapp_chats": "FST group"}, path)
+    assert read_collections(path)[0]["whatsapp_chats"] == "FST group"
+    assert _binder_match("messages", {"source": "imessage", "chat_name": "David Venn"}, row)
+    assert not _binder_match("messages", {"source": "imessage", "chat_name": "Someone"}, row)
+    assert not _binder_match("messages", {"source": "instagram", "chat_name": "FST group"}, row)
+
+
+def test_records_page_important_flags_vip_no_body(tmp_path, monkeypatch):
+    monkeypatch.setenv("SNACKBAR_COLLECTIONS_TOML", str(tmp_path / "collections.toml"))
+    class Store:
+        def connections(self, profile): return []
+        def records(self, profile, kind):
+            return [{"id": "m1", "updated": "2026-12-19", "data": {
+                "title": "FST group", "source": "whatsapp", "body": "secret",
+                "flags": ["red"], "vip": True}}]
+    page = records_page("default", "messages", store=Store())
+    assert page["records"][0]["important"] is True
+    assert page["records"][0]["vip"] is True
+    assert "secret" not in str(page)

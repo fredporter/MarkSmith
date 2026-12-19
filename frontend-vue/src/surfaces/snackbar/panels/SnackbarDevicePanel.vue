@@ -31,10 +31,17 @@
       <SnackbarAppsPanel v-else-if="active === 'apps'" :mission-id="missionId" />
       <SnackbarInstall v-else-if="active === 'install'" />
       <template v-else>
+        <div v-if="active === 'messages' || active === 'mail'" class="device-panel__views" role="group" aria-label="Message tools">
+          <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': order === 'new' }" @click="order = 'new'">New first</button>
+          <button type="button" class="usx-btn" :class="{ 'usx-btn--primary': order === 'old' }" @click="order = 'old'">Old first</button>
+          <button type="button" class="usx-btn" :aria-pressed="importantOnly" :class="{ 'usx-btn--primary': importantOnly }" @click="importantOnly = !importantOnly">★ Important</button>
+        </div>
         <ul class="device-panel__records" :class="`device-panel__records--${view}`">
-          <li v-for="record in records" :key="record.id" class="device-panel__record">
+          <li v-for="record in visibleRecords" :key="record.id" class="device-panel__record">
             <span class="device-panel__record-icon" aria-hidden="true"><UIcon :name="activeSection.icon" /></span>
-            <strong>{{ record.title }}</strong>
+            <strong>{{ record.important ? '★ ' : '' }}{{ record.title }}</strong>
+            <span v-if="record.vip" class="device-panel__record-meta">VIP</span>
+            <span v-if="record.flags?.length" class="device-panel__record-meta">{{ record.flags.join(', ') }} flag</span>
             <span class="device-panel__record-meta">{{ record.meta }}</span>
             <p v-if="record.updated">{{ record.updated }}</p>
           </li>
@@ -56,6 +63,7 @@ export const DEVICE_SECTIONS = [
   { id: 'contacts', label: 'Contacts', icon: 'contacts' },
   { id: 'notes', label: 'Notes', icon: 'note' },
   { id: 'mail', label: 'Mail', icon: 'mail' },
+  { id: 'messages', label: 'Messages', icon: 'forum' },
   { id: 'calendar', label: 'Calendar', icon: 'calendar_month' },
   { id: 'files', label: 'Files', icon: 'folder' },
   { id: 'apps', label: 'Applications', icon: 'apps' },
@@ -75,11 +83,20 @@ import SnackbarInstall from './SnackbarInstall.vue';
 import SnackbarCollectionsPanel, { type CollectionRow } from './SnackbarCollectionsPanel.vue';
 
 const COUNT_KEYS: Partial<Record<DeviceSectionId, string>> = {
-  lists: 'tasks', contacts: 'contacts', notes: 'notes', mail: 'mail', calendar: 'calendar', files: 'files',
+  lists: 'tasks', contacts: 'contacts', notes: 'notes', mail: 'mail', calendar: 'calendar', files: 'files', messages: 'messages',
 };
 const counts = ref<Record<string, number> | null>(null);
 const collections = ref<CollectionRow[]>([]);
-const records = ref<{ id: string; title: string; meta: string; updated: string }[]>([]);
+const records = ref<{ id: string; title: string; meta: string; updated: string; flags?: string[]; vip?: boolean; starred?: boolean; important?: boolean }[]>([]);
+const order = ref<'new' | 'old'>('new');
+const importantOnly = ref(false);
+const visibleRecords = computed(() => {
+  const rows = importantOnly.value ? records.value.filter((r) => r.important) : [...records.value];
+  rows.sort((a, b) => order.value === 'new'
+    ? String(b.updated).localeCompare(String(a.updated))
+    : String(a.updated).localeCompare(String(b.updated)));
+  return rows;
+});
 const view = ref<'cards' | 'list'>('cards');
 async function loadSyncPoints() {
   try {

@@ -46,7 +46,7 @@ def _sync_status_payload(profile):
         "capabilities": capabilities,
         "counts": {
             kind: sum(1 for r in store.records(profile, kind) if not r["data"].get("merged_into"))
-            for kind in ("tasks", "contacts", "notes", "calendar", "mail")
+            for kind in ("tasks", "contacts", "notes", "calendar", "mail", "messages")
         },
         "conflicts": len(conf),
         "pending_exports": len(pending),
@@ -213,6 +213,40 @@ async def collections_update(request):
     return web.json_response({"collection": row, "apple_scopes": wired})
 
 
+async def messages_import(request):
+    """Normalised WhatsApp/Messenger/Instagram import (Muse connectors/export).
+
+    Allowlist-filtered per binder, read-only records, replies stay drafts:
+    this endpoint cannot send anything anywhere.
+    """
+    body = await request.json()
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text="Expected an object")
+    from app.services.device_sync_points import MESSAGE_FIELDS, read_collections
+    from snackbar.connections.messages import is_allowlisted, normalise, record_key
+    source, binder = str(body.get("source", "")), str(body.get("binder", ""))
+    if source not in MESSAGE_FIELDS or source == "imessage":
+        raise web.HTTPBadRequest(text="Source must be whatsapp, messenger or instagram")
+    row = next((r for r in read_collections() if r["slug"] == binder), None)
+    if not row or not row["enabled"]:
+        raise web.HTTPBadRequest(text="Binder collection is not enabled")
+    store, imported, skipped = CollectionStore(), 0, 0
+    for raw in (body.get("records") or [])[:200]:
+        if not isinstance(raw, dict):
+            skipped += 1
+            continue
+        data = normalise(source, raw, binder)
+        if not is_allowlisted(source, data["chat_id"], data["chat_name"],
+                              row[MESSAGE_FIELDS[source]]):
+            skipped += 1
+            continue
+        store.save(owner(request), "messages", data,
+                   record_key(source, data["chat_id"], data["chat_name"]))
+        imported += 1
+    return web.json_response({"imported": imported, "skipped": skipped,
+                              "read_only": True, "sent": False})
+
+
 async def secret_store_metadata(request):
     from app.services.secret_store_metadata import metadata
     try:
@@ -226,6 +260,7 @@ def register(app):
     app.router.add_get("/api/snackbar/device-sync-points", device_sync_points)
     app.router.add_get("/api/snackbar/device-records", device_records)
     app.router.add_post("/api/snackbar/collections", collections_update)
+    app.router.add_post("/api/snackbar/messages/import", messages_import)
     app.router.add_get("/api/snackbar/secret-store", secret_store_metadata)
     app.router.add_post("/api/snackbar/sync/thunderbird/import", thunderbird_import)
     app.router.add_post("/api/snackbar/sync/standard/import", standard_import)

@@ -13,9 +13,16 @@ import re
 import tomllib
 from pathlib import Path
 
-KINDS = ("tasks", "contacts", "notes", "mail", "calendar")
+KINDS = ("tasks", "contacts", "notes", "mail", "calendar", "messages")
 LABELS = {"tasks": "Reminders", "contacts": "Contacts", "notes": "Notes",
-          "mail": "Mail", "calendar": "Calendar", "files": "Files"}
+          "mail": "Mail", "calendar": "Calendar", "files": "Files",
+          "messages": "Messages"}
+# Per-binder message allowlists (comma-separated chat names/ids in the toml).
+# Empty syncs nothing: privacy is opt-in per chat, per binder, per source.
+MESSAGE_FIELDS = {"imessage": "imessage_chats", "whatsapp": "whatsapp_chats",
+                  "messenger": "messenger_threads", "instagram": "instagram_threads"}
+COLLECTION_FIELDS = ("reminders_list", "contacts_group", "notes_folder",
+                     *MESSAGE_FIELDS.values())
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -59,6 +66,7 @@ def read_collections(path: Path | None = None) -> list[dict]:
                 "reminders_list": str(row.get("reminders_list", "")),
                 "contacts_group": str(row.get("contacts_group", "")),
                 "notes_folder": str(row.get("notes_folder", "")),
+                **{f: str(row.get(f, "")) for f in MESSAGE_FIELDS.values()},
                 "enabled": bool(row.get("enabled", False)),
             })
     return out
@@ -76,6 +84,7 @@ def write_collections(rows: list[dict], path: Path | None = None) -> Path:
                   f"reminders_list = {_toml_str(row['reminders_list'])}",
                   f"contacts_group = {_toml_str(row['contacts_group'])}",
                   f"notes_folder = {_toml_str(row['notes_folder'])}",
+                  *[f"{f} = {_toml_str(row.get(f, ''))}" for f in MESSAGE_FIELDS.values()],
                   f"enabled = {'true' if row['enabled'] else 'false'}"]
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".toml.tmp")
@@ -91,12 +100,13 @@ def update_collection(slug: str, patch: dict, path: Path | None = None) -> dict:
     row = next((r for r in rows if r["slug"] == slug), None)
     if row is None:
         row = {"slug": slug, "reminders_list": "", "contacts_group": "",
-               "notes_folder": "", "enabled": False}
+               "notes_folder": "", "enabled": False,
+               **{f: "" for f in MESSAGE_FIELDS.values()}}
         rows.append(row)
-    for key in ("reminders_list", "contacts_group", "notes_folder"):
+    for key in COLLECTION_FIELDS:
         if key in patch:
             value = str(patch[key]).strip()
-            if len(value) > 120:
+            if len(value) > 1000:
                 raise ValueError(f"{key} too long")
             row[key] = value
     if "enabled" in patch:
@@ -113,6 +123,14 @@ def _binder_match(kind: str, data: dict, row: dict) -> bool:
         return bool(row["reminders_list"]) and data.get("list") == row["reminders_list"]
     if kind == "notes":
         return bool(row["notes_folder"]) and data.get("folder") == row["notes_folder"]
+    if kind == "messages":
+        field = MESSAGE_FIELDS.get(str(data.get("source", "")), "")
+        if not field:
+            return False
+        allowed = [v.strip() for v in row.get(field, "").split(",") if v.strip()]
+        return bool(allowed) and (data.get("chat_id") in allowed
+                                  or data.get("chat_name") in allowed
+                                  or data.get("binder") == row["slug"])
     return False
 
 
@@ -136,7 +154,8 @@ def sync_points(profile: str, store=None) -> dict:
             if child.is_dir() and _SLUG.match(child.name) and child.name not in known:
                 collections.append({"slug": child.name, "reminders_list": "",
                                     "contacts_group": "", "notes_folder": "",
-                                    "enabled": False})
+                                    "enabled": False,
+                                    **{f: "" for f in MESSAGE_FIELDS.values()}})
     connections = store.connections(profile)
     apple = next((c for c in connections if c.get("provider") == "apple"), None)
     last_sync = (apple or {}).get("health", {}).get("last_success")
@@ -193,9 +212,15 @@ def records_page(profile: str, kind: str, binder: str = "", limit: int = 60,
         d = r["data"]
         title = d.get("title") or " ".join(
             x for x in (d.get("firstname"), d.get("lastname")) if x) or "(untitled)"
-        meta = d.get("company") or d.get("status") or d.get("due") or ""
+        meta = (d.get("source") or d.get("company") or d.get("status")
+                or d.get("due") or d.get("sender") or "")
+        flags = d.get("flags") or []
+        important = bool(flags or d.get("vip") or d.get("starred")
+                         or d.get("important"))
         out.append({"id": r["id"], "title": str(title), "meta": str(meta),
-                    "updated": r.get("updated", "")})
+                    "updated": r.get("updated", ""), "flags": flags,
+                    "vip": bool(d.get("vip")), "starred": bool(d.get("starred")),
+                    "important": important})
     return {"kind": kind, "records": out, "total": len(records)}
 
 
@@ -242,6 +267,11 @@ def ensure_apple_scopes(profile: str, slug: str, store=None, adapter=None) -> di
         if kind == "tasks":
             scope["local_list"] = slug
         scopes[kind] = scope
+    chats = [v.strip() for v in row.get("imessage_chats", "").split(",") if v.strip()]
+    if chats:
+        scopes["messages"] = {"lists": chats, "direction": "pull",
+                              "filter": "all", "selection": "all", "records": [],
+                              "binder_id": slug}
     if "contacts" in ids and "contacts" not in scopes:
         scopes["contacts"] = {"lists": [ids["contacts"]], "direction": "pull",
                               "filter": "all", "selection": "all", "records": [],
@@ -250,5 +280,5 @@ def ensure_apple_scopes(profile: str, slug: str, store=None, adapter=None) -> di
     saved = store.configure(profile, "apple", config,
                             connection["id"] if connection else None)
     return {"wired": True, "connection": saved["id"], "ids": ids,
-            "scopes": {k: scopes[k]["lists"] for k in ("tasks", "notes")
+            "scopes": {k: scopes[k]["lists"] for k in ("tasks", "notes", "messages")
                        if k in scopes}}

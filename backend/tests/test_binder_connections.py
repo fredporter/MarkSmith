@@ -33,7 +33,7 @@ def local(tmp_path, monkeypatch):
     for bid in ("tour", "theatre"):
         binder_engine.create_binder(bid, bid, "test")
     monkeypatch.setenv("UFLOW_TASKS_DIR", str(tmp_path / "tasks"))
-    monkeypatch.setattr("app.services.connections.engine.platform.system", lambda: "Darwin")
+    monkeypatch.setattr("snackbar.connections.engine.platform.system", lambda: "Darwin")
     monkeypatch.setattr(SyncEngine, "project_feed", lambda *args: None)
     return CollectionStore(tmp_path / "store.sqlite3")
 

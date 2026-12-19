@@ -40,9 +40,13 @@
 
     <!-- Slide content -->
     <div class="story-wizard__stage">
-      <TransitionGroup :name="`slide-${direction}`">
+      <!-- Single out-in Transition, not TransitionGroup: leaving
+           slides were never removed and stacked up, so the page
+           looked stuck on the last step. Explicit duration lets
+           Vue finish the swap even if transitionend is missed. -->
+      <Transition :name="`slide-${direction}`" mode="out-in" :duration="250">
         <div
-          :key="currentStep"
+          :key="`${currentStep}:${steps[currentStep]?.title ?? ''}`"
           class="story-wizard__slide"
           :class="`story-wizard__slide--${steps[currentStep]?.layout ?? 'default'}`"
         >
@@ -51,7 +55,7 @@
             <p v-else class="story-wizard__placeholder">Step {{ currentStep + 1 }}</p>
           </slot>
         </div>
-      </TransitionGroup>
+      </Transition>
     </div>
 
     <!-- Navigation footer -->
@@ -122,7 +126,12 @@ const emit = defineEmits<{
 const direction = ref<'forward' | 'back'>('forward');
 
 const currentStep = computed({
-  get: () => props.modelValue,
+  // Clamp: when steps complete and the list shrinks, a stale index
+  // past the end must land on a real step, never stick past the last.
+  get: () => Math.min(
+    Math.max(props.modelValue, 0),
+    Math.max(props.steps.length - 1, 0),
+  ),
   set: (val) => emit('update:modelValue', val),
 });
 
@@ -247,7 +256,7 @@ function goTo(i: number) {
 .story-wizard__dot--active {
   background-color: var(--usx-color-primary);
   transform: scale(1.2);
-  border-radius: 4px;
+  border-radius: var(--usx-radius-sm);
   width: 20px;
 }
 
@@ -377,5 +386,5 @@ function goTo(i: number) {
   .slide-back-leave-to { transform: none; }
 }
 
-.story-wizard__nav-btn.usx-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:36px;margin:0;padding:0 12px;border-radius:var(--usx-radius-sm);font-size:var(--usx-font-size-sm);line-height:1;}.story-wizard__dot.usx-btn {min-height:0;min-width:0;margin:0;padding:0;border:0;}.story-wizard__nav-btn :deep(.u-icon){font-size:20px;width:20px;height:20px;}
+.story-wizard__nav-btn.usx-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:36px;margin:0;padding:0 12px;border-radius:var(--usx-radius-sm);font-size:var(--usx-font-size-sm);line-height:1;}.story-wizard__dot.usx-btn {min-height:0;min-width:0;margin:0;padding:0;border:0;}.story-wizard__nav-btn :deep(.u-icon){font-size:var(--usx-icon-size-sm);width:20px;height:20px;}
 </style>

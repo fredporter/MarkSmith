@@ -9,24 +9,31 @@ const story = {
   title: 'Feedmachine / CogSend — Fitzroy St Theatre',
   workspace: 'fitzroysttheatre',
   missingSteps: [
-    'Step 1: migrate encryption key to Snackbar',
-    'Step 7: CogSend API key into Snackbar',
+    'Migrate encryption key to Snackbar',
+    'CogSend API key into Snackbar',
   ],
   steps: [
-    { label: 'Step 1: migrate encryption key to Snackbar', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
-    { label: 'Step 7: CogSend API key into Snackbar', kind: 'cogsend-api-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/api-token' },
+    { label: 'Migrate encryption key to Snackbar', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
+    { label: 'CogSend API key into Snackbar', kind: 'cogsend-api-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/api-token' },
   ],
 }
 
 afterEach(() => vi.unstubAllGlobals())
 
 it('shows Setup Steps total, one step at a time, native in-page CogSend setup', async () => {
-  const fetchMock = vi.fn(async (url: string) => ({
-    ok: true,
-    json: async () => url.endsWith('/api/setup-stories')
-      ? { outstanding: [story], count: 1, stepCount: 2 }
-      : { ok: true },
-  }))
+  let migrated = false
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    if (String(url).endsWith('/migrate-encryption-key')) migrated = true
+    const remaining = migrated
+      ? { ...story, missingSteps: story.missingSteps.slice(1), steps: story.steps.slice(1) }
+      : story
+    return {
+      ok: true,
+      json: async () => url.endsWith('/api/setup-stories')
+        ? { outstanding: [remaining], count: 1, stepCount: remaining.steps.length }
+        : { ok: true },
+    }
+  })
   vi.stubGlobal('fetch', fetchMock)
   const wrapper = mount(SetupStoriesPanel, {
     global: { plugins: [createPinia()] },
@@ -34,25 +41,44 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   await flushPromises()
   expect(wrapper.get('#setup-steps-heading').text()).toBe('Setup Steps')
   expect(wrapper.text()).toContain('2 steps to complete')
-  expect(wrapper.text()).toContain('Step 1: migrate encryption key')
-  expect(wrapper.text()).not.toContain('Step 7: CogSend API key')
+  expect(wrapper.text()).toContain('Migrate encryption key to Snackbar')
+  expect(wrapper.text()).not.toContain('CogSend API key into Snackbar')
+  expect(wrapper.text()).not.toMatch(/Step \d+:/)
   expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
   expect(wrapper.find('iframe').exists()).toBe(false)
   expect(wrapper.text()).not.toContain('setup_story.py')
   expect(wrapper.text()).not.toContain('8489')
 
-  const migrate = wrapper.findAll('button').find(b => b.text().includes('Migrate to Snackbar'))!
+  // Navigation must not stick on the last step: Next, Previous, Next.
+  const button = (label: string) =>
+    wrapper.findAll('button').find(b => b.text().includes(label))!
+  await button('Next').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('CogSend API key into Snackbar')
+  expect(wrapper.text()).toContain('Step 2 of 2 to complete')
+  await button('Previous').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('Migrate encryption key to Snackbar')
+  expect(wrapper.text()).toContain('Step 1 of 2 to complete')
+  await button('Next').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('CogSend API key into Snackbar')
+  await button('Previous').trigger('click')
+  await flushPromises()
+
+  const migrate = button('Migrate to Snackbar')
   await migrate.trigger('click')
   await flushPromises()
   expect(fetchMock.mock.calls.some(([url]) =>
     String(url).endsWith('/migrate-encryption-key'))).toBe(true)
   expect(wrapper.text()).toContain('migrated to Snackbar and verified')
-
-  const next = wrapper.findAll('button').find(b => b.text().includes('Next'))!
-  await next.trigger('click')
-  await flushPromises()
-  expect(wrapper.text()).toContain('Step 7: CogSend API key')
-  expect(wrapper.text()).toContain('Step 2 of 2 to complete')
+  // Completed step drops out and the rest renumber: the CogSend step
+  // is now step 1 of 1, shown immediately, title carries no number.
+  expect(wrapper.text()).toContain('CogSend API key into Snackbar')
+  expect(wrapper.text()).toContain('1 step to complete')
+  expect(wrapper.text()).toContain('Step 1 of 1 to complete')
+  expect(wrapper.text()).not.toMatch(/Step \d+:/)
+  expect(wrapper.findAll('button').some(b => b.text().includes('Migrate to Snackbar'))).toBe(false)
   await wrapper.get('input[type="password"]').setValue('cog_test')
   const save = wrapper.findAll('button').find(b => b.text().includes('Save to Snackbar'))!
   await save.trigger('click')

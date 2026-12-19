@@ -24,10 +24,10 @@ STORIES = [
         "workspace": "fitzroysttheatre",
         "requires": [
             ("snackbar/feedmachine/fitzroysttheatre/app-encryption-key",
-             "feedmachine", "Step 1: migrate encryption key to Snackbar",
+             "feedmachine", "Migrate encryption key to Snackbar",
              "migrate-encryption-key"),
             ("snackbar/feedmachine/fitzroysttheatre/api-token",
-             "feedmachine", "Step 7: CogSend API key into Snackbar",
+             "feedmachine", "CogSend API key into Snackbar",
              "cogsend-api-key"),
         ],
     },

@@ -1,4 +1,5 @@
 """Setup Steps native CogSend actions: Snackbar only, no values out."""
+import re
 import sys
 import types
 
@@ -43,6 +44,16 @@ def test_save_cogsend_api_key_requires_cog_prefix(fake):
     result = api.save_cogsend_api_key("cog_test")
     assert result == {"ok": True, "stored": api.COGSEND_API_KEY}
     assert fake.data[(api.COGSEND_API_KEY, "feedmachine")] == "cog_test"
+
+
+def test_step_labels_have_no_baked_in_step_numbers(monkeypatch):
+    # Titles renumber as steps complete, so labels must not carry a
+    # fixed "Step N:" prefix (the wizard shows the live position).
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    labels = [s["label"] for story in api.outstanding()
+              for s in story["steps"]]
+    assert labels
+    assert not any(re.match(r"Step \d+:", label) for label in labels)
 
 
 def test_generic_secret_allowlisted(fake):

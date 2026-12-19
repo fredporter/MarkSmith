@@ -18,7 +18,7 @@ vi.mock("../../../api/social", () => ({
       workspace: "fitzroysttheatre",
       start: "cd ~/Code/Feedmachine/social && python3 scripts/setup_story.py",
       url: "http://127.0.0.1:8489",
-      missingSteps: ["Step 1: migrate encryption key to Snackbar"],
+      missingSteps: ["Migrate encryption key to Snackbar"],
     },
   ]),
   getSocialConnections: vi.fn(async () => [
@@ -43,7 +43,7 @@ describe("CogSendPanel", () => {
     expect(text).toContain("Nothing scheduled");
     expect(text).toContain("a.jpg");
     expect(text).toContain("Setup Story outstanding");
-    expect(text).toContain("Step 1: migrate encryption key to Snackbar");
+    expect(text).toContain("Migrate encryption key to Snackbar");
     expect(text).toContain("snacks are Snackbar device skills only");
   });
 });

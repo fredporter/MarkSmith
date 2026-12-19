@@ -156,13 +156,14 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
         expect(a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1).toBe(true);
       }
     for (const label of labels.slice(1)) {
-      await page.getByRole('button', { name: /^Verify$/ }).click();
+      await page.getByRole('button', { name: /Verify$/ }).click();
       await expect(page.getByText(label).first()).toBeVisible();
       await expect(page.locator('.story-wizard__slide')).toHaveCount(1);
     }
     await expect(page.getByText(/Baby Shark and Barrel Well stay off/)).toBeVisible();
     await page.getByRole('button', { name: /Verify all and enable FST/ }).click();
-    await expect(page.getByText('All setup steps complete.')).toBeVisible();
+    // Zero steps: Setup tab/badge disappear, surface lands on User.
+    await expect(page.getByRole('heading', { name: 'User Settings' })).toBeVisible();
     expect(context.pages()).toHaveLength(1);
   });
 }

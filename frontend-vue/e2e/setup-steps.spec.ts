@@ -90,7 +90,22 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     await expect(page.getByText('1 step to complete').first()).toBeVisible();
     await expect(page.getByText('Step 1 of 1 to complete')).toBeVisible();
     await expect(page.getByText(/Step \d+:/)).toHaveCount(0);
-    await page.locator('input[type="password"]').fill('cog_test');
+    // Field and button never overlap; one highlight line on entry.
+    const keyInput = page.locator('input[type="password"]');
+    await keyInput.focus();
+    const geometry = await page.evaluate(() => {
+      const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const field = box('.setup-steps__field');
+      const input = box('.setup-steps__field input');
+      const button = box('.setup-steps__step > button');
+      const cs = getComputedStyle(document.querySelector('.setup-steps__field input')!);
+      return { fieldBottom: field.bottom, inputBottom: input.bottom, buttonTop: button.top, outlineStyle: cs.outlineStyle, boxShadow: cs.boxShadow };
+    });
+    expect(geometry.inputBottom).toBeLessThanOrEqual(geometry.fieldBottom + 1);
+    expect(geometry.buttonTop - geometry.inputBottom).toBeGreaterThanOrEqual(8);
+    expect(geometry.outlineStyle).toBe('none');
+    expect(geometry.boxShadow).toBe('none');
+    await keyInput.fill('cog_test');
     await page.getByRole('button', { name: /Save to Snackbar/ }).click();
     await expect(page.getByText('CogSend API key saved to Snackbar.')).toBeVisible();
     expect(context.pages()).toHaveLength(1);

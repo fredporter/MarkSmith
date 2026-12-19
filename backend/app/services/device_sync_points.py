@@ -162,7 +162,8 @@ def sync_points(profile: str, store=None) -> dict:
     points = []
     for kind in KINDS:
         records = [r for r in store.records(profile, kind)
-                   if not r["data"].get("merged_into")]
+                   if not r["data"].get("merged_into")
+                   and not r["data"].get("deleted")]
         updated = max((r.get("updated", "") for r in records), default="")
         points.append({
             "kind": kind, "label": LABELS[kind], "count": len(records),
@@ -203,7 +204,8 @@ def records_page(profile: str, kind: str, binder: str = "", limit: int = 60,
         store = CollectionStore()
     row = next((r for r in read_collections() if r["slug"] == binder), None)
     records = [r for r in store.records(profile, kind)
-               if not r["data"].get("merged_into")]
+               if not r["data"].get("merged_into")
+               and not r["data"].get("deleted")]
     if binder and row:
         records = [r for r in records if _binder_match(kind, r["data"], row)]
     records.sort(key=lambda r: r.get("updated", ""), reverse=True)

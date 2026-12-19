@@ -63,3 +63,35 @@ def test_generic_secret_allowlisted(fake):
         "publishsmith-wordpress",
         "snackbar/publishsmith/media-studio/user", "fred")
     assert result["ok"]
+
+
+def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: True)
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": False})
+    stories = api.outstanding()
+    assert [s["id"] for s in stories] == ["collections-fst"]
+    assert [s["kind"] for s in stories[0]["steps"]] == [
+        "collections-reminders", "collections-contacts",
+        "collections-notes", "collections-enable"]
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
+    assert api.outstanding() == []
+
+
+def test_verify_collections_step_requires_container_and_pilot(monkeypatch):
+    monkeypatch.setattr(api, "_jxa", lambda script: {
+        "container": True, "pilot": 0, "detail": "FST list found, 0 pilot"})
+    assert not api.verify_collections_step("collections-reminders")["verified"]
+    monkeypatch.setattr(api, "_jxa", lambda script: {
+        "container": True, "pilot": 1, "detail": "FST list found, 1 pilot"})
+    assert api.verify_collections_step("collections-reminders")["verified"]
+    with pytest.raises(ValueError):
+        api.verify_collections_step("collections-evil")
+
+
+def test_enable_fst_refuses_until_all_verified(monkeypatch):
+    monkeypatch.setattr(api, "verify_collections_step", lambda kind: {
+        "ok": True, "kind": kind,
+        "verified": kind != "collections-notes", "detail": "x"})
+    result = api.enable_fst_collection()
+    assert not result["ok"] and not result["enabled"]
+    assert "Notes" in result["error"]

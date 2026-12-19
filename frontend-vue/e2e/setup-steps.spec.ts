@@ -115,3 +115,54 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     expect(context.pages()).toHaveLength(1);
   });
 }
+
+
+// Collections Setup Story: disposable FST, verify each step in-page.
+for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
+  test(`Collections Setup Story at ${width}px in ${theme}`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const kinds = ['collections-reminders', 'collections-contacts', 'collections-notes', 'collections-enable'];
+    const labels = ['Create the FST Reminders list', 'Create the FST Contacts group', 'Create the FST Notes folder', 'Enable the FST collection'];
+    let enabled = false;
+    await page.route('**/api/**', async route => {
+      const path = new URL(route.request().url()).pathname;
+      if (!path.startsWith('/api/')) return route.continue();
+      if (path === '/api/user/preferences')
+        return reply(route, { preferences: { themeMode: theme, advancedView: false } });
+      if (path === '/api/setup-stories')
+        return reply(route, enabled
+          ? { outstanding: [], count: 0, stepCount: 0 }
+          : { outstanding: [{ id: 'collections-fst', title: 'Collections — FST disposable pilot', workspace: 'fitzroysttheatre', missingSteps: labels, steps: kinds.map((kind, i) => ({ label: labels[i], kind, namespace: '' })) }], count: 1, stepCount: 4 });
+      if (path.endsWith('/collections-fst/enable')) { enabled = true; return reply(route, { ok: true, enabled: true }); }
+      if (path.endsWith('/collections-fst/verify'))
+        return reply(route, { ok: true, verified: true, detail: 'FST found, 1 pilot' });
+      if (path === '/api/connections')
+        return reply(route, { setup: { completed: true }, connections: [], collections: {} });
+      return reply(route, {});
+    });
+    await page.goto('/system?tab=setup');
+    await expect(page.getByRole('heading', { name: 'Setup Steps', exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText('4 steps to complete').first()).toBeVisible();
+    await expect(page.getByText('Create the FST Reminders list').first()).toBeVisible();
+    await expect(page.getByText(/K04 pilot test/)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+    await expect(page.locator('.story-wizard__slide')).toHaveCount(1);
+    // Action buttons never overlap each other.
+    const boxes = await page.locator('.setup-steps__actions button').evaluateAll(
+      els => els.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        expect(a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1).toBe(true);
+      }
+    for (const label of labels.slice(1)) {
+      await page.getByRole('button', { name: /^Verify$/ }).click();
+      await expect(page.getByText(label).first()).toBeVisible();
+      await expect(page.locator('.story-wizard__slide')).toHaveCount(1);
+    }
+    await expect(page.getByText(/Baby Shark and Barrel Well stay off/)).toBeVisible();
+    await page.getByRole('button', { name: /Verify all and enable FST/ }).click();
+    await expect(page.getByText('All setup steps complete.')).toBeVisible();
+    expect(context.pages()).toHaveLength(1);
+  });
+}

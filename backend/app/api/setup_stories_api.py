@@ -11,7 +11,11 @@ setup page. Secrets live in Snackbar; setups run as Stories.
 from __future__ import annotations
 
 import hashlib
+import json
+import os
+import platform
 import subprocess
+import tempfile
 
 from aiohttp import web
 
@@ -78,7 +82,132 @@ def outstanding() -> list[dict]:
             out.append({k: story[k] for k in ("id", "title", "workspace")}
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})
+    collections = collections_story()
+    if collections:
+        out.append(collections)
     return out
+
+
+# --- Collections Setup Story: disposable FST pilot -------------------
+# Outstanding while the fst binder collection is disabled in Snackbar
+# collections.toml. Each step is verified live against the Apple app
+# (container + pilot item) only when Fred clicks Verify in the page;
+# the badge/outstanding read stays a cheap file check, no JXA.
+COLLECTIONS_STEPS = [
+    ("Create the FST Reminders list", "collections-reminders"),
+    ("Create the FST Contacts group", "collections-contacts"),
+    ("Create the FST Notes folder", "collections-notes"),
+    ("Enable the FST collection", "collections-enable"),
+]
+COLLECTIONS_APPS = {
+    "collections-reminders": "Reminders",
+    "collections-contacts": "Contacts",
+    "collections-notes": "Notes",
+}
+
+
+def _fst_collection() -> dict:
+    from app.services.device_sync_points import read_collections
+    row = next((r for r in read_collections() if r["slug"] == "fst"), None)
+    return row or {"slug": "fst", "reminders_list": "FST",
+                   "contacts_group": "FST", "notes_folder": "FST",
+                   "enabled": False}
+
+
+def collections_story() -> dict | None:
+    if _fst_collection()["enabled"]:
+        return None
+    steps = [{"label": label, "kind": kind, "namespace": ""}
+             for label, kind in COLLECTIONS_STEPS]
+    return {"id": "collections-fst",
+            "title": "Collections — FST disposable pilot",
+            "workspace": "fitzroysttheatre",
+            "missingSteps": [s["label"] for s in steps], "steps": steps}
+
+
+def _jxa(script: str, timeout: int = 30) -> dict:
+    if platform.system() != "Darwin":
+        raise RuntimeError("Apple collections require macOS")
+    handle = tempfile.NamedTemporaryFile(
+        "w", suffix=".js", delete=False, encoding="utf-8")
+    try:
+        handle.write(script)
+        handle.close()
+        result = subprocess.run(
+            ["osascript", "-l", "JavaScript", handle.name],
+            capture_output=True, text=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            "Apple app did not answer in time; check the Automation "
+            "permission prompt, then Verify again") from exc
+    finally:
+        os.unlink(handle.name)
+    if result.returncode:
+        raise RuntimeError(
+            "Apple Automation permission is required, or the app is "
+            "unavailable")
+    return json.loads(result.stdout or "{}")
+
+
+_VERIFY_SCRIPTS = {
+    "collections-reminders": """
+const a=Application("Reminders"); let found=null;
+for(const l of a.lists()){ if(String(l.name())==="FST") found=l; }
+let pilot=0; if(found){ for(const r of found.reminders()){
+  if(String(r.name()).includes("K04 pilot")) pilot++; } }
+JSON.stringify({container:Boolean(found), pilot:pilot,
+  detail:found?("FST list found, "+pilot+" pilot reminder(s)"):"No FST list yet"});
+""",
+    "collections-contacts": """
+const a=Application("Contacts"); let found=null;
+for(const g of a.groups()){ if(String(g.name())==="FST") found=g; }
+const members=found?found.people().length:0;
+JSON.stringify({container:Boolean(found), pilot:members,
+  detail:found?("FST group found, "+members+" contact(s)"):"No FST group yet"});
+""",
+    "collections-notes": """
+const a=Application("Notes"); let found=null;
+for(const f of a.folders()){ if(String(f.name())==="FST") found=f; }
+let pilot=0; if(found){ for(const n of found.notes()){
+  if(String(n.name()).includes("K04 pilot")) pilot++; } }
+JSON.stringify({container:Boolean(found), pilot:pilot,
+  detail:found?("FST folder found, "+pilot+" pilot note(s)"):"No FST folder yet"});
+""",
+}
+
+
+def verify_collections_step(kind: str) -> dict:
+    if kind not in _VERIFY_SCRIPTS:
+        raise ValueError("Unknown collections step")
+    result = _jxa(_VERIFY_SCRIPTS[kind])
+    verified = bool(result.get("container")) and int(result.get("pilot", 0)) >= 1
+    return {"ok": True, "kind": kind, "verified": verified,
+            "detail": str(result.get("detail", ""))}
+
+
+def enable_fst_collection() -> dict:
+    """Enable only after every Apple container verifies live."""
+    checks = {kind: verify_collections_step(kind)
+              for kind in _VERIFY_SCRIPTS}
+    missing = [k for k, v in checks.items() if not v["verified"]]
+    if missing:
+        return {"ok": False, "enabled": False, "checks": checks,
+                "error": "Not verified yet: " + ", ".join(
+                    COLLECTIONS_APPS[k] for k in missing)}
+    from app.services.device_sync_points import update_collection
+    row = update_collection("fst", {
+        "reminders_list": "FST", "contacts_group": "FST",
+        "notes_folder": "FST", "enabled": True})
+    return {"ok": True, "enabled": True, "collection": row, "checks": checks}
+
+
+def open_collections_app(kind: str) -> dict:
+    app = COLLECTIONS_APPS.get(kind)
+    if not app:
+        raise ValueError("Unknown collections app")
+    _jxa(f'Application({json.dumps(app)}).activate(); '
+         'JSON.stringify({opened:true});', timeout=15)
+    return {"ok": True, "opened": app}
 
 
 def _store_verified(namespace: str, client: str, value: str) -> None:
@@ -176,6 +305,45 @@ async def handle_story_secret(request):
         return web.json_response({"ok": False, "error": str(exc)}, status=500)
 
 
+async def handle_collections_verify(request):
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    try:
+        import asyncio
+        return web.json_response(await asyncio.to_thread(
+            verify_collections_step, str(body.get("kind", ""))))
+    except ValueError as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=400)
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=500)
+
+
+async def handle_collections_enable(request):
+    try:
+        import asyncio
+        result = await asyncio.to_thread(enable_fst_collection)
+        return web.json_response(result, status=200 if result["ok"] else 409)
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=500)
+
+
+async def handle_collections_open_app(request):
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    try:
+        import asyncio
+        return web.json_response(await asyncio.to_thread(
+            open_collections_app, str(body.get("kind", ""))))
+    except ValueError as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=400)
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=500)
+
+
 def register_setup_stories_routes(app):
     app.router.add_get("/api/setup-stories", handle_setup_stories)
     app.router.add_post(
@@ -186,3 +354,9 @@ def register_setup_stories_routes(app):
         handle_cogsend_api_key)
     app.router.add_post("/api/setup-stories/{story_id}/secret",
                         handle_story_secret)
+    app.router.add_post("/api/setup-stories/collections-fst/verify",
+                        handle_collections_verify)
+    app.router.add_post("/api/setup-stories/collections-fst/enable",
+                        handle_collections_enable)
+    app.router.add_post("/api/setup-stories/collections-fst/open-app",
+                        handle_collections_open_app)

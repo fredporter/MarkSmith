@@ -1,0 +1,112 @@
+<template>
+  <section class="modules" aria-labelledby="modules-heading">
+    <h2 id="modules-heading" class="modules__title">Modules</h2>
+    <p class="modules__intro">
+      One card for each installed repo. Turning a module off is a safe
+      disable: nothing is deleted, no data or secrets are touched, and
+      turning it back on restores it exactly. Use it to confirm how the
+      ecosystem behaves with each module off.
+    </p>
+    <p v-if="loading" role="status">Loading modules…</p>
+    <p v-else-if="error" role="alert">{{ error }}</p>
+    <ul v-else class="modules__grid">
+      <li v-for="mod in modules" :key="mod.id" class="modules__card">
+        <header class="modules__head">
+          <strong>{{ mod.name }}</strong>
+          <label class="modules__toggle">
+            <input
+              type="checkbox"
+              :checked="mod.enabled"
+              :disabled="!mod.toggleable || busy === mod.id"
+              :aria-label="`Enable ${mod.name} module`"
+              @change="toggle(mod, ($event.target as HTMLInputElement).checked)"
+            />
+            {{ mod.enabled ? 'On' : 'Off' }}
+          </label>
+        </header>
+        <p class="modules__role">{{ mod.role }}</p>
+        <dl class="modules__meta">
+          <dt>Status</dt><dd>{{ mod.status }}</dd>
+          <dt>Kind</dt><dd>{{ mod.kind }}</dd>
+          <template v-if="mod.branch"><dt>Branch</dt><dd>{{ mod.branch }}<template v-if="mod.head"> · {{ mod.head }}</template></dd></template>
+          <template v-if="mod.repo"><dt>Repo</dt><dd>{{ mod.repo }}</dd></template>
+          <dt>Path</dt><dd>{{ mod.path }}</dd>
+        </dl>
+        <p v-if="mod.warning" class="modules__warning">{{ mod.warning }}</p>
+        <p v-if="!mod.enabled" class="modules__off" role="status">
+          Module off — dependent surfaces show a degraded state instead of erroring.
+        </p>
+      </li>
+    </ul>
+    <p v-if="saved" role="status">{{ saved }}</p>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+
+export interface ModuleCard {
+  id: string; name: string; repo: string; role: string; path: string;
+  branch: string; head: string; kind: string; enabled: boolean;
+  toggleable: boolean; status: string; warning: string;
+}
+const modules = ref<ModuleCard[]>([]);
+const loading = ref(true);
+const error = ref('');
+const busy = ref('');
+const saved = ref('');
+
+async function load() {
+  loading.value = true;
+  error.value = '';
+  try {
+    const r = await fetch('/api/modules');
+    if (!r.ok) throw new Error(`Modules unavailable (HTTP ${r.status})`);
+    modules.value = (await r.json()).modules ?? [];
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Modules unavailable';
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function toggle(mod: ModuleCard, enabled: boolean) {
+  busy.value = mod.id;
+  saved.value = '';
+  error.value = '';
+  try {
+    const r = await fetch(`/api/modules/${encodeURIComponent(mod.id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || `Toggle failed (HTTP ${r.status})`);
+    const i = modules.value.findIndex(m => m.id === mod.id);
+    if (i >= 0) modules.value[i] = body.module;
+    saved.value = `${mod.name} ${enabled ? 'on' : 'off'}.`;
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Toggle failed';
+    await load();
+  } finally {
+    busy.value = '';
+  }
+}
+
+onMounted(load);
+</script>
+
+<style scoped>
+.modules { display: grid; gap: var(--usx-spacing-sm); }
+.modules__title { margin: 0; font-size: var(--usx-font-size-lg); }
+.modules__intro { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
+.modules__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--usx-spacing-sm); margin: 0; padding: 0; list-style: none; }
+.modules__card { display: grid; gap: var(--usx-spacing-sm); align-content: start; min-width: 0; padding: var(--usx-card-padding); background: var(--usx-color-surface-variant); border: var(--usx-border-width) solid var(--usx-color-border); border-radius: var(--usx-radius-lg); }
+.modules__head { display: flex; justify-content: space-between; align-items: center; gap: var(--usx-spacing-sm); }
+.modules__toggle { display: flex; align-items: center; gap: var(--usx-spacing-xs); font-size: var(--usx-font-size-sm); }
+.modules__toggle input { accent-color: var(--usx-color-primary); }
+.modules__role, .modules__warning, .modules__off { margin: 0; font-size: var(--usx-font-size-sm); color: var(--usx-color-on-surface-muted); }
+.modules__meta { display: grid; grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr); gap: var(--usx-spacing-xs) var(--usx-spacing-sm); margin: 0; font-size: var(--usx-font-size-sm); }
+.modules__meta dt { color: var(--usx-color-on-surface-muted); }
+.modules__meta dd { margin: 0; overflow-wrap: anywhere; }
+</style>

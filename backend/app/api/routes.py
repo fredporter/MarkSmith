@@ -618,6 +618,8 @@ def register_routes(app: web.Application) -> None:
         register_registry_routes(app)
         from .setup_stories_api import register_setup_stories_routes
         register_setup_stories_routes(app)
+        from .modules_api import register_modules_routes
+        register_modules_routes(app)
         log.debug("Contract registry routes registered")
     except ImportError as e:
         log.debug("Contract registry routes not available: %s", e)

@@ -48,6 +48,14 @@
               shown once, starting <code>cog_</code>, here — it goes
               straight to the Snackbar Secret Store.
             </p>
+            <a
+              class="usx-btn"
+              href="https://usocial.fitzroysttheatre.workers.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <UIcon name="open_in_new" />Open CogSend Settings → API &amp; MCP
+            </a>
             <label class="setup-steps__field">
               <span>CogSend API key</span>
               <input

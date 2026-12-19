@@ -197,3 +197,58 @@ def records_page(profile: str, kind: str, binder: str = "", limit: int = 60,
         out.append({"id": r["id"], "title": str(title), "meta": str(meta),
                     "updated": r.get("updated", "")})
     return {"kind": kind, "records": out, "total": len(records)}
+
+
+def ensure_apple_scopes(profile: str, slug: str, store=None, adapter=None) -> dict:
+    """Wire an enabled binder collection into the Apple connection scopes.
+
+    collections.toml names the Apple containers; the sync engine pulls by
+    native container id. Discover those ids by exact name and merge them
+    into the existing Apple connection (pull-only for the new scopes), so
+    enabling a collection actually syncs its Reminders list and Notes
+    folder instead of only flipping the toml flag.
+    """
+    row = next((r for r in read_collections() if r["slug"] == slug), None)
+    if not row or not row["enabled"]:
+        return {"wired": False, "reason": "collection disabled"}
+    if store is None:
+        from snackbar.connections.store import CollectionStore
+        store = CollectionStore()
+    if adapter is None:
+        from snackbar.connections.apple import AppleAdapter
+        adapter = AppleAdapter()
+    wanted = {"tasks": row["reminders_list"], "notes": row["notes_folder"],
+              "contacts": row["contacts_group"]}
+    found = adapter.discover({"config": {"collections": {k: {} for k in wanted}}})
+    ids = {}
+    for kind, name in wanted.items():
+        match = next((c for c in found.get(kind, []) if c.get("title") == name), None)
+        if name and not match:
+            raise ValueError(f"Apple {LABELS[kind]} container {name!r} not found")
+        if match:
+            ids[kind] = match["id"]
+    connection = next((c for c in store.connections(profile)
+                       if c["provider"] == "apple"
+                       and not c["config"].get("apple_binder")), None)
+    config = dict(connection["config"]) if connection else {"interval": 3600}
+    scopes = {k: dict(v) for k, v in config.get("collections", {}).items()}
+    for kind in ("tasks", "notes"):
+        if kind not in ids:
+            continue
+        scope = scopes.get(kind, {"direction": "pull", "filter": "all",
+                                  "selection": "all", "records": []})
+        scope["lists"] = sorted(set(scope.get("lists") or []) | {ids[kind]})
+        scope["binder_id"] = slug
+        if kind == "tasks":
+            scope["local_list"] = slug
+        scopes[kind] = scope
+    if "contacts" in ids and "contacts" not in scopes:
+        scopes["contacts"] = {"lists": [ids["contacts"]], "direction": "pull",
+                              "filter": "all", "selection": "all", "records": [],
+                              "binder_id": slug}
+    config.update({"enabled": True, "collections": scopes})
+    saved = store.configure(profile, "apple", config,
+                            connection["id"] if connection else None)
+    return {"wired": True, "connection": saved["id"], "ids": ids,
+            "scopes": {k: scopes[k]["lists"] for k in ("tasks", "notes")
+                       if k in scopes}}

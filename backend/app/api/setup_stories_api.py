@@ -185,7 +185,7 @@ def verify_collections_step(kind: str) -> dict:
             "detail": str(result.get("detail", ""))}
 
 
-def enable_fst_collection() -> dict:
+def enable_fst_collection(profile: str = "default") -> dict:
     """Enable only after every Apple container verifies live."""
     checks = {kind: verify_collections_step(kind)
               for kind in _VERIFY_SCRIPTS}
@@ -198,7 +198,10 @@ def enable_fst_collection() -> dict:
     row = update_collection("fst", {
         "reminders_list": "FST", "contacts_group": "FST",
         "notes_folder": "FST", "enabled": True})
-    return {"ok": True, "enabled": True, "collection": row, "checks": checks}
+    from app.services.device_sync_points import ensure_apple_scopes
+    wired = ensure_apple_scopes(profile, "fst")
+    return {"ok": True, "enabled": True, "collection": row, "checks": checks,
+            "apple_scopes": wired}
 
 
 def open_collections_app(kind: str) -> dict:
@@ -323,7 +326,8 @@ async def handle_collections_verify(request):
 async def handle_collections_enable(request):
     try:
         import asyncio
-        result = await asyncio.to_thread(enable_fst_collection)
+        from app.api.connections_api import profile as owner_profile
+        result = await asyncio.to_thread(enable_fst_collection, owner_profile(request))
         return web.json_response(result, status=200 if result["ok"] else 409)
     except Exception as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=500)

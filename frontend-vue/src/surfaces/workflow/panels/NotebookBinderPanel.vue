@@ -37,6 +37,7 @@
         <UIcon name="check_circle" /> {{ successMessage }}
       </div>
 
+      <BinderDashboardPanel v-if="activeBinder && !loading" :binder="selectedBinderId" />
       <section v-if="activeBinder && !loading && binderMissions.length" class="binder-card" aria-label="Mission activity">
         <h3>Activity</h3>
         <div v-for="mission in binderMissions" :key="mission.id">
@@ -830,6 +831,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch, toRefs } from "vue";
 import BinderConnections from "./BinderConnections.vue";
+import BinderDashboardPanel from "./BinderDashboardPanel.vue";
 import BinderActions from "../../../skills/molecules/BinderActions.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import { useWorkflowStore } from "@/stores/workflow";

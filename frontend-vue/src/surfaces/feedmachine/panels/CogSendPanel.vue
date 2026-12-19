@@ -37,9 +37,9 @@
         <span>{{ setupStory.title }} — {{ setupStory.missingSteps.join("; ") }}.
           Nothing is scheduled or published by setup.</span>
       </div>
-      <a class="usx-btn usx-btn--primary" :href="setupStory.url" target="_blank" rel="noopener noreferrer">
+      <RouterLink class="usx-btn usx-btn--primary" to="/system?tab=setup">
         <UIcon name="auto_stories" aria-hidden="true" /> Continue setup
-      </a>
+      </RouterLink>
     </article>
     <p v-else-if="selected" class="cogsend__status" role="status">
       Setup Story complete for {{ selected.name }}.

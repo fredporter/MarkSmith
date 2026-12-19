@@ -190,7 +190,7 @@
           </section>
         </template>
       </div>
-      <div v-if="currentTab === 'setup'" class="system-tab-shell">
+      <div v-if="currentTab === 'setup'" class="system-tab-shell system-tab-shell--setup">
         <SetupStoriesPanel />
       </div>
 
@@ -455,9 +455,9 @@ const preferences = useSettingsStore();
 const setupStories = useSetupStoriesStore();
 onMounted(() => setupStories.refresh());
 const visibleSystemTabs = computed(() => [
-  // Setup tab exists only while setup stories need completion.
+  // Setup tab exists only while setup steps need completion.
   ...(setupStories.hasOutstanding
-    ? [{ id: 'setup', label: 'Setup', icon: 'checklist', badge: setupStories.count }]
+    ? [{ id: 'setup', label: 'Setup', icon: 'checklist', badge: setupStories.totalSteps }]
     : []),
   ...SYSTEM_TABS.filter((tab) => {
     if (tab.id === 'advanced') return preferences.advancedView && identityStore.canManageSystem;
@@ -1128,6 +1128,10 @@ watch(() => identityStore.authenticated, authenticated => {
 }
 .system-tab-shell {
   min-width: 0;
+}
+.system-tab-shell--setup {
+  height: 100%;
+  min-height: 0;
 }
 
 /* Pages */

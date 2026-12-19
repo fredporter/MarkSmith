@@ -267,8 +267,6 @@ export interface SetupStoryStatus {
   id: string;
   title: string;
   workspace: string;
-  start: string;
-  url: string;
   missingSteps: string[];
 }
 

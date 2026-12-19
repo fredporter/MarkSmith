@@ -1,40 +1,274 @@
 <template>
-  <section class="system-panel settings-card" aria-labelledby="setup-stories-heading">
-    <div class="settings-heading">
-      <h2 id="setup-stories-heading" class="surface__panel-title">Setup Story</h2>
-      <button type="button" class="usx-btn" @click="store.refresh()">
+  <section class="setup-steps" aria-labelledby="setup-steps-heading">
+    <div class="setup-steps__heading">
+      <div>
+        <h2 id="setup-steps-heading" class="surface__panel-title">Setup Steps</h2>
+        <p class="setup-steps__count" role="status">
+          {{ store.totalSteps }} {{ store.totalSteps === 1 ? 'step' : 'steps' }} to complete
+        </p>
+      </div>
+      <button type="button" class="usx-btn" :disabled="busy" @click="store.refresh()">
         <UIcon name="refresh" />Re-check
       </button>
     </div>
-    <p>Outstanding setup stories. Each runs in the browser, one step at a
-      time, secrets straight to the Snackbar Secret Store.</p>
-    <article v-for="story in store.outstanding" :key="story.id">
-      <h3>{{ story.title }}</h3>
-      <ul>
-        <li v-for="step in story.missingSteps" :key="step">{{ step }}</li>
-      </ul>
-      <p>Start (the only terminal step): <code>{{ story.start }}</code></p>
-      <a class="usx-btn" :href="story.url" target="_blank" rel="noopener">
-        <UIcon name="open_in_new" />Open story
-      </a>
-    </article>
-    <p v-if="store.loaded && !store.hasOutstanding" role="status">
-      All setup stories complete.
-    </p>
+
+    <StoryWizard
+      v-if="store.steps.length"
+      v-model="current"
+      class="setup-steps__wizard"
+      :steps="wizardSteps"
+      :busy="busy"
+      finish-label="Re-check"
+      @finish="store.refresh()"
+    >
+      <template v-for="(step, index) in store.steps" :key="step.id" #[`step-${index}`]>
+        <div class="setup-steps__step">
+          <p class="setup-steps__story">{{ step.storyTitle }}</p>
+
+          <template v-if="step.kind === 'migrate-encryption-key'">
+            <p>
+              Copies the current CogSend encryption key into the Snackbar
+              Secret Store, hash-verified, original kept. The key itself is
+              not rotated — rotating it would mean reconnecting every
+              social account.
+            </p>
+            <button
+              type="button"
+              class="usx-btn usx-btn--primary"
+              :disabled="busy"
+              @click="migrate"
+            >
+              <UIcon name="key" />{{ busy ? 'Migrating…' : 'Migrate to Snackbar' }}
+            </button>
+          </template>
+
+          <template v-else-if="step.kind === 'cogsend-api-key'">
+            <p>
+              In CogSend (fitzroysttheatre workspace) open
+              <strong>Settings → API &amp; MCP</strong> and generate a
+              <strong>Read + write</strong> personal key. Paste the key
+              shown once, starting <code>cog_</code>, here — it goes
+              straight to the Snackbar Secret Store.
+            </p>
+            <label class="setup-steps__field">
+              <span>CogSend API key</span>
+              <input
+                v-model="apiKey"
+                type="password"
+                autocomplete="off"
+                placeholder="cog_…"
+                @keydown.enter.prevent="saveApiKey"
+              />
+            </label>
+            <button
+              type="button"
+              class="usx-btn usx-btn--primary"
+              :disabled="busy || !apiKey.trim()"
+              @click="saveApiKey"
+            >
+              <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+            </button>
+          </template>
+
+          <template v-else>
+            <p>Enter this value here; it goes straight to the Snackbar Secret Store.</p>
+            <label class="setup-steps__field">
+              <span>{{ step.label }}</span>
+              <input
+                v-model="secretValue"
+                type="password"
+                autocomplete="off"
+                @keydown.enter.prevent="saveSecret(step)"
+              />
+            </label>
+            <button
+              type="button"
+              class="usx-btn usx-btn--primary"
+              :disabled="busy || !secretValue.trim()"
+              @click="saveSecret(step)"
+            >
+              <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+            </button>
+          </template>
+
+          <p v-if="status" class="setup-steps__status" role="status">{{ status }}</p>
+          <p v-if="error" class="setup-steps__error" role="alert">{{ error }}</p>
+        </div>
+      </template>
+      <template #footer-center>
+        <span>Step {{ current + 1 }} of {{ store.totalSteps }} to complete</span>
+      </template>
+    </StoryWizard>
+    <p v-else-if="store.loaded" role="status">All setup steps complete.</p>
+    <p v-else role="status">Checking setup steps…</p>
   </section>
 </template>
 
 <script setup lang="ts">
 /**
  * @component SetupStoriesPanel
- * @description Settings > Setup tab. Rendered only while setup stories
- * are outstanding; the tab itself is conditional in SystemSurface.
+ * @description Settings > Setup tab, content titled Setup Steps with
+ * the total to complete. USX story-form template (StoryWizard): one
+ * step per viewport, completed natively in this page — Feedmachine /
+ * CogSend migration and API-key entry included, secrets straight to
+ * the Snackbar Secret Store, no terminal, no new page.
  * @category surfaces/system
  */
-import { onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
-import { useSetupStoriesStore } from '../../stores/setupStories'
+import StoryWizard from '../../skills/organisms/StoryWizard.vue'
+import { useSetupStoriesStore, type SetupStep } from '../../stores/setupStories'
+import { UCORE_BASE } from '../../api/base'
 
 const store = useSetupStoriesStore()
+const current = ref(0)
+const busy = ref(false)
+const status = ref('')
+const error = ref('')
+const apiKey = ref('')
+const secretValue = ref('')
+const wizardSteps = computed(() =>
+  store.steps.map(step => ({ title: step.label, subtitle: step.storyTitle })),
+)
+watch(
+  () => store.totalSteps,
+  total => {
+    if (current.value >= total) current.value = Math.max(0, total - 1)
+  },
+)
+
+async function post(path: string, body: Record<string, unknown> = {}) {
+  const res = await fetch(`${UCORE_BASE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || `Setup step failed (HTTP ${res.status})`)
+  }
+  return data
+}
+
+async function run(action: () => Promise<unknown>, done: string) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  status.value = ''
+  try {
+    await action()
+    status.value = done
+    await store.refresh()
+  } catch (exc) {
+    error.value = exc instanceof Error ? exc.message : 'Setup step failed'
+  } finally {
+    busy.value = false
+  }
+}
+
+function migrate() {
+  return run(
+    () => post('/api/setup-stories/feedmachine-fitzroysttheatre/migrate-encryption-key'),
+    'Encryption key migrated to Snackbar and verified.',
+  )
+}
+
+function saveApiKey() {
+  const value = apiKey.value
+  return run(async () => {
+    await post('/api/setup-stories/feedmachine-fitzroysttheatre/cogsend-api-key', { value })
+    apiKey.value = ''
+  }, 'CogSend API key saved to Snackbar.')
+}
+
+function saveSecret(step: SetupStep) {
+  const value = secretValue.value
+  return run(async () => {
+    await post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/secret`, {
+      namespace: step.namespace,
+      value,
+    })
+    secretValue.value = ''
+  }, 'Saved to Snackbar.')
+}
+
 onMounted(() => store.refresh())
 </script>
+
+<style scoped>
+.setup-steps {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+.setup-steps__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--usx-spacing-md);
+  flex-shrink: 0;
+}
+.setup-steps__count {
+  margin: 0;
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+}
+.setup-steps__wizard {
+  flex: 1;
+  min-height: 0;
+}
+.setup-steps :deep(.story-wizard__stage) {
+  min-height: 0;
+}
+.setup-steps :deep(.story-wizard__slide) {
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.setup-steps__step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--usx-spacing-md);
+  height: 100%;
+  min-height: 0;
+  max-width: 72ch;
+  margin-inline: auto;
+  padding: var(--usx-spacing-lg);
+  box-sizing: border-box;
+}
+.setup-steps__step p {
+  margin: 0;
+}
+.setup-steps__story {
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-semibold);
+}
+.setup-steps__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--usx-spacing-xs);
+  width: 100%;
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-semibold);
+}
+.setup-steps__field input {
+  min-height: var(--usx-touch-min);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md);
+  background: var(--usx-color-surface);
+  color: var(--usx-color-on-surface);
+  font: inherit;
+  box-sizing: border-box;
+}
+.setup-steps__status {
+  color: var(--usx-color-success);
+}
+.setup-steps__error {
+  color: var(--usx-color-danger);
+}
+</style>

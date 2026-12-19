@@ -27,6 +27,13 @@ export interface SetupStory {
   steps?: Array<{ label: string; kind: string; namespace: string }>
 }
 
+// Step titles renumber as steps complete; strip any baked-in
+// "Step N:" prefix so the wizard's live position is the only number.
+export function stepTitle(label: string): string {
+  const stripped = label.replace(/^Step \d+:\s*/i, '')
+  return stripped.charAt(0).toUpperCase() + stripped.slice(1)
+}
+
 export const useSetupStoriesStore = defineStore('setupStories', () => {
   const outstanding = ref<SetupStory[]>([])
   const loaded = ref(false)
@@ -36,9 +43,11 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
       (story.steps?.length
         ? story.steps
         : story.missingSteps.map(label => ({ label, kind: 'secret', namespace: '' }))
-      ).map((step, index) => ({
-        id: `${story.id}:${index}`,
-        label: step.label,
+      ).map(step => ({
+        // Stable identity across renumbering: a remaining step keeps
+        // its id when an earlier step completes and it moves up.
+        id: `${story.id}:${step.namespace || step.kind}`,
+        label: stepTitle(step.label),
         kind: step.kind,
         namespace: step.namespace,
         storyId: story.id,

@@ -130,11 +130,12 @@ const secretValue = ref('')
 const wizardSteps = computed(() =>
   store.steps.map(step => ({ title: step.label, subtitle: step.storyTitle })),
 )
+// When the outstanding list changes (a step completed, steps
+// renumber), land on the first remaining step instead of staying
+// stuck on whatever index was showing before.
 watch(
-  () => store.totalSteps,
-  total => {
-    if (current.value >= total) current.value = Math.max(0, total - 1)
-  },
+  () => store.steps.map(step => step.id).join('|'),
+  () => { current.value = 0 },
 )
 
 async function post(path: string, body: Record<string, unknown> = {}) {
@@ -159,6 +160,7 @@ async function run(action: () => Promise<unknown>, done: string) {
     await action()
     status.value = done
     await store.refresh()
+    current.value = 0
   } catch (exc) {
     error.value = exc instanceof Error ? exc.message : 'Setup step failed'
   } finally {

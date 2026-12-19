@@ -23,8 +23,6 @@
     >
       <template v-for="(step, index) in store.steps" :key="step.id" #[`step-${index}`]>
         <div class="setup-steps__step">
-          <p class="setup-steps__story">{{ step.storyTitle }}</p>
-
           <template v-if="step.kind === 'migrate-encryption-key'">
             <p>
               Copies the current CogSend encryption key into the Snackbar
@@ -234,8 +232,7 @@ onMounted(() => store.refresh())
   flex-direction: column;
   align-items: flex-start;
   gap: var(--usx-spacing-md);
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
   max-width: 72ch;
   margin-inline: auto;
   padding: var(--usx-spacing-lg);
@@ -244,10 +241,10 @@ onMounted(() => store.refresh())
 .setup-steps__step p {
   margin: 0;
 }
-.setup-steps__story {
-  color: var(--usx-color-on-surface-muted);
-  font-size: var(--usx-font-size-sm);
-  font-weight: var(--usx-font-weight-semibold);
+/* Field and button must never shrink into each other on short
+   viewports; the slide scrolls instead. */
+.setup-steps__step > * {
+  flex-shrink: 0;
 }
 .setup-steps__field {
   display: flex;
@@ -266,6 +263,17 @@ onMounted(() => store.refresh())
   color: var(--usx-color-on-surface);
   font: inherit;
   box-sizing: border-box;
+  /* Global form styles add margins that push the input out of its
+     label and onto the button below. */
+  margin: 0;
+  width: 100%;
+}
+/* One highlight line on entry: border colour only, no outline or
+   shadow ring doubling it. */
+.setup-steps__field input:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--usx-color-primary);
 }
 .setup-steps__status {
   color: var(--usx-color-success);

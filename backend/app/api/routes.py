@@ -297,6 +297,7 @@ def register_routes(app: web.Application) -> None:
         handle_binder_authorise,
         handle_binder_create,
         handle_binder_decisions_get,
+        handle_binder_dashboard,
         handle_binder_decisions_post,
         handle_binder_delete,
         handle_binder_draft_update,
@@ -320,6 +321,7 @@ def register_routes(app: web.Application) -> None:
     app.router.add_post("/api/binder/create", handle_binder_create)
     app.router.add_post("/api/binder/add", handle_binder_add)
     app.router.add_get("/api/binder/{binder_id}", handle_binder_get)
+    app.router.add_get("/api/binder/{binder_id}/dashboard", handle_binder_dashboard)
     app.router.add_delete("/api/binder/{binder_id}", handle_binder_delete)
     app.router.add_post("/api/binder/{binder_id}/intake", handle_binder_intake)
     app.router.add_get("/api/binder/{binder_id}/intake-check", handle_binder_intake_check)

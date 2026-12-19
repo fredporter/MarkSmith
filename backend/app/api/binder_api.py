@@ -25,7 +25,7 @@ from typing import Any
 from aiohttp import web
 
 from app.core.settings import settings
-from app.flow import binder_engine
+from app.flow import binder_dashboard, binder_engine
 from app.flow.binder_engine import ConcurrencyConflictError
 from app.services import intake_service
 
@@ -176,6 +176,20 @@ async def handle_binder_get(request: web.Request) -> web.Response:
     except Exception as e:
         log.exception("Error loading binder %s: %s", binder_id, e)
         return web.json_response({"error": str(e)}, status=500)
+
+
+
+async def handle_binder_dashboard(request: web.Request) -> web.Response:
+    """GET /api/binder/{binder_id}/dashboard — dashboard bundled in the binder."""
+    binder_id = request.match_info.get("binder_id", "").strip()
+    if not binder_id:
+        return web.json_response({"error": "binder_id required"}, status=400)
+    try:
+        return web.json_response({"dashboard": binder_dashboard.get_binder_dashboard(binder_id)})
+    except FileNotFoundError:
+        return web.json_response({"error": f"Binder {binder_id!r} not found"}, status=404)
+    except ValueError as error:
+        return web.json_response({"error": str(error)}, status=400)
 
 
 async def handle_binder_mission(request: web.Request) -> web.Response:

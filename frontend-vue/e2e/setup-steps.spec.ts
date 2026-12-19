@@ -90,6 +90,10 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     await expect(page.getByText('1 step to complete').first()).toBeVisible();
     await expect(page.getByText('Step 1 of 1 to complete')).toBeVisible();
     await expect(page.getByText(/Step \d+:/)).toHaveCount(0);
+    const cogsendLink = page.getByRole('link', { name: /Open CogSend Settings/ });
+    await expect(cogsendLink).toBeVisible();
+    await expect(cogsendLink).toHaveAttribute('href', 'https://usocial.fitzroysttheatre.workers.dev/');
+    await expect(cogsendLink).toHaveAttribute('target', '_blank');
     // Field and button never overlap; one highlight line on entry.
     const keyInput = page.locator('input[type="password"]');
     await keyInput.focus();

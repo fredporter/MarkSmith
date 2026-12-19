@@ -204,9 +204,13 @@ async def collections_update(request):
         raise web.HTTPBadRequest(text="Expected an object")
     try:
         row = update_collection(str(body.get("slug", "")), body)
+        wired = None
+        if row["enabled"]:
+            from app.services.device_sync_points import ensure_apple_scopes
+            wired = await asyncio.to_thread(ensure_apple_scopes, owner(request), row["slug"])
     except ValueError as exc:
         raise web.HTTPBadRequest(text=str(exc)) from None
-    return web.json_response({"collection": row})
+    return web.json_response({"collection": row, "apple_scopes": wired})
 
 
 async def secret_store_metadata(request):

@@ -44,3 +44,28 @@ def test_records_page_real_records_no_contact_details(tmp_path, monkeypatch):
     assert page["total"] == 1
     assert page["records"][0]["title"] == "Ada Lovelace"
     assert "emails" not in str(page)
+
+
+def test_ensure_apple_scopes_wires_reminders_and_notes(tmp_path, monkeypatch):
+    from app.services.device_sync_points import ensure_apple_scopes
+    monkeypatch.setenv("SNACKBAR_COLLECTIONS_TOML", str(tmp_path / "collections.toml"))
+    update_collection("fst", {"enabled": True, "reminders_list": "FST",
+                              "contacts_group": "FST", "notes_folder": "FST"})
+    class Store:
+        saved = None
+        def connections(self, profile):
+            return [{"id": "apple1", "provider": "apple", "config": {
+                "enabled": True, "interval": 3600, "collections": {
+                    "tasks": {"lists": [], "direction": "pull"},
+                    "contacts": {"lists": ["all"], "direction": "pull"}}}}]
+        def configure(self, profile, provider, config, cid=None):
+            Store.saved = (profile, provider, config, cid)
+            return {"id": cid}
+    class Adapter:
+        def discover(self, connection):
+            return {"tasks": [{"id": "list1", "title": "FST"}],
+                    "notes": [{"id": "folder1", "title": "FST"}],
+                    "contacts": [{"id": "group1", "title": "FST"}]}
+    result = ensure_apple_scopes("default", "fst", Store(), Adapter())
+    assert result["scopes"] == {"tasks": ["list1"], "notes": ["folder1"]}
+    assert Store.saved[2]["collections"]["contacts"]["lists"] == ["all"]

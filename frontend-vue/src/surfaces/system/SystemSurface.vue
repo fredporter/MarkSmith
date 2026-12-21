@@ -196,6 +196,9 @@
         <SnackbarSnacksPanel />
         <details class="system-skill-tools"><summary>Skill tools</summary><WorkflowSkillsPanel /></details>
       </div>
+      <div v-if="currentTab === 'modules'" class="system-panel system-tab-shell">
+        <ModulesPanel />
+      </div>
       <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
         <h2 class="surface__panel-title">Workspace Settings</h2>
         <p class="system-muted-copy">Workspaces are owned by Feedmachine: fredporter and fitzroysttheatre (User), wizard (Developer Mode). User and workspace secrets stay in separate lists.</p>
@@ -402,6 +405,7 @@ export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User", icon: "person" },
   { id: "preferences", label: "Device", icon: "devices" },
   { id: "workspace", label: "Workspace", icon: "workspaces" },
+  { id: "modules", label: "Modules", icon: "extension" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];
 </script>
@@ -410,6 +414,7 @@ export const SYSTEM_TABS: TabDef[] = [
 import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from "vue";
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
 import SetupStoriesPanel from "./SetupStoriesPanel.vue";
+import ModulesPanel from "./ModulesPanel.vue";
 import { useSetupStoriesStore } from "../../stores/setupStories";
 import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";

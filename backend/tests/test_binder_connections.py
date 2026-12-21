@@ -276,3 +276,64 @@ def test_apple_deletion_tombstones_note_and_reminder(local, tmp_path, monkeypatc
     assert not restored["data"].get("deleted")
     assert restored["data"]["body"] == "Back"
     assert "Back" in note_path.read_text()
+
+
+def test_contact_leaving_group_unlinks_but_is_retained(local, monkeypatch):
+    """K04 finish: pilot contact removed from FST group counts 0, not deleted."""
+    from app.services import device_sync_points
+
+    contact = {"id": "c1", "version": "v1", "data": {
+        "title": "Pilot Contact", "groups": ["FST", "Family"],
+        "source_group_ids": ["group-fst"], "source_groups": ["FST"]}}
+    rows = [contact]
+
+    class Adapter:
+        def pull(self, connection, kind, scope):
+            return rows
+
+        def discover(self, connection):
+            return {"contacts": [{"id": "all", "title": "All contacts"},
+                                 {"id": "group-fst", "title": "FST"}]}
+
+    engine = SyncEngine(local, {"apple": Adapter()})
+    conn = local.configure("alice", "apple", {
+        "enabled": True, "interval": 3600,
+        "collections": {"contacts": {
+            "lists": ["group-fst"], "direction": "pull", "filter": "all",
+            "selection": "all", "records": [], "binder_id": "fst"}},
+    })
+    monkeypatch.setattr(device_sync_points, "read_collections", lambda path=None: [{
+        "slug": "fst", "reminders_list": "FST", "contacts_group": "FST",
+        "notes_folder": "FST", "enabled": True,
+        **{f: "" for f in device_sync_points.MESSAGE_FIELDS.values()},
+    }])
+
+    def run():
+        result = asyncio.run(engine.sync("alice", conn["id"], manual=True))
+        assert result["state"] == "connected", result
+        return result
+
+    def fst_contacts():
+        points = {p["kind"]: p for p in
+                  device_sync_points.sync_points("alice", store=local)["sync_points"]}
+        return points["contacts"]["count"], points["contacts"]["per_binder"]["fst"]
+
+    run()
+    assert fst_contacts() == (1, 1)
+
+    # Removed from the FST group in Apple: unlink only, contact retained.
+    rows = []
+    assert run()["unlinked"] == 1
+    (record,) = local.records("alice", "contacts")
+    assert record["data"]["groups"] == ["Family"]
+    assert record["data"]["source_groups"] == []
+    assert not record["data"].get("deleted")
+    assert fst_contacts() == (1, 0)
+    assert run()["unlinked"] == 0  # Idempotent.
+
+    # Rejoining the group restores membership on the next pull.
+    rows = [contact]
+    run()
+    (record,) = local.records("alice", "contacts")
+    assert record["data"]["groups"] == ["FST", "Family"]
+    assert fst_contacts() == (1, 1)

@@ -46,7 +46,7 @@ def test_records_page_real_records_no_contact_details(tmp_path, monkeypatch):
     assert "emails" not in str(page)
 
 
-def test_ensure_apple_scopes_wires_reminders_and_notes(tmp_path, monkeypatch):
+def test_ensure_apple_scopes_wires_reminders_notes_and_contacts(tmp_path, monkeypatch):
     from app.services.device_sync_points import ensure_apple_scopes
     monkeypatch.setenv("SNACKBAR_COLLECTIONS_TOML", str(tmp_path / "collections.toml"))
     update_collection("fst", {"enabled": True, "reminders_list": "FST",
@@ -67,8 +67,11 @@ def test_ensure_apple_scopes_wires_reminders_and_notes(tmp_path, monkeypatch):
                     "notes": [{"id": "folder1", "title": "FST"}],
                     "contacts": [{"id": "group1", "title": "FST"}]}
     result = ensure_apple_scopes("default", "fst", Store(), Adapter())
-    assert result["scopes"] == {"tasks": ["list1"], "notes": ["folder1"]}
-    assert Store.saved[2]["collections"]["contacts"]["lists"] == ["all"]
+    assert result["scopes"] == {"tasks": ["list1"], "notes": ["folder1"],
+                                "contacts": ["group1"]}
+    contacts = Store.saved[2]["collections"]["contacts"]
+    assert contacts["lists"] == ["group1"]
+    assert contacts["binder_id"] == "fst"
 
 
 def test_message_allowlists_roundtrip_and_match(tmp_path, monkeypatch):

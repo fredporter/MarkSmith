@@ -233,7 +233,9 @@ def ensure_apple_scopes(profile: str, slug: str, store=None, adapter=None) -> di
     native container id. Discover those ids by exact name and merge them
     into the existing Apple connection (pull-only for the new scopes), so
     enabling a collection actually syncs its Reminders list and Notes
-    folder instead of only flipping the toml flag.
+    folder and Contacts group instead of only flipping the toml flag.
+    A legacy contacts "all" scope is narrowed to enabled binder groups,
+    so sync does not re-check every contact on each run.
     """
     row = next((r for r in read_collections() if r["slug"] == slug), None)
     if not row or not row["enabled"]:
@@ -259,12 +261,15 @@ def ensure_apple_scopes(profile: str, slug: str, store=None, adapter=None) -> di
                        and not c["config"].get("apple_binder")), None)
     config = dict(connection["config"]) if connection else {"interval": 3600}
     scopes = {k: dict(v) for k, v in config.get("collections", {}).items()}
-    for kind in ("tasks", "notes"):
+    for kind in ("tasks", "notes", "contacts"):
         if kind not in ids:
             continue
         scope = scopes.get(kind, {"direction": "pull", "filter": "all",
                                   "selection": "all", "records": []})
-        scope["lists"] = sorted(set(scope.get("lists") or []) | {ids[kind]})
+        existing = set(scope.get("lists") or [])
+        if kind == "contacts":
+            existing.discard("all")
+        scope["lists"] = sorted(existing | {ids[kind]})
         scope["binder_id"] = slug
         if kind == "tasks":
             scope["local_list"] = slug
@@ -274,13 +279,9 @@ def ensure_apple_scopes(profile: str, slug: str, store=None, adapter=None) -> di
         scopes["messages"] = {"lists": chats, "direction": "pull",
                               "filter": "all", "selection": "all", "records": [],
                               "binder_id": slug}
-    if "contacts" in ids and "contacts" not in scopes:
-        scopes["contacts"] = {"lists": [ids["contacts"]], "direction": "pull",
-                              "filter": "all", "selection": "all", "records": [],
-                              "binder_id": slug}
     config.update({"enabled": True, "collections": scopes})
     saved = store.configure(profile, "apple", config,
                             connection["id"] if connection else None)
     return {"wired": True, "connection": saved["id"], "ids": ids,
-            "scopes": {k: scopes[k]["lists"] for k in ("tasks", "notes", "messages")
+            "scopes": {k: scopes[k]["lists"] for k in ("tasks", "notes", "contacts", "messages")
                        if k in scopes}}

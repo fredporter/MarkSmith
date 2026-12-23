@@ -151,6 +151,10 @@ export default defineConfig({
     port: PORT,
     strictPort: true,
     host: "localhost",
+    // Tailnet/LAN hosts (e.g. dell-mint) opt in via VITE_ALLOWED_HOSTS=a,b
+    allowedHosts: process.env.VITE_ALLOWED_HOSTS
+      ? process.env.VITE_ALLOWED_HOSTS.split(",").map((h) => h.trim()).filter(Boolean)
+      : undefined,
     fs: {
       allow: [
         path.resolve(HERE, ".."),

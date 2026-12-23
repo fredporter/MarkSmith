@@ -28,6 +28,7 @@ def test_seed_readiness_checks_owners_without_installing(tmp_path, monkeypatch):
 
     monkeypatch.setattr(settings, "public_vault_root", tmp_path / "Public")
     monkeypatch.setenv("UCORE_UCODE_PATH", str(tmp_path / "uCode"))
+    monkeypatch.setenv("HOME", str(tmp_path))
     empty = seed_readiness()
     assert (
         not empty["knowledge_library"] and not empty["gridcore_protocols"] and empty["maps"] == []

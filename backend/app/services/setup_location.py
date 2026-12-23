@@ -72,7 +72,7 @@ def timezone_suggestion(zone, catalog):
 
 def _usable_map(data):
     if not isinstance(data, dict) or (
-        data.get("format") != "ucode-layer-map-v1"
+        data.get("format") not in ("ucode-layer-map-v1", "ucode-layer-map-v2", "ucode-layer-map-v3")
         or data.get("projection") != "equirectangular"
     ):
         return False
@@ -104,7 +104,11 @@ def _usable_map(data):
                 return False
             if not all(
                 type(cell.get(key)) is int and 0 <= cell[key] < limit
-                for key, limit in (("col", cols), ("row", rows), ("pattern", 64))
+                for key, limit in (("col", cols), ("row", rows))
+            ):
+                return False
+            if "pattern" in cell and not (
+                type(cell["pattern"]) is int and 0 <= cell["pattern"] < 64
             ):
                 return False
             has_cells = True
@@ -120,7 +124,15 @@ def seed_readiness():
 
     public = settings.public_vault_root
     library = public / "global-knowledge"
+    if not (library / "standards" / "GRIDCORE-STANDARDS.json").is_file():
+        code_library = Path.home() / "Code" / "global-knowledge"
+        if (code_library / "standards" / "GRIDCORE-STANDARDS.json").is_file():
+            library = code_library
     ucode = Path(os.environ.get("UCORE_UCODE_PATH", str(settings.udos_root / "uCode")))
+    if not (ucode / "seeds" / "gridcore" / "layers").is_dir():
+        code_ucode = Path.home() / "Code" / "uCode"
+        if (code_ucode / "seeds" / "gridcore" / "layers").is_dir():
+            ucode = code_ucode
     standards = library / "standards" / "GRIDCORE-STANDARDS.json"
     try:
         standard = json.loads(standards.read_text())

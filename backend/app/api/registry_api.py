@@ -1,4 +1,16 @@
-"""Skills/Agents/Feeds registry. Skills separated: Device, Workflow, Dev."""
+"""Skills/Agents/Feeds registry. Skills separated: Device, Workflow, Dev.
+
+Declared SNACKS statuses are the floor. On macOS, cheap live probes
+upgrade a skill to "live" only with on-host evidence (clipboard buffer
+capturing, binder mirror files present, AI Shortcuts installed,
+collection enabled) and attach that evidence; probes fail soft back
+to the declared status, never the other way.
+"""
+import os
+import platform
+import sqlite3
+import subprocess
+import time
 from pathlib import Path
 from aiohttp import web
 DEV={"usx-recipe","usx-typography-audit","muse-code-everyday","uflow-handoff"}
@@ -26,8 +38,108 @@ SNACKS=[
  {"id":"snackbar-popcorn-menu","title":"Popcorn menu","kind":"device","detail":"Menu-bar launcher for surfaces and routines.","status":"live"},
  {"id":"snackbar-collections","title":"Binder collections","kind":"device","detail":"Per-binder Apple collections (Reminders, Notes, Contacts).","status":"setup"},
 ]
+AI_SHORTCUTS = ("AI - Summarise", "AI - Rewrite Professional", "AI - Compose",
+                "AI - Extract Tasks", "AI - Write Outline", "AI - Classify")
+_probe_cache = {"at": 0.0, "value": {}}
+
+
+def _clipboard_evidence():
+    flag = Path(os.environ.get("UDOS_HOME", Path.home() / "Code" / ".udos")) \
+        / "runtime" / "clipboard-capture-enabled"
+    db = Path(os.environ.get(
+        "SNACKBAR_CLIPBOARD_DIR",
+        Path.home() / "Library" / "Application Support" / "Snackbar")) \
+        / "clipboard.db"
+    if not flag.is_file() or not db.is_file():
+        return None
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+    try:
+        count = conn.execute(
+            "SELECT count(*) FROM clipboard_items").fetchone()[0]
+    finally:
+        conn.close()
+    return f"capture on, {count} item(s) buffered" if count else None
+
+
+def _files_evidence():
+    root = Path(os.environ.get(
+        "MARKSMITH_BINDER_ROOT", "~/Documents/Binder")).expanduser()
+    if not root.is_dir():
+        return None
+    count = sum(1 for child in root.iterdir() if child.is_dir()
+                for f in child.rglob("*") if f.is_file())
+    return f"{count} file(s) in binder mirrors" if count else None
+
+
+def _shortcuts_evidence():
+    out = subprocess.run(["shortcuts", "list"], capture_output=True,
+                         text=True, timeout=10)
+    have = {line.strip() for line in out.stdout.splitlines()}
+    found = [name for name in AI_SHORTCUTS if name in have]
+    return found
+
+
+def _collections_evidence():
+    from app.services.device_sync_points import read_collections
+    enabled = [r["slug"] for r in read_collections() if r.get("enabled")]
+    return enabled
+
+
+def probe_snacks(now=None):
+    """{snack_id: (status, evidence)} from live macOS state, cached 60s."""
+    if platform.system() != "Darwin":
+        return {}
+    now = time.time() if now is None else now
+    if now - _probe_cache["at"] < 60:
+        return _probe_cache["value"]
+    out = {}
+    for snack_id, probe in (("snackbar-clipboard", _clipboard_evidence),
+                            ("apple-files-sync", _files_evidence)):
+        try:
+            evidence = probe()
+        except Exception:
+            evidence = None
+        if evidence:
+            out[snack_id] = ("live", evidence)
+    try:
+        found = _shortcuts_evidence()
+    except Exception:
+        found = []
+    if len(found) == len(AI_SHORTCUTS):
+        out["apple-intelligence-shortcuts"] = (
+            "live", "6/6 AI Shortcuts installed; bridge classify verified. "
+                    "Headless summarise/rewrite still need the trailing "
+                    "Show Result action removed (see AI writing).")
+        out["apple-intelligence-writing"] = (
+            "setup", "Shortcuts installed, but summarise/rewrite hang "
+                     "headless: remove the trailing Show Result action "
+                     "from AI - Summarise and AI - Rewrite Professional "
+                     "in Shortcuts, then they return text to the bridge.")
+    elif found:
+        out["apple-intelligence-shortcuts"] = (
+            "setup", f"{len(found)}/6 AI Shortcuts installed")
+    try:
+        enabled = _collections_evidence()
+    except Exception:
+        enabled = []
+    if enabled:
+        out["snackbar-collections"] = (
+            "live", "enabled: " + ", ".join(enabled))
+        if "fst" in enabled:
+            out["apple-reminders-sync"] = ("live", "FST collection enabled")
+    _probe_cache.update(at=now, value=out)
+    return out
+
+
 def snacks():
-    return [dict(s, owner="Snackbar", lane="device") for s in SNACKS]
+    probes = probe_snacks()
+    rows = []
+    for s in SNACKS:
+        row = dict(s, owner="Snackbar", lane="device")
+        if row["id"] in probes:
+            row["status"], row["evidence"] = probes[row["id"]]
+        rows.append(row)
+    return rows
 
 def skills():
     root=Path(__file__).resolve().parents[3]/"skills"

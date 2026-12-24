@@ -66,7 +66,10 @@ def test_generic_secret_allowlisted(fake):
 
 
 def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
-    monkeypatch.setattr(api, "_present", lambda ns, client: True)
+    # PublishSmith secrets present, CogSend key absent: no Dell pointer.
+    monkeypatch.setattr(api, "_present",
+                        lambda ns, client: "api-token" not in ns)
+    monkeypatch.setattr(api, "_verified_kinds", lambda: set())
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": False})
     stories = api.outstanding()
     assert [s["id"] for s in stories] == ["collections-fst"]
@@ -77,7 +80,11 @@ def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
     assert api.outstanding() == []
 
 
-def test_verify_collections_step_requires_container_and_pilot(monkeypatch):
+def test_verify_collections_step_requires_container_and_pilot(
+        monkeypatch, tmp_path):
+    # Isolate verified-step state: never write the live runtime file.
+    monkeypatch.setenv("SNACKBAR_COLLECTIONS_VERIFIED",
+                       str(tmp_path / "verified.json"))
     monkeypatch.setattr(api, "_jxa", lambda script: {
         "container": True, "pilot": 0, "detail": "FST list found, 0 pilot"})
     assert not api.verify_collections_step("collections-reminders")["verified"]
@@ -95,3 +102,22 @@ def test_enable_fst_refuses_until_all_verified(monkeypatch):
     result = api.enable_fst_collection()
     assert not result["ok"] and not result["enabled"]
     assert "Notes" in result["error"]
+
+
+def test_verified_collections_steps_drop_out(monkeypatch, tmp_path):
+    monkeypatch.setenv("SNACKBAR_COLLECTIONS_VERIFIED",
+                       str(tmp_path / "verified.json"))
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": False})
+    monkeypatch.setattr(api, "_jxa", lambda script: {
+        "container": True, "pilot": 1, "detail": "ok"})
+    assert api.verify_collections_step("collections-reminders")["verified"]
+    kinds = [s["kind"] for s in api.collections_story()["steps"]]
+    assert kinds == ["collections-contacts", "collections-notes",
+                     "collections-enable"]
+    # A later failed verify puts the step back.
+    monkeypatch.setattr(api, "_jxa", lambda script: {
+        "container": False, "pilot": 0, "detail": "gone"})
+    assert not api.verify_collections_step(
+        "collections-reminders")["verified"]
+    kinds = [s["kind"] for s in api.collections_story()["steps"]]
+    assert kinds[0] == "collections-reminders"

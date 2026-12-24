@@ -16,6 +16,7 @@ import os
 import platform
 import subprocess
 import tempfile
+from pathlib import Path
 
 from aiohttp import web
 
@@ -149,11 +150,40 @@ def _fst_collection() -> dict:
                    "enabled": False}
 
 
+def _verified_path() -> Path:
+    override = os.environ.get("SNACKBAR_COLLECTIONS_VERIFIED")
+    if override:
+        return Path(override).expanduser()
+    return (Path.home() / "Code" / ".udos" / "runtime"
+            / "collections-verified.json")
+
+
+def _verified_kinds() -> set:
+    try:
+        data = json.loads(_verified_path().read_text(encoding="utf-8"))
+        return {k for k in data.get("verified", []) if k in _VERIFY_SCRIPTS}
+    except Exception:
+        return set()
+
+
+def _record_verified(kind: str, verified: bool) -> None:
+    kinds = _verified_kinds()
+    if verified:
+        kinds.add(kind)
+    else:
+        kinds.discard(kind)
+    path = _verified_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"verified": sorted(kinds)}) + "\n",
+                    encoding="utf-8")
+
+
 def collections_story() -> dict | None:
     if _fst_collection()["enabled"]:
         return None
+    done = _verified_kinds()
     steps = [{"label": label, "kind": kind, "namespace": ""}
-             for label, kind in COLLECTIONS_STEPS]
+             for label, kind in COLLECTIONS_STEPS if kind not in done]
     return {"id": "collections-fst",
             "title": "Collections — FST disposable pilot",
             "workspace": "fitzroysttheatre",
@@ -216,6 +246,12 @@ def verify_collections_step(kind: str) -> dict:
         raise ValueError("Unknown collections step")
     result = _jxa(_VERIFY_SCRIPTS[kind])
     verified = bool(result.get("container")) and int(result.get("pilot", 0)) >= 1
+    # A verified step drops out of the outstanding story (badge count
+    # falls); a later failed verify puts it back. No JXA on badge reads.
+    try:
+        _record_verified(kind, verified)
+    except OSError:
+        pass
     return {"ok": True, "kind": kind, "verified": verified,
             "detail": str(result.get("detail", ""))}
 

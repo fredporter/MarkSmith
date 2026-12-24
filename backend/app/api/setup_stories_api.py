@@ -20,13 +20,20 @@ from pathlib import Path
 
 from aiohttp import web
 
-# id, title, workspace, required namespaces as
+# Story categories (Fred, 2026-12-24): System setup (host/install/
+# secrets/keys) stays separate from Vault, Maintenance (cleanup/
+# reclaim, e.g. Photos Takeout) and User (workspace/social/publish).
+CATEGORIES = ("system", "vault", "maintenance", "user")
+CATEGORY_LABELS = {"system": "System", "vault": "Vault",
+                   "maintenance": "Maintenance", "user": "User"}
+
+# id, title, workspace, category, required namespaces as
 # (namespace, client, step label when missing, step kind).
 STORIES = [
     {
         "id": "feedmachine-fitzroysttheatre",
         "title": "Feedmachine / CogSend — Fitzroy St Theatre",
-        "workspace": "fitzroysttheatre", "hosts": ["Linux"],
+        "workspace": "fitzroysttheatre", "category": "user", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fitzroysttheatre/app-encryption-key",
              "feedmachine", "Migrate encryption key to Snackbar",
@@ -39,7 +46,7 @@ STORIES = [
     {
         "id": "feedmachine-fredporter",
         "title": "Feedmachine / CogSend — Fred Porter",
-        "workspace": "fredporter", "hosts": ["Linux"],
+        "workspace": "fredporter", "category": "user", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fredporter/app-encryption-key",
              "feedmachine", "Migrate encryption key to Snackbar (Dell)",
@@ -52,7 +59,7 @@ STORIES = [
     {
         "id": "publishsmith-wordpress",
         "title": "PublishSmith — WordPress",
-        "workspace": "wizard",
+        "workspace": "wizard", "category": "user",
         "requires": [
             ("snackbar/publishsmith/media-studio/user",
              "publishsmith", "WordPress username", "secret"),
@@ -72,7 +79,7 @@ STORIES = [
         # the marker. Presence-only verification throughout.
         "id": "exposed-keys-rotation",
         "title": "Exposed keys — rotate into Snackbar",
-        "workspace": "wizard",
+        "workspace": "wizard", "category": "system",
         "requires": [
             ("snackbar/marksmith/env/openrouter-api-key", "marksmith",
              "Rotate OpenRouter key into Snackbar", "rotate-secret",
@@ -156,7 +163,7 @@ STORIES = [
         # markers only (presence), never the password.
         "id": "homenook-samba-kodak",
         "title": "HomeNook — KODAK Share (Samba)",
-        "workspace": "wizard", "hosts": ["Linux"],
+        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
         "requires": [
             ("snackbar/homenook/samba/wizard-password-set", "homenook",
              "Set the Samba password for wizard on dell-mint", "secret",
@@ -194,7 +201,7 @@ STORIES = [
         # Steps store DONE markers only; export/scan/delete happen outside.
         "id": "photos-takeout",
         "title": "Google Photos — Takeout reclaim",
-        "workspace": "wizard", "hosts": ["Linux"],
+        "workspace": "wizard", "category": "maintenance", "hosts": ["Linux"],
         "requires": [
             ("snackbar/homenook/photos-takeout/export-created", "homenook",
              "Create the Photos-only Takeout export", "secret",
@@ -293,7 +300,8 @@ def outstanding() -> list[dict]:
                             client)
         ]
         if steps:
-            out.append({k: story[k] for k in ("id", "title", "workspace")}
+            out.append({k: story[k] for k in ("id", "title", "workspace",
+                                          "category")}
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})
     if platform.system() == "Darwin":
@@ -308,6 +316,7 @@ def outstanding() -> list[dict]:
             out.append({"id": "feedmachine-on-dell-mint",
                         "title": "Feedmachine — hosted on dell-mint",
                         "workspace": "fitzroysttheatre",
+                        "category": "system",
                         "missingSteps": [label],
                         "steps": [{"label": label, "kind": "host-pointer",
                                    "namespace": ""}]})
@@ -376,7 +385,7 @@ def collections_story() -> dict | None:
              for label, kind in COLLECTIONS_STEPS if kind not in done]
     return {"id": "collections-fst",
             "title": "Collections — FST disposable pilot",
-            "workspace": "fitzroysttheatre",
+            "workspace": "fitzroysttheatre", "category": "vault",
             "missingSteps": [s["label"] for s in steps], "steps": steps}
 
 
@@ -540,11 +549,28 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
     raise ValueError("namespace is not a declared setup step")
 
 
+def grouped(items: list[dict]) -> dict:
+    """Outstanding stories grouped by category, with per-category counts."""
+    groups = {}
+    for category in CATEGORIES:
+        stories = [i for i in items if i.get("category") == category]
+        groups[category] = {
+            "label": CATEGORY_LABELS[category],
+            "stories": stories,
+            "storyCount": len(stories),
+            "stepCount": sum(len(i["missingSteps"]) for i in stories),
+        }
+    return groups
+
+
 async def handle_setup_stories(request):
     items = outstanding()
-    return web.json_response({"outstanding": items, "count": len(items),
-                              "stepCount": sum(len(i["missingSteps"])
-                                               for i in items)})
+    groups = grouped(items)
+    return web.json_response({
+        "outstanding": items, "count": len(items),
+        "stepCount": sum(len(i["missingSteps"]) for i in items),
+        "categories": list(CATEGORIES), "groups": groups,
+        "categoryCounts": {c: g["stepCount"] for c, g in groups.items()}})
 
 
 def _story_workspace(request) -> str:

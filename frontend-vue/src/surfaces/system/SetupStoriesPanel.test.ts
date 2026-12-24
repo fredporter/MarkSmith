@@ -131,3 +131,30 @@ it('collections story: disposable FST steps verify in-page, then enable', async 
   expect(wrapper.text()).toContain('All setup steps complete')
   wrapper.unmount()
 })
+
+it('groups stories by category with badges; total unchanged', async () => {
+  const stories = [
+    { id: 'exposed-keys-rotation', title: 'Exposed keys', workspace: 'wizard', category: 'system', missingSteps: ['Rotate key'], steps: [{ label: 'Rotate key', kind: 'secret', namespace: 'snackbar/x' }] },
+    { id: 'photos-takeout', title: 'Google Photos — Takeout reclaim', workspace: 'wizard', category: 'maintenance', missingSteps: ['Create export'], steps: [{ label: 'Create export', kind: 'secret', namespace: 'snackbar/y' }] },
+    { id: 'collections-fst', title: 'Collections — FST', workspace: 'fitzroysttheatre', category: 'vault', missingSteps: ['Create list'], steps: [{ label: 'Create list', kind: 'collections-reminders', namespace: '' }] },
+  ]
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ outstanding: stories, count: 3, stepCount: 3 }),
+  })))
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.text()).toContain('3 steps to complete')
+  for (const label of ['System', 'Vault', 'Maintenance', 'User', 'All'])
+    expect(wrapper.text()).toContain(label)
+  expect(wrapper.text()).toContain('Developer-leaning')
+  expect(wrapper.text()).toContain('Google Photos — Takeout reclaim')
+  // Filtering to Maintenance shows only its step in the wizard.
+  const maintenance = wrapper.findAll('button')
+    .find(b => b.text().startsWith('Maintenance'))!
+  await maintenance.trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('Step 1 of 1 to complete')
+  expect(wrapper.text()).toContain('3 steps to complete')
+  wrapper.unmount()
+})

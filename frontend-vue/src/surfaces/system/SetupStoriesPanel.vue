@@ -12,8 +12,51 @@
       </button>
     </div>
 
+    <nav v-if="store.steps.length" class="setup-steps__categories" aria-label="Setup story categories">
+      <button
+        v-for="group in orderedGroups"
+        :key="group.id"
+        type="button"
+        class="usx-btn setup-steps__category"
+        :class="{ 'usx-btn--primary': selectedCategory === group.id }"
+        :aria-pressed="selectedCategory === group.id"
+        :disabled="!group.stepCount"
+        @click="selectCategory(group.id)"
+      >
+        {{ group.label }}
+        <span class="setup-steps__badge">{{ group.stepCount }}</span>
+        <small v-if="group.id === 'system'">Developer-leaning</small>
+      </button>
+      <button
+        type="button"
+        class="usx-btn setup-steps__category"
+        :class="{ 'usx-btn--primary': selectedCategory === 'all' }"
+        :aria-pressed="selectedCategory === 'all'"
+        @click="selectCategory('all')"
+      >
+        All <span class="setup-steps__badge">{{ store.totalSteps }}</span>
+      </button>
+    </nav>
+    <section
+      v-for="group in orderedGroups.filter(g => g.stepCount && (selectedCategory === 'all' || selectedCategory === g.id))"
+      :key="`section-${group.id}`"
+      class="setup-steps__group"
+      :aria-label="`${group.label} setup stories`"
+    >
+      <h3>
+        {{ group.label }}
+        <span class="setup-steps__badge">{{ group.stepCount }}</span>
+      </h3>
+      <ul>
+        <li v-for="story in group.stories" :key="story.id">
+          {{ story.title }} — {{ story.missingSteps.length }}
+          {{ story.missingSteps.length === 1 ? 'step' : 'steps' }}
+        </li>
+      </ul>
+    </section>
+
     <StoryWizard
-      v-if="store.steps.length"
+      v-if="visibleSteps.length"
       v-model="current"
       class="setup-steps__wizard"
       :steps="wizardSteps"
@@ -21,7 +64,7 @@
       finish-label="Re-check"
       @finish="store.refresh()"
     >
-      <template v-for="(step, index) in store.steps" :key="step.id" #[`step-${index}`]>
+      <template v-for="(step, index) in visibleSteps" :key="step.id" #[`step-${index}`]>
         <div class="setup-steps__step">
           <template v-if="step.kind === 'migrate-encryption-key'">
             <p>
@@ -173,7 +216,7 @@
         </div>
       </template>
       <template #footer-center>
-        <span>Step {{ current + 1 }} of {{ store.totalSteps }} to complete</span>
+        <span>Step {{ current + 1 }} of {{ visibleSteps.length }} to complete</span>
       </template>
     </StoryWizard>
     <p v-else-if="store.loaded" role="status">All setup steps complete.</p>
@@ -194,10 +237,30 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
 import StoryWizard from '../../skills/organisms/StoryWizard.vue'
-import { useSetupStoriesStore, type SetupStep } from '../../stores/setupStories'
+import { useSetupStoriesStore, type SetupCategory, type SetupStep } from '../../stores/setupStories'
+import { useSettingsStore } from '../../stores/settings'
 import { UCORE_BASE } from '../../api/base'
 
 const store = useSetupStoriesStore()
+const settings = useSettingsStore()
+// Developer Mode leads with System; user mode leads with the
+// Maintenance/User/Vault work. Every category stays visible and
+// the heading/cog totals count all categories either way.
+const selectedCategory = ref<SetupCategory | 'all'>('all')
+const orderedGroups = computed(() => {
+  const order: SetupCategory[] = settings.advancedView
+    ? ['system', 'vault', 'maintenance', 'user']
+    : ['maintenance', 'user', 'vault', 'system']
+  return [...store.groups].sort(
+    (a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+})
+const visibleSteps = computed(() => selectedCategory.value === 'all'
+  ? store.steps
+  : store.steps.filter(step => step.category === selectedCategory.value))
+function selectCategory(category: SetupCategory | 'all') {
+  selectedCategory.value = category
+  current.value = 0
+}
 const current = ref(0)
 const busy = ref(false)
 const status = ref('')
@@ -206,7 +269,10 @@ const apiKey = ref('')
 const secretValue = ref('')
 const verified = ref<Record<string, string>>({})
 const wizardSteps = computed(() =>
-  store.steps.map(step => ({ title: step.label, subtitle: step.storyTitle })),
+  visibleSteps.value.map(step => ({
+    title: step.label,
+    subtitle: `${step.storyTitle} · ${step.category}`,
+  })),
 )
 // When the outstanding list changes (a step completed, steps
 // renumber), land on the first remaining step instead of staying
@@ -300,7 +366,7 @@ async function verifyCollections(kind: string) {
     if (data.verified) {
       verified.value = { ...verified.value, [kind]: data.detail || 'found' }
       status.value = `Verified: ${data.detail}`
-      if (current.value < store.totalSteps - 1) current.value += 1
+      if (current.value < visibleSteps.value.length - 1) current.value += 1
     } else {
       error.value = `${data.detail || 'Not found yet'} — create it in ${collectionsApp(kind)}, then Verify again.`
     }
@@ -347,6 +413,35 @@ onMounted(() => store.refresh())
   gap: var(--usx-spacing-md);
   flex-shrink: 0;
   padding-inline: var(--usx-spacing-lg);
+}
+.setup-steps__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--usx-spacing-sm);
+  padding-inline: var(--usx-spacing-lg);
+}
+.setup-steps__category {
+  min-height: var(--usx-touch-min);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+}
+.setup-steps__badge {
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md);
+  padding-inline: var(--usx-spacing-sm);
+  font-size: var(--usx-font-size-sm);
+}
+.setup-steps__group {
+  padding-inline: var(--usx-spacing-lg);
+}
+.setup-steps__group h3 {
+  margin: 0;
+  font-size: var(--usx-font-size-md);
+}
+.setup-steps__group ul {
+  margin: var(--usx-spacing-xs) 0 0;
+  padding-inline-start: var(--usx-spacing-lg);
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
 }
 .setup-steps__count {
   margin: 0;

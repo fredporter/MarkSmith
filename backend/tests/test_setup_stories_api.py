@@ -189,3 +189,26 @@ def test_samba_kodak_story_markers_only(fake, monkeypatch):
         assert fake.data[(ns, "homenook")] == "DONE"
     assert not any(s["id"] == "homenook-samba-kodak"
                    for s in api.outstanding())
+
+
+def test_story_categories_classified_and_grouped(monkeypatch):
+    # System (host/secrets) separate from Vault/Maintenance/User;
+    # Photos Takeout is Maintenance, never System (Fred, 2026-12-24).
+    expected = {"feedmachine-fitzroysttheatre": "user",
+                "feedmachine-fredporter": "user",
+                "publishsmith-wordpress": "user",
+                "exposed-keys-rotation": "system",
+                "homenook-samba-kodak": "system",
+                "photos-takeout": "maintenance"}
+    assert {s["id"]: s["category"] for s in api.STORIES} == expected
+    assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    items = api.outstanding()
+    assert all(i["category"] in api.CATEGORIES for i in items)
+    groups = api.grouped(items)
+    assert list(groups) == list(api.CATEGORIES)
+    assert sum(g["stepCount"] for g in groups.values()) == \
+        sum(len(i["missingSteps"]) for i in items)
+    assert groups["maintenance"]["stories"][0]["id"] == "photos-takeout"
+    assert groups["vault"]["stepCount"] == 0  # collections is macOS

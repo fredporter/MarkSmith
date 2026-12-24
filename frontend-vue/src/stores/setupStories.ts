@@ -9,6 +9,17 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { UCORE_BASE } from '../api/base'
 
+export type SetupCategory = 'system' | 'vault' | 'maintenance' | 'user'
+export const SETUP_CATEGORIES: Array<{ id: SetupCategory; label: string }> = [
+  { id: 'system', label: 'System' },
+  { id: 'vault', label: 'Vault' },
+  { id: 'maintenance', label: 'Maintenance' },
+  { id: 'user', label: 'User' },
+]
+export function categoryLabel(category: SetupCategory): string {
+  return SETUP_CATEGORIES.find(c => c.id === category)?.label ?? 'User'
+}
+
 export interface SetupStep {
   id: string
   label: string
@@ -17,6 +28,7 @@ export interface SetupStep {
   storyId: string
   storyTitle: string
   workspace: string
+  category: SetupCategory
   detail?: string
   link?: string
   linkLabel?: string
@@ -26,6 +38,7 @@ export interface SetupStory {
   id: string
   title: string
   workspace: string
+  category?: SetupCategory
   missingSteps: string[]
   steps?: Array<{ label: string; kind: string; namespace: string; detail?: string; link?: string; linkLabel?: string }>
 }
@@ -56,6 +69,7 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
         storyId: story.id,
         storyTitle: story.title,
         workspace: story.workspace,
+        category: story.category ?? 'user',
         detail: step.detail,
         link: step.link,
         linkLabel: step.linkLabel,
@@ -63,6 +77,17 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
     ),
   )
   const totalSteps = computed(() => steps.value.length)
+  // Grouped by category for the Setup tab sections; the cog badge
+  // total (totalSteps) is unchanged across all categories.
+  const groups = computed(() => SETUP_CATEGORIES.map(({ id, label }) => {
+    const stories = outstanding.value.filter(
+      story => (story.category ?? 'user') === id)
+    return { id, label, stories, storyCount: stories.length,
+             stepCount: stories.reduce(
+               (n, story) => n + story.missingSteps.length, 0) }
+  }))
+  const categoryCounts = computed(() => Object.fromEntries(
+    groups.value.map(g => [g.id, g.stepCount])) as Record<SetupCategory, number>)
   const hasOutstanding = computed(() => totalSteps.value > 0)
 
   async function refresh() {
@@ -79,5 +104,5 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
     }
   }
 
-  return { outstanding, loaded, count, steps, totalSteps, hasOutstanding, refresh }
+  return { outstanding, loaded, count, steps, totalSteps, groups, categoryCounts, hasOutstanding, refresh }
 })

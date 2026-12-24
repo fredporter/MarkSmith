@@ -111,7 +111,16 @@ class SettingsManager:
 
     def update_user_preferences(self, preferences: dict[str, Any], profile_id: str = "default") -> dict[str, Any]:
         """Update user preferences for the active profile."""
-        allowed = {"themeMode", "fontStyle", "fontSize", "palette", "defaultModel", "advancedView", "readingFont", "terminologyPack", "kanbanAutoStart"}
+        allowed = {"themeMode", "fontStyle", "fontSize", "palette", "defaultModel", "advancedView", "readingFont", "verbiagePack", "themePack", "kanbanAutoStart"}
+        # Theme is USX only; legacy non-USX theme packs migrate to
+        # Terminally verbiage variants (wording only, no colours/styles).
+        preferences = dict(preferences)
+        legacy_theme = preferences.get("themePack")
+        if "verbiagePack" not in preferences and "terminologyPack" in preferences:
+            preferences["verbiagePack"] = preferences["terminologyPack"]
+        if isinstance(legacy_theme, str) and legacy_theme != "usx" and "verbiagePack" not in preferences:
+            preferences["verbiagePack"] = f"terminally-{legacy_theme}"
+        preferences["themePack"] = "usx"
         filtered = {k: v for k, v in preferences.items() if k in allowed}
         data = self._load()
         if profile_id and profile_id != "default":

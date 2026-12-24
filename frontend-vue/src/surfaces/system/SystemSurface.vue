@@ -19,15 +19,15 @@
             <fieldset class="preferences-fields">
               <legend>Appearance</legend>
               <label class="settings-row settings-row--stacked">
-                <span>Color scheme</span>
+                <span>Colour scheme</span>
                 <USelectChevron>
-                  <select :value="preferences.themeMode" @change="preferences.setThemeMode(($event.target as HTMLSelectElement).value as 'light' | 'dark' | 'auto')">
-                    <option value="dark">Dark</option>
+                  <select :value="preferences.themeMode" @change="preferences.setThemeMode(($event.target as HTMLSelectElement).value as 'light' | 'dark' | 'system')">
                     <option value="light">Light</option>
-                    <option value="auto">Automatic</option>
+                    <option value="dark">Dark</option>
+                    <option value="system">System</option>
                   </select>
                 </USelectChevron>
-                <small>Choose Dark, Light, or follow your device.</small>
+                <small>System follows your device colour scheme, live.</small>
               </label>
               <label class="settings-row settings-row--stacked">
                 <span>Theme pack</span>
@@ -36,15 +36,13 @@
                     <option v-for="(label, pack) in themePacks" :key="pack" :value="pack">{{ label }}</option>
                   </select>
                 </USelectChevron>
-                <small>A Space can be a Kingdom — or Hitchhiker's Guide, Stranger Things, Lonely Planet, NetHack. Default: Kingdom.</small>
+                <small>USX is the only theme. Colours and styles always come from USX.</small>
               </label>
               <label class="settings-row settings-row--stacked">
                 <span>Interface font</span>
                 <USelectChevron>
                   <select :value="preferences.fontStyle" @change="preferences.setFontStyle(($event.target as HTMLSelectElement).value as FontStyle)">
-                    <option value="inter">Inter</option>
-                    <option value="system">System sans</option>
-                    <option value="mono">Monospace</option>
+                    <option v-for="(label, font) in fontOptions" :key="font" :value="font">{{ label }}</option>
                   </select>
                 </USelectChevron>
               </label>
@@ -52,21 +50,24 @@
                 <span>Reading font</span>
                 <USelectChevron>
                   <select :value="preferences.readingFont" @change="preferences.setReadingFont(($event.target as HTMLSelectElement).value as ReadingFont)">
-                    <option value="serif">Serif</option>
-                    <option value="sans">Sans</option>
-                    <option value="mono">Mono</option>
+                    <option v-for="(label, font) in fontOptions" :key="font" :value="font">{{ label }}</option>
                   </select>
                 </USelectChevron>
                 <small>Used by the Knowledge reader and other reading views.</small>
               </label>
               <label class="settings-row settings-row--stacked">
-                <span>Terminology pack</span>
+                <span>Verbiage pack</span>
                 <USelectChevron>
-                  <select v-model="preferences.terminologyPack">
-                    <option v-for="(label, pack) in terminologyPacks" :key="pack" :value="pack">{{ label }}</option>
+                  <select :value="preferences.verbiagePack" @change="preferences.setVerbiagePack(($event.target as HTMLSelectElement).value as VerbiagePack)">
+                    <optgroup label="Verbiage">
+                      <option v-for="(label, pack) in baseVerbiagePacks" :key="pack" :value="pack">{{ label }}</option>
+                    </optgroup>
+                    <optgroup label="Terminally (wording only)">
+                      <option v-for="(label, pack) in terminallyVerbiagePacks" :key="pack" :value="pack">{{ label }}</option>
+                    </optgroup>
                   </select>
                 </USelectChevron>
-                <small>Wording style for labels around the workspace.</small>
+                <small>Wording and labels only. Terminally variants never change colours or styles.</small>
               </label>
               <label class="settings-row settings-row--stacked">
                 <span>Text size</span>
@@ -439,7 +440,7 @@ import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
 import GitHubCIPanel from "./GitHubCIPanel.vue";
 import { useRouter, useRoute } from "vue-router";
-import { terminologyPacks, themePacks, useSettingsStore, type FontStyle, type ReadingFont, type ThemePack } from "../../stores/settings";
+import { fontOptions, terminallyVerbiagePacks, themePacks, useSettingsStore, verbiagePacks, type FontStyle, type ReadingFont, type ThemePack, type VerbiagePack } from "../../stores/settings";
 import { useShellStore } from "../../stores/shell";
 import { useIdentityStore, ROLE_OPTIONS } from "../../stores/identity";
 import { SNACKBAR_BASE, UCORE_BASE } from "../../api/base";
@@ -461,6 +462,7 @@ const router = useRouter();
 const shell = useShellStore();
 const identityStore = useIdentityStore();
 const preferences = useSettingsStore();
+const baseVerbiagePacks = Object.fromEntries(Object.entries(verbiagePacks).filter(([pack]) => !pack.startsWith('terminally-')));
 // K09: admin surfaces are capability-gated, never display-gated. The
 // ``pages`` (Wizard workspace) tab requires the server-granted
 // manage_applications capability; ``advancedView`` remains a display

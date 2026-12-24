@@ -1,19 +1,3 @@
-/* Theme packs — override USX semantic tokens only. Default pack: Kingdom.
-   A Space can be a Kingdom, or Hitchhiker's Guide, Stranger Things,
-   Lonely Planet, NetHack. Spec: docs/THEME-PACKS-AND-ACCOUNTS.md */
-[data-theme-pack="kingdom"]{--usx-color-background:#f3e9d2;--usx-color-surface:#fbf4e0;
---usx-color-surface-variant:#efe2c4;--usx-color-on-surface:#3b2a16;--usx-color-on-surface-muted:#7a5c33;
---usx-color-border:#c9a45c;--usx-color-primary:#8a5a12;--usx-font-family-ui:var(--usx-font-family-serif)}
-[data-theme-pack="hitchhikers"]{--usx-color-background:#0b1026;--usx-color-surface:#141b3d;
---usx-color-surface-variant:#1b2450;--usx-color-on-surface:#e8ecff;--usx-color-on-surface-muted:#9aa7d9;
---usx-color-border:#3d4a8a;--usx-color-primary:#ffd600;--usx-font-family-ui:var(--usx-font-family-mono)}
-[data-theme-pack="stranger-things"]{--usx-color-background:#0a0a0a;--usx-color-surface:#161616;
---usx-color-surface-variant:#1f1f1f;--usx-color-on-surface:#f2e9e4;--usx-color-on-surface-muted:#b09a94;
---usx-color-border:#5c1a1a;--usx-color-primary:#e62845;--usx-font-family-ui:var(--usx-font-family-serif)}
-[data-theme-pack="lonely-planet"]{--usx-color-background:#eef6fb;--usx-color-surface:#ffffff;
---usx-color-surface-variant:#dceef8;--usx-color-on-surface:#12344d;--usx-color-on-surface-muted:#4a6b82;
---usx-color-border:#9fc6de;--usx-color-primary:#006ac9}
-[data-theme-pack="nethack"]{--usx-color-background:#000000;--usx-color-surface:#0d0d0d;
---usx-color-surface-variant:#1a1a1a;--usx-color-on-surface:#c0c0c0;--usx-color-on-surface-muted:#808080;
---usx-color-border:#404040;--usx-color-primary:#00c27b;--usx-font-family-ui:var(--usx-font-family-mono);
---usx-card-radius:0;--usx-btn-radius:0}
+/* Theme: USX only. Terminally packs are verbiage (wording/labels) only and
+   must never override colour or style tokens. Spec:
+   docs/THEME-PACKS-AND-ACCOUNTS.md */

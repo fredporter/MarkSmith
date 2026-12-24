@@ -319,11 +319,16 @@ const difficultyLabels = {
   storytelling: { basic: "Apprentice", beginner: "Apprentice", intermediate: "Guide", advanced: "Sage", expert: "Sage" },
   plain: { basic: "Getting started", beginner: "Getting started", intermediate: "Some experience", advanced: "More experience", expert: "More experience" },
   technical: { basic: "Foundations", beginner: "Foundations", intermediate: "Practitioner", advanced: "Specialist", expert: "Expert" },
-} satisfies Record<typeof settings.terminologyPack, Record<string, string> | null>;
+  "terminally-kingdom": { basic: "Apprentice", beginner: "Apprentice", intermediate: "Guide", advanced: "Sage", expert: "Sage" },
+  "terminally-hitchhikers": null,
+  "terminally-stranger-things": null,
+  "terminally-lonely-planet": null,
+  "terminally-nethack": { basic: "Foundations", beginner: "Foundations", intermediate: "Practitioner", advanced: "Specialist", expert: "Expert" },
+} satisfies Record<typeof settings.verbiagePack, Record<string, string> | null>;
 
 const difficultyValue = computed(() => {
   const value = previewDocument.value.difficulty;
-  const labels: Record<string, string> | null = difficultyLabels[settings.terminologyPack];
+  const labels: Record<string, string> | null = difficultyLabels[settings.verbiagePack];
   return labels?.[value.toLowerCase()] || value;
 });
 
@@ -704,7 +709,7 @@ function toggleEditMode() {
 .editor-panel__metadata { font-size: var(--usx-font-size-sm); overflow-wrap: anywhere; }
 .editor-panel__frontmatter-pills { margin-bottom: 6px; }
 .editor-panel__metadata-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 6px; }
-.editor-panel__tag { background: var(--usx-color-surface-variant); border: 1px solid var(--usx-color-border); padding: 2px 8px; border-radius: 999px; }
+.editor-panel__tag { background: var(--usx-color-surface-variant); border: 1px solid var(--usx-color-border); padding: 2px 8px; border-radius: var(--usx-radius-full); }
 .editor-panel__metadata summary { cursor: pointer; }
 .editor-panel__metadata dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; }
 .editor-panel__metadata dd { margin: 0; }

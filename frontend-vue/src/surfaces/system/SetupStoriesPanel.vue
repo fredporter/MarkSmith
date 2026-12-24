@@ -138,7 +138,17 @@
           </template>
 
           <template v-else>
-            <p>Enter this value here; it goes straight to the Snackbar Secret Store.</p>
+            <p v-if="step.detail">{{ step.detail }}</p>
+            <p v-else>Enter this value here; it goes straight to the Snackbar Secret Store.</p>
+            <a
+              v-if="step.link"
+              class="usx-btn"
+              :href="step.link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <UIcon name="open_in_new" />{{ step.linkLabel || 'Open provider settings' }}
+            </a>
             <label class="setup-steps__field">
               <span>{{ step.label }}</span>
               <input

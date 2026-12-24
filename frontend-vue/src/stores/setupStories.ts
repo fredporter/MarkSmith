@@ -17,6 +17,9 @@ export interface SetupStep {
   storyId: string
   storyTitle: string
   workspace: string
+  detail?: string
+  link?: string
+  linkLabel?: string
 }
 
 export interface SetupStory {
@@ -24,7 +27,7 @@ export interface SetupStory {
   title: string
   workspace: string
   missingSteps: string[]
-  steps?: Array<{ label: string; kind: string; namespace: string }>
+  steps?: Array<{ label: string; kind: string; namespace: string; detail?: string; link?: string; linkLabel?: string }>
 }
 
 // Step titles renumber as steps complete; strip any baked-in
@@ -42,7 +45,7 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
     outstanding.value.flatMap(story =>
       (story.steps?.length
         ? story.steps
-        : story.missingSteps.map(label => ({ label, kind: 'secret', namespace: '' }))
+        : story.missingSteps.map(label => ({ label, kind: 'secret', namespace: '', detail: undefined, link: undefined, linkLabel: undefined }))
       ).map(step => ({
         // Stable identity across renumbering: a remaining step keeps
         // its id when an earlier step completes and it moves up.
@@ -53,6 +56,9 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
         storyId: story.id,
         storyTitle: story.title,
         workspace: story.workspace,
+        detail: step.detail,
+        link: step.link,
+        linkLabel: step.linkLabel,
       })),
     ),
   )

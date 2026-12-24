@@ -127,3 +127,37 @@ def test_verified_collections_steps_drop_out(monkeypatch, tmp_path):
         "collections-reminders")["verified"]
     kinds = [s["kind"] for s in api.collections_story()["steps"]]
     assert kinds[0] == "collections-reminders"
+
+
+def test_exposed_keys_story_outstanding_until_rotated(fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    # Old copy already in canonical namespace does not clear rotation.
+    fake.data[("snackbar/marksmith/env/openrouter-api-key", "marksmith")] = "old"
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "exposed-keys-rotation")
+    assert len(story["steps"]) == 7
+    assert all("detail" in step for step in story["steps"])
+    result = api.save_story_secret(
+        "exposed-keys-rotation",
+        "snackbar/marksmith/env/openrouter-api-key", "new-key")
+    assert result["ok"] and "new-key" not in str(result)
+    assert fake.data[("snackbar/marksmith/env/openrouter-api-key",
+                      "marksmith")] == "new-key"
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "exposed-keys-rotation")
+    assert len(story["steps"]) == 6
+    assert not any("OpenRouter" in s["label"] for s in story["steps"])
+
+
+def test_exposed_keys_decision_values_validated(fake):
+    with pytest.raises(ValueError):
+        api.save_story_secret("exposed-keys-rotation",
+                              "snackbar/marksmith/security/ecosystem-decision",
+                              "maybe")
+    assert api.save_story_secret(
+        "exposed-keys-rotation",
+        "snackbar/marksmith/security/ecosystem-decision", "RETIRE")["ok"]
+    with pytest.raises(ValueError):
+        api.save_story_secret("exposed-keys-rotation",
+                              "snackbar/marksmith/security/macbook-reaudit",
+                              "later")

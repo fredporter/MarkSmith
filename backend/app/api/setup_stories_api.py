@@ -72,7 +72,99 @@ STORIES = [
              "publishsmith", "WordPress application password", "secret"),
         ],
     },
+    {
+        # Secret Auditor 2026-12-24 (S1/S3): live-shaped keys tracked and
+        # pushed outside the Secret Store — iMac ecosystem secure.md +
+        # config/openrouter.env + .continue/config.json, same in Dell
+        # DevStudio history, GitHub OAuth client_secret in wpmudev-remote.
+        # Providers identified by label/model metadata only, never values.
+        # Rotation steps stay outstanding until a rotated-marker exists,
+        # because an old copy may already sit in the canonical namespace
+        # (MacBook); entering the NEW key stores it canonically and sets
+        # the marker. Presence-only verification throughout.
+        "id": "exposed-keys-rotation",
+        "title": "Exposed keys — rotate into Snackbar",
+        "workspace": "wizard",
+        "requires": [
+            ("snackbar/marksmith/env/openrouter-api-key", "marksmith",
+             "Rotate OpenRouter key into Snackbar", "rotate-secret",
+             {"detail": "Exposed in ecosystem secure.md (Open Router API "
+              "Hivemind), config/openrouter.env and .continue/config.json, "
+              "and DevStudio history. In OpenRouter Keys, delete the old "
+              "key, create a new one, paste it here — it stores to "
+              "snackbar/marksmith/env/openrouter-api-key. Deleting the "
+              "files does not unpublish the old key; revoking does.",
+              "linkLabel": "Open OpenRouter Keys",
+              "link": "https://openrouter.ai/settings/keys"}),
+            ("snackbar/marksmith/env/deepseek-api-key", "marksmith",
+             "Rotate DeepSeek key into Snackbar", "rotate-secret",
+             {"detail": "Exposed in ecosystem secure.md (Deep Seek API: "
+              "DevStudio Wizard) and .continue/config.json (DeepSeek "
+              "Chat). In DeepSeek API keys, delete the old key, create a "
+              "new one, paste it here — it stores to "
+              "snackbar/marksmith/env/deepseek-api-key.",
+              "linkLabel": "Open DeepSeek API keys",
+              "link": "https://platform.deepseek.com/api_keys"}),
+            ("snackbar/marksmith/env/mistral-api-key", "marksmith",
+             "Rotate Mistral key into Snackbar", "rotate-secret",
+             {"detail": "Exposed in ecosystem secure.md (Mistral API) and "
+              ".continue/config.json (Mistral). In Mistral API keys, "
+              "delete the old key, create a new one, paste it here — it "
+              "stores to snackbar/marksmith/env/mistral-api-key.",
+              "linkLabel": "Open Mistral API keys",
+              "link": "https://console.mistral.ai/api-keys/"}),
+            ("snackbar/marksmith/github/token", "marksmith",
+             "Rotate GitHub PAT into Snackbar", "rotate-secret",
+             {"detail": "Exposed in ecosystem secure.md (Updated PAT full "
+              "permissions). In GitHub token settings, delete the old "
+              "token, create a new fine-grained token with only the "
+              "scopes needed, paste it here — it stores to "
+              "snackbar/marksmith/github/token.",
+              "linkLabel": "Open GitHub token settings",
+              "link": "https://github.com/settings/tokens"}),
+            ("snackbar/wp-operations/github-oauth/client-secret",
+             "wp-operations",
+             "Rotate wpmudev GitHub OAuth secret into Snackbar",
+             "rotate-secret",
+             {"detail": "Exposed as a literal client_secret in tracked "
+              "wpmudev-remote snippets/github-oauth-callback-handler."
+              "code-snippets.json. In the GitHub OAuth app settings, "
+              "generate a new client secret, paste it here — it stores "
+              "to snackbar/wp-operations/github-oauth/client-secret — "
+              "then update the WordPress snippet to read it from "
+              "Snackbar, never a literal.",
+              "linkLabel": "Open GitHub OAuth apps",
+              "link": "https://github.com/settings/developers"}),
+            ("snackbar/marksmith/security/ecosystem-decision", "marksmith",
+             "Decide ecosystem and Apps: retire or purge history", "secret",
+             {"detail": "After rotation: type RETIRE to retire the iMac "
+              "ecosystem and Apps clones (superseded by DevStudio, "
+              "MarkSmith, Snackbar), or PURGE to keep them and purge "
+              "secure.md, openrouter.env and .continue from history "
+              "with filter-repo. Either way the old keys stay revoked.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/marksmith/security/macbook-reaudit", "marksmith",
+             "Confirm MacBook secret re-audit", "secret",
+             {"detail": "The MacBook was offline for the 2026-12-24 "
+              "Secret Auditor and held the historic .udos secrets "
+              "material. Type DONE once the auditor has re-run against "
+              "the MacBook and any findings are rotated the same way.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
 ]
+
+def _marker(namespace: str) -> str:
+    """Rotated-marker namespace: presence proves rotation, not an old copy."""
+    return namespace + "/rotated-2026-12-24"
+
+
+# In-page decision steps accept only these exact entries.
+STEP_VALUES = {
+    "snackbar/marksmith/security/ecosystem-decision": {"RETIRE", "PURGE"},
+    "snackbar/marksmith/security/macbook-reaudit": {"DONE"},
+}
+
 
 def _legacy_encryption_key(ws):
     return f"snackbar/marksmith/env/usocial-{ws}-app-encryption-key"
@@ -110,9 +202,12 @@ def outstanding() -> list[dict]:
         if story.get("hosts") and platform.system() not in story["hosts"]:
             continue
         steps = [
-            {"label": label, "kind": kind, "namespace": ns}
-            for ns, client, label, kind in story["requires"]
-            if not _present(ns, client)
+            {"label": label, "kind": kind, "namespace": ns,
+             **(req[4] if len(req) > 4 else {})}
+            for req in story["requires"]
+            for ns, client, label, kind in [req[:4]]
+            if not _present(_marker(ns) if kind == "rotate-secret" else ns,
+                            client)
         ]
         if steps:
             out.append({k: story[k] for k in ("id", "title", "workspace")}
@@ -348,9 +443,16 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
     for story in STORIES:
         if story["id"] != story_id:
             continue
-        for ns, client, _label, kind in story["requires"]:
-            if ns == namespace and kind == "secret":
+        for req in story["requires"]:
+            ns, client, _label, kind = req[:4]
+            if ns == namespace and kind in ("secret", "rotate-secret"):
+                allowed = STEP_VALUES.get(ns)
+                if allowed and value not in allowed:
+                    raise ValueError(
+                        "enter one of: " + ", ".join(sorted(allowed)))
                 _store_verified(ns, client, value)
+                if kind == "rotate-secret":
+                    _store_verified(_marker(ns), client, "rotated")
                 return {"ok": True, "stored": ns}
     raise ValueError("namespace is not a declared setup step")
 

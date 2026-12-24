@@ -188,6 +188,45 @@ STORIES = [
               "linkLabel": "", "link": ""}),
         ],
     },
+    {
+        # Photos reclaim (Fred, 2026-12-24): Photos is ~277-297GB of the
+        # hello@ quota with no full-library API; Takeout is the only route.
+        # Steps store DONE markers only; export/scan/delete happen outside.
+        "id": "photos-takeout",
+        "title": "Google Photos — Takeout reclaim",
+        "workspace": "wizard", "hosts": ["Linux"],
+        "requires": [
+            ("snackbar/homenook/photos-takeout/export-created", "homenook",
+             "Create the Photos-only Takeout export", "secret",
+             {"detail": "Open takeout.google.com signed in as "
+              "hello@agentdigital.com.au. Deselect all, then tick "
+              "Google Photos only. Next step: export to Drive (or "
+              "download link), file type .zip, size 50GB parts. "
+              "Create export — Google emails when ready, it can take "
+              "hours. Then type DONE here.",
+              "linkLabel": "Open Google Takeout",
+              "link": "https://takeout.google.com/"}),
+            ("snackbar/homenook/photos-takeout/export-on-dell", "homenook",
+             "Tell Agent Digital the export is ready", "secret",
+             {"detail": "When the Takeout email arrives, tell Agent "
+              "Digital \"takeout ready\". The parts land on dell-mint "
+              "(rclone from Drive, or download), hashes verified, "
+              "then HomeNook photos_takeout scans: large videos, "
+              "duplicates, screenshots — plan only, nothing deleted. "
+              "Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/homenook/photos-takeout/tranche-deleted", "homenook",
+             "Delete the first tranche in Photos", "secret",
+             {"detail": "Agent Digital gives you a tranche list only "
+              "after the Dell archive copy is hash-verified. Delete "
+              "those items yourself in the Google Photos UI — they "
+              "sit in Photos trash 60 days, recoverable. Never "
+              "delete anything not on the verified list. Then type "
+              "DONE here.",
+              "linkLabel": "Open Google Photos",
+              "link": "https://photos.google.com/"}),
+        ],
+    },
 ]
 
 def _marker(namespace: str) -> str:
@@ -203,6 +242,10 @@ STEP_VALUES = {
     "snackbar/homenook/samba/wizard-password-set": {"DONE"},
     "snackbar/homenook/samba/share-verified": {"DONE"},
     "snackbar/homenook/samba/finder-connected": {"DONE"},
+    # Photos Takeout markers: DONE only.
+    "snackbar/homenook/photos-takeout/export-created": {"DONE"},
+    "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
+    "snackbar/homenook/photos-takeout/tranche-deleted": {"DONE"},
 }
 
 

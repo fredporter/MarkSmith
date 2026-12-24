@@ -1,5 +1,5 @@
 #!/bin/bash
-# setup.sh — uCore Development Setup
+# setup.sh — MarkSmith Development Setup
 # Installs all dependencies and configures launchd agents for auto-start.
 # Run this after cloning the repo for the first time.
 #
@@ -44,15 +44,15 @@ err()   { echo -e "${RED}[ERROR]${NC} $1"; }
 
 if [[ "${1:-}" == "--help" ]]; then
     cat <<EOF
-uCore Setup Script — Development Environment Setup
+MarkSmith Setup Script — Development Environment Setup
 
 Usage: ./scripts/setup.sh [OPTIONS]
 
 Options:
   --help        Show this help message
-  --uninstall   Remove all uCore components and launchd agents
+  --uninstall   Remove all MarkSmith components and launchd agents
 
-This script sets up the uCore development environment including:
+This script sets up the MarkSmith development environment including:
   - Python virtual environment with all dependencies
   - Node.js dependencies via pnpm
     - Locked vendor module sync via scripts/vendor_sync.sh
@@ -72,7 +72,7 @@ fi
 
 if [[ "${1:-}" == "--uninstall" ]]; then
     echo ""
-    info "Starting uCore uninstall..."
+    info "Starting MarkSmith uninstall..."
     echo ""
 
     # Remove launchd agents
@@ -96,7 +96,7 @@ if [[ "${1:-}" == "--uninstall" ]]; then
     fi
 
     echo ""
-    ok "uCore uninstall complete"
+    ok "MarkSmith uninstall complete"
     echo ""
     info "Note: Python venv at $VENV_DIR and node_modules were NOT removed."
     info "To remove them manually:"
@@ -109,7 +109,7 @@ fi
 
 echo ""
 echo "╔══════════════════════════════════════════╗"
-echo "║       uCore Setup — v4.0.0              ║"
+echo "║     MarkSmith Setup — v4.0.0            ║"
 echo "╚══════════════════════════════════════════╝"
 echo ""
 
@@ -179,7 +179,7 @@ if ! command -v uv &>/dev/null; then
     err "uv is required to install backend dependencies from backend/uv.lock."
     exit 1
 fi
-info "Synchronizing the locked uCore Python environment..."
+info "Synchronizing the locked MarkSmith Python environment..."
 UV_PROJECT_ENVIRONMENT="$VENV_DIR" uv --no-cache sync --project "$BACKEND_DIR" --locked --extra dev --python "$PYTHON_BIN"
 source "$VENV_DIR/bin/activate"
 "$VENV_DIR/bin/python" "$UCORE_ROOT/scripts/check_backend_environment.py"
@@ -221,7 +221,7 @@ fi
 if ! grep -q 'export UDOS_ROOT=' "$HOME/.zshrc" 2>/dev/null; then
     info "Setting UDOS_ROOT in ~/.zshrc..."
     echo "" >> "$HOME/.zshrc"
-    echo "# uCore — UDOS_ROOT" >> "$HOME/.zshrc"
+    echo "# MarkSmith — UDOS_ROOT" >> "$HOME/.zshrc"
     echo 'export UDOS_ROOT="$HOME/Code"' >> "$HOME/.zshrc"
     echo 'export ROOT="$UDOS_ROOT"' >> "$HOME/.zshrc"
     ok "UDOS_ROOT set in ~/.zshrc"
@@ -426,7 +426,7 @@ fi
 
 echo ""
 echo "╔══════════════════════════════════════════╗"
-echo "║       uCore Setup Complete! 🎉           ║"
+echo "║     MarkSmith Setup Complete! 🎉         ║"
 echo "╚══════════════════════════════════════════╝"
 echo ""
 echo "  Backend:  http://localhost:8484"

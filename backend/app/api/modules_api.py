@@ -95,11 +95,30 @@ def _code_root() -> Path:
     return Path(os.environ.get("MARKSMITH_CODE_ROOT", Path.home() / "Code"))
 
 
+def vault_root(system: str | None = None) -> Path:
+    """User vault root for this host.
+
+    An explicit vault root wins, using the same env names as
+    ``app.knowledge.config.user_vault_root``. Otherwise the default is
+    platform-correct: the Dell/Linux vault is ``~/Vaults/User`` while
+    macOS keeps ``~/Documents/Vault``. (``settings.vault_root`` still
+    defaults to the Mac layout on every host, so it cannot be reused
+    for this default yet.)
+    """
+    explicit = os.environ.get("UDOS_VAULT_ROOT") or os.environ.get(
+        "UDOS_USER_VAULT_ROOT")
+    if explicit:
+        return Path(explicit).expanduser()
+    if (system or _platform.system()) == "Linux":
+        return Path.home() / "Vaults" / "User"
+    return Path.home() / "Documents" / "Vault"
+
+
 def config_path() -> Path:
     override = os.environ.get("MARKSMITH_MODULES_TOML")
     if override:
         return Path(override)
-    return Path.home() / "Documents" / "Vault" / "Snackbar" / "modules.toml"
+    return vault_root() / "Snackbar" / "modules.toml"
 
 
 def _slug(name: str) -> str:

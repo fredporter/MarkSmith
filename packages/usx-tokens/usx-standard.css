@@ -125,7 +125,7 @@ label:has(input[type="radio"]) {
   align-items: center;
   justify-content: space-between;
   min-height: var(--usx-topbar-height);
-  padding: 0 var(--usx-spacing-lg);
+  padding: 0 var(--usx-page-padding-inline);
   flex-shrink: 0;
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
   background: var(--usx-color-surface);
@@ -147,12 +147,14 @@ main,
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--usx-spacing-xl);
+  /* Shared outer padding (docs/USX-LAYOUT.md): main, surface content
+     and page frames all inset by the same token. */
+  padding: var(--usx-page-padding-block) var(--usx-page-padding-inline);
   box-sizing: border-box;
   width: 100%;
   position: relative;
   background: var(--usx-color-background);
-  gap: var(--usx-spacing-lg);
+  gap: var(--usx-page-gap);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -188,6 +190,122 @@ main.usx-main--wide,
   max-width: var(--usx-prose-width);
   margin: 0 auto;
   width: 100%;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   PAGE FRAME — column structure, not content size (docs/USX-LAYOUT.md)
+   ─────────────────────────────────────────────────────────────────────
+   Every page declares a shell class: usx-page + usx-page--1col/2col/
+   3col/4col. The frame (max width, outer padding) is identical for
+   every class, so sparse and dense pages align their outer edges;
+   the class only sets how many column tracks divide the frame.
+   Tracks never shrink below --usx-layout-col-min: below the class
+   minimum width the column count steps down and items stack in
+   source order. auto-fit collapses empty tracks, so a sparse page's
+   cards stretch to the frame instead of huddling at content width. */
+
+.usx-page {
+  --usx-page-cols: 1;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--usx-layout-col-min),
+          calc(
+            (100% - (var(--usx-page-cols) - 1) * var(--usx-page-gap)) /
+              var(--usx-page-cols) - var(--usx-border-overlap)
+          )
+        )
+      ),
+      1fr
+    )
+  );
+  gap: var(--usx-page-gap);
+  align-content: start;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--usx-page-max-width);
+  margin-inline: auto;
+  padding: var(--usx-page-padding-block) var(--usx-page-padding-inline);
+  box-sizing: border-box;
+}
+
+.usx-page--1col {
+  --usx-page-cols: 1;
+  max-width: var(--usx-page-1col-max-width);
+}
+.usx-page--2col {
+  --usx-page-cols: 2;
+  max-width: var(--usx-page-2col-max-width);
+}
+.usx-page--3col {
+  --usx-page-cols: 3;
+  max-width: var(--usx-page-3col-max-width);
+}
+.usx-page--4col {
+  --usx-page-cols: 4;
+  max-width: var(--usx-page-4col-max-width);
+}
+
+/* Cards size to their column track, not their content. */
+.usx-page > * {
+  min-width: 0;
+  min-inline-size: min(100%, var(--usx-page-card-min-width));
+}
+.usx-page__span-full {
+  grid-column: 1 / -1;
+}
+/* Multi-column spans only where two minimum columns fit (the 2col
+   class minimum, 632px); below that everything stacks full-width
+   instead of forcing an implicit squeezed track. */
+@media (min-width: 632px) {
+  .usx-page__span-2 {
+    grid-column: span 2;
+  }
+  .usx-page__span-3 {
+    grid-column: span 3;
+  }
+  .usx-page__span-4 {
+    grid-column: span 4;
+  }
+}
+
+/* The page frame owns the outer padding; its scroll container owns
+   none, or the inset doubles and edges stop aligning. */
+main:has(> .usx-page),
+.usx-main:has(> .usx-page),
+.surface__content:has(> .usx-page) {
+  padding: 0;
+}
+
+/* Single scroll container: when a surface provides its own content
+   scroller, the shell main must not scroll as well. */
+.app-main:has(.surface__content) {
+  overflow-y: hidden;
+}
+
+/* Named scroll exceptions — the only nested scrollers allowed.
+   Mark them data-usx-scroll-exception="editor|terminal|table|navigation"
+   so the benchmark counts them separately instead of as debt. */
+.usx-scroll-region {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+}
+[data-usx-scroll-exception="editor"],
+[data-usx-scroll-exception="terminal"] {
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+}
+[data-usx-scroll-exception="table"],
+.usx-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
 }
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -387,9 +505,12 @@ main.usx-main--wide,
   padding: var(--usx-card-padding);
   display: flex;
   flex-direction: column;
-  gap: var(--usx-grid-gap-sm);
+  gap: var(--usx-card-gap);
   background: var(--usx-color-surface-variant);
-  border-radius: var(--usx-radius-md);
+  border: var(--usx-card-border);
+  border-radius: var(--usx-card-radius);
+  box-sizing: border-box;
+  min-width: 0;
   transition: all var(--usx-transition-base);
 }
 
@@ -416,30 +537,22 @@ section {
   box-sizing: border-box;
 }
 
-/* Grid System */
+/* Grid System — column tracks from the layout tokens. Prefer
+   .usx-page--Ncol for pages; .usx-grid is the dense auto-fill grid
+   inside a frame, so it carries no outer padding of its own. */
 .usx-grid,
 .grid {
   display: grid;
-  gap: var(--usx-grid-gap-lg);
+  gap: var(--usx-page-gap);
   grid-template-columns: repeat(
     auto-fill,
-    minmax(var(--usx-grid-min-col-width), 1fr)
+    minmax(min(100%, var(--usx-layout-col-min)), 1fr)
   );
   width: 100%;
-  padding: var(--usx-spacing-lg);
+  padding: 0;
   box-sizing: border-box;
   margin: 0;
   min-width: 0;
-
-  /* Responsive grid adjustments */
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    padding: var(--usx-spacing-md);
-  }
-
-  @media (min-width: 1200px) {
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  }
 }
 
 .usx-grid--dense {
@@ -530,8 +643,13 @@ button,
      links/selects and button-links render underlined. */
   margin: 0;
   text-decoration: none;
-  padding: var(--usx-btn-padding);
-  border-radius: var(--usx-radius-md);
+  /* Shared element sizing (tokens-elements.css): standard buttons
+     share the control height with inputs/pickers in the same row. */
+  box-sizing: border-box;
+  min-block-size: var(--usx-btn-height);
+  padding: var(--usx-btn-padding-secondary);
+  border-radius: var(--usx-control-radius);
+  line-height: var(--usx-line-height-tight);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -573,13 +691,33 @@ button:active,
   justify-content: center;
 }
 
-/* Primary Button */
+/* Primary Button — Pico-style: larger than secondary, generous
+   padding, so the main action reads first. Size comes from the
+   class; a bare type="submit" gets the colour only and is debt
+   until it declares its rank. */
+.usx-btn--primary,
+.button--primary {
+  min-block-size: var(--usx-btn-height-primary);
+  padding: var(--usx-btn-padding-primary);
+  font-weight: var(--usx-font-weight-semibold);
+}
 .usx-btn--primary,
 .button--primary,
 button[type="submit"] {
   background: var(--usx-color-primary);
   border-color: var(--usx-color-primary);
   color: var(--usx-color-on-primary);
+}
+.usx-btn--lg,
+.button--lg {
+  min-block-size: var(--usx-btn-height-lg);
+  padding: var(--usx-btn-padding-lg);
+  font-size: var(--usx-font-size-lg);
+}
+.usx-btn--sm,
+.button--sm {
+  min-block-size: var(--usx-btn-height-sm);
+  padding: var(--usx-btn-padding-sm);
 }
 
 .usx-btn--primary:hover,
@@ -615,6 +753,91 @@ button[type="submit"]:hover {
 .button--danger:hover {
   background: color-mix(in srgb, var(--usx-color-danger) 12%, transparent);
   color: var(--usx-color-danger);
+}
+
+/* Icon buttons are content-sized atoms: square at the control
+   height, never primary padding. */
+button.usx-icon-button,
+.usx-icon-button {
+  inline-size: var(--usx-control-height);
+  block-size: var(--usx-control-height);
+  min-block-size: var(--usx-control-height);
+  padding: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   INPUTS & PICKERS — shared control sizing
+   ─────────────────────────────────────────────────────────────────────
+   Inputs, pickers and standard buttons share --usx-control-height
+   and --usx-control-padding, so a mixed row has one height. A picker
+   is a select inside .usx-picker (Vue: USelectChevron) carrying the
+   chevron-down-in-a-box affordance; a bare select is debt the
+   benchmark counts, because CSS alone cannot draw the box. */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(
+    [type="range"]
+  ):not([type="color"]):not([type="file"]),
+select,
+textarea,
+.usx-input {
+  box-sizing: border-box;
+  min-block-size: var(--usx-control-height);
+  margin: 0;
+  padding: var(--usx-control-padding);
+  border: var(--usx-control-border);
+  border-radius: var(--usx-control-radius);
+  background: var(--usx-color-surface);
+  color: var(--usx-color-on-surface);
+  font: inherit;
+  line-height: var(--usx-line-height-tight);
+  box-shadow: none;
+}
+/* Exact shared height for single-line controls (Pico otherwise
+   derives a taller height from line-height + padding). */
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(
+    [type="range"]
+  ):not([type="color"]):not([type="file"]),
+select {
+  block-size: var(--usx-control-height);
+}
+
+input.usx-input--sm,
+select.usx-input--sm,
+.usx-input--sm {
+  block-size: var(--usx-control-height-sm);
+  min-block-size: var(--usx-control-height-sm);
+}
+
+.usx-picker {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+.usx-picker > select {
+  appearance: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-inline: var(--usx-control-padding-inline)
+    var(--usx-picker-padding-inline-end);
+  text-overflow: ellipsis;
+}
+.usx-picker__chevron-box {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--usx-picker-chevron-box-width);
+  display: grid;
+  place-items: center;
+  border-inline-start: var(--usx-border-width) solid var(--usx-color-border);
+  border-start-end-radius: var(--usx-control-radius);
+  border-end-end-radius: var(--usx-control-radius);
+  background: var(--usx-color-surface-variant);
+  color: var(--usx-color-on-surface-muted);
+  pointer-events: none;
+}
+.usx-picker__chevron {
+  inline-size: var(--usx-picker-chevron-size);
+  block-size: var(--usx-picker-chevron-size);
 }
 
 /* ─────────────────────────────────────────────────────────────────────

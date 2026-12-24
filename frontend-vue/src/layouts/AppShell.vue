@@ -1,10 +1,10 @@
 <template>
-  <div v-if="isStandalone" class="app-shell app-shell--standalone">
+  <div v-if="isStandalone" class="app-shell app-shell--standalone usx-shell">
     <SurfaceErrorBoundary>
       <router-view />
     </SurfaceErrorBoundary>
   </div>
-  <div v-else ref="shellEl" class="app-shell" :class="{ 'sidebar-open': globalSidebarOpen }">
+  <div v-else ref="shellEl" class="app-shell usx-shell" :class="{ 'sidebar-open': globalSidebarOpen }">
     <IconTooltip />
     <GlobalToolbar
       :chat-mode="shell.chatMode"
@@ -35,14 +35,14 @@
           globalSidebarOpen && shell.tabOrientation === 'horizontal',
       }"
     >
-      <aside v-if="globalSidebarOpen" class="app-sidebar">
+      <aside v-if="globalSidebarOpen" class="app-sidebar" data-usx-scroll-exception="navigation">
         <FilepickerSidebar
           :reader="isKnowledgeReader"
           @file-select="handleFileSelect"
           @new-file="handleNewFile"
         />
       </aside>
-      <main class="app-main">
+      <main class="app-main usx-scroll-region">
         <div v-if="officeFile" class="surface__panel">
           <OfficeFileActions :key="officeFile.path" v-bind="officeFile" @imported="openImportedDeck" />
           <button class="usx-btn" @click="officeFile = null">Close file actions</button>
@@ -420,6 +420,13 @@ async function handleNewFile(binderId: string) {
   flex-shrink: 0;
   background: var(--usx-color-surface);
   border-right: var(--usx-border-width) solid var(--usx-color-border);
+}
+
+/* Single scroll container (docs/USX-LAYOUT.md): when the surface
+   provides .surface__content, that is the one scroller and the shell
+   main does not scroll underneath it. */
+.app-main:has(:deep(.surface__content)) {
+  overflow-y: hidden;
 }
 
 .app-main {

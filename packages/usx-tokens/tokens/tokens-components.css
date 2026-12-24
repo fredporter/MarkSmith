@@ -24,7 +24,7 @@
     color-mix(in srgb, var(--usx-color-on-surface) 20%, transparent);
 
   /* ===== CARD ===== */
-  --usx-card-padding: var(--usx-spacing-lg);
+  --usx-card-padding: var(--usx-page-card-padding);
   --usx-card-radius: var(--usx-radius-lg);
   --usx-card-border: var(--usx-border-width) solid var(--usx-color-border);
 
@@ -81,25 +81,25 @@
   );
 
   /* ===== CONTROLS ===== */
-  --usx-control-size-sm: 32px;
-  --usx-control-size-md: 44px;
+  --usx-control-size-sm: var(--usx-control-height-sm);
+  --usx-control-size-md: var(--usx-control-height);
 
   /* ===== BUTTONS ===== */
-  --usx-btn-padding: var(--usx-spacing-sm) var(--usx-spacing-md);
-  --usx-btn-min-height: var(--usx-touch-min-sm);
-  --usx-btn-radius: var(--usx-radius-md);
+  --usx-btn-padding: var(--usx-btn-padding-secondary);
+  --usx-btn-min-height: var(--usx-btn-height);
+  --usx-btn-radius: var(--usx-control-radius);
 
   /* ===== GRID ===== */
-  --usx-grid-gap: var(--usx-spacing-md);
+  --usx-grid-gap: var(--usx-page-gap);
   --usx-grid-gap-sm: var(--usx-spacing-sm);
-  --usx-grid-gap-lg: var(--usx-spacing-lg);
+  --usx-grid-gap-lg: var(--usx-page-gap);
 
   /* ===== SURFACE PLATE ===== */
-  --usx-surface-header-padding: var(--usx-spacing-lg) var(--usx-spacing-xl);
-  --usx-surface-content-padding: var(--usx-spacing-md);
-  --usx-surface-tab-bar-padding: 0 var(--usx-spacing-md);
+  --usx-surface-header-padding: var(--usx-page-padding-block) var(--usx-page-padding-inline);
+  --usx-surface-content-padding: var(--usx-page-padding-block) var(--usx-page-padding-inline);
+  --usx-surface-tab-bar-padding: 0 var(--usx-page-padding-inline);
   --usx-surface-topbar-height: 48px;
-  --usx-surface-topbar-padding: 0 var(--usx-spacing-xl);
+  --usx-surface-topbar-padding: 0 var(--usx-page-padding-inline);
 
   /* ===== LAYOUT ===== */
   --usx-max-width: 1280px;

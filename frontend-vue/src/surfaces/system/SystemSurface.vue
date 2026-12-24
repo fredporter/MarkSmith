@@ -12,9 +12,9 @@
       @toggle-orientation="shell.toggleTabOrientation()"
     />
     <div class="surface__content">
-      <div v-if="currentTab === 'preferences'" class="settings-grid">
+      <div v-if="currentTab === 'preferences'" class="usx-page usx-page--2col">
         <section class="system-panel settings-card" aria-labelledby="preferences-heading">
-          <div class="settings-heading"><h2 id="preferences-heading" class="surface__panel-title">Device Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
+          <div class="settings-heading"><h2 id="preferences-heading" class="surface__panel-title">Device Settings</h2><button type="button" class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
             <fieldset class="preferences-fields">
               <legend>Appearance</legend>
@@ -150,7 +150,7 @@
                 </optgroup>
               </select>
             </USelectChevron>
-            <button class="usx-btn settings-icon-button" type="submit" aria-label="Save model and re-check readiness"
+            <button class="usx-btn usx-icon-button settings-icon-button" type="submit" aria-label="Save model and re-check readiness"
               title="Save model and re-check readiness" :disabled="loadingOpenRouterModel || repairingOpenRouter">
               <UIcon name="save" aria-hidden="true" />
             </button>
@@ -192,7 +192,7 @@
             <p v-if="vaultPathsSaved" class="system-muted-copy" role="status">{{ vaultPathsSaved }}</p>
           <div class="profile-card-actions">
               <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="resetVaultPaths"><UIcon name="restart_alt" /> Reset form</button>
-              <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
+              <button type="button" class="usx-btn usx-btn--primary" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
             </div>
           </section>
         </template>
@@ -231,7 +231,7 @@
               <label for="profile-github-token">GitHub API token</label>
               <div class="profile-card-actions">
                 <input id="profile-github-token" v-model="profileGitHubToken" type="password" autocomplete="new-password" />
-                <button type="submit" class="usx-btn" :disabled="savingSecret || !profileGitHubToken.trim()">
+                <button type="submit" class="usx-btn usx-btn--primary" :disabled="savingSecret || !profileGitHubToken.trim()">
                   <UIcon name="key" aria-hidden="true" /> Save token
                 </button>
               </div>
@@ -300,22 +300,24 @@
       <!-- User Settings & Identity -->
       <div
         v-if="currentTab === 'identity'"
-        class="settings-grid profile-grid"
+        class="usx-page usx-page--2col profile-grid"
       >
         <section class="system-panel settings-card" aria-labelledby="profile-card-heading">
-          <div class="settings-heading"><h2 id="profile-card-heading" class="surface__panel-title">User Settings</h2><button class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
+          <div class="settings-heading"><h2 id="profile-card-heading" class="surface__panel-title">User Settings</h2><button type="button" class="usx-btn" @click="router.push('/setup')">User Setup Story</button></div>
           <div class="system-settings-form">
             <div class="settings-row"><label for="profile-name">Username</label><input id="profile-name" type="text" v-model="userSettings.displayName" /></div>
             <div v-if="canRenameDevice" class="settings-row"><label for="profile-device-name">Device name</label><input id="profile-device-name" type="text" v-model="userSettings.deviceName" :placeholder="installationName" maxlength="100" /></div>
             <div class="settings-row">
               <label for="profile-role">Role</label>
-              <select id="profile-role" v-model="userSettings.publishingRole" :disabled="!identityStore.canGrantRevoke">
-                <option v-for="role in ROLE_OPTIONS" :key="role" :value="role.toLowerCase()">{{ role }}</option>
-              </select>
+              <USelectChevron>
+                <select id="profile-role" v-model="userSettings.publishingRole" :disabled="!identityStore.canGrantRevoke">
+                  <option v-for="role in ROLE_OPTIONS" :key="role" :value="role.toLowerCase()">{{ role }}</option>
+                </select>
+              </USelectChevron>
             </div>
             <div class="settings-row"><label>Location</label><output>{{ profileLocation || 'Set in Setup Story' }}</output></div>
             <div v-if="identityStore.identity?.user_id" class="settings-row"><span>User UID</span><output class="profile-id">{{ identityStore.identity.user_id }}</output></div>
-            <div v-if="identityStore.profiles.length>1" class="settings-row"><label for="profile-switch">Switch profile</label><select id="profile-switch" :value="identityStore.activeProfileId" @change="identityStore.switchProfile(($event.target as HTMLSelectElement).value)"><option v-for="profile in identityStore.profiles" :key="profile.id" :value="profile.id">{{ profile.name }}</option></select></div>
+            <div v-if="identityStore.profiles.length>1" class="settings-row"><label for="profile-switch">Switch profile</label><USelectChevron><select id="profile-switch" :value="identityStore.activeProfileId" @change="identityStore.switchProfile(($event.target as HTMLSelectElement).value)"><option v-for="profile in identityStore.profiles" :key="profile.id" :value="profile.id">{{ profile.name }}</option></select></USelectChevron></div>
             <div class="settings-row">
               <label>Authentication</label>
               <div class="profile-auth-row">
@@ -1069,18 +1071,12 @@ watch(() => identityStore.authenticated, authenticated => {
 </script>
 
 <style scoped>
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-  align-items: start;
-  gap: var(--usx-spacing-lg);
-  max-width: 78rem;
-  margin-inline: auto;
-}
+/* Page frame + column tracks come from .usx-page--2col
+   (docs/USX-LAYOUT.md); no per-surface width or gap here. */
 .settings-card.system-panel {
   min-width: 0;
   max-width: none;
-  padding: clamp(var(--usx-spacing-md), 2vw, var(--usx-spacing-lg));
+  padding: var(--usx-card-padding);
   border: var(--usx-border-width) solid var(--usx-color-border);
   border-radius: var(--usx-radius-lg);
   background: var(--usx-color-surface);
@@ -1141,7 +1137,10 @@ watch(() => identityStore.authenticated, authenticated => {
 }
 .system-panel {
   width: 100%;
-  max-width: 64rem;
+  /* Align with the page frame content edge, sparse or dense. */
+  max-width: calc(
+    var(--usx-page-max-width) - 2 * var(--usx-page-padding-inline)
+  );
   margin-inline: auto;
   box-sizing: border-box;
 }
@@ -1385,9 +1384,9 @@ watch(() => identityStore.authenticated, authenticated => {
 }
 
 /* One control edge and a shared label column for ordinary preferences. */
-.system-settings-form > .settings-row { display:grid; grid-template-columns:10rem minmax(0,24rem); align-items:center; gap:12px; min-height:32px; margin:0; padding:4px 0; font-size:var(--usx-font-size-sm); }
+.system-settings-form > .settings-row { display:grid; grid-template-columns:10rem minmax(0,24rem); align-items:center; gap:var(--usx-spacing-sm); min-height:var(--usx-control-height); margin:0; padding:0; font-size:var(--usx-font-size-sm); }
 .system-settings-form > .settings-row > span { white-space:nowrap; }
-:is(.system-settings-form, .preferences-fields) > .settings-row > :is(select,input:not([type=checkbox])) { box-sizing:border-box; width:100%; height:32px; min-height:32px; margin:0; padding:4px 8px; border:1px solid var(--usx-color-border); border-radius:var(--usx-radius-sm); background:var(--usx-color-surface); color:var(--usx-color-on-surface); box-shadow:none; outline:0; font:inherit; line-height:1.2; }
+:is(.system-settings-form, .preferences-fields) > .settings-row > :is(select,input:not([type=checkbox])) { box-sizing:border-box; width:100%; min-height:var(--usx-control-height); margin:0; padding:var(--usx-control-padding); border:var(--usx-control-border); border-radius:var(--usx-control-radius); background:var(--usx-color-surface); color:var(--usx-color-on-surface); box-shadow:none; outline:0; font:inherit; line-height:var(--usx-line-height-tight); }
 :is(.system-settings-form, .preferences-fields) > .settings-row > :is(select,input:not([type=checkbox])):focus-visible { border-color:transparent; outline:2px solid var(--usx-color-primary); outline-offset:-2px; box-shadow:none; }
 .system-settings-form > .settings-row > input[type=checkbox] { justify-self:start; width:18px; height:18px; min-height:0; margin:0; accent-color:var(--usx-color-primary); box-shadow:none; }
 .system-settings-form > .system-muted-copy { margin:0 0 8px; font-size:var(--usx-font-size-sm); }
@@ -1426,17 +1425,16 @@ watch(() => identityStore.authenticated, authenticated => {
   min-width: 0;
   margin: 0;
   font: inherit;
-  height: 36px;
-  min-height: var(--usx-touch-min);
-  padding: 8px;
+  min-height: var(--usx-control-height);
+  padding: var(--usx-control-padding);
 }
 
 
 
-.settings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}.settings-heading .usx-btn{min-height:32px;margin:0;padding:4px 8px;font-size:var(--usx-font-size-sm);}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}.settings-heading .usx-btn{margin:0;}
 .profile-id{overflow-wrap:anywhere;}
-.profile-auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;font-size:var(--usx-font-size-sm);}
-.profile-auth-row .usx-btn{min-height:32px;margin:0;padding:4px 12px;font-size:var(--usx-font-size-sm);}
+.profile-auth-row{display:flex;align-items:center;justify-content:space-between;gap:var(--usx-spacing-sm);min-height:var(--usx-control-height);font-size:var(--usx-font-size-sm);}
+.profile-auth-row .usx-btn{margin:0;}
 .profile-auth-status{font-weight:var(--usx-font-weight-semibold);font-size:inherit;}
 .profile-auth-status--signed-in{color:var(--usx-color-success);}
 .profile-auth-status--signed-out{color:var(--usx-color-danger);}
@@ -1457,10 +1455,10 @@ watch(() => identityStore.authenticated, authenticated => {
 .settings-card .settings-icon-button {
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
-  min-height: 36px;
+  width: var(--usx-control-height);
+  min-width: var(--usx-control-height);
+  height: var(--usx-control-height);
+  min-height: var(--usx-control-height);
   margin: 0;
   padding: 0;
 }

@@ -1,0 +1,95 @@
+/* ═══════════════════════════════════════════════════════════════════
+   tokens-layout.css — USX Layout Tokens (column structure, not content)
+   ═══════════════════════════════════════════════════════════════════
+   Spec: docs/USX-LAYOUT.md. Fred, 2026-12-24: page widths and layouts
+   are based on column structure, never on how much content a page has.
+   A sparse page and a dense page in the same shell class share the same
+   outer frame, outer padding and column tracks, so their outer edges
+   align. Every value below is derived from the spacing / component
+   tokens; change the derivation here, nowhere else.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ===== PAGE FRAME (shared by every shell class) ===== */
+  /* One outer frame for all classes: that is what makes sparse pages
+     align with dense pages. Classes differ in column tracks inside the
+     frame, not in frame width. */
+  --usx-page-max-width: var(--usx-max-width);
+  /* Below this the frame stops shrinking tracks and columns stack;
+     the frame itself never forces horizontal scroll (min-width: 0). */
+  --usx-page-min-width: calc(
+    var(--usx-layout-col-min) + 2 * var(--usx-page-padding-inline-compact)
+  );
+
+  /* ===== SHARED OUTER PADDING ===== */
+  --usx-page-padding-inline: var(--usx-spacing-lg);
+  --usx-page-padding-inline-compact: var(--usx-spacing-md);
+  --usx-page-padding-block: var(--usx-spacing-lg);
+
+  /* ===== INTERNAL GAP + COLUMN TRACKS ===== */
+  --usx-page-gap: var(--usx-spacing-lg);
+  --usx-page-gap-compact: var(--usx-spacing-md);
+  /* A column never gets narrower than this; below the class minimum
+     the column count steps down instead of squeezing tracks. */
+  --usx-layout-col-min: var(--usx-grid-min-col-width);
+  /* Widest a track gets: the 4-col track inside the full frame. */
+  --usx-layout-col-max: calc(
+    (
+        var(--usx-page-max-width) - 2 * var(--usx-page-padding-inline) - 3 *
+          var(--usx-page-gap)
+      ) / 4
+  );
+
+  /* ===== SHELL CLASS MIN / MAX WIDTHS ===== */
+  /* Min = narrowest frame that still fits that many minimum columns
+     (columns + gaps + outer padding). Below min, columns stack in
+     source order. Max = the shared frame for every class. */
+  --usx-page-1col-min-width: calc(
+    var(--usx-layout-col-min) + 2 * var(--usx-page-padding-inline)
+  );
+  --usx-page-2col-min-width: calc(
+    2 * var(--usx-layout-col-min) + var(--usx-page-gap) + 2 *
+      var(--usx-page-padding-inline)
+  );
+  --usx-page-3col-min-width: calc(
+    3 * var(--usx-layout-col-min) + 2 * var(--usx-page-gap) + 2 *
+      var(--usx-page-padding-inline)
+  );
+  --usx-page-4col-min-width: calc(
+    4 * var(--usx-layout-col-min) + 3 * var(--usx-page-gap) + 2 *
+      var(--usx-page-padding-inline)
+  );
+  --usx-page-1col-max-width: var(--usx-page-max-width);
+  --usx-page-2col-max-width: var(--usx-page-max-width);
+  --usx-page-3col-max-width: var(--usx-page-max-width);
+  --usx-page-4col-max-width: var(--usx-page-max-width);
+
+  /* Shell aliases (plan §8 naming) — same tokens, one home. */
+  --usx-shell-1col-min: var(--usx-page-1col-min-width);
+  --usx-shell-2col-min: var(--usx-page-2col-min-width);
+  --usx-shell-3col-min: var(--usx-page-3col-min-width);
+  --usx-shell-4col-min: var(--usx-page-4col-min-width);
+  --usx-shell-1col-max: var(--usx-page-1col-max-width);
+  --usx-shell-2col-max: var(--usx-page-2col-max-width);
+  --usx-shell-3col-max: var(--usx-page-3col-max-width);
+  --usx-shell-4col-max: var(--usx-page-4col-max-width);
+
+  /* ===== CARD SIZING INSIDE THE FRAME ===== */
+  /* Cards size to their column track, not their content. */
+  --usx-page-card-min-width: var(--usx-layout-col-min);
+  --usx-page-card-padding: var(--usx-spacing-lg);
+  --usx-page-card-gap: var(--usx-page-gap);
+}
+
+/* Compact outer padding + gap at and below the medium breakpoint
+   (768px, --usx-breakpoint-md; custom properties cannot be used in
+   media-query conditions, so the literal lives here and in
+   usx-standard.css only). Redefining the tokens here makes every
+   consumer — page frame, surface content, main, headers — step down
+   together. */
+@media (max-width: 768px) {
+  :root {
+    --usx-page-padding-inline: var(--usx-page-padding-inline-compact);
+    --usx-page-gap: var(--usx-page-gap-compact);
+  }
+}

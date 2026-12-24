@@ -67,10 +67,16 @@ import { computed } from 'vue'
   border: var(--usx-border-width) solid transparent;
 }
 
-.u-button--sm { padding: var(--usx-spacing-sm) var(--usx-spacing-lg); font-size: var(--usx-font-size-sm); }
-.u-button--md { padding: var(--usx-spacing-md) var(--usx-spacing-xl); font-size: var(--usx-font-size-base); }
-.u-button--lg { padding: var(--usx-spacing-lg) calc(var(--usx-spacing-xl) + var(--usx-spacing-sm)); font-size: var(--usx-font-size-lg); }
+.u-button--sm { min-block-size: var(--usx-btn-height-sm); padding: var(--usx-btn-padding-sm); font-size: var(--usx-font-size-sm); }
+.u-button--md { min-block-size: var(--usx-btn-height); padding: var(--usx-btn-padding-secondary); font-size: var(--usx-font-size-base); }
+.u-button--lg { min-block-size: var(--usx-btn-height-lg); padding: var(--usx-btn-padding-lg); font-size: var(--usx-font-size-lg); }
 
+/* Pico-style primary: larger height, generous padding (tokens-elements.css). */
+.u-button--primary.u-button--md {
+  min-block-size: var(--usx-btn-height-primary);
+  padding: var(--usx-btn-padding-primary);
+  font-weight: var(--usx-font-weight-semibold);
+}
 .u-button--primary {
   background: var(--usx-color-primary);
   color: var(--usx-color-on-primary);

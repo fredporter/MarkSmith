@@ -1,0 +1,71 @@
+/* ═══════════════════════════════════════════════════════════════════
+   tokens-elements.css — USX Element Tokens (shared control sizing)
+   ═══════════════════════════════════════════════════════════════════
+   Spec: docs/USX-LAYOUT.md § Elements. Fred, 2026-12-24: inputs,
+   pickers, buttons, toggles and cards share height/padding tokens so
+   a row of mixed controls has one height and one padding scale.
+   Pickers carry a chevron-down-in-a-box affordance. Primary actions
+   are Pico-style: larger, with generous padding, so the hierarchy
+   primary > secondary > small is visible from size alone.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ===== SHARED CONTROL HEIGHTS ===== */
+  /* One height per size step, shared by inputs, pickers, buttons and
+     toggle rows. Standard = the touch minimum; small is for dense
+     toolbars only; large is the primary-action height. */
+  --usx-control-height-sm: var(--usx-touch-min-sm);
+  --usx-control-height: var(--usx-touch-min);
+  --usx-control-height-lg: calc(var(--usx-touch-min) + var(--usx-spacing-sm));
+
+  /* ===== SHARED CONTROL PADDING / SHAPE ===== */
+  --usx-control-padding-block: var(--usx-spacing-sm);
+  --usx-control-padding-inline: var(--usx-spacing-md);
+  --usx-control-padding: var(--usx-control-padding-block)
+    var(--usx-control-padding-inline);
+  --usx-control-radius: var(--usx-radius-md);
+  --usx-control-border: var(--usx-border-width) solid var(--usx-color-border);
+
+  /* ===== PICKER (select) CHEVRON-IN-BOX ===== */
+  /* The chevron sits in its own boxed segment at the inline end of
+     the picker: full control height, divided by a border, on the
+     variant surface. The select reserves exactly the box plus one
+     inset so text never runs under it. */
+  --usx-picker-chevron-size: calc(var(--usx-spacing-lg) - var(--usx-spacing-xs));
+  --usx-picker-chevron-box-width: var(--usx-control-height);
+  --usx-picker-chevron-inset: var(--usx-control-padding-inline);
+  --usx-picker-padding-inline-end: calc(
+    var(--usx-picker-chevron-box-width) + var(--usx-picker-chevron-inset)
+  );
+
+  /* ===== BUTTON HIERARCHY (Pico-style primary) ===== */
+  /* Primary: large height, generous padding. Secondary: standard
+     control height (aligns with inputs in a row). Small: dense
+     toolbar height. Padding grows with rank; height never shrinks
+     below the touch minimum for its step. */
+  --usx-btn-height-sm: var(--usx-control-height-sm);
+  --usx-btn-height: var(--usx-control-height);
+  --usx-btn-height-primary: var(--usx-control-height-lg);
+  --usx-btn-height-lg: calc(
+    var(--usx-control-height-lg) + var(--usx-spacing-sm)
+  );
+  --usx-btn-padding-sm: var(--usx-spacing-sm) var(--usx-spacing-lg);
+  --usx-btn-padding-secondary: var(--usx-spacing-sm) var(--usx-spacing-lg);
+  --usx-btn-padding-primary: var(--usx-spacing-md) var(--usx-spacing-xl);
+  --usx-btn-padding-lg: var(--usx-spacing-lg) var(--usx-spacing-2xl);
+
+  /* ===== TOGGLE ===== */
+  /* The toggle row shares the standard control height; track/thumb
+     are tokenised so every switch is the same switch. */
+  --usx-toggle-height: var(--usx-control-height);
+  --usx-toggle-track-width: calc(var(--usx-spacing-2xl) + var(--usx-spacing-xs));
+  --usx-toggle-track-height: calc(var(--usx-spacing-lg) + var(--usx-spacing-xs));
+  --usx-toggle-thumb-size: calc(var(--usx-spacing-lg) - var(--usx-spacing-xs));
+  --usx-toggle-thumb-travel: calc(
+    var(--usx-toggle-track-width) - var(--usx-toggle-thumb-size) - 2 *
+      var(--usx-spacing-xs) - 2 * var(--usx-border-width)
+  );
+
+  /* ===== CARD ===== */
+  --usx-card-gap: var(--usx-spacing-md);
+}

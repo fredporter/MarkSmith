@@ -134,8 +134,49 @@ Rules for delta rows:
 - Sync debt (host offline / dirty tree) is noted in the batch report and
   morning summary; it does not change the figures.
 
+
+## Layout + element standard — 2026-12-24 (tokens/spec/reference)
+
+Method: `frontend-vue/scripts/usx-layout-benchmark.mjs` (Playwright +
+system Chrome, live dev server 127.0.0.1:5175, viewports 360/768/1200,
+surfaces system, preferences, dashboard `/`, documentation, snackbar).
+Before: HEAD `e24a7763`. After: HEAD `cbd8e89b` plus the layout/element
+working tree (tokens-layout, tokens-elements, shell classes, AppShell +
+Preferences reference). Spec: [USX-LAYOUT.md](USX-LAYOUT.md).
+Note: `/` redirects to `/setup` in a fresh profile, so the dashboard row
+measured the Setup Story surface; primary-action detection was narrowed
+between runs to classed/`type="submit"` non-icon buttons (default-submit
+buttons no longer count), which is why primary counts changed.
+Screenshots + JSON: `/tmp/usx-shots-after/`, `/tmp/usx-after.json` on
+dell-mint; baseline `/tmp/usx-baseline.json`.
+
+| Date | Surface | HEAD / version | Metric | Before | After | Delta | Method | Evidence |
+|---|---|---|---|---:|---:|---:|---|---|
+| 2026-12-24 | 5 surfaces | e24a7763 → cbd8e89b+wt | width alignment delta 360/768px | 32 | 16 | −16 | benchmark script | script + JSON |
+| 2026-12-24 | 5 surfaces | e24a7763 → cbd8e89b+wt | width alignment delta 1200px | 32 | 24 | −8 | benchmark script | script + JSON |
+| 2026-12-24 | system/preferences/dashboard/snackbar | e24a7763 → cbd8e89b+wt | width alignment delta, all viewports | 32 | 0 | −32 | benchmark script | script + screenshots |
+| 2026-12-24 | 5 surfaces | e24a7763 → cbd8e89b+wt | padding variance 360/768/1200px | 32 | 16/16/24 | −16/−16/−8 | benchmark script | script + JSON |
+| 2026-12-24 | documentation | e24a7763 → cbd8e89b+wt | nested scroll count 360/768px | 1 | 1 | 0 | benchmark script | wiki-sidebar in wiki-body; queued, documentation batch |
+| 2026-12-24 | system/preferences/dashboard/snackbar | e24a7763 → cbd8e89b+wt | nested scroll count | 0 | 0 | 0 | benchmark script | script + JSON |
+| 2026-12-24 | preferences | e24a7763 → cbd8e89b+wt | element height variance (px) | 14 | 0 | −14 | benchmark script | heights 36/48/50 → 48 |
+| 2026-12-24 | preferences | e24a7763 → cbd8e89b+wt | chevron-box compliance | 0% | 100% | +100 | benchmark script | 6 selects, 0 bare |
+| 2026-12-24 | system | e24a7763 → cbd8e89b+wt | chevron-box compliance | 0% | 100% | +100 | benchmark script | role select wrapped in USelectChevron |
+| 2026-12-24 | system | e24a7763 → cbd8e89b+wt | input/select height compliance (48px) | 0% | 100% | +100 | benchmark script | heights 32 → 48 |
+| 2026-12-24 | system | e24a7763 → cbd8e89b+wt | toggle height compliance (48px) | 0% | 100% | +100 | benchmark script | 40 → 48 |
+| 2026-12-24 | dashboard (`/` → `/setup`) | e24a7763 → cbd8e89b+wt | action size compliance | 10% | 100% | +90 | benchmark script | primary 56px, padding 16/32 |
+| 2026-12-24 | documentation | e24a7763 → cbd8e89b+wt | action size compliance | 0% | 100% | +100 | benchmark script | primary 48 → 56 |
+| 2026-12-24 | preferences | e24a7763 → cbd8e89b+wt | action size compliance | 0% | unmeasured | — | benchmark script | no primary action visible on Device tab after rank declared; Save vault paths is primary in advanced section |
+| 2026-12-24 | dashboard (`/` → `/setup`) | e24a7763 → cbd8e89b+wt | bare selects / select height | 2 / 44px | 2 / 44px | 0 | benchmark script | queued, dashboard batch |
+| 2026-12-24 | changed files (10) | cbd8e89b+wt | USX gate strict violations | unmeasured | 0 | — | audit_gate.py --strict --files | gate output in batch report |
+
+Remaining alignment delta is documentation alone (0px outer inset,
+full-bleed wiki frame): its standardisation batch owns the frame class
+and the wiki-sidebar nested scroller. Horizontal overflow was 0 on all
+five surfaces at all three viewports, before and after.
+
 ## Append log
 
 | Date | Entry |
 |---|---|
 | 2026-12-24 | Baseline recorded at MarkSmith HEAD `87c6d0b2` (above), incl. geometry baseline and Preferences/system dry-run entry. Layout metrics unmeasured at baseline. |
+| 2026-12-24 | Layout + element standard measured (above): alignment delta 32→0 excluding documentation, Preferences element variance 14→0, chevron-box 0→100%. |

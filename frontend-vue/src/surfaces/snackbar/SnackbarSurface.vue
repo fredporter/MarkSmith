@@ -47,7 +47,7 @@ const tab=computed(()=>tabs.some(t=>t.id===route.query.tab)?String(route.query.t
 watch(()=>route.query.tab,value=>{if(['tasks','notes'].includes(String(value)))void router.replace({path:'/vault',query:{...route.query,tab:undefined,collection:String(value)}});if(['lists','contacts','clipboard','apps','install','inbox'].includes(String(value)))void router.replace({path:'/snackbar',query:{...route.query,tab:'device',section:String(value)}});if(value==='services')void router.replace('/server?tab=services');if(value==='logs')void router.replace('/server?tab=logs');if(value==='skills')void router.replace({path:'/snackbar',query:{...route.query,tab:'snacks'}});if(value==='ai')void router.replace({path:'/workflow',query:{...route.query,tab:String(value)}});if(value==='extensions')void router.replace('/snackmachine?tab=skills');if(value==='feeds')void router.replace('/feeds');},{immediate:true});
 </script>
 <style scoped>
-.snackbar-content { padding:var(--usx-spacing-md); }
+.snackbar-content { padding:var(--usx-page-padding-block) var(--usx-page-padding-inline); }
 h2 { font-size:var(--usx-font-size-xl); margin:0; }
 
 /* Dashboard — USX card-matrix pattern (USX-STYLE-SPEC: browsing/opening a surface) */

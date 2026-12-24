@@ -32,7 +32,9 @@
     "./home-nest/controller-focus": "./home-nest/controller-focus.css",
     "./home-nest/media-player": "./home-nest/media-player.css",
     "./home-nest/*": "./home-nest/*.css",
-    "./home-nest/display-profiles": "./home-nest/display-profiles.css"
+    "./home-nest/display-profiles": "./home-nest/display-profiles.css",
+    "./tokens/layout": "./tokens/tokens-layout.css",
+    "./tokens/elements": "./tokens/tokens-elements.css"
   },
   "repository": {
     "type": "git",

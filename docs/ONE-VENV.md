@@ -19,8 +19,27 @@ PYTHONPATH=~/Code/SonicScrewdriver/cli \
 ```
 
 Healthy: `venv_count: 1`, `venv_canonical_only: true`,
-`extra_venvs: []`. ARCHIVED*/ and Depot/ venvs are excluded from
-the count and reported separately.
+`extra_venvs: []`, `redundant_venv_symlinks: []`. ARCHIVED*/ and
+Depot/ venvs are excluded from the count and reported separately.
+
+## Symlink rule
+
+No alias symlinks to the venv. A `.venv` (or `venv`) symlink in
+another repo pointing at the canonical venv is redundant — reference
+`~/Code/MarkSmith/backend/.venv/bin/python` directly in units,
+scripts and PYTHONPATH instead. Same for old-name aliases
+(`uCore` -> MarkSmith and friends): rename the reference, do not
+keep a link alive. Broken alias symlinks under ~/Code are removed.
+
+Exempt: symlinks inside the canonical venv itself
+(`.venv/bin/python` -> the base interpreter and friends are how a
+venv works), `node_modules/.bin`, Depot and ARCHIVED*/.
+
+Audit: `sonic host check` reports `redundant_venv_symlinks`
+(path -> target) for every `.venv`/`venv` symlink in the family
+tree; healthy is `[]`. Removal receipts (path + target, so a link
+can be recreated) live at
+`~/Code/.udos/runtime/one-venv-symlink-receipt-YYYYMMDD.json`.
 
 ## Retire procedure
 

@@ -61,6 +61,7 @@ import {
   type UiHubCardReport,
 } from "../../api/uiHubCards";
 import { ucoreApi } from "../../api/client";
+import { fetchOllamaStatus, type OllamaStatus } from "../../api/ollama";
 import SurfaceCard from "../../skills/molecules/SurfaceCard.vue";
 import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
@@ -205,6 +206,13 @@ const SURFACE_CARD_DATA: Record<
     route: "/homenook",
     color: "var(--usx-color-info)",
   },
+  ollama: {
+    title: "Ollama",
+    description: "Local model on this M4+ Mac",
+    icon: "smart_toy",
+    route: "/system?tab=ollama",
+    color: "var(--usx-color-info)",
+  },
   bitchat: {
     title: "BitChat",
     description: "Nearby messaging",
@@ -215,6 +223,8 @@ const SURFACE_CARD_DATA: Record<
 };
 
 const displaySettings = useSettingsStore();
+const ollamaStatus = ref<OllamaStatus | null>(null);
+onMounted(async () => { ollamaStatus.value = await fetchOllamaStatus(); });
 const advancedSurfaceIds = new Set(["snackbar"]);
 const visibleSurfaces = computed(() => {
   const cards: Array<{
@@ -259,6 +269,17 @@ const visibleSurfaces = computed(() => {
   cards.push({ id: "markdown", ...SURFACE_CARD_DATA.markdown });
 
   if (!seen.has("ucode")) cards.push({ id: "ucode", ...SURFACE_CARD_DATA.ucode });
+  // Ollama card: M4+ Mac only, backend capability gate.
+  if (ollamaStatus.value?.eligible) {
+    const models = ollamaStatus.value.models;
+    cards.push({
+      id: "ollama", ...SURFACE_CARD_DATA.ollama,
+      description: ollamaStatus.value.online
+        ? `${models.length} local model${models.length === 1 ? "" : "s"} · ${ollamaStatus.value.default_model}`
+        : "Installed on this M4+ Mac, not running",
+      status: ollamaStatus.value.online ? "running" : undefined,
+    });
+  }
   return cards.filter(card => displaySettings.advancedView || !advancedSurfaceIds.has(card.id));
 });
 

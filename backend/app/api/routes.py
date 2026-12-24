@@ -640,6 +640,8 @@ def register_routes(app: web.Application) -> None:
         register_setup_stories_routes(app)
         from .modules_api import register_modules_routes
         register_modules_routes(app)
+        from .ollama_settings_api import register_ollama_settings_routes
+        register_ollama_settings_routes(app)
         log.debug("Contract registry routes registered")
     except ImportError as e:
         log.debug("Contract registry routes not available: %s", e)

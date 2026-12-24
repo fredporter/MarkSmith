@@ -30,7 +30,7 @@ DEVICES = {
     "imac": {"name": "iMac", "platform": "macos",
              "role": "always-on Apple host",
              "capabilities": ["macos", "apple-intelligence", "icloud",
-                              "apple-snacks", "ollama"]},
+                              "apple-snacks", "ollama", "apple-m4-plus"]},
     "macbook": {"name": "MacBook", "platform": "macos",
                 "role": "workstation",
                 "capabilities": ["macos", "icloud", "apple-snacks"]},
@@ -57,7 +57,7 @@ _CATALOGUE = {
     "social-vault": (["linux"], ["social-vault", "vault-publisher"]),
     "apple-snacks": (["macos"], ["apple-snacks", "shortcuts",
                                  "apple-intelligence"]),
-    "ollama-addon": (["macos"], ["ollama", "local-model"]),
+    "ollama-addon": (["macos"], ["ollama", "local-model", "apple-m4-plus"]),
 }
 _EXTRA = [
     {"name": "wp-operations", "repo": "fredporter/wp-operations",
@@ -75,7 +75,7 @@ _EXTRA = [
     {"name": "apple-snacks", "repo": "fredporter/Snackbar (Apple)",
      "role": "Apple snacks: Shortcuts, Apple Intelligence, PIM sync"},
     {"name": "ollama-addon", "repo": "fredporter/OllamaAddon (planned)",
-     "role": "Ollama local model addon, iMac only, via Snackbar/MCP"},
+     "role": "Ollama local model addon, M4+ Mac only, via Snackbar/MCP"},
 ]
 _WARNINGS = {
     "snackbar": "Secret broker and device sync unavailable while off.",
@@ -268,7 +268,8 @@ def list_modules(device: str | None = None) -> list[dict]:
         if module_id in {"google-plugin", "cogsocial", "usocial",
                          "social-vault"} and "google-lane" not in dev["capabilities"]:
             continue
-        if module_id == "ollama-addon" and "ollama" not in dev["capabilities"]:
+        if module_id == "ollama-addon" and not (
+                {"ollama", "apple-m4-plus"} <= set(dev["capabilities"])):
             continue
         path = _code_root() / _PATH_ALIASES.get(module_id, name)
         # Dell checkout is SonicScrewdriver-current; the registry name is

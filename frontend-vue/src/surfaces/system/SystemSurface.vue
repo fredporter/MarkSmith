@@ -209,6 +209,9 @@
       <div v-if="currentTab === 'modules'" class="system-panel system-tab-shell">
         <ModulesPanel />
       </div>
+      <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
+        <OllamaSettingsPanel />
+      </div>
       <div v-if="currentTab === 'depot'" class="system-panel system-tab-shell">
         <DepotPanel />
       </div>
@@ -431,6 +434,8 @@ import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from "vue"
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
 import SetupStoriesPanel from "./SetupStoriesPanel.vue";
 import ModulesPanel from "./ModulesPanel.vue";
+import OllamaSettingsPanel from "./OllamaSettingsPanel.vue";
+import { fetchOllamaStatus } from "../../api/ollama";
 import DepotPanel from "./DepotPanel.vue";
 import UsxToggle from "../../skills/molecules/UsxToggle.vue";
 import { useSetupStoriesStore } from "../../stores/setupStories";
@@ -475,14 +480,20 @@ const baseVerbiagePacks = Object.fromEntries(Object.entries(verbiagePacks).filte
 // server gate), again independent of ``advancedView``.
 const setupStories = useSetupStoriesStore();
 onMounted(() => setupStories.refresh());
+// Ollama tab: M4+ Mac only, capability-gated by the backend status.
+const ollamaEligible = ref(false);
+onMounted(async () => { ollamaEligible.value = (await fetchOllamaStatus())?.eligible ?? false; });
 const visibleSystemTabs = computed(() => [
   // Setup tab exists only while setup steps need completion.
   ...(setupStories.hasOutstanding
     ? [{ id: 'setup', label: 'Setup', icon: 'checklist', badge: setupStories.totalSteps }]
     : []),
-  ...SYSTEM_TABS.filter((tab) => {
-    if (tab.id === 'advanced') return preferences.advancedView && identityStore.canManageSystem;
-    return true;
+  ...SYSTEM_TABS.flatMap((tab) => {
+    if (tab.id === 'advanced' && !(preferences.advancedView && identityStore.canManageSystem)) return [];
+    if (tab.id === 'modules' && ollamaEligible.value) {
+      return [tab, { id: 'ollama', label: 'Ollama', icon: 'smart_toy' }];
+    }
+    return [tab];
   }),
 ]);
 
@@ -492,6 +503,7 @@ const LEGACY_SYSTEM_TABS: Record<string, string> = {
 const currentTab = computed(() => {
   const routeTab = String(route.query.tab || "");
   const tab = LEGACY_SYSTEM_TABS[routeTab] || routeTab;
+  if (tab === "ollama") return tab; // panel names the M4+ gate honestly
   return visibleSystemTabs.value.some(item => item.id === tab) ? tab : "identity";
 });
 // Advanced *detail* (diagnostics/configuration display) still follows the

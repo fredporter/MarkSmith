@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from app.core.settings import settings
+from app.flow import mission_stack
 from app.knowledge.config import public_root
 
 log = logging.getLogger("ucore.binder_engine")
@@ -66,6 +67,9 @@ def _normalise_mission(mission: Any, fallback_title: str = "") -> Optional[Dict[
     uid = str(mission.get("muse_goal_uid") or mission.get("goal_uid") or "").strip()
     if uid:
         config["muse_goal_uid"] = uid
+    stack = mission_stack.normalise_stack(mission.get("stack"))
+    if stack is not None:
+        config["stack"] = stack
     return config
 
 
@@ -127,6 +131,10 @@ def set_binder_mission(binder_id: str, mission: Any) -> Dict[str, Any]:
     if mission and config is None:
         raise ValueError("Mission needs a title or goal")
     if config:
+        existing = meta.get("mission") if isinstance(meta.get("mission"), dict) else {}
+        if "stack" not in config:
+            config["stack"] = (mission_stack.normalise_stack(existing.get("stack"), binder_id)
+                               or mission_stack.default_stack(binder_id))
         meta["mission"] = config
     else:
         meta.pop("mission", None)
@@ -459,6 +467,8 @@ def create_binder(
     mission_config = _normalise_mission(mission, title) if mission else None
     if mission and mission_config is None:
         raise ValueError("Mission needs a title or goal")
+    if mission_config and "stack" not in mission_config:
+        mission_config["stack"] = mission_stack.default_stack(binder_id)
     meta = {
         "id": binder_id,
         "title": title,
@@ -656,6 +666,7 @@ def authorise_run(
     bdir = _existing_binder_dir(binder_id)
 
     meta = json.loads((bdir / "binder.json").read_text(encoding="utf-8"))
+    mission_stack.require_ready(_annotate_mission(meta, bdir), bdir)
     reqs = json.loads((bdir / "requirements.json").read_text(encoding="utf-8"))
     if not reqs:
         raise ValueError(f"Cannot authorise binder '{binder_id}' without requirements.")
@@ -715,6 +726,7 @@ def assemble_draft(
     bdir = _existing_binder_dir(binder_id)
 
     meta = json.loads((bdir / "binder.json").read_text(encoding="utf-8"))
+    mission_stack.require_ready(_annotate_mission(meta, bdir), bdir)
     reqs = json.loads((bdir / "requirements.json").read_text(encoding="utf-8"))
     sources = json.loads((bdir / "sources.json").read_text(encoding="utf-8"))
     plan = json.loads((bdir / "plan.json").read_text(encoding="utf-8"))

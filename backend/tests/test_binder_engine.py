@@ -390,7 +390,12 @@ def test_binder_is_collection_by_default_and_mission_is_opt_in(temp_environment)
         "notes", {"title": "Ship it", "goal": "Launch", "muse_goal_uid": "goal-1"})
     assert updated["kind"] == "mission"
     assert updated["has_mission"] is True
-    assert updated["mission"] == {"title": "Ship it", "goal": "Launch", "muse_goal_uid": "goal-1"}
+    assert updated["mission"]["title"] == "Ship it"
+    assert updated["mission"]["goal"] == "Launch"
+    assert updated["mission"]["muse_goal_uid"] == "goal-1"
+    # A mission is born with its 4-layer stack declaration (docs/MISSION-STACK.md).
+    assert updated["mission"]["stack"]["terminal"]["host"] == "dell-mint"
+    assert [s["id"] for s in updated["mission"]["stack"]["skills"]][0] == "binder-librarian"
     assert binder_engine.get_binder("notes")["metadata"]["has_mission"] is True
 
     cleared = binder_engine.set_binder_mission("notes", None)

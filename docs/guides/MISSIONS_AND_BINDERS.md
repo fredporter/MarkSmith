@@ -28,6 +28,13 @@ The assistant surfaces moved: `/assistui/*` still resolves through the router, b
 (to the dashboard, or to a Snackbar tab depending on the requested tab). Link to the dashboard
 and the Snackbar routes instead of the old assistant paths.
 
+## The stack under every mission
+
+Terminal, memory, connectivity, skills — a binder is memory+connectivity
+scoped, a mission is a skill chain with gates, and preflight refuses to
+advance a mission naming the first skipped foundation layer. Canonical
+spec: [Mission stack](../MISSION-STACK.md).
+
 ## Where the contract lives
 
 - Workflow, task and mission ownership: uFlow. uCore hosts the surfaces.

@@ -25,7 +25,7 @@ from typing import Any
 from aiohttp import web
 
 from app.core.settings import settings
-from app.flow import binder_dashboard, binder_engine
+from app.flow import binder_dashboard, binder_engine, mission_stack
 from app.flow.binder_engine import ConcurrencyConflictError
 from app.services import intake_service
 
@@ -214,6 +214,25 @@ async def handle_binder_mission(request: web.Request) -> web.Response:
         return web.json_response({"error": f"Binder '{binder_id}' not found"}, status=404)
     except ValueError as error:
         return web.json_response({"error": str(error)}, status=400)
+
+
+async def handle_binder_preflight(request: web.Request) -> web.Response:
+    """GET /api/binder/{binder_id}/preflight — mission stack layer check.
+
+    Returns per-layer status (terminal/memory/connectivity/skills) and
+    the first missing foundation layer/skill. Undeclared missions report
+    undeclared; collections are not gated. See docs/MISSION-STACK.md.
+    """
+    binder_id = request.match_info.get("binder_id", "").strip()
+    if not binder_id:
+        return web.json_response({"error": "binder_id required"}, status=400)
+    try:
+        bdir = binder_engine._existing_binder_dir(binder_id)
+        meta = binder_engine._annotate_mission(
+            json.loads((bdir / "binder.json").read_text(encoding="utf-8")), bdir)
+        return web.json_response({"preflight": mission_stack.preflight(meta, bdir)})
+    except FileNotFoundError:
+        return web.json_response({"error": f"Binder '{binder_id}' not found"}, status=404)
 
 
 async def handle_binder_intake(request: web.Request) -> web.Response:

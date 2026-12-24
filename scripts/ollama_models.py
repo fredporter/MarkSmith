@@ -5,12 +5,19 @@ Owner: uCore Engineering. Run weekly by launchd, ad hoc by the ``ollama_models``
 A local model library is a cache with taste. Left alone it fills the disk with models
 nobody has run since they were pulled; curated by hand it never has the model a job needs.
 This manages it the way the rest of the ecosystem manages artifacts: inventory, a plan
-from policy, a roundtable that measures models instead of trusting reputations, and
+from policy, a model bake-off that measures models instead of trusting reputations, and
 download/delete actions with a receipt for every removal.
+
+The bake-off runs the faithfulness canaries (assistive summarise / rewrite /
+format / extract tasks with planted names, dates and amounts) through each
+candidate — local Ollama when installed here, otherwise the Snackbar bridge's
+one general model on the iMac — and ranks faithfulness first, speed second:
+a fast model that invents an owner is worse than a slow one that copies the
+facts exactly. ``--roundtable`` remains as a CLI alias for ``--bake-off``.
 
     python3 scripts/ollama_models.py --inventory
     python3 scripts/ollama_models.py --plan
-    python3 scripts/ollama_models.py --roundtable --models mistral:7b,qwen3:4b
+    python3 scripts/ollama_models.py --bake-off --models mistral:7b,qwen3:4b
     python3 scripts/ollama_models.py --pick writing
     python3 scripts/ollama_models.py --prune --apply
     python3 scripts/ollama_models.py --pull <model> --apply
@@ -145,7 +152,7 @@ class Busy(RuntimeError):
 def acquire_lock() -> None:
     """Take the manager lock, or refuse.
 
-    Two roundtables started at once thrash the single Ollama instance: each wants a
+    Two bake-offs started at once thrash the single Ollama instance: each wants a
     different model resident, so the weights load and evict in a loop and a two-model
     ranking takes minutes instead of seconds. A lock is cheaper than that.
     """
@@ -277,46 +284,90 @@ def plan(inv: dict | None = None) -> dict:
 
 
 
-async def roundtable(models: list[str], task: str = "writing") -> dict:
-    """Score several models on the same task: speed, substance, and that they answer.
+def rank_runs(runs: list[dict]) -> list[dict]:
+    """Bake-off order: faithfulness first, then seconds, then substance.
 
-    "Best model" is otherwise a matter of reputation. Each candidate gets the same prompt,
-    and a model that echoes its input, returns nothing, or takes a minute is recorded as
-    such — the ranking is evidence the manager can act on.
+    Latency is not faithfulness — the measured lesson behind the canaries —
+    so a slower model that preserves every planted name, date and amount
+    outranks a fast one that invents. Only runs that answered are ranked.
     """
+    return sorted(
+        (run for run in runs if run.get("ok")),
+        key=lambda run: (-float(run.get("faithfulness") or 0.0),
+                         float(run.get("seconds") or 0.0),
+                         -int(run.get("chars") or 0)),
+    )
+
+
+async def bake_off(models: list[str], task: str = "writing") -> dict:
+    """Model bake-off: faithfulness canaries through each candidate model.
+
+    "Best model" is otherwise a matter of reputation. Each candidate gets the
+    same assistive canaries (summarise / rewrite / format / extract with
+    planted names, dates and amounts — the low-power skill lane, never
+    coding) and is scored on verbatim preservation minus invented details.
+    Ranking is faithfulness first, seconds second (see ``rank_runs``).
+
+    Where a model runs is resolved honestly per model: installed local chat
+    models run on loopback Ollama; on a host with no local Ollama (Dell) the
+    Snackbar bridge's fixed iMac model is the candidate, and asking for any
+    other model records a refusal instead of silently substituting. ``task``
+    labels the ranking lane the evidence was gathered for; the canary suite
+    itself covers the assistive tasks.
+    """
+    from app.services import faithfulness_canaries as canaries
+    from app.services import local_assistant as assistant
     from app.services import writing_assist as w
 
     runs = []
-    # A task is not a mode: "writing" means rewriting, and the modes are summarise /
-    # rewrite / format. Mapping here keeps the CLI vocabulary (tasks) and the API
-    # vocabulary (modes) from colliding.
-    mode = "rewrite" if task == "writing" else task
     for model in models:
         started = time.monotonic()
         try:
-            result = await w.assist(w.CANARY, mode=mode, backend="ollama", model=model)
-            seconds = time.monotonic() - started
-            runs.append({"model": model, "ok": True, "seconds": round(seconds, 2),
-                         "chars": result["output_chars"], "sample": result["text"][:120]})
-            w.record_usage("ollama", model, seconds)
-        except (w.WritingUnavailable, ValueError) as error:
+            target = await assistant.resolve_roundtable_target(model, "processing")
+
+            async def generate(prompt: str, _target: dict = target) -> str:
+                if _target["source"] == "bridge":
+                    result = await assistant.bridge_generate(
+                        prompt, options={"num_predict": 400, "temperature": 0.2},
+                    )
+                    return str(result.get("response") or "")
+                return await w._ollama_generate(
+                    prompt, model=_target["model"], max_tokens=400,
+                )
+
+            result = await canaries.run_canaries(generate)
+            seconds = round(time.monotonic() - started, 2)
+            runs.append({
+                "model": model, "ok": result["ok"], "seconds": seconds,
+                "chars": result["chars"], "faithfulness": result["faithfulness"],
+                "canaries": result["canaries"], "source": target["source"],
+                "host": target["host"], "sample": result["sample"],
+            })
+            w.record_usage(
+                "snackbar-bridge" if target["source"] == "bridge" else "ollama",
+                model, seconds,
+            )
+        except Exception as error:  # noqa: BLE001 - a refused model is evidence, recorded
             runs.append({"model": model, "ok": False,
                          "seconds": round(time.monotonic() - started, 2),
-                         "error": str(error)[:160]})
+                         "faithfulness": 0.0, "error": str(error)[:200]})
 
-    scored = sorted((run for run in runs if run["ok"]),
-                    key=lambda run: (run["seconds"], -run["chars"]))
     ranking = {
         "schema": "udos.ollama.ranking/1",
+        "kind": "model-bake-off",
         "task": task,
         "at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-        "order": [run["model"] for run in scored],
+        "order": [run["model"] for run in rank_runs(runs)],
         "runs": runs,
     }
     RANKING_FILE.parent.mkdir(parents=True, exist_ok=True)
     RANKING_FILE.write_text(json.dumps(ranking, indent=2) + "\n", encoding="utf-8")
     return ranking
 
+
+async def roundtable(models: list[str], task: str = "writing") -> dict:
+    """Deprecated alias for ``bake_off`` (the old roundtable name)."""
+    return await bake_off(models, task)
 
 def ranking() -> dict:
     if not RANKING_FILE.is_file():
@@ -347,7 +398,7 @@ def pick(task: str) -> dict:
         return {"task": task, "model": str(prefer), "source": "policy.prefer",
                 "ranking": order, "policy_keep": keep}
     if order:
-        return {"task": task, "model": order[0], "source": "roundtable",
+        return {"task": task, "model": order[0], "source": "model-bake-off",
                 "ranking": order, "policy_keep": keep}
     if keep:
         return {"task": task, "model": keep[0], "source": "policy",
@@ -373,8 +424,8 @@ def prune(*, apply: bool = False, confirm: str | None = None) -> dict:
         last_evaluated = evaluated.get(name)
         if not blockers and not last_evaluated and confirm != name:
             blockers = [
-                f"{name} has no recorded evaluation; record a roundtable/ranking "
-                f"first, or confirm explicitly by name"
+                f"{name} has no recorded evaluation; record a model bake-off "
+                f"ranking first, or confirm explicitly by name"
             ]
         entry = {**row, "blockers": blockers, "last_evaluated": last_evaluated}
         if blockers:
@@ -475,7 +526,7 @@ def autopilot(*, apply: bool = False, rank_limit: int = 3) -> dict:
     """One housekeeping pass: expire what is stale, then rank what is left.
 
     The order matters. Pruning first frees the disk and leaves fewer models loaded, so the
-    roundtable measures the library that will actually exist rather than one about to be
+    bake-off measures the library that will actually exist rather than one about to be
     trimmed. Only installed models are ranked: ranking a model that is not on disk would
     pull it as a side effect of measurement, which nobody asked for.
     """
@@ -497,7 +548,7 @@ def autopilot(*, apply: bool = False, rank_limit: int = 3) -> dict:
     if to_rank:
         import asyncio
 
-        ranked = asyncio.run(roundtable(to_rank))
+        ranked = asyncio.run(bake_off(to_rank))
 
     pulled: list[dict] = []
     if apply and ollama_policy().get("auto_pull"):
@@ -574,8 +625,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", action="store_true")
     parser.add_argument("--plan", action="store_true")
-    parser.add_argument("--roundtable", action="store_true")
-    parser.add_argument("--models", help="Comma-separated models for the roundtable.")
+    parser.add_argument("--bake-off", "--roundtable", dest="bake_off",
+                        action="store_true",
+                        help="Model bake-off: faithfulness canaries per model "
+                             "(--roundtable is the old alias).")
+    parser.add_argument("--models", help="Comma-separated models for the bake-off.")
     parser.add_argument("--pick", metavar="TASK", help="Best model for a task.")
     parser.add_argument("--prune", action="store_true")
     parser.add_argument("--autopilot", action="store_true",
@@ -591,7 +645,7 @@ def main() -> int:
 
     import asyncio
 
-    # A roundtable is the only action that keeps Ollama busy for minutes; the rest are
+    # A bake-off is the only action that keeps Ollama busy for minutes; the rest are
     # reads. Locking all of them is simpler than reasoning about which can overlap.
     try:
         acquire_lock()
@@ -600,17 +654,17 @@ def main() -> int:
         return 2
     try:
         if args.inventory or not any(
-            (args.plan, args.roundtable, args.pick, args.prune, args.pull,
+            (args.plan, args.bake_off, args.pick, args.prune, args.pull,
              args.sync_catalogue, args.autopilot, args.remove)
         ):
             report = inventory()
         elif args.plan:
             report = plan()
-        elif args.roundtable:
+        elif args.bake_off:
             models = [name.strip() for name in (args.models or "").split(",") if name.strip()]
             if not models:
                 models = [str(name) for name in (ollama_policy().get("keep") or [])]
-            report = asyncio.run(roundtable(models))
+            report = asyncio.run(bake_off(models))
         elif args.pick:
             report = pick(args.pick)
         elif args.sync_catalogue:
@@ -644,9 +698,13 @@ def main() -> int:
         if report["never_used"]:
             print(f"  never used by us (kept as candidates): {', '.join(report['never_used'])}")
     elif "order" in report:
-        print(f"roundtable on {report['task']}: {len(report['order'])} model(s) answered")
+        print(f"model bake-off on {report['task']}: {len(report['order'])} model(s) answered "
+              "(faithfulness first, then seconds)")
         for row in report["runs"]:
-            state = f"{row['seconds']:5.1f}s {row['chars']:4d} chars" if row["ok"] else f"failed: {row['error'][:50]}"
+            state = (f"faithfulness {row.get('faithfulness', 0):.2f} "
+                     f"{row['seconds']:5.1f}s {row['chars']:4d} chars "
+                     f"via {row.get('source', 'local')}"
+                     if row["ok"] else f"failed: {row['error'][:50]}")
             print(f"  {row['model']:28s} {state}")
     elif "autopilot" in str(report.get("schema", "")):
         prune_info = report["prune"]

@@ -250,7 +250,7 @@ def test_pick_prefers_the_measured_ranking(manager):
     result = manager.pick("writing")
 
     assert result["model"] == "codegemma:2b"
-    assert result["source"] == "roundtable"
+    assert result["source"] == "model-bake-off"
 
 
 def test_pick_lets_policy_override_the_ranking(manager):
@@ -264,7 +264,7 @@ def test_pick_lets_policy_override_the_ranking(manager):
     assert manager.pick("writing")["source"] == "policy.prefer"
     # A task policy is silent about falls through to the measurement.
     assert manager.pick("summarise")["model"] == "llama3.2:3b"
-    assert manager.pick("summarise")["source"] == "roundtable"
+    assert manager.pick("summarise")["source"] == "model-bake-off"
 
 
 def test_pick_ignores_a_prefer_entry_for_a_model_it_does_not_keep(manager):
@@ -272,7 +272,7 @@ def test_pick_ignores_a_prefer_entry_for_a_model_it_does_not_keep(manager):
     manager.RANKING_FILE.write_text(json.dumps({"order": ["mistral:7b"]}), encoding="utf-8")
 
     assert manager.pick("writing")["model"] == "mistral:7b"
-    assert manager.pick("writing")["source"] == "roundtable"
+    assert manager.pick("writing")["source"] == "model-bake-off"
 
 
 def test_remove_refuses_a_pinned_model(manager, monkeypatch):
@@ -384,11 +384,11 @@ def test_autopilot_prunes_first_then_ranks_only_what_is_installed(manager, monke
 
     ranked: list[str] = []
 
-    async def fake_roundtable(models, task="writing"):
+    async def fake_bake_off(models, task="writing"):
         ranked.extend(models)
         return {"schema": "udos.ollama.ranking/1", "task": task, "order": list(models)}
 
-    monkeypatch.setattr(manager, "roundtable", fake_roundtable)
+    monkeypatch.setattr(manager, "bake_off", fake_bake_off)
 
     report = manager.autopilot(apply=False, rank_limit=3)
 

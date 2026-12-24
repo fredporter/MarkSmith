@@ -288,6 +288,13 @@ class Settings:
         "UCORE_OLLAMA_FALLBACK_MODEL", "qwen2.5-coder:7b-instruct-q4_K_M",
     )
     ollama_timeout: int = int(os.environ.get("UCORE_OLLAMA_TIMEOUT", "60"))
+    # Snackbar bridge on the Apple host (tailnet-only via Tailscale Serve).
+    # Serves the one general Ollama model when this host has no local
+    # Ollama; the bearer token is never a setting — it lives in the
+    # Snackbar Secret Store (age store on Linux) and is read at call time.
+    snackbar_bridge_url: str = os.environ.get(
+        "SNACKBAR_BRIDGE_URL", "https://freddy-imac.tailc7bdeb.ts.net:8490",
+    )
 
     # ── Embedded surfaces ────────────────────────────────────
     # Groovebox dev server target for the /groovebox iframe. Server-side

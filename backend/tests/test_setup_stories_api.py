@@ -63,10 +63,16 @@ def test_generic_secret_allowlisted(fake):
         "publishsmith-wordpress",
         "snackbar/publishsmith/media-studio/user", "fred")
     assert result["ok"]
+    result = api.save_story_secret(
+        "cline-developer", "snackbar/cline/pass/api-key", "test-key")
+    assert result == {"ok": True, "stored": "snackbar/cline/pass/api-key"}
 
 
 def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
     # PublishSmith secrets present, CogSend key absent: no Dell pointer.
+    # Collections story is macOS-only; pin platform so this also passes
+    # on the Linux host (Feedmachine stories are Linux-hosted there).
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api, "_present",
                         lambda ns, client: "api-token" not in ns)
     monkeypatch.setattr(api, "_verified_kinds", lambda: set())

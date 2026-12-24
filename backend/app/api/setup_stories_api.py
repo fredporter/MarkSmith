@@ -50,6 +50,18 @@ STORIES = [
         ],
     },
     {
+        # Developer Mode only (wizard workspace). Cline 3.0.77 pinned in
+        # Depot/cline; Cline Pass renewal due after Christmas 2026, then
+        # Fred stores/refreshes the key here. Secret Store only.
+        "id": "cline-developer",
+        "title": "Cline — Developer Mode",
+        "workspace": "wizard",
+        "requires": [
+            ("snackbar/cline/pass/api-key",
+             "cline", "Cline Pass API key into Snackbar", "secret"),
+        ],
+    },
+    {
         "id": "publishsmith-wordpress",
         "title": "PublishSmith — WordPress",
         "workspace": "wizard",

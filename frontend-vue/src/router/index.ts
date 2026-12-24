@@ -143,6 +143,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Groovebox", icon: "music_note" },
   },
   {
+    path: "/media/:pathMatch(.*)*",
+    name: "media",
+    component: () => import("../surfaces/media/MediaSurface.vue"),
+    meta: { title: "GridCore Media", icon: "tv" },
+  },
+  {
     path: "/sonic/:pathMatch(.*)*",
     name: "sonic",
     component: () => import("../surfaces/sonic/SonicScrewdriverSurface.vue"),

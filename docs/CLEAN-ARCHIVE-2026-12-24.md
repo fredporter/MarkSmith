@@ -34,7 +34,7 @@ handling would be worse than archiving it recoverably.
 `backend/app/skills/registry.py` now developer-gates any builtin skill
 whose catalogue risk is `destructive` or whose lifecycle is unsettled
 (not `active`/`keep`: review/split/merge/move), plus the existing
-developer lane. That is 26 skills on a full load (17 destructive),
+developer lane. That is 26 unsettled skills (17 destructive), 28 gated in total with the two active developer-lane skills,
 including `reset_database` and `spool_destroy`. User scope is denied at
 the one run path (`run_skill_by_id`); developer scope may still run
 them, with confirmation/authority checks unchanged. `list_skills`

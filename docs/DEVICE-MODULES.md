@@ -17,3 +17,10 @@ API: `GET /api/modules?device=dell-mint|imac|macbook`,
 Catalogue entries carry `platforms` + `capabilities`; device list aligns
 with HomeNook heart `/network` registry (dell-mint/imac/macbook).
 Safe disable only; MarkSmith core cannot be turned off.
+
+Feedmachine canonical host is dell-mint (2026-12-24): catalogue
+platforms `["linux"]`, enabled on dell-mint, not offered on
+iMac/MacBook. macOS MarkSmith backends register no Feedmachine routes;
+`GET /api/feedmachine/social/workspaces` returns the honest
+`hosted_on: dell-mint` stub with the tailnet URL. See Feedmachine
+`docs/HOME-NETWORK.md`.

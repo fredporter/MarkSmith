@@ -30,6 +30,15 @@
                 <small>Choose Dark, Light, or follow your device.</small>
               </label>
               <label class="settings-row settings-row--stacked">
+                <span>Theme pack</span>
+                <USelectChevron>
+                  <select :value="preferences.themePack" @change="preferences.setThemePack(($event.target as HTMLSelectElement).value as ThemePack)">
+                    <option v-for="(label, pack) in themePacks" :key="pack" :value="pack">{{ label }}</option>
+                  </select>
+                </USelectChevron>
+                <small>A Space can be a Kingdom — or Hitchhiker's Guide, Stranger Things, Lonely Planet, NetHack. Default: Kingdom.</small>
+              </label>
+              <label class="settings-row settings-row--stacked">
                 <span>Interface font</span>
                 <USelectChevron>
                   <select :value="preferences.fontStyle" @change="preferences.setFontStyle(($event.target as HTMLSelectElement).value as FontStyle)">
@@ -430,7 +439,7 @@ import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
 import GitHubCIPanel from "./GitHubCIPanel.vue";
 import { useRouter, useRoute } from "vue-router";
-import { terminologyPacks, useSettingsStore, type FontStyle, type ReadingFont } from "../../stores/settings";
+import { terminologyPacks, themePacks, useSettingsStore, type FontStyle, type ReadingFont, type ThemePack } from "../../stores/settings";
 import { useShellStore } from "../../stores/shell";
 import { useIdentityStore, ROLE_OPTIONS } from "../../stores/identity";
 import { SNACKBAR_BASE, UCORE_BASE } from "../../api/base";

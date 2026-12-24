@@ -74,7 +74,7 @@ def generate_install_id() -> str:
 class Profile:
     """A distinct local user profile to ensure complete data isolation."""
 
-    def __init__(self, id: str = "default", name: str = "Local User", role: str = "wizard"):
+    def __init__(self, id: str = "default", name: str = "Ghost", role: str = "ghost"):
         self.id = id
         self.name = name
         # Reads resolve legacy strings through the alias table (K09 S0/S1);
@@ -89,8 +89,8 @@ class Profile:
     def from_dict(cls, data: dict) -> Profile:
         return cls(
             id=data.get("id", "default"),
-            name=data.get("name", "Local User"),
-            role=data.get("role", "wizard"),
+            name=str(data.get("name") or "").strip() or "Ghost",
+            role=str(data.get("role") or "").strip() or "ghost",
         )
 
 
@@ -118,8 +118,8 @@ class Identity:
         if profiles:
             self.profiles = profiles
         else:
-            default_name = codeword or "Local User"
-            self.profiles = [Profile(id="default", name=default_name, role="wizard")]
+            # New/blank local user: Ghost, role ghost, read-only.
+            self.profiles = [Profile(id="default", name="Ghost", role="ghost")]
 
     @property
     def active_profile(self) -> Profile | None:
@@ -368,9 +368,10 @@ def has_publishing_capability(name: str) -> bool:
 def ensure_identity() -> Identity:
     """Ensure identity exists, auto-initializing if needed.
 
-    Bootstrap rule (K09 D2): the first identity ever created on an install
-    seeds its default profile as ``wizard`` (the verified owner). Every later
-    profile defaults to ``knight`` (see :func:`update_profile`).
+    A new/blank install seeds Ghost (role ``ghost``, read-only). Accounts
+    are tied to this device/installation, local only — no cloud account is
+    created. Elevation is an explicit local grant (name ``Wizard`` + role
+    ``wizard`` opens the Developer gate; see execution_authority).
     """
     identity = load_identity()
     if not identity.is_valid():
@@ -380,7 +381,7 @@ def ensure_identity() -> Identity:
             codeword=default_codeword,
             install_id=generate_install_id(),
             active_profile_id="default",
-            profiles=[Profile(id="default", name=default_codeword, role="wizard")],
+            profiles=[Profile(id="default", name="Ghost", role="ghost")],
             authenticated=True,
         )
         save_identity(identity)
@@ -430,7 +431,7 @@ def update_profile(
 ) -> dict[str, Any]:
     """Update profile metadata or add a new profile.
 
-    New profiles default to ``knight`` (K09 D2); any supplied role string is
+    New profiles default to Ghost/``ghost`` (read-only); any supplied role string is
     canonicalised through the alias table. Demoting the last Wizard is
     refused (owner recovery, S3): an install must always retain a verified
     owner path. Role *changes* are Wizard-gated at the API layer; this
@@ -443,7 +444,7 @@ def update_profile(
             target = p
             break
     if not target:
-        target = Profile(id=profile_id, name=name or profile_id, role=role or "knight")
+        target = Profile(id=profile_id, name=(name or "").strip() or "Ghost", role=role or "ghost")
         identity.profiles.append(target)
     else:
         if name:
@@ -505,7 +506,7 @@ def recover_owner(salvaged_identity: dict, *, expected_install_id: str) -> dict[
     identity = ensure_identity()
     target = next((p for p in identity.profiles if p.id == "default"), None)
     if target is None:
-        target = Profile(id="default", name="Local User", role="wizard")
+        target = Profile(id="default", name="Wizard", role="wizard")
         identity.profiles.append(target)
     previous = target.role
     target.role = "wizard"

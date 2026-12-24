@@ -58,7 +58,7 @@ def test_preview_zero_writes(tmp_path: Path):
     assert by_id["dev"]["to"] == "knight"
     assert by_id["u-admin"]["to"] == "wizard"
     assert by_id["u-author"]["to"] == "knight"
-    assert by_id["ghosty"]["needs_attention"] is True
+    assert by_id["ghosty"]["needs_attention"] is False
 
 
 def test_apply_then_rollback_byte_identical(tmp_path: Path):
@@ -73,7 +73,7 @@ def test_apply_then_rollback_byte_identical(tmp_path: Path):
 
     identity_data = json.loads(identity_path.read_text(encoding="utf-8"))
     roles = {p["id"]: p["role"] for p in identity_data["profiles"]}
-    assert roles == {"default": "wizard", "ed": "sorcerer", "dev": "knight", "ghosty": "knight"}
+    assert roles == {"default": "wizard", "ed": "sorcerer", "dev": "knight", "ghosty": "ghost"}
 
     users_data = json.loads(users_path.read_text(encoding="utf-8"))
     assert users_data["users"]["u-admin"]["role"] == "administrator"  # WP string kept

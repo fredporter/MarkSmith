@@ -1162,22 +1162,49 @@ async def handle_cancel_developer_command(request: web.Request) -> web.Response:
     return web.json_response(run.public())
 
 
-# ─── Wizard/Dev gate ─────────────────────────────────────────────
-# Developer routes are Wizard-workspace only. MARKSMITH_DEV_MODE is the
-# install-level proxy until workspace identity reaches the backend:
-# Fred's Mac is the Wizard install (default on); User-workspace installs
-# set MARKSMITH_DEV_MODE=0 and these routes are never registered.
+# ─── Developer gate ──────────────────────────────────────────────
+# Developer routes (Muse Code backend lane) require BOTH the install
+# switch MARKSMITH_DEV_MODE and the Developer gate: active local profile
+# name exactly "Wizard" AND canonical role wizard (execution_authority).
+# Registration is install-level; every request is re-checked, so a profile
+# switch away from Wizard closes the gate immediately.
 
-def wizard_dev_enabled() -> bool:
+def dev_mode_enabled() -> bool:
     return os.environ.get("MARKSMITH_DEV_MODE", "1").strip().lower() in {
         "1", "true", "yes", "on",
     }
 
 
-def register_developer_routes(app: web.Application) -> bool:
-    """Register /api/developer/* only in Wizard/Dev mode. Returns registered."""
-    if not wizard_dev_enabled():
+def wizard_dev_enabled() -> bool:
+    if not dev_mode_enabled():
         return False
+    from app.services.execution_authority import (
+        active_identity,
+        active_profile,
+        active_profile_name,
+        developer_gate_open,
+    )
+
+    identity = active_identity()
+    _owner, role = active_profile(identity)
+    return developer_gate_open(active_profile_name(identity), role)
+
+
+@web.middleware
+async def developer_gate_middleware(request, handler):
+    if request.path.startswith("/api/developer") and not wizard_dev_enabled():
+        return web.json_response(
+            {"error": "Developer gate closed: profile must be named Wizard with role wizard"},
+            status=403,
+        )
+    return await handler(request)
+
+
+def register_developer_routes(app: web.Application) -> bool:
+    """Register /api/developer/* in Dev mode; gate enforced per request."""
+    if not dev_mode_enabled():
+        return False
+    app.middlewares.append(developer_gate_middleware)
     app.router.add_get("/api/developer/repos", handle_list_repos)
     app.router.add_get("/api/developer/repos/{repo_name}/files", handle_list_repo_files)
     app.router.add_get(

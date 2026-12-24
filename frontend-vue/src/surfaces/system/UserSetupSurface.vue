@@ -27,7 +27,7 @@ import { useSettingsStore, type ReadingFont } from '../../stores/settings';
 import { UCORE_BASE } from '../../api/base';
 const router=useRouter(), identity=useIdentityStore(), preferences=useSettingsStore();
 const previouslyCompleted=ref(false);
-const spaceName=ref(''),themePack=ref('usx'), step=ref(0), loaded=ref(false), busy=ref(false), error=ref(''), nameInput=ref<HTMLInputElement|null>(null);
+const spaceName=ref(''),themePack=ref('kingdom'), step=ref(0), loaded=ref(false), busy=ref(false), error=ref(''), nameInput=ref<HTMLInputElement|null>(null);
 const email=ref(''),defaultModel=ref('auto'),ollama=ref<{online:boolean;models:{name:string;size_gb?:number}[]}>({online:false,models:[]}),checkingOllama=ref(false);
 const name=ref(''),city=ref(''),country=ref(''),locale=ref(navigator.language||'en-AU');
 type Location = {city:string;country:string;timezone:string;country_code?:string;point?:{latitude:number;longitude:number}};
@@ -80,7 +80,7 @@ onMounted(async()=>{
     startSurface.value=responses.start_surface||profile.start_surface||'workflow';
     previouslyCompleted.value=state.setup.completed===true;
     step.value=Math.min(6,Math.max(0,Number(state.setup.step||0)));
-    locationSeeded.value=responses.location_seeded==='true';spaceName.value=responses.space_name||'';themePack.value=responses.theme_pack||'usx';
+    locationSeeded.value=responses.location_seeded==='true';spaceName.value=responses.space_name||'';themePack.value=responses.theme_pack||'kingdom';
     // Saved nonempty answers win; the marker also protects intentional clearing.
     if(catalog.source && !locationSeeded.value && !state.setup.completed && !city.value.trim() && !country.value.trim()){
       if(catalog.suggestion){city.value=catalog.suggestion.city;country.value=catalog.suggestion.country;}

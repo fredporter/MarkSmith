@@ -1,9 +1,10 @@
-"""Wizard/Dev gate: /api/developer/* registers only in Dev mode."""
+"""Developer gate: routes register in Dev mode, requests need Wizard name+role."""
 
 import pytest
 from aiohttp import web
 
-from app.api.developer_api import register_developer_routes, wizard_dev_enabled
+from app.api import developer_api
+from app.api.developer_api import dev_mode_enabled, register_developer_routes, wizard_dev_enabled
 
 EXPECTED = {
     ("GET", "/api/developer/repos"),
@@ -41,7 +42,7 @@ def _routes(app):
 @pytest.mark.parametrize("value", ["1", "true", "YES", "on"])
 def test_dev_mode_on_registers_all_developer_routes(monkeypatch, value):
     monkeypatch.setenv("MARKSMITH_DEV_MODE", value)
-    assert wizard_dev_enabled() is True
+    assert dev_mode_enabled() is True
     app = web.Application()
     assert register_developer_routes(app) is True
     assert _routes(app) == EXPECTED
@@ -50,13 +51,23 @@ def test_dev_mode_on_registers_all_developer_routes(monkeypatch, value):
 @pytest.mark.parametrize("value", ["0", "false", "no", "off", ""])
 def test_dev_mode_off_registers_nothing(monkeypatch, value):
     monkeypatch.setenv("MARKSMITH_DEV_MODE", value)
+    assert dev_mode_enabled() is False
     assert wizard_dev_enabled() is False
     app = web.Application()
     assert register_developer_routes(app) is False
     assert _routes(app) == set()
 
 
-def test_default_is_wizard_install(monkeypatch):
-    # Fred's Mac is the Wizard install; User installs set MARKSMITH_DEV_MODE=0.
+def test_default_dev_mode_on_but_gate_needs_wizard(monkeypatch):
     monkeypatch.delenv("MARKSMITH_DEV_MODE", raising=False)
+    assert dev_mode_enabled() is True
+    # Gate also needs active profile name Wizard + role wizard.
+    import app.services.execution_authority as ea
+    monkeypatch.setattr(ea, "active_identity", lambda: {
+        "active_profile_id": "default",
+        "active_profile": {"name": "Fred", "role": "wizard"}})
+    assert wizard_dev_enabled() is False
+    monkeypatch.setattr(ea, "active_identity", lambda: {
+        "active_profile_id": "default",
+        "active_profile": {"name": "Wizard", "role": "wizard"}})
     assert wizard_dev_enabled() is True

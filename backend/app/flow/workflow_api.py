@@ -187,8 +187,10 @@ def _manual_access_still_valid(owner: str, admitted_scope: str | None = None) ->
         try:
             from app.services.execution_authority import active_profile
 
+            from app.services.execution_authority import active_profile_name
+
             _current_owner, role = active_profile()
-            granted = _scope_for_role(role)
+            granted = _scope_for_role(role, active_profile_name())
         except Exception:  # noqa: BLE001 - any identity failure revokes
             return False
         # developer scope subsumes user scope; never the reverse.
@@ -223,8 +225,10 @@ def _execution_context(owner: str):
     """
     from app.core.execution_context import ExecutionContext
 
+    from app.services.execution_authority import active_profile_name
+
     role = _active_role()
-    scope = _scope_for_role(role)
+    scope = _scope_for_role(role, active_profile_name())
     return ExecutionContext(
         task_id=f"workflow-run:{owner}",
         scope=scope,
@@ -899,7 +903,7 @@ async def _execute_steps(
 
 def _admission_snapshot(owner: str, *, source: str, run_input: dict[str, Any] | None = None) -> dict[str, Any]:
     """Snapshot of the server-derived authority at admission time (receipt)."""
-    from app.services.execution_authority import active_profile
+    from app.services.execution_authority import active_profile, active_profile_name
 
     profile_id, role = active_profile()
     admitted_at = datetime.now(UTC)
@@ -907,7 +911,7 @@ def _admission_snapshot(owner: str, *, source: str, run_input: dict[str, Any] | 
         "profile": owner,
         "active_profile": profile_id,
         "role": role,
-        "scope": _scope_for_role(role),
+        "scope": _scope_for_role(role, active_profile_name()),
         "source": source,
         "admitted_at": admitted_at.isoformat(),
         # Persisted grant window (791b3 gap closure): manual runs recheck

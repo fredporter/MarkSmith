@@ -2,19 +2,22 @@
 
 Every entry point derives the profile and scope from uCore's session identity.
 Callers may request an operation; they never choose their own authority.
+
+Developer gate (Fred, 2026-12-24): developer scope — the Muse Code
+backend-update lane — opens only when the active local profile name is
+exactly ``Wizard`` AND its canonical role is ``wizard``. A Wizard-role
+profile with any other name does not open the gate. Accounts are tied to
+this device/installation, local only; see docs/THEME-PACKS-AND-ACCOUNTS.md.
 """
 from __future__ import annotations
 
 from app.core.execution_context import ExecutionContext
 from app.services.human_roles import canonical_role
 
-# K09: developer scope is granted by the canonical Wizard role only, plus
-# the historical ``developer`` string kept as an *execution-scope alias*
-# (it canonicalises to knight for human-role/display purposes, but the
-# pre-K09 execution fixtures and local dev profiles depend on the scope).
-# ``owner`` resolves to wizard. Kept name for import compatibility.
-DEVELOPER_ROLES = {"wizard", "developer"}
-GUEST_ROLES = {"guest", ""}
+DEVELOPER_GATE_NAME = "Wizard"
+# Kept for import compatibility; role alone no longer grants developer scope.
+DEVELOPER_ROLES = {"wizard"}
+GUEST_ROLES = {"guest", "ghost", ""}
 
 
 def active_identity() -> dict:
@@ -32,26 +35,29 @@ def active_profile(identity: dict | None = None) -> tuple[str, str]:
     return owner, role
 
 
-def scope_for_role(role: str) -> str:
-    raw = str(role or "").strip().casefold()
-    canonical, _needs, _reason = canonical_role(role)
-    if canonical in DEVELOPER_ROLES or raw in DEVELOPER_ROLES:
-        return "developer"
-    return "user"
+def active_profile_name(identity: dict | None = None) -> str:
+    identity = identity if identity is not None else active_identity()
+    profile = identity.get("active_profile") or {}
+    return str(profile.get("name") or "")
+
+
+def developer_gate_open(name: object, role: object) -> bool:
+    """True only for profile name exactly ``Wizard`` + canonical wizard role."""
+    return str(name or "") == DEVELOPER_GATE_NAME and canonical_role(role)[0] == "wizard"
+
+
+def scope_for_role(role: str, name: str | None = None) -> str:
+    """Developer scope requires the gate; role alone never grants it."""
+    return "developer" if developer_gate_open(name, role) else "user"
 
 
 def is_guest_role(role: str) -> bool:
-    """Guest check through the K09 crosswalk: ``guest``/unknown/empty.
-
-    ``guest`` canonicalises to knight for display, but a guest profile must
-    still be refused mutating/confirm-gated execution — the raw string (and
-    the empty/unknown fallback) decides here, never a grant.
-    """
+    """Guest/Ghost/unknown/empty: refused mutating execution, never a grant."""
     raw = str(role or "").strip().casefold()
     if raw in GUEST_ROLES:
         return True
     _canonical, needs_attention, _reason = canonical_role(raw)
-    return needs_attention and raw not in DEVELOPER_ROLES
+    return needs_attention
 
 
 def build_context(
@@ -60,13 +66,16 @@ def build_context(
     surface: str,
     owner: str | None = None,
     role: str | None = None,
+    name: str | None = None,
 ) -> ExecutionContext:
-    """Build the context for a run; unresolved values come from the server identity."""
-    if owner is None or role is None:
-        resolved_owner, resolved_role = active_profile()
+    """Build the context for a run; unresolved values come from server identity."""
+    if owner is None or role is None or name is None:
+        identity = active_identity()
+        resolved_owner, resolved_role = active_profile(identity)
         owner = resolved_owner if owner is None else owner
         role = resolved_role if role is None else role
-    scope = scope_for_role(role)
+        name = active_profile_name(identity) if name is None else name
+    scope = scope_for_role(role, name)
     return ExecutionContext(
         task_id=f"{surface}:{owner}",
         scope=scope,
@@ -75,5 +84,5 @@ def build_context(
         provider_eligibility=(
             ["ollama"] if scope == "user" else ["ollama", "openrouter"]
         ),
-        metadata={"profile": owner, "role": role, "surface": surface},
+        metadata={"profile": owner, "role": role, "name": name, "surface": surface},
     )

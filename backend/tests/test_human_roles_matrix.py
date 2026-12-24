@@ -75,7 +75,7 @@ def test_require_capability_denies_knight_cloud():
         ("crypt", "knight", True),
         ("drone", "knight", True),
         ("tomb", "knight", True),
-        ("ghost", "knight", True),
+        ("ghost", "ghost", False),
         ("superadmin", "knight", True),
         ("", "knight", True),
     ],

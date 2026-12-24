@@ -10,6 +10,15 @@ import { UCORE_BASE } from '../api/base'
 export type FontStyle = 'inter' | 'system' | 'mono'
 export type Palette = 'default' | 'ocean' | 'forest' | 'sunset'
 export type ThemeMode = 'light' | 'dark' | 'auto'
+export const themePacks = {
+  usx: 'USX',
+  kingdom: 'Kingdom',
+  hitchhikers: "Hitchhiker's Guide",
+  'stranger-things': 'Stranger Things',
+  'lonely-planet': 'Lonely Planet',
+  nethack: 'NetHack',
+} as const
+export type ThemePack = keyof typeof themePacks
 
 export const terminologyPacks = {
   standard: 'Standard',
@@ -70,6 +79,7 @@ export const useSettingsStore = defineStore('settings', () => {
   function setReadingFont(value: ReadingFont) { readingFont.value = value }
   const palette = ref<Palette>('default')
   const themeMode = ref<ThemeMode>('dark')
+  const themePack = ref<ThemePack>('kingdom')
   const defaultModel = ref('auto')
   const advancedView = ref(false)
   const kanbanAutoStart = ref(false)
@@ -90,6 +100,7 @@ export const useSettingsStore = defineStore('settings', () => {
     palette.value = p
   }
 
+  function setThemePack(pack: ThemePack) { themePack.value = pack }
   function setThemeMode(mode: ThemeMode) {
     pendingTheme(mode)
     themeMode.value = mode
@@ -111,12 +122,13 @@ export const useSettingsStore = defineStore('settings', () => {
     if (value.fontStyle === 'inter' || value.fontStyle === 'system' || value.fontStyle === 'mono') fontStyle.value = value.fontStyle
     if (typeof value.fontSize === 'number') setFontSize(value.fontSize)
     if (value.palette === 'default' || value.palette === 'ocean' || value.palette === 'forest' || value.palette === 'sunset') palette.value = value.palette
+    if (typeof value.themePack === 'string' && Object.hasOwn(themePacks, value.themePack)) themePack.value = value.themePack as ThemePack
     if (value.themeMode === 'light' || value.themeMode === 'dark' || value.themeMode === 'auto') themeMode.value = value.themeMode
     if (typeof value.defaultModel === 'string') defaultModel.value = value.defaultModel
   }
 
   function snapshot() {
-    return { terminologyPack: terminologyPack.value, readingFont: readingFont.value, fontStyle: fontStyle.value, fontSize: fontSize.value, palette: palette.value, themeMode: themeMode.value, defaultModel: defaultModel.value, advancedView: advancedView.value, kanbanAutoStart: kanbanAutoStart.value }
+    return { terminologyPack: terminologyPack.value, readingFont: readingFont.value, fontStyle: fontStyle.value, fontSize: fontSize.value, palette: palette.value, themeMode: themeMode.value, themePack: themePack.value, defaultModel: defaultModel.value, advancedView: advancedView.value, kanbanAutoStart: kanbanAutoStart.value }
   }
 
   // Track individual edits so a delayed profile load can still supply other fields.
@@ -200,11 +212,12 @@ export const useSettingsStore = defineStore('settings', () => {
     root.style.setProperty('--usx-font-size-base', `${fontSize.value}px`)
     root.style.setProperty('--usx-font-family-reading', `var(--usx-font-family-${readingFont.value})`)
     root.setAttribute('data-theme', themeMode.value)
+    root.setAttribute('data-theme-pack', themePack.value)
     root.setAttribute('data-palette', palette.value)
     root.setAttribute('data-font', fontStyle.value)
   }
 
-  watch([fontStyle, fontSize, palette, themeMode, readingFont], applyTheme, { immediate: true })
+  watch([fontStyle, fontSize, palette, themeMode, themePack, readingFont], applyTheme, { immediate: true })
   return {
     pending,
     terminologyPack,
@@ -214,6 +227,8 @@ export const useSettingsStore = defineStore('settings', () => {
     fontSize,
     palette,
     themeMode,
+    themePack,
+    setThemePack,
     defaultModel,
     advancedView,
     setAdvancedView,
@@ -233,6 +248,6 @@ export const useSettingsStore = defineStore('settings', () => {
 }, {
   persist: {
     paths: ['pending', 'terminologyPack', 'readingFont', 'fontStyle', 'fontSize', 'palette',
-      'themeMode', 'defaultModel', 'advancedView', 'kanbanAutoStart'],
+      'themeMode', 'themePack', 'defaultModel', 'advancedView', 'kanbanAutoStart'],
   },
 })

@@ -96,7 +96,13 @@ async def test_identity_api_endpoints(tmp_path: Path, monkeypatch):
         data = await resp.json()
         assert data["authenticated"] is True
 
-        # POST /api/identity/profile
+        # Blank install is Ghost (read-only): role grants are refused.
+        assert data["active_profile"]["name"] == "Ghost"
+        assert data["active_profile"]["role"] == "ghost"
+        resp = await client.post("/api/identity/profile", json={"profile_id": "team-lead", "name": "Lead", "role": "admin"})
+        assert resp.status == 403
+        # Local grant: name Wizard + role wizard, then profile creation works.
+        identity.update_profile("default", name="Wizard", role="wizard")
         resp = await client.post("/api/identity/profile", json={"profile_id": "team-lead", "name": "Lead", "role": "admin"})
         assert resp.status == 200
         data = await resp.json()

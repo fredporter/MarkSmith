@@ -22,7 +22,7 @@ Pure module: imports nothing from the app, so ``services/identity`` and
 
 from __future__ import annotations
 
-HUMAN_ROLES = ("wizard", "sorcerer", "knight")
+HUMAN_ROLES = ("wizard", "sorcerer", "knight", "ghost")
 HUMAN_ROLE_SET = frozenset(HUMAN_ROLES)
 DEFAULT_ROLE = "knight"
 
@@ -42,7 +42,7 @@ ROLE_ALIASES: dict[str, str] = {
     "developer": "knight",
 }
 
-DEVICE_PROFILE_STRINGS = frozenset({"crypt", "drone", "tomb", "ghost", "beacon"})
+DEVICE_PROFILE_STRINGS = frozenset({"crypt", "drone", "tomb", "beacon"})
 
 _ALIAS_REASONS: dict[str, str] = {
     "sorceror": "alias-sorceror",
@@ -82,6 +82,11 @@ CAPABILITY_MATRIX: dict[str, dict[str, bool]] = {
 CAPABILITY_MATRIX["guest"]["local_ollama"] = False
 CAPABILITY_MATRIX["guest"]["publish_local"] = False
 CAPABILITY_MATRIX["guest"]["edit_preferences"] = False
+# Ghost: a new/blank local user. Read-only — public knowledge/tombs only;
+# no edit_preferences, no publish (local or cloud), no models, no cloud.
+CAPABILITY_MATRIX["ghost"] = {name: False for name in CAPABILITY_MATRIX["knight"]}
+CAPABILITY_MATRIX["ghost"]["read_global_knowledge"] = True
+CAPABILITY_MATRIX["ghost"]["read_public_tombs"] = True
 CAPABILITY_NAMES = tuple(CAPABILITY_MATRIX["knight"].keys())
 PUBLISHING_CAPABILITIES = ("manage_domains", "manage_knowledge_canon", "manage_applications", "publish_cloud", "publish_local")
 

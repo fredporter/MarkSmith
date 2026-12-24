@@ -53,7 +53,7 @@ def _require_authenticated() -> dict[str, Any]:
     if (not identity.get("authenticated")
             or not str(identity.get("active_profile_id") or "").strip()
             or not role
-            or role == "guest"
+            or role in {"guest", "ghost"}
             or needs_attention):
         raise web.HTTPForbidden(text=FORBIDDEN)
     return identity

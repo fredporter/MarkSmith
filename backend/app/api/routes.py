@@ -526,6 +526,24 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Host PIM routes not available: %s", e)
 
+    # ── Google lane (uCoreGoo contract revived, Option A) ─────────────
+    try:
+        from .google_lane_api import register_google_lane_routes
+
+        register_google_lane_routes(app)
+        log.debug("Google lane routes registered")
+    except ImportError as e:
+        log.debug("Google lane routes not available: %s", e)
+
+    # Depot items (installed via Depot on this device + status)
+    try:
+        from .depot_api import register_depot_routes
+
+        register_depot_routes(app)
+        log.debug("Depot routes registered")
+    except ImportError as e:
+        log.debug("Depot routes not available: %s", e)
+
     # ── Runtime Device Delivery & Capsule Governance API ──────────────
     try:
         from .runtime_device_api import register_runtime_device_routes

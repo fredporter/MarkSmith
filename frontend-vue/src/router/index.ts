@@ -124,6 +124,19 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    // WordPress has no in-app surface yet: home WP runs as a Depot/Docker
+    // service and wp-operations is manual-only. Land on the System failure
+    // page (S340 Dependency Unavailable) with remedy, never a bare 404.
+    path: "/wordpress/:pathMatch(.*)*",
+    alias: "/wp/:pathMatch(.*)*",
+    redirect: (to) => ({
+      path: "/system/s340",
+      query: { from: to.path, service: "WordPress" },
+      hash: to.hash,
+      replace: true,
+    }),
+  },
+  {
     path: "/groovebox/:pathMatch(.*)*",
     name: "groovebox",
     component: () => import("../surfaces/groovebox/GrooveboxSurface.vue"),
@@ -289,7 +302,17 @@ router.beforeEach(async (to) => {
 
   const { cards } = await fetchUiHubCards();
   const match = matchCard(cards, to.path);
-  if (!match || match.card.kind !== "external" || !match.card.target) return;
+  if (!match || match.card.kind !== "external" || !match.card.target) {
+    // Unclaimed path (including a UIHub card whose surface is not installed):
+    // show the System failure page S100 with the attempted path and remedy,
+    // instead of a bare recovery screen with no next step.
+    return {
+      path: "/system/s100",
+      query: { from: to.path },
+      hash: to.hash,
+      replace: true,
+    };
+  }
 
   const suffix = to.fullPath.slice(to.path.length);
   if (match.card.id === "udos-social" && !match.rest && !suffix) {

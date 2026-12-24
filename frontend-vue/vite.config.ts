@@ -178,6 +178,13 @@ export default defineConfig({
       "/snackmachine": {
         target: API_ORIGIN,
         changeOrigin: true,
+        // Browser navigation to /snackmachine is the SPA route, not the
+        // backend JSON endpoint of the same name. Without this bypass the
+        // proxy shadows the route and the browser shows raw JSON.
+        bypass(req) {
+          if ((req.headers.accept || "").includes("text/html")) return "/index.html";
+          return undefined;
+        },
       },
     },
   },

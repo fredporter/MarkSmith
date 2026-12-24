@@ -12,11 +12,11 @@
     <p v-else-if="error" role="alert">{{ error }}</p>
     <form v-else-if="prefs" class="interests-form" @submit.prevent="save">
       <label class="settings-row settings-row--checkbox">
-        <input type="checkbox" :checked="prefs.enabled" @change="prefs.enabled = ($event.target as HTMLInputElement).checked" />
+        <UsxToggle :model-value="prefs.enabled" aria-label="Digest on" @update:model-value="prefs.enabled = $event" />
         <span>Digest on</span>
       </label>
       <label class="settings-row settings-row--checkbox">
-        <input type="checkbox" :checked="prefs.paused" :disabled="!prefs.enabled" @change="setPaused(($event.target as HTMLInputElement).checked)" />
+        <UsxToggle :model-value="prefs.paused" :disabled="!prefs.enabled" aria-label="Pause all" @update:model-value="setPaused" />
         <span>Pause all <small>(stops every run until resumed)</small></span>
       </label>
       <label class="settings-row">
@@ -60,7 +60,7 @@
         <legend>Sources you opted in ({{ prefs.sources.length }}/{{ limits.max_sources }})</legend>
         <div v-for="(source, index) in prefs.sources" :key="source.url" class="interest-source">
           <label class="settings-row settings-row--checkbox">
-            <input type="checkbox" :checked="source.enabled" :disabled="!prefs.enabled" @change="source.enabled = ($event.target as HTMLInputElement).checked" />
+            <UsxToggle :model-value="source.enabled" :disabled="!prefs.enabled" :aria-label="`Enable source ${source.label || source.url}`" @update:model-value="source.enabled = $event" />
             <span>{{ source.label || source.url }}</span>
           </label>
           <small>{{ source.url }} · relevance {{ relevanceOf(source) }}</small>
@@ -92,6 +92,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import UsxToggle from '../../skills/molecules/UsxToggle.vue';
 import { UCORE_BASE } from "../../api/base";
 import { feedmachineInterestsPath } from "../../api/feedmachine";
 

@@ -131,10 +131,8 @@ def _secret_exists(namespace: str, client: str) -> bool:
 
 
 def _secret_delete(namespace: str, client: str) -> bool:
-    import subprocess
-    return subprocess.run(
-        ["security", "delete-generic-password", "-a", client, "-s", namespace],
-        capture_output=True, text=True, timeout=30).returncode == 0
+    from snackbar import secrets
+    return secrets.delete(namespace, client)
 
 
 def _record_evidence(task_id: str, *, title: str, detail: str, refs: list) -> None:
@@ -217,9 +215,42 @@ def build_host():
     return _host
 
 
+FEEDMACHINE_HOST = "dell-mint"
+FEEDMACHINE_TAILNET_URL = "https://dell-mint.tailc7bdeb.ts.net:8443"
+
+
+def is_feedmachine_host() -> bool:
+    """Dell-Mint is the canonical Feedmachine host (2026-12-24).
+
+    FEEDMACHINE_HOST_DEVICE overrides for tests/dev; otherwise Linux
+    home-network host runs routes, macOS hosts (iMac/MacBook) do not.
+    """
+    import platform
+    override = os.environ.get("FEEDMACHINE_HOST_DEVICE", "").strip()
+    if override:
+        return override == FEEDMACHINE_HOST
+    return platform.system() == "Linux"
+
+
 def register_feedmachine_routes(app) -> None:
-    routes = load_feedmachine()
-    routes.register_routes(app, build_host())
+    if is_feedmachine_host():
+        routes = load_feedmachine()
+        routes.register_routes(app, build_host())
+        return
+    # Honest hosted-elsewhere state: no local Feedmachine routes on
+    # iMac/MacBook, panel reads workspaces=[] plus where it lives.
+    from aiohttp import web
+
+    async def hosted(request):
+        return web.json_response({
+            "workspaces": [], "hosted_on": FEEDMACHINE_HOST,
+            "url": FEEDMACHINE_TAILNET_URL,
+            "message": "Feedmachine is hosted on dell-mint (home network).",
+        }, headers={"Cache-Control": "no-store"})
+
+    for prefix in ("/api/feedmachine/social", "/api/system/social"):
+        app.router.add_get(f"{prefix}/workspaces", hosted)
+    log.info("Feedmachine hosted on %s; local routes off", FEEDMACHINE_HOST)
 
 
 async def run_due_interest_digests(**kwargs):

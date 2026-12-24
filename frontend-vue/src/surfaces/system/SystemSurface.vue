@@ -199,6 +199,9 @@
       <div v-if="currentTab === 'modules'" class="system-panel system-tab-shell">
         <ModulesPanel />
       </div>
+      <div v-if="currentTab === 'depot'" class="system-panel system-tab-shell">
+        <DepotPanel />
+      </div>
       <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
         <h2 class="surface__panel-title">Workspace Settings</h2>
         <p class="system-muted-copy">Workspaces are owned by Feedmachine: fredporter and fitzroysttheatre (User), wizard (Developer Mode). User and workspace secrets stay in separate lists.</p>
@@ -340,7 +343,7 @@
           <p v-if="profileError" role="alert" class="profile-error">{{ profileError }}</p>
           <p v-if="profileSaved" role="status">Profile saved.</p>
                         <label class="settings-row settings-row--stacked settings-row--checkbox">
-              <input type="checkbox" :checked="preferences.advancedView" @change="preferences.setAdvancedView(($event.target as HTMLInputElement).checked)" />
+              <UsxToggle :model-value="preferences.advancedView" aria-label="Developer Mode" @update:model-value="preferences.setAdvancedView" />
               <span>Developer Mode</span>
               <small>Swap in the Wizard role/workspace: Dev Skills and Dev Flow replace Workflow Skills and User Workflow. Your profile stays signed in.</small>
             </label>
@@ -406,6 +409,7 @@ export const SYSTEM_TABS: TabDef[] = [
   { id: "preferences", label: "Device", icon: "devices" },
   { id: "workspace", label: "Workspace", icon: "workspaces" },
   { id: "modules", label: "Modules", icon: "extension" },
+  { id: "depot", label: "Depot", icon: "inventory_2" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];
 </script>
@@ -415,6 +419,8 @@ import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from "vue"
 import SkillsSettingsPanel from "./SkillsSettingsPanel.vue";
 import SetupStoriesPanel from "./SetupStoriesPanel.vue";
 import ModulesPanel from "./ModulesPanel.vue";
+import DepotPanel from "./DepotPanel.vue";
+import UsxToggle from "../../skills/molecules/UsxToggle.vue";
 import { useSetupStoriesStore } from "../../stores/setupStories";
 import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";

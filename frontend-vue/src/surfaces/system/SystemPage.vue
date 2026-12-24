@@ -318,22 +318,27 @@ const fallbackModel = computed<FallbackModel>(() => {
   const title = pageMeta.value.title;
   const code = resolvedPageCode.value;
 
+  const fromPath = typeof route.query.from === "string" ? route.query.from : "";
+  const serviceName = typeof route.query.service === "string" ? route.query.service : "";
+
   if (code === "S100") {
     return {
       heading: "Page Not Found",
-      summary: `The requested page \"${title}\" is unavailable or no longer exists.`,
+      summary: fromPath
+        ? `No surface or installed card owns \"${fromPath}\". It may belong to a module that is not installed or not enabled on this device.`
+        : `The requested page \"${title}\" is unavailable or no longer exists.`,
       steps: [
         "Use the back button to return to the previous page.",
         "Open the page browser to choose another system page.",
         "If this URL came from a bookmark, update it.",
       ],
       suggestions: [
-        { label: "System Surface", to: "/system" },
+        { label: "Modules on this device", to: "/system?tab=modules" },
+        { label: "Mission Control", to: "/" },
         { label: "Documentation", to: "/documentation?tab=udos" },
-        { label: "Snackbar Surface", to: "/snackbar" },
       ],
       footnote:
-        "Error 404. If this persists, verify router paths and page registry configuration.",
+        "S100. If this came from a UIHub card, install or enable its module for this device, then retry.",
     };
   }
 
@@ -428,18 +433,33 @@ const fallbackModel = computed<FallbackModel>(() => {
   }
 
   if (code === "S340") {
+    const isWordPress = serviceName.toLowerCase() === "wordpress";
     return {
-      heading: "Dependency Unavailable",
-      summary: "An external dependency is unavailable or failed to respond.",
-      steps: [
-        "Check service health and dependency ports.",
-        "Verify required processes are installed and running.",
-        "Retry after the dependency recovers.",
-      ],
-      suggestions: [
-        { label: "System Services", to: "/system?tab=services" },
-        { label: "Snackbar Surface", to: "/snackbar" },
-      ],
+      heading: serviceName ? `${serviceName} Unavailable Here` : "Dependency Unavailable",
+      summary: isWordPress
+        ? `\"${fromPath || "/wordpress"}\" has no in-app surface yet. Home WordPress runs as a local Docker/Depot service; publishing stays manual-only through wp-operations.`
+        : "An external dependency is unavailable or failed to respond.",
+      steps: isWordPress
+        ? [
+            "Open the home WordPress service (tailnet) to check it is running.",
+            "Check the Depot tab for the wordpress-home stack status on this device.",
+            "Use wp-operations for manual, backup-gated publishing — nothing auto-deploys.",
+          ]
+        : [
+            "Check service health and dependency ports.",
+            "Verify required processes are installed and running.",
+            "Retry after the dependency recovers.",
+          ],
+      suggestions: isWordPress
+        ? [
+            { label: "Home WordPress (tailnet)", to: "https://dell-mint.tailc7bdeb.ts.net:8486/" },
+            { label: "Modules on this device", to: "/system?tab=modules" },
+            { label: "Mission Control", to: "/" },
+          ]
+        : [
+            { label: "System Services", to: "/system?tab=services" },
+            { label: "Snackbar Surface", to: "/snackbar" },
+          ],
       footnote:
         "Dependency fallback. No live dependency introspection is required to render this page.",
     };
@@ -502,6 +522,10 @@ const fallbackModel = computed<FallbackModel>(() => {
 });
 
 function goTo(target: string) {
+  if (/^https?:\/\//.test(target)) {
+    window.open(target, "_blank", "noopener");
+    return;
+  }
   router.push(target);
 }
 

@@ -20,6 +20,22 @@ BUILTIN_SKILL_PATH = Path(__file__).parent / "builtin"
 CATALOGUE_PATH = Path(__file__).parent / "catalogue.json"
 SERVER_RUN_FIELDS = frozenset({"execution_authorized", "context"})
 
+#: Lifecycles that have settled. Anything else (review/split/merge/move)
+#: or any destructive-risk skill is developer-gated (Lane D, 2026-12-24):
+#: user scope is denied at the one run path; developer scope may still run
+#: it, and confirmation/authority checks below still apply.
+SETTLED_LIFECYCLES = frozenset({"active", "keep"})
+
+
+def developer_gated(catalogue: dict) -> bool:
+    if catalogue.get("lane") == "developer":
+        return True
+    if catalogue.get("risk") == "destructive":
+        return True
+    lifecycle = catalogue.get("lifecycle")
+    return lifecycle is not None and lifecycle not in SETTLED_LIFECYCLES
+
+
 #: Extra caller spellings of the same server-owned grants. Matching is
 #: case-insensitive and separator-folded, so ``Execution_Authorized`` or
 #: ``execution-authorized`` cannot smuggle authority past the exact set.
@@ -170,7 +186,7 @@ def _manifest_fields(skill: BaseSkill, catalogue: dict) -> dict:
             if hasattr(meta_requires, "model_dump")
             else {"extensions": [], "apps": [], "capabilities": []}
         )
-    from app.skills.state import skill_enabled_map
+    from app.skills.state import is_skill_enabled
 
     return {
         "version": catalogue.get("version") or getattr(meta, "version", "1.0.0"),
@@ -187,7 +203,7 @@ def _manifest_fields(skill: BaseSkill, catalogue: dict) -> dict:
             "host_tools": list(requires.get("host_tools") or []),
         },
         "optional": bool(catalogue.get("optional", getattr(meta, "optional", True))),
-        "enabled": skill_enabled_map().get(meta.id, True),
+        "enabled": is_skill_enabled(meta.id),
         "uninstall_effects": catalogue.get("uninstall_effects")
         or getattr(meta, "uninstall_effects", DEFAULT_UNINSTALL_EFFECTS),
         "output_kind": catalogue.get("output_kind")
@@ -224,6 +240,7 @@ def list_skills() -> list[dict]:
             "lane": catalogue.get("lane", "unknown"),
             "risk": catalogue.get("risk", "unknown"),
             "lifecycle": catalogue.get("lifecycle", "unknown"),
+            "developer_gated": developer_gated(catalogue),
             "runtime": runtime,
             **_manifest_fields(s, catalogue),
         }
@@ -313,10 +330,13 @@ async def run_skill_by_id(
         }
 
     if context is not None:
-        if getattr(context, "scope", "") == "user" and lane == "developer":
+        if getattr(context, "scope", "") == "user" and developer_gated(catalogue_entry):
             return {
                 "success": False,
-                "error": f"Skill '{skill_id}' belongs to developer lane and is denied in user scope",
+                "error": f"Skill '{skill_id}' is behind the developer lane gate (lane={lane}, "
+                f"risk={catalogue_entry.get('risk')}, "
+                f"lifecycle={catalogue_entry.get('lifecycle')}) and is denied in user scope",
+                "developer_gated": True,
             }
 
     requires_confirmation = getattr(

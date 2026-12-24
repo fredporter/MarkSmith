@@ -28,7 +28,10 @@ def fake_code(tmp_path, monkeypatch):
 
 def test_lists_only_installed_repos_with_cards(fake_code):
     modules = {m["id"]: m for m in api.list_modules()}
-    assert set(modules) == {"marksmith", "snackbar", "wp-operations"}
+    # Installed repos plus the Linux virtual catalogue entries.
+    assert set(modules) == {"marksmith", "snackbar", "wp-operations",
+                            "google-plugin", "cogsocial", "usocial",
+                            "social-vault"}
     assert "ghost" not in modules
     assert modules["marksmith"]["kind"] == "core"
     assert not modules["marksmith"]["toggleable"]

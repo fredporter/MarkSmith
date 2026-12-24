@@ -173,3 +173,26 @@ async def test_declared_context_param_is_data_not_grant(monkeypatch):
     response = await skills_api._run_skill_by_id("demo", _request(), {"context": "Testing pattern"})
     assert response.status == 200
     assert seen["context"] == "Testing pattern"
+
+
+def test_destructive_and_unsettled_skills_are_developer_gated():
+    """Lane D: destructive risk or unsettled lifecycle gates user scope."""
+    assert registry.developer_gated({"lane": "recovery", "risk": "destructive", "lifecycle": "merge"})
+    assert registry.developer_gated({"lane": "workflow", "risk": "write", "lifecycle": "move"})
+    assert registry.developer_gated({"lane": "memory", "risk": "write", "lifecycle": "review"})
+    assert registry.developer_gated({"lane": "developer", "risk": "write", "lifecycle": "active"})
+    assert not registry.developer_gated({"lane": "knowledge", "risk": "read", "lifecycle": "active"})
+    assert not registry.developer_gated({"lane": "workflow", "risk": "write", "lifecycle": "keep"})
+    # Test-only skills without a catalogue lifecycle are not gated by absence.
+    assert not registry.developer_gated({"lane": "everyday"})
+
+
+@pytest.mark.asyncio
+async def test_unsettled_skill_denied_for_user_scope(monkeypatch):
+    skill = _LaneSkill("workflow")
+    skill._catalogue_entry = {"lane": "workflow", "risk": "destructive", "lifecycle": "split", "allowed_roots": []}
+    monkeypatch.setattr(registry, "get_skill", lambda _skill_id: skill)
+    result = await registry.run_skill_by_id(
+        "demo", context=SimpleNamespace(scope="user"), execution_authorized=True)
+    assert result["success"] is False
+    assert result["developer_gated"] is True

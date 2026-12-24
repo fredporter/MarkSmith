@@ -30,3 +30,16 @@ def test_unknown_device_rejected():
     try:
         m.list_modules("toaster"); assert False
     except KeyError: pass
+
+
+def test_current_suffix_checkout_is_presented(tmp_path, monkeypatch):
+    """SonicScrewdriver-current on Dell must not vanish from Modules."""
+    checkout = tmp_path / "SonicScrewdriver-current" / ".git"
+    checkout.mkdir(parents=True)
+    monkeypatch.setattr(m, "_code_root", lambda: tmp_path)
+    monkeypatch.setattr(m, "_registry", lambda: [{"name": "SonicScrewdriver", "repo": "fredporter/SonicScrewdriver"}])
+    monkeypatch.setattr(m, "local_device", lambda: "dell-mint")
+    modules = m.list_modules("dell-mint")
+    assert [x["id"] for x in modules] == ["sonicscrewdriver"]
+    assert modules[0]["installed"] is True
+    assert modules[0]["path"].endswith("SonicScrewdriver-current")

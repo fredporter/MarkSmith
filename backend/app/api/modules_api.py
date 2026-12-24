@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import platform as _platform
+import shutil
 import socket
 import subprocess
 import tomllib
@@ -83,6 +84,11 @@ _WARNINGS = {
     "ollama-addon": "Local model calls route via Snackbar/MCP while on.",
 }
 _CORE = {"marksmith"}
+# Module slug -> actual checkout directory under ~/Code (name differs).
+_PATH_ALIASES = {"ollama-addon": "OllamaAddon", "cogsocial": "CogSocial",
+                 "apple-snacks": "Snackbar"}
+_VIRTUAL = {"google-plugin", "cogsocial", "usocial", "social-vault",
+            "apple-snacks", "ollama-addon"}
 
 
 def _code_root() -> Path:
@@ -245,18 +251,32 @@ def list_modules(device: str | None = None) -> list[dict]:
             continue
         if module_id == "ollama-addon" and "ollama" not in dev["capabilities"]:
             continue
-        path = _code_root() / name
+        path = _code_root() / _PATH_ALIASES.get(module_id, name)
+        # Dell checkout is SonicScrewdriver-current; the registry name is
+        # SonicScrewdriver. Resolve the alias so an installed module is
+        # not silently dropped from its own device's presentation.
+        if not (path / ".git").exists() and (_code_root() / f"{name}-current" / ".git").exists():
+            path = _code_root() / f"{name}-current"
         installed_local = (path / ".git").exists()
         is_local = dev_id == local_device()
-        # Virtual catalogue entries (google-plugin/apple-snacks/ollama)
-        # show for their platform even without a repo checkout.
-        virtual = module_id in {"google-plugin", "cogsocial", "usocial",
-                                "social-vault", "apple-snacks", "ollama-addon"}
+        # Virtual catalogue entries show for their platform even without
+        # a repo checkout, but honestly: declared, not installed/enabled.
+        virtual = module_id in _VIRTUAL
         if is_local and not installed_local and not virtual:
             continue
         enabled = enabled_map.get(module_id, True)
         if module_id in _CORE:
             enabled = True
+        # Declared-only: no checkout here, or the Ollama addon whose
+        # binary is not installed (iMac sheet only, 2026-12-24).
+        # Enabled+installed must agree.
+        declared_only = bool(is_local and (not installed_local or (
+            module_id == "ollama-addon" and shutil.which("ollama") is None)))
+        if declared_only:
+            enabled = False
+        status = ("running" if module_id == "marksmith" and is_local
+                  else "declared" if declared_only
+                  else "installed" if enabled else "disabled")
         modules.append({
             "id": module_id, "name": name, "repo": row.get("repo", ""),
             "role": row.get("role", ""), "path": str(path) if is_local else "",
@@ -264,8 +284,7 @@ def list_modules(device: str | None = None) -> list[dict]:
             "head": _git(path, "rev-parse", "--short", "HEAD") if is_local and installed_local else "",
             "kind": "core" if module_id in _CORE else "optional",
             "enabled": enabled, "toggleable": module_id not in _CORE,
-            "status": ("running" if module_id == "marksmith" and is_local
-                       else "installed" if enabled else "disabled"),
+            "declared_only": declared_only, "status": status,
             "warning": _WARNINGS.get(module_id, ""),
             "platforms": platforms, "capabilities": capabilities,
             "device": dev_id, "platform": dev["platform"],
@@ -278,7 +297,11 @@ def is_module_enabled(module_id: str, device: str | None = None) -> bool:
     module_id = _slug(module_id)
     if module_id in _CORE:
         return True
-    return read_enabled(device).get(module_id, True)
+    if module_id == "ollama-addon" and shutil.which("ollama") is None:
+        return False  # declared-only until Fred installs it on the iMac
+    # No device named means this device: per-device config must be read,
+    # or a toggle written to [device.<id>.modules] would never be seen.
+    return read_enabled(device or local_device()).get(module_id, True)
 
 
 def set_module_enabled(module_id: str, enabled: bool,

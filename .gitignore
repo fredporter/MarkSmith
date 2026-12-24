@@ -72,3 +72,13 @@ ucore.egg-info/
 /data/*.db
 /data/*.db-wal
 /data/*.db-shm
+
+# Secret baseline (Snackbar Secret Store rule, 2026-12-24)
+.env.*
+!.env.example
+secrets.enc
+*.enc
+*.age
+*.pem
+*.key
+secure.md

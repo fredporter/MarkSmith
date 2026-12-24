@@ -28,6 +28,9 @@ from typing import Any, Callable, Dict, List, Optional
 
 LAYERS = ("terminal", "memory", "connectivity", "skills")
 
+#: Space names Fred uses vs actual hostnames.
+HOST_ALIASES = {"dell-mint": "linux", "imac": "freddy-imac"}
+
 #: Default foundation chain a new mission is born with. Order is the
 #: contract: intake before drafting, approval before publishing.
 FOUNDATION_SKILLS = [
@@ -139,7 +142,7 @@ def preflight(meta: Dict[str, Any], bdir: Optional[Path] = None,
         layers["terminal"] = "missing"
         gaps.append({"layer": "terminal", "skill": None,
                      "message": "No terminal/host declared for this mission"})
-    elif host.lower() in (here, platform.system().lower(), "any"):
+    elif host.lower() in (here, platform.system().lower(), "any") or             HOST_ALIASES.get(host.lower()) == here:
         layers["terminal"] = "ok"
     else:
         layers["terminal"] = "declared-elsewhere"

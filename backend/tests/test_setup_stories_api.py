@@ -137,6 +137,12 @@ def test_exposed_keys_story_outstanding_until_rotated(fake, monkeypatch):
                  if s["id"] == "exposed-keys-rotation")
     assert len(story["steps"]) == 7
     assert all("detail" in step for step in story["steps"])
+    pat = next(s for s in story["steps"]
+               if s["namespace"] == "snackbar/marksmith/github/token")
+    for phrase in ("fine-grained", "selected family repositories",
+                   "Contents", "Pull requests", "Issues", "Metadata",
+                   "90-day expiry", "21 scopes", "gh auth status"):
+        assert phrase in pat["detail"]
     result = api.save_story_secret(
         "exposed-keys-rotation",
         "snackbar/marksmith/env/openrouter-api-key", "new-key")
@@ -161,3 +167,28 @@ def test_exposed_keys_decision_values_validated(fake):
         api.save_story_secret("exposed-keys-rotation",
                               "snackbar/marksmith/security/macbook-reaudit",
                               "later")
+
+
+def test_samba_kodak_story_markers_only(fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "homenook-samba-kodak")
+    assert [s["namespace"] for s in story["steps"]] == [
+        "snackbar/homenook/samba/wizard-password-set",
+        "snackbar/homenook/samba/share-verified",
+        "snackbar/homenook/samba/finder-connected"]
+    assert all("smbpasswd" in s["detail"] or "smbclient" in s["detail"]
+               or "smb://dell-mint/Share" in s["detail"]
+               for s in story["steps"])
+    # The Samba password itself is never an accepted entry: DONE only.
+    with pytest.raises(ValueError):
+        api.save_story_secret("homenook-samba-kodak",
+                              "snackbar/homenook/samba/wizard-password-set",
+                              "hunter2")
+    for ns in ("snackbar/homenook/samba/wizard-password-set",
+               "snackbar/homenook/samba/share-verified",
+               "snackbar/homenook/samba/finder-connected"):
+        assert api.save_story_secret("homenook-samba-kodak", ns, "DONE")["ok"]
+        assert fake.data[(ns, "homenook")] == "DONE"
+    assert not any(s["id"] == "homenook-samba-kodak"
+                   for s in api.outstanding())

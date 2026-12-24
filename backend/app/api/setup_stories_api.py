@@ -116,10 +116,18 @@ STORIES = [
             ("snackbar/marksmith/github/token", "marksmith",
              "Rotate GitHub PAT into Snackbar", "rotate-secret",
              {"detail": "Exposed in ecosystem secure.md (Updated PAT full "
-              "permissions). In GitHub token settings, delete the old "
-              "token, create a new fine-grained token with only the "
-              "scopes needed, paste it here — it stores to "
-              "snackbar/marksmith/github/token.",
+              "permissions); Dell gh audit 2026-12-24 found a classic "
+              "PAT with 21 scopes, no expiry. In GitHub token settings, "
+              "revoke/delete that old classic PAT. Create a fine-grained "
+              "PAT for selected family repositories only: Contents "
+              "read/write, Pull requests read/write, Issues read/write, "
+              "Metadata read-only, Workflows read/write only if Actions "
+              "edits are needed; 90-day expiry. Paste it here — it "
+              "stores to snackbar/marksmith/github/token. Then replace "
+              "the Dell gh keyring entry with it; iMac/MacBook stay "
+              "read-only or no stored token (git uses SSH). Verify with "
+              "gh auth status on each host that scopes are the "
+              "fine-grained set, not the old 21.",
               "linkLabel": "Open GitHub token settings",
               "link": "https://github.com/settings/tokens"}),
             ("snackbar/wp-operations/github-oauth/client-secret",
@@ -152,6 +160,46 @@ STORIES = [
               "linkLabel": "", "link": ""}),
         ],
     },
+    {
+        # KODAK Share (Samba audit 2026-12-24): authenticated drop on
+        # dell-mint, wizard-only ACL, guest denied. Fred sets the Samba
+        # password himself in a Dell GUI terminal; it lives only in the
+        # Samba passdb, never in chat/logs/Snackbar. Steps store DONE
+        # markers only (presence), never the password.
+        "id": "homenook-samba-kodak",
+        "title": "HomeNook — KODAK Share (Samba)",
+        "workspace": "wizard", "hosts": ["Linux"],
+        "requires": [
+            ("snackbar/homenook/samba/wizard-password-set", "homenook",
+             "Set the Samba password for wizard on dell-mint", "secret",
+             {"detail": "In Terminal on dell-mint (GUI session) run: "
+              "sudo smbpasswd -a wizard — type a new Samba password "
+              "twice; typing is hidden and nothing is echoed. It can "
+              "differ from the login password. Redoing this is safe: "
+              "it just replaces the Samba password. The password lives "
+              "only in Samba on dell-mint, never in Snackbar or chat. "
+              "Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/homenook/samba/share-verified", "homenook",
+             "Verify the authenticated Share listing", "secret",
+             {"detail": "In Terminal on dell-mint run: smbclient "
+              "//localhost/Share -U wizard -c 'ls' — enter the Samba "
+              "password when asked. Success is a directory listing, "
+              "not NT_STATUS_ACCESS_DENIED (guest access stays "
+              "denied). From the iMac the same check is: smbclient "
+              "//dell-mint/Share -U wizard -c 'ls'. Then type DONE "
+              "here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/homenook/samba/finder-connected", "homenook",
+             "Connect Share in Finder on the Mac", "secret",
+             {"detail": "On the Mac, Finder > Go > Connect to Server, "
+              "enter smb://dell-mint/Share, name wizard, and the "
+              "Samba password. Success is the Share folder opening; "
+              "drop a test file in and delete it to prove write "
+              "access. Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
 ]
 
 def _marker(namespace: str) -> str:
@@ -163,6 +211,10 @@ def _marker(namespace: str) -> str:
 STEP_VALUES = {
     "snackbar/marksmith/security/ecosystem-decision": {"RETIRE", "PURGE"},
     "snackbar/marksmith/security/macbook-reaudit": {"DONE"},
+    # Samba story markers: DONE only, the password itself is never entered.
+    "snackbar/homenook/samba/wizard-password-set": {"DONE"},
+    "snackbar/homenook/samba/share-verified": {"DONE"},
+    "snackbar/homenook/samba/finder-connected": {"DONE"},
 }
 
 

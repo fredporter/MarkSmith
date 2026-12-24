@@ -25,7 +25,7 @@ STORIES = [
     {
         "id": "feedmachine-fitzroysttheatre",
         "title": "Feedmachine / CogSend — Fitzroy St Theatre",
-        "workspace": "fitzroysttheatre",
+        "workspace": "fitzroysttheatre", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fitzroysttheatre/app-encryption-key",
              "feedmachine", "Migrate encryption key to Snackbar",
@@ -38,7 +38,7 @@ STORIES = [
     {
         "id": "feedmachine-fredporter",
         "title": "Feedmachine / CogSend — Fred Porter",
-        "workspace": "fredporter",
+        "workspace": "fredporter", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fredporter/app-encryption-key",
              "feedmachine", "Migrate encryption key to Snackbar (Dell)",
@@ -94,6 +94,8 @@ def _present(namespace: str, client: str) -> bool:
 def outstanding() -> list[dict]:
     out = []
     for story in STORIES:
+        if story.get("hosts") and platform.system() not in story["hosts"]:
+            continue
         steps = [
             {"label": label, "kind": kind, "namespace": ns}
             for ns, client, label, kind in story["requires"]
@@ -103,9 +105,21 @@ def outstanding() -> list[dict]:
             out.append({k: story[k] for k in ("id", "title", "workspace")}
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})
-    collections = collections_story()
-    if collections:
-        out.append(collections)
+    if platform.system() == "Darwin":
+        collections = collections_story()
+        if collections:
+            out.append(collections)
+        # MacBook holds the only Feedmachine secret copies until migration;
+        # point at Dell, never ask for local Feedmachine secrets here.
+        if _present(_cogsend_api_key("fitzroysttheatre"), "feedmachine"):
+            label = ("Run on this Mac: python3 ~/Code/Feedmachine/social/"
+                     "scripts/migrate_secrets_to_dell.py then open Dell Setup")
+            out.append({"id": "feedmachine-on-dell-mint",
+                        "title": "Feedmachine — hosted on dell-mint",
+                        "workspace": "fitzroysttheatre",
+                        "missingSteps": [label],
+                        "steps": [{"label": label, "kind": "host-pointer",
+                                   "namespace": ""}]})
     return out
 
 

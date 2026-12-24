@@ -13,7 +13,7 @@ const API_ORIGIN = process.env.VITE_API_ORIGIN || "http://localhost:8484";
 /**
  * Cross-repo aliases resolve against the workspace root that holds the sibling
  * repositories (uCode, uConnect, …). A card worktree lives at
- * ~/.cline/worktrees/<task>/<repo>, where "../.." is the worktrees directory
+ * <worktrees>/<task>/<repo>, where "../.." is the worktrees directory
  * rather than that root, so honour UCORE_CODE_ROOT and fall back to ~/Code
  * whenever the sibling repository is not where the relative path expects it.
  */

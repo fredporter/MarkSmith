@@ -15,7 +15,7 @@ This is the beginner hub for first run.
    `{"status": "ok"}` and `http://127.0.0.1:5175` must load. If either
    fails, use [Recovery](RECOVERY.md) instead of reinstalling blindly.
 
-Developer Mode tools (Cline 3.0.77 from Depot, Muse Code) are
+Developer Mode tools (Muse Code) are
 optional and come after this works — see the README. Developer Mode lives
 in Settings (Wizard workspace; user/developer tasks hidden from each
 other); it is not called Advanced or Engineering mode.

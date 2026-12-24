@@ -7,40 +7,11 @@ the surface links only. Every legacy Kanban command — advance, round settings
 and paid dispatch — has been removed from uCore. Use the uEngineering
 dashboard at `http://127.0.0.1:3486/`.
 
-**Cline Kanban integration (bounded launcher).** uCore can also start or
-attach to the one Cline-owned Kanban board on loopback port 3484 and refresh
-`kanban.json`. This is a launcher, not a second board system: Cline owns the
-board data in `~/.cline/kanban/workspaces`, uCore adds no supervisor daemon
-and launches no model rounds (model/task launching stays with uEngineering
-and the operator's own Cline sessions).
-
-- Owner: Engineering tooling — `scripts/dev_kanban.py` (launcher/export) and
-  `backend/app/services/kanban_control.py` (lifecycle contract).
-- Entry points: Developer surface "Cline Kanban" panel (availability,
-  Start/attach, Open uCore and uCode boards); Snackbar dashboard "Cline
-  Kanban" section (shown only when Settings → Show Advanced is on) with
-  Start, Top and Auto-Start; backend `GET /api/engineering/kanban`,
-  `POST /api/engineering/kanban/ensure`,
-  `POST /api/engineering/kanban/open/{board}`.
-- Authority: loopback callers only; the POST actions require an
-  authenticated profile holding `system_admin` (Wizard). The Advanced
-  preference controls visibility only and grants nothing.
-- Auto-Start is an explicit, persisted opt-in (`kanbanAutoStart` in the
-  existing user-preferences owner, off by default). When on, uCore starts
-  or attaches to the board at launch; turning Advanced off hides the
-  Snackbar section but does not change the opt-in or stop a running board.
-- Disable Auto-Start: turn it off in the Snackbar section (or Settings
-  preferences). Stop a board uCore started: close its terminal window or
-  press Ctrl-C in the window running `python3 scripts/dev_kanban.py`.
-- Removal: delete `scripts/dev_kanban.py`,
-  `backend/app/services/kanban_control.py` and the Snackbar/Developer
-  panels; Cline board data is untouched.
-
 **Tag: Advanced Users / Engineering.** Entries under this tag install
 machine-level tools, open localhost listeners, or change the host trust store.
 They are optional for ordinary uDOS use and must be reviewed before they run.
 
-Owner: Engineering (Cline rounds, `ucdev` launcher). Lifecycle: development
+Owner: Engineering (`ucdev` launcher). Lifecycle: development
 hosts only. Budget: no paid services, no cloud resources. Removal: see
 [Removal and rollback](#removal-and-rollback).
 
@@ -51,13 +22,13 @@ how the Safari standalone runtime is produced.
 
 ## Relationship to the external development rules
 
-Development stays external. You write and review code in VS Code with Copilot or
-Cline, or drive Cline CLI from macOS Terminal. uCore hosts surfaces, services and
+Development stays external. You write and review code in VS Code with Copilot
+or Muse Code from macOS Terminal. uCore hosts surfaces, services and
 contracts; it does not become an IDE, and nothing here reintroduces the retired
 in-app Dev Mode.
 
 Every tool below is an adjunct to that setup — the terminal-side equivalent of an
-editor extension. `cline` is the Cline CLI, `fzf` is the selector behind
+editor extension. `fzf` is the selector behind
 `uc`/`ucdev`/`ucusr`, Playwright is the capture/test harness, and `mkcert` only
 exists so the installed runtime can be reviewed over HTTPS. None of them edits
 source on its own or holds state that belongs to uFlow.
@@ -73,11 +44,6 @@ selects examples rendered by the uCore preview.
 Content changes go to uFlow through the `uflow-handoff` skill instead of being
 written in this repository.
 
-Engineering card `2081d` pinned and verified the original upstream Kanban
-package through Depot. The board itself has since been replaced: uEngineering
-owns the cards, approvals and rounds, and the pinned package is retained only as
-a rollback artefact. The npm global install remains the last-known setup for the
-retired board.
 
 ## What the toolchain provides
 
@@ -85,7 +51,6 @@ retired board.
 | --- | --- | --- | --- | --- |
 | Node.js | Vite, Playwright, CLI clients | 22 | `node -v` | Remove via nvm or `brew uninstall node` |
 | pnpm | Workspace install and scripts | 9 | `pnpm -v` | `corepack disable pnpm` or `npm uninstall -g pnpm` |
-| Cline CLI | Reviewed multi-step development rounds | 3.0.76 | `python3 scripts/kanban_toolchain.py --check cline` | Deselect the managed prefix |
 | uEngineering | Board, approvals, rounds and Actions receipts | Python 3.10 | `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3486/` | Stop the dashboard process |
 | fzf | Selector used by `ucmd.py` (`uc`, `ucdev`, `ucusr`) | 0.40 | `fzf --version` | `brew uninstall fzf` / `apt remove fzf` |
 | Playwright browsers | WebKit captures and Chromium e2e | matches `@playwright/test` | `pnpm exec playwright --version` | `pnpm exec playwright uninstall --all` |
@@ -176,9 +141,7 @@ file after a reboot cannot terminate an unrelated process.
 ## Host launchd agents
 
 No agent is installed by these scripts. uEngineering can run as the user
-LaunchAgent `com.udos.uengineering` or in a terminal. The Cline Kanban
-launcher above is a bounded start/attach (the started board process is
-Cline's own CLI on loopback port 3484); uCore installs no agent for it.
+LaunchAgent `com.udos.uengineering` or in a terminal.
 Inspect uEngineering with
 `launchctl print gui/$UID/com.udos.uengineering`, restart it with
 `launchctl kickstart -k gui/$UID/com.udos.uengineering`, and stop it by booting
@@ -230,10 +193,3 @@ job.
 - `config/engineering-commands.json` — reviewed `ucdev` entries
 
 
-## Depot-managed Cline CLI
-
-See [Depot-managed Cline CLI](https://github.com/fredporter/uEngineering/blob/main/docs/ENGINEERING_TOOLCHAIN.md#depot-managed-cline-cli).
-
-## Manual rounds and Cline
-
-See [Manual rounds and Cline](https://github.com/fredporter/uEngineering/blob/main/docs/ENGINEERING_TOOLCHAIN.md#manual-rounds-and-cline).

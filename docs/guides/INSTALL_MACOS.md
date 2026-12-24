@@ -27,9 +27,8 @@ receipts. Then:
 3. Follow the [quickstart](QUICKSTART.md). If a step fails, stop and use
    [Recovery](RECOVERY.md) rather than re-running installers at random.
 
-Developer Mode tools (Cline 3.0.77 from Depot, Muse Code) are
-optional, after the above works. Keys go in the Snackbar Secret Store
-only (Cline: `snackbar/cline/pass/api-key`).
+Developer Mode tools (Muse Code) are optional, after the above
+works. Keys go in the Snackbar Secret Store only.
 
 ## Maintainer source path
 

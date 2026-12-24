@@ -8,7 +8,6 @@ checks required before changing storage or enabling notebook-to-task sync.
 | Surface or adapter | Current role | Adopt or verify |
 | --- | --- | --- |
 | User Workflow in uCore | Board, rows, task editor, Binder context and workflow status. The Vue store uses the user-scoped Workflow API. | Keep the same task IDs and filter scope across Board and Rows. Show the next incomplete step, blockers, and approval state on the card. Keep detail and run history reachable from the selected task. |
-| Cline Kanban | Engineering board with a terminal and worktree per development card, dependency-driven runs, diff review, and Git delivery. The workspace launcher exports a board snapshot. | Borrow board density, contextual detail, and visible activity. Use Cline's own CLI for development-card writes. Personal task moves go through uFlow. |
 | Tasker | Markdown file adapter and compatibility API. The renderer lives in uFlow. | Reuse the renderer and converge active readers and writers on one codec before adding import paths. |
 | SilverBullet | Notebook editor and index for Markdown pages and inline task checkboxes. | Qualify the disposable Binder pilot first. A checkbox can be captured into Workflow by explicit promotion with provenance. |
 
@@ -19,7 +18,6 @@ Use human-readable labels for task and settings values. Show a registry ID
 alongside the label when the recipe teaches the system contract. YAML field keys
 remain descriptive and stable.
 
-[Cline Kanban](https://github.com/cline/kanban) ·
 [Engineering board launcher](../../../DEV_ENGINEERING.md#development-kanban) ·
 [Surface ownership](../SURFACE_OWNERSHIP.md#workflow-boundary) ·
 [SilverBullet task notation](https://docs.silverbullet.md/Task) ·
@@ -70,7 +68,6 @@ attributes as source data until individual mappings are specified and tested.
 3. Open the disposable SilverBullet notebook in Desktop. Link two notes with
    relative Markdown links, capture an inline checkbox, and promote it once.
    Reopen the notebook and Binder to verify source references and profile scope.
-4. Review Cline Kanban side by side with Workflow using equivalent sample cards.
    Record which card details and keyboard actions improve the existing board.
    Revisit code reuse only if a particular upstream component answers a
    demonstrated need.

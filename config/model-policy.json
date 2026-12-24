@@ -83,7 +83,7 @@
       {
         "model_ref": "qwen3.5:9b",
         "role": "general-tools",
-        "purpose": "Balanced general model with tool calling for Cline Act."
+        "purpose": "Balanced general model with tool calling for agent work."
       },
       {
         "model_ref": "deepseek-r1:8b",

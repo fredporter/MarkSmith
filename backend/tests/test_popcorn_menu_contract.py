@@ -2,7 +2,7 @@
 
 Cronova is surfaced through the existing Services Health id, never a new menu
 entry: ``popcorn_menu.FIELDS`` is what the native delegate renders, so adding a
-key widens a host contract that a Cline round does not own.
+key widens a host contract that a development round does not own.
 """
 from __future__ import annotations
 

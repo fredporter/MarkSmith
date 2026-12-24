@@ -32,10 +32,9 @@ Then read the [quickstart](docs/guides/QUICKSTART.md). Mac details:
 
 Optional, only after the above works — **Developer Mode** tools (in
 Settings; Wizard workspace; user and developer tasks are hidden from each
-other): Cline 3.0.77 from Depot (`~/Code/Depot/cline/`, pinned tarball) and
-Muse Code. Developer Mode is the name — not "Advanced" or
-"Engineering" mode. All keys live in the Snackbar Secret Store only; the
-Cline key story stores it at `snackbar/cline/pass/api-key`. Never paste a
+other): Muse Code. Developer Mode is the name — not "Advanced" or
+"Engineering" mode. All keys live in the Snackbar Secret Store only.
+Never paste a
 key into chat, a config file, or an `.env` line.
 
 ## Current reality (2026-12-24)

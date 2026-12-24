@@ -2499,7 +2499,7 @@
       "owner": "uCore Engineering",
       "review_status": "reviewed",
       "licence": "Apache-2.0",
-      "description": "Balanced general model with tool calling for Cline Act work.",
+      "description": "Balanced general model with tool calling for agent work.",
       "homepage": "https://ollama.com/library/qwen3.5",
       "provenance": {
         "source": "https://ollama.com/library/qwen3.5:9b",
@@ -2622,7 +2622,7 @@
       "owner": "uCore Engineering",
       "review_status": "reviewed",
       "licence": "Apache-2.0",
-      "description": "Coding model with tool calling for Cline Act and uCode work. Installed locally as qwen2.5-coder:7b-instruct-q4_K_M (same weights, same digest).",
+      "description": "Coding model with tool calling for agent and uCode work. Installed locally as qwen2.5-coder:7b-instruct-q4_K_M (same weights, same digest).",
       "homepage": "https://ollama.com/library/qwen2.5-coder",
       "provenance": {
         "source": "https://ollama.com/library/qwen2.5-coder:7b",

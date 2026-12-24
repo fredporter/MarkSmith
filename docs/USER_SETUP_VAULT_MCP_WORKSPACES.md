@@ -28,7 +28,7 @@ uCore manages three vault layers:
 You can trigger a manual index rebuild with:
 
 ```bash
-cline --yolo "Run Vault sync"
+muse "Run Vault sync"
 ```
 
 This runs the `vault_sync` skill, which scans the three vault layers into

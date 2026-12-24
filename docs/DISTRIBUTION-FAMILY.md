@@ -3,8 +3,7 @@
 Direction 2026-12-17. Status 2026-12-24: easy install is Sonic 0.1.0 —
 one platform-detected GitHub Releases link (Linux `.deb` bootstrap, Mac
 `.command` launcher + sha256); no release tag yet, CmMint USB gate-1
-proof pending. Developer Mode tools (Cline 3.0.77 pinned in Depot,
-Muse Code) are optional, after first install. Feedmachine is
+proof pending. Developer Mode tools (Muse Code) are optional, after first install. Feedmachine is
 Dell-canonical (Macs: hosted-on-dell stub).
 
 ## Roles

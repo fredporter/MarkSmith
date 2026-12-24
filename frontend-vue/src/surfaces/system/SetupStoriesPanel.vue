@@ -318,6 +318,17 @@ onMounted(() => store.refresh())
   height: 100%;
   min-height: 0;
   box-sizing: border-box;
+  /* One column: heading, wizard chrome and step share the prose
+     measure and the same outer padding token, instead of the
+     heading spanning the surface while the step centres narrower.
+     Padding 0 overrides the global section padding that stacked
+     with surface-content and step padding (64px inset at 360). */
+  width: 100%;
+  max-width: var(--usx-prose-width);
+  margin-inline: auto;
+  margin-bottom: 0;
+  padding: 0;
+  gap: var(--usx-spacing-md);
 }
 .setup-steps__heading {
   display: flex;
@@ -325,6 +336,7 @@ onMounted(() => store.refresh())
   justify-content: space-between;
   gap: var(--usx-spacing-md);
   flex-shrink: 0;
+  padding-inline: var(--usx-spacing-lg);
 }
 .setup-steps__count {
   margin: 0;
@@ -342,6 +354,13 @@ onMounted(() => store.refresh())
   height: 100%;
   box-sizing: border-box;
   overflow-y: auto;
+  padding: 0;
+}
+/* Wizard chrome shares the column outer padding token. */
+.setup-steps :deep(.story-wizard__header),
+.setup-steps :deep(.story-wizard__dots),
+.setup-steps :deep(.story-wizard__nav) {
+  padding-inline: var(--usx-spacing-lg);
 }
 .setup-steps__step {
   display: flex;
@@ -349,8 +368,6 @@ onMounted(() => store.refresh())
   align-items: flex-start;
   gap: var(--usx-spacing-md);
   min-height: 100%;
-  max-width: 72ch;
-  margin-inline: auto;
   padding: var(--usx-spacing-lg);
   box-sizing: border-box;
 }
@@ -395,6 +412,35 @@ onMounted(() => store.refresh())
   display: flex;
   flex-wrap: wrap;
   gap: var(--usx-spacing-sm);
+}
+.setup-steps__step code {
+  font-family: var(--usx-font-family-mono);
+  overflow-wrap: anywhere;
+}
+/* Pico-style hierarchy: primary action larger with generous
+   padding, secondary at the shared touch height. */
+.setup-steps__step .usx-btn {
+  min-height: var(--usx-touch-min);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-lg);
+}
+.setup-steps__step .usx-btn--primary {
+  min-height: calc(var(--usx-touch-min) + var(--usx-spacing-sm));
+  padding: var(--usx-spacing-md) var(--usx-spacing-xl);
+  font-size: var(--usx-font-size-lg);
+}
+.setup-steps__heading .usx-btn {
+  min-height: var(--usx-touch-min-sm);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+}
+.setup-steps :deep(.story-wizard__nav-center) {
+  font-size: var(--usx-font-size-sm);
+  text-align: center;
+}
+@media (max-width: 30rem) {
+  .setup-steps :deep(.story-wizard__nav) { gap: var(--usx-spacing-sm); }
+  .setup-steps :deep(.story-wizard__nav-btn.usx-btn) {
+    padding-inline: var(--usx-spacing-md);
+  }
 }
 .setup-steps__status {
   color: var(--usx-color-success);

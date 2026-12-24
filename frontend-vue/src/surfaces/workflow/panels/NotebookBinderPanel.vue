@@ -451,7 +451,7 @@
                     </label>
                   </div>
                   <label class="checkbox-label">
-                    <input v-model="dispatchForm.burn_after_read" type="checkbox" />
+                    <UsxToggle v-model="dispatchForm.burn_after_read" aria-label="Burn after read" />
                     <span>Burn after read (dissolve into ether on first view or RSVP submission)</span>
                   </label>
                 </div>
@@ -605,7 +605,7 @@
                     <h6>RSVP &amp; Response Ledger ({{ responsesByDispatch[disp.id]?.length || 0 }} submissions)</h6>
                     <div class="ledger-header-actions">
                       <label class="sync-reminders-checkbox" title="Automatically push converted task to Apple Reminders under this Mission's list">
-                        <input type="checkbox" v-model="syncToRemindersOnTaskCreation" />
+                        <UsxToggle v-model="syncToRemindersOnTaskCreation" aria-label="Apple Reminders Sync" />
                         <span>Apple Reminders Sync</span>
                       </label>
                       <label class="wf-zen-subtle ingest-file-btn" title="Ingest offline response JSON file into Activity Pod">
@@ -834,6 +834,7 @@ import BinderConnections from "./BinderConnections.vue";
 import BinderDashboardPanel from "./BinderDashboardPanel.vue";
 import BinderActions from "../../../skills/molecules/BinderActions.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
+import UsxToggle from "../../../skills/molecules/UsxToggle.vue";
 import { useWorkflowStore } from "@/stores/workflow";
 import DocumentArticle from "@/skills/molecules/DocumentArticle.vue";
 import UIcon from "@/skills/atoms/UIcon.vue";
@@ -2727,7 +2728,7 @@ onMounted(() => {
   display: flex !important;
   flex-direction: row !important;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--usx-spacing-sm);
   cursor: pointer;
   font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface-muted);
@@ -3016,16 +3017,11 @@ onMounted(() => {
 .sync-reminders-checkbox {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--usx-spacing-xs);
   font-size: var(--usx-font-size-xs);
   color: var(--usx-color-on-surface-muted);
   cursor: pointer;
   user-select: none;
-}
-
-.sync-reminders-checkbox input {
-  cursor: pointer;
-  accent-color: var(--usx-color-info);
 }
 
 .action-col {

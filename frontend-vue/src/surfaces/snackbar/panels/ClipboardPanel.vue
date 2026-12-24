@@ -33,7 +33,7 @@
       <summary>Manage history</summary>
       <div class="clipboard-controls">
         <label>Find in loaded history <input v-model="query" type="search" /></label>
-        <label><input v-model="pinnedOnly" type="checkbox" /> Pinned only</label>
+        <label><UsxToggle v-model="pinnedOnly" aria-label="Pinned only" /> Pinned only</label>
       </div>
       <ol class="clipboard-history">
         <li v-for="item in matching" :key="item.id">
@@ -53,6 +53,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import UIcon from '../../../skills/atoms/UIcon.vue'
+import UsxToggle from '../../../skills/molecules/UsxToggle.vue'
 import { SNACKBAR_BASE } from '../../../api/base'
 
 interface ClipboardItem {

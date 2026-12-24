@@ -100,11 +100,10 @@
 
 
             <label v-if="false" class="wf-checkbox-row">
-              <input
-                v-model="jekyllEditMode"
-                type="checkbox"
-                true-value="code"
-                false-value="prose"
+              <UsxToggle
+                :model-value="jekyllEditMode === 'code'"
+                aria-label="Code editing mode"
+                @update:model-value="jekyllEditMode = $event ? 'code' : 'prose'"
               />
               <span>Code editing mode</span>
             </label>
@@ -153,6 +152,7 @@
 import { ref, watch } from "vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
+import UsxToggle from "../../../skills/molecules/UsxToggle.vue";
 import { useWorkflowStore } from "../../../stores/workflow";
 import { ucoreApi } from "../../../api/client";
 
@@ -437,12 +437,6 @@ async function publishJekyll(): Promise<void> {
   gap: var(--usx-spacing-sm);
   color: var(--usx-color-on-surface-muted);
   font-size: var(--usx-font-size-sm);
-}
-
-.wf-checkbox-row input[type="checkbox"] {
-  accent-color: var(--usx-color-primary);
-  min-height: 0;
-  width: auto;
 }
 
 .wf-output-title {

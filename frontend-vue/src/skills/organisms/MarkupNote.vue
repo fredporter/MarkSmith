@@ -2,7 +2,7 @@
   <div v-if="open" class="markup-note" :style="{ left: x + 'px', top: y + 'px' }">
     <textarea v-model="note" rows="3" placeholder="Note for Muse…" autofocus @keydown.enter.exact.prevent="send" />
     <label class="markup-note__screenshot">
-      <input v-model="includeScreenshot" type="checkbox" />
+      <UsxToggle v-model="includeScreenshot" aria-label="Include screenshot" />
       Include screenshot (browser will ask)
     </label>
     <div class="markup-note__row">
@@ -15,6 +15,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
+import UsxToggle from '../molecules/UsxToggle.vue';
 import {
   captureMarkupDiagnostics,
   captureScreenshot,

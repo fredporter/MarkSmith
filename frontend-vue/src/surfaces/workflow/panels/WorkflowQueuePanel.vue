@@ -173,7 +173,7 @@
           </datalist>
         </label>
         <label class="schedule-form__check">
-          <input v-model="draft.enabled" type="checkbox" />
+          <UsxToggle v-model="draft.enabled" aria-label="Schedule enabled" />
           <span>Enabled</span>
         </label>
         <div class="schedule-form__actions">
@@ -230,6 +230,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
+import UsxToggle from "../../../skills/molecules/UsxToggle.vue";
 import { useWorkflowStore } from '../../../stores/workflow';
 import { useSettingsStore } from '../../../stores/settings';
 import BrowserUISurface from '../../browserui/BrowserUISurface.vue';

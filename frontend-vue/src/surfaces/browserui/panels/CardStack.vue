@@ -30,6 +30,7 @@
         <div class="card-stack__card-top">
           <input type="checkbox" class="card-stack__check"
             :checked="selectedIds.includes(card.id)"
+            :aria-label="`Select ${card.title}`"
             @change="toggleSelect(card.id, $event)"
           />
           <span class="card-stack__score" :class="scoreClass(card.score)">{{ card.score ?? '-' }}</span>

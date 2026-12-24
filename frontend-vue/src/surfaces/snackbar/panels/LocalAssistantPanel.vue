@@ -27,7 +27,7 @@
         </USelectChevron>
       </label>
       <label class="assistant-checkbox">
-        <input v-model="preferences.verbose" type="checkbox" :disabled="saving" />
+        <UsxToggle v-model="preferences.verbose" :disabled="saving" aria-label="Explain offline replies in chat and Terminal" />
         Explain offline replies in chat and Terminal
       </label>
       <label v-if="capabilities.local_models" class="assistant-settings-field">Preferred local model
@@ -241,6 +241,7 @@ import { useIdentityStore } from '../../../stores/identity';
 import UBadge from '../../../skills/atoms/UBadge.vue';
 import UIcon from '../../../skills/atoms/UIcon.vue';
 import USelectChevron from '../../../skills/atoms/USelectChevron.vue';
+import UsxToggle from '../../../skills/molecules/UsxToggle.vue';
 const props = defineProps<{ settingsOnly?: boolean; modelsOnly?: boolean; missionId?: string }>();
 // Explicit mission only (F10/A07): forwarded to model-pull / roundtable POSTs
 // when a mounting surface passes one (e.g. route ?mission=); never guessed
@@ -839,8 +840,7 @@ function blockersFor(item: LocalModel): string[] {
 function download(){const url=URL.createObjectURL(new Blob([result.value.content],{type:'text/markdown'}));const link=document.createElement('a');link.href=url;link.download=purpose.value==='ucode'?'ucode-draft.md':'roundtable-draft.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 </script>
 <style scoped>
-.local-assistant form .assistant-checkbox { display: flex; align-items: center; gap: 8px; }
-.assistant-checkbox input { width: auto; height: auto; }
+.local-assistant form .assistant-checkbox { display: flex; align-items: center; gap: var(--usx-spacing-sm); }
 .local-assistant{display:grid;gap:16px;text-align:left;max-width:64rem;margin:auto}.local-assistant header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.local-assistant header>div{flex:1}.local-assistant h2,.local-assistant h3,.local-assistant h4,.local-assistant p{margin:0 0 8px}.local-assistant p{font-size:var(--usx-font-size-sm);color:var(--usx-color-on-surface-muted)}form{display:grid;gap:8px}label{margin:0}input,select,textarea{box-sizing:border-box;width:100%;font:inherit;padding:8px;border:1px solid var(--usx-color-border);border-radius:var(--usx-radius-sm);background:var(--usx-color-surface);color:inherit;box-shadow:none}input,select{height:36px}.usx-btn{display:inline-flex;align-items:center;gap:6px;width:fit-content;min-height:32px;padding:4px 10px;margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6}article{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-bottom:1px solid var(--usx-color-border)}details{padding:12px 0;border-top:1px solid var(--usx-color-border)}summary{cursor:pointer;margin-bottom:8px}[role=alert]{color:var(--usx-color-danger)}
 .local-assistant--settings { padding-inline: 0; }
 header h2 { font-size: var(--usx-font-size-xl); }

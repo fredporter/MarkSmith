@@ -129,6 +129,7 @@
                       type="checkbox"
                       class="browserui-card__check"
                       :checked="batchSelected.includes(card.id)"
+                      :aria-label="`Select ${card.title}`"
                       @click.stop
                       @change="toggleBatch(card.id, $event)"
                     />

@@ -6,10 +6,9 @@
       <li v-for="row in drafts" :key="row.slug" class="collections__card">
         <header>
           <strong>{{ row.slug }}</strong>
-          <label class="collections__toggle">
-            <input v-model="row.enabled" type="checkbox" :aria-label="`Enable ${row.slug} collection`" />
-            {{ row.enabled ? 'Enabled' : 'Disabled' }}
-          </label>
+          <span class="collections__toggle">
+            <UsxToggle v-model="row.enabled" :aria-label="`Enable ${row.slug} collection`" />
+          </span>
         </header>
         <label>Reminders list <input v-model="row.reminders_list" type="text" /></label>
         <label>Contacts group <input v-model="row.contacts_group" type="text" /></label>
@@ -27,6 +26,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import UsxToggle from '../../../skills/molecules/UsxToggle.vue';
 
 export interface CollectionRow {
   slug: string; reminders_list: string; contacts_group: string;

@@ -38,12 +38,11 @@
           </label>
           <label>
             <span>Value</span>
-            <input
+            <UsxToggle
               v-if="field.kind === 'boolean'"
-              type="checkbox"
-              :checked="field.value === 'true'"
+              :model-value="field.value === 'true'"
               :aria-label="`Field ${index + 1} value`"
-              @change="field.value = ($event.target as HTMLInputElement).checked ? 'true' : 'false'"
+              @update:model-value="field.value = $event ? 'true' : 'false'"
             />
             <input v-else v-model="field.value" :type="fieldType(field.key)" :aria-label="`Field ${index + 1} value`" />
           </label>
@@ -78,6 +77,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import UIcon from "../../atoms/UIcon.vue";
+import UsxToggle from "../UsxToggle.vue";
 import {
   stringifyYaml,
   validateYaml,

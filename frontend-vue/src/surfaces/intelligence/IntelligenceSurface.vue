@@ -128,9 +128,9 @@
           </div>
           <div class="intel-form-section">
             <h4 class="intel-section-label">Context Sources</h4>
-            <div class="intel-checkbox-row"><label><input v-model="ctx.vault" type="checkbox" /> Vault documents</label></div>
-            <div class="intel-checkbox-row"><label><input v-model="ctx.tasks" type="checkbox" /> Active tasks</label></div>
-            <div class="intel-checkbox-row"><label><input v-model="ctx.surface" type="checkbox" /> Current surface</label></div>
+            <div class="intel-checkbox-row"><label><UsxToggle v-model="ctx.vault" aria-label="Include vault documents in context" /> Vault documents</label></div>
+            <div class="intel-checkbox-row"><label><UsxToggle v-model="ctx.tasks" aria-label="Include active tasks in context" /> Active tasks</label></div>
+            <div class="intel-checkbox-row"><label><UsxToggle v-model="ctx.surface" aria-label="Include current surface in context" /> Current surface</label></div>
           </div>
           <button class="intel-save-btn" @click="savePrompt">Save Chat Settings</button>
         </div>
@@ -156,6 +156,7 @@ import { useChatStore, ASSISTUI_MODES } from "../../stores/chat";
 import { useWorkflowStore } from "../../stores/workflow";
 import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
+import UsxToggle from "../../skills/molecules/UsxToggle.vue";
 import SnackbarModelsPanel from "../snackbar/panels/SnackbarModelsPanel.vue";
 import SnackbarBudgetPanel from "../snackbar/panels/SnackbarBudgetPanel.vue";
 import CombinedHistoryPanel from "./panels/CombinedHistoryPanel.vue";

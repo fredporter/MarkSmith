@@ -322,7 +322,7 @@
           </p>
 
           <label class="bitchat-checkbox-row">
-            <input type="checkbox" v-model="syncAppleReminders" />
+            <UsxToggle v-model="syncAppleReminders" aria-label="Bi-directional Sync to Apple Reminders" />
             <span>Bi-directional Sync to Apple Reminders (via Host PIM)</span>
           </label>
         </div>
@@ -345,6 +345,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
+import UsxToggle from '../../skills/molecules/UsxToggle.vue'
 
 // Channels
 const channels = [

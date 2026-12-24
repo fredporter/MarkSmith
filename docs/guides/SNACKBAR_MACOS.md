@@ -1,7 +1,8 @@
 # Install Snackbar on macOS
 
-Use the uCore checkout and its own backend environment. If uCore is not
-installed yet, follow [Install uCore on macOS](INSTALL_MACOS.md) first (it owns
+Use the MarkSmith checkout and the one canonical backend environment
+(`MarkSmith/backend/.venv`; no per-repo venvs). If MarkSmith is not
+installed yet, follow [Install MarkSmith on macOS](INSTALL_MACOS.md) first (it owns
 the supported install path and what `scripts/setup.sh` does), then follow the
 [quickstart](QUICKSTART.md). See [Recovery](RECOVERY.md) for symptom-led fixes
 and the [backend environment guide](BACKEND_ENVIRONMENT.md) for maintainer
@@ -9,7 +10,7 @@ environment repair.
 
 ## Popcorn menu bar
 
-Run from the uCore checkout in Terminal:
+Run from the MarkSmith checkout in Terminal:
 
 ```sh
 bash scripts/install_ucore_menu_launchd.sh
@@ -19,10 +20,10 @@ launchctl print "gui/$(id -u)/com.udos.ucore-menu"
 Open the Popcorn icon in the menu bar. Choose **Clipboard → Open Full Clipboard
 History**, or press **Control–Command–V** to open the quick browser. If the
 shortcut is unavailable, use the menu and check the macOS privacy settings for
-the process running uCore Menu. Set `UCORE_CLIPBOARD_SHORTCUT` when running
+the process running the Popcorn menu (legacy label `com.udos.ucore-menu`). Set `UCORE_CLIPBOARD_SHORTCUT` when running
 the installer to override the default, using a value such as `ctrl+opt+v`.
 
-The uCore menu LaunchAgent starts at login. To remove it, run
+The Popcorn menu LaunchAgent starts at login. To remove it, run
 `bash scripts/install_ucore_menu_launchd.sh --uninstall`.
 
 ## Safari web app
@@ -34,7 +35,7 @@ On macOS Sonoma or later, with frontend dependencies installed and the
 bash scripts/enable-engineering-https.sh install
 ```
 
-In Safari, choose **File → Add to Dock**. Name the app **uCore** and review the
+In Safari, choose **File → Add to Dock**. Name the app **MarkSmith** and review the
 diamond icon before clicking **Add**. Click the icon in the dialog to choose
 `frontend-vue/public/icon-1024.png` if Safari shows a generic preview. To update
 an existing app, use **Settings → General → Icon** inside the web app.

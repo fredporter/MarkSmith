@@ -19,3 +19,12 @@
 - Muse goals sync to binder Missions by `muse_goal_uid`, never duplicated.
   **Dev Tasks are excluded from Muse goal lists**; they stay in the Wizard
   workspace.
+
+## Hosts, vaults, tasks
+
+- Vault is per-host: Dell `~/Vaults/User` (UnionFS retired), Mac
+  `~/Documents/Vault`. Library indexes the local vault; missions/binders
+  sync by UID, never duplicated per host.
+- Developer Mode is in Settings (Wizard workspace); user tasks and
+  developer tasks are hidden from each other. Dev Tasks stay in the
+  Wizard workspace and out of Muse goal lists (above).

@@ -1,3 +1,10 @@
+> **Currency banner (2026-12-24):** MarkSmith was formerly uCore; uCore
+> names below are historical. Current easy install: Sonic 0.1.0, one
+> platform-detected GitHub Releases link (Linux `.deb` bootstrap, Mac
+> `.command` launcher + sha256; no tag yet, CmMint USB gate-1 pending) —
+> see [guides/QUICKSTART.md](guides/QUICKSTART.md) and
+> [DISTRIBUTION-FAMILY.md](DISTRIBUTION-FAMILY.md).
+
 > Direction update — 12 September 2026: the [product refactor plan](UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md) and [Gemini handover](HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md) govern future work. Preserve useful features, UI and historical evidence below. Internal IDE/Dev Mode priorities and requirements to finish that program before independent product releases are superseded; current implementation descriptions are not target architecture or new release certification.
 
 # uCore Distribution and SonicScrewdriver Pathway

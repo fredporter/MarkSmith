@@ -1,14 +1,18 @@
 # Exchange files on Linux
 
-uCore on Linux hosts the workspace; it does not take ownership of other applications' accounts
-or data. Bookmarks, contacts (`.vcf`), and calendar/tasks (`.ics`) are the file types uCore
-itself imports. For contacts and calendar/tasks, export stays with the apps that own the data;
-for bookmarks, uCore also exports (see below).
+MarkSmith on Linux (the Dell is the Linux host; iMac = Apple host,
+MacBook = workstation) hosts the workspace; it does not take ownership of
+other applications' accounts or data. The Dell vault is `~/Vaults/User`
+(UnionFS retired; the Mac vault is `~/Documents/Vault`). Feedmachine is
+Dell-canonical — its Google lane is Dell-only and Macs use the
+hosted-on-dell stub. Bookmarks, contacts (`.vcf`), and calendar/tasks
+(`.ics`) are the file types MarkSmith itself imports. For contacts and calendar/tasks, export stays with the apps that own the data;
+for bookmarks, MarkSmith also exports (see below).
 
 ## Bookmarks
 
-Bookmarks are the one collection uCore both imports **and** exports, as a manual file exchange
-(K06 / C09): your browser keeps owning its account and continuous cloud sync — uCore never
+Bookmarks are the one collection MarkSmith both imports **and** exports, as a manual file exchange
+(K06 / C09): your browser keeps owning its account and continuous cloud sync — MarkSmith never
 reads or mutates a live browser database, and bookmarks/favourites/reading-lists are never a
 connection collection. Continuous browser integration would be a separately qualified adapter.
 
@@ -27,7 +31,7 @@ connection collection. Continuous browser integration would be a separately qual
 
 ## Mail and calendar accounts
 
-Evolution and Thunderbird keep managing their own accounts. uCore does not become the mail
+Evolution and Thunderbird keep managing their own accounts. MarkSmith does not become the mail
 store, and it does not import a client's account database. A live Linux adapter
 (CardDAV/CalDAV/IMAP or app-database access) is deferred after AV-03 (`55528`) and
 AV-04 (`a7e78`) on a real Linux host; the `.vcf`/`.ics` file import below is the

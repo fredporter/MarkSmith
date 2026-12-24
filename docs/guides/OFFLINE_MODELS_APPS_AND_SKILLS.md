@@ -1,5 +1,14 @@
 # Offline models, apps and skills
 
+> **Currency banner (2026-12-24):** there is **no Ollama on the Dell**
+> (removed at Fred's direction). Linux local AI uses Apple Intelligence
+> on the iMac via the Snackbar bridge, fail-closed when the bridge/AI
+> Shortcuts are unavailable — no cloud fallback. The Ollama material
+> below describes the former host-provided model lane and is **not** a
+> Dell install instruction; do not install Ollama on the Dell from this
+> page. Product name below: MarkSmith (formerly uCore). Catalogue counts
+> were not re-verified in this pass.
+
 Audience: a beginner who wants local AI without a cloud account, and honest
 answers about what uCore installs, what the host provides, and what is refused.
 Status words are defined in [First-time setup and quickstart](QUICKSTART.md).

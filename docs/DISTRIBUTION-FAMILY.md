@@ -1,6 +1,11 @@
 # Distribution family: SonicScrewdriver, Snackbar, Feedmachine, MarkSmith
 
-Direction 2026-12-17.
+Direction 2026-12-17. Status 2026-12-24: easy install is Sonic 0.1.0 —
+one platform-detected GitHub Releases link (Linux `.deb` bootstrap, Mac
+`.command` launcher + sha256); no release tag yet, CmMint USB gate-1
+proof pending. Developer Mode tools (Cline 3.0.77 pinned in Depot,
+Muse Code) are optional, after first install. Feedmachine is
+Dell-canonical (Macs: hosted-on-dell stub).
 
 ## Roles
 - SonicScrewdriver: distribution mechanism. Standalone entry point and MarkSmith companion. Install, update, device library/specs, hardware revival, offline capsules. First discovery for a new MarkSmith user: sonic diagnostics, device intake, offline library, then offer MarkSmith/Snackbar install.

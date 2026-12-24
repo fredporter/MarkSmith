@@ -1,6 +1,17 @@
 # Central docs index
 
-Total: 1210 markdown docs across 11 repos.
+> **Currency banner (2026-12-24):** this list was generated 2026-12-17 and
+> is **not** hand-maintained — totals and entries below are stale (newer
+> docs such as `ONE-VENV.md`, `MODULES.md`, `GOALS-MISSIONS-LIBRARY.md`,
+> `MUSE-SYNC.md` and `THEME-PACKS-AND-ACCOUNTS.md` are missing, and
+> historical entries still name uCore paths). Do not treat an entry's
+> presence/absence here as proof a doc exists or is current; check the
+> filesystem. Current entry points: [docs/README.md](README.md),
+> [guides/QUICKSTART.md](guides/QUICKSTART.md),
+> [ONE-VENV.md](ONE-VENV.md). Regenerate this index rather than editing
+> the list by hand.
+
+Total (at generation, 2026-12-17): 1210 markdown docs across 11 repos.
 Docs live in their repo; this index collates them for the prose Reader surface (/documentation). Generated 2026-12-17.
 
 ## MarkSmith (323)

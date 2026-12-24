@@ -8,7 +8,7 @@ products run from it via PYTHONPATH/.pth, no per-repo venvs. The
 canonical venv carries family CLI deps (Sonic: click, pyyaml,
 pydantic, rich) declared in MarkSmith/backend/pyproject.toml and
 locked in uv.lock — if a family tool needs a package, add it there
-with `uv add`, never sprout a per-repo venv to get it.
+with `uv add` in `MarkSmith/backend/` (e.g. `cd ~/Code/MarkSmith/backend && uv add <package>`), never sprout a per-repo venv to get it. There are no alias symlinks to the canonical venv either (see Symlink rule).
 
 ## Check
 

@@ -1,6 +1,24 @@
 # First-time setup and quickstart
 
-This is the beginner hub for first run. **Before you start:** uCore must already be installed and running — see *Install uCore on macOS* for the supported install path, then come back here. If something is already broken, see *Recovery* instead of reinstalling blindly.
+This is the beginner hub for first run.
+
+## First 5 minutes
+
+1. **Download → install:** get Sonic 0.1.0 from the one platform-detected
+   GitHub Releases link (Linux `.deb` bootstrap; Mac `.command` launcher —
+   verify its sha256). No release tag yet and the CmMint USB gate-1 proof
+   is pending as of 2026-12-24, so 0.1.0 is pre-release. Sonic installs
+   MarkSmith; on a Mac see [Install on macOS](INSTALL_MACOS.md).
+2. **Setup Story:** open `http://127.0.0.1:5175/setup` and follow the
+   in-browser Setup Story (Space name, USX theme, verbiage pack, profile).
+3. **Health proof:** `curl http://127.0.0.1:8484/api/health` must return
+   `{"status": "ok"}` and `http://127.0.0.1:5175` must load. If either
+   fails, use [Recovery](RECOVERY.md) instead of reinstalling blindly.
+
+Developer Mode tools (Cline 3.0.77 from Depot, Muse Code) are
+optional and come after this works — see the README. Developer Mode lives
+in Settings (Wizard workspace; user/developer tasks hidden from each
+other); it is not called Advanced or Engineering mode.
 
 Open [User Setup](http://127.0.0.1:5175/setup). You can revisit it from Settings → User Setup Story. For the Popcorn menu, Clipboard and Safari Dock app, see [Install Snackbar on macOS](SNACKBAR_MACOS.md). For local models, apps and skills, see *Offline models, apps and skills*.
 
@@ -10,7 +28,7 @@ Every guide in this set labels what it describes with one of these statuses. The
 
 | Status | Meaning |
 | --- | --- |
-| **Installed** | Shipped on `main`, or provided by the host itself (for example Ollama installed on the machine, not by uCore) |
+| **Installed** | Shipped on `main`, or provided by the host itself (for example Apple Intelligence on the iMac, reached from Linux via the Snackbar bridge) |
 | **Supported** | Qualified, with the evidence named (a test, a handover, or a dated record) |
 | **Manual** | An operator step you do yourself, in the open — nothing runs it for you |
 | **Proposed** | Named future work (a card ID), not shipped; do not plan around it as if it works |
@@ -21,9 +39,9 @@ Every guide in this set labels what it describes with one of these statuses. The
 1. Enter your name and email for the local profile.
 2. Confirm the suggested city/region and country from the offline timezone catalogue. GPS is not requested.
 3. Confirm the device timezone and choose a date format. Your operating system remains responsible for time and timezone.
-4. Choose appearance and text size.
+4. Choose appearance and text size. USX is the only theme; Kingdom, Hitchhiker's Guide, Stranger Things, Lonely Planet and NetHack are Terminally verbiage variants only (wording/labels, no colour tokens).
 5. Choose a starting workspace and, optionally, a calmer-day, focus or learning starter. Starters add four editable tasks; they do not schedule automations.
-6. Choose an installed local Ollama model, or continue without AI. Configure connections later in Settings → Feeds.
+6. Local AI: there is no Ollama on the Dell (removed 2026-12-24); Linux uses Apple Intelligence on the iMac via the Snackbar bridge, fail-closed. Continue without AI is always supported. Configure connections later in Settings → Feeds. Feedmachine is Dell-canonical (Google lane Dell-only); Macs use the hosted-on-dell stub.
 7. Review and finish. Continue saves story progress; Do this later lets you return without completing the profile.
 
 Profiles and drafts are local. Selected connected data is exchanged only after you configure and run/enable its connection.
@@ -40,7 +58,7 @@ The short version: for Google, complete [OAuth app setup](GOOGLE_OAUTH_SETUP.md)
 
 Qualification, stated once here and in detail in the connect guide: selected-scope sync is **fixture-proven only** (one Reminders list push+pull, one Contacts group pull-only, against fakes of the native apps), the live disposable-Mac pilot is still operator-pending, and every provider therefore keeps `qualified: False`. Nothing in this quickstart claims qualified live sync.
 
-In **Settings**, enable **Show Advanced** and choose **Show GitHub Actions** under **Secret Store → GitHub integration token**. It uses the GitHub CLI session on the uCore host and shows Actions status for the selected repository and branch.
+In **Settings → Developer Mode** (Wizard workspace), choose **Show GitHub Actions** under **Secret Store → GitHub integration token**. It uses the GitHub CLI session on the MarkSmith host and shows Actions status for the selected repository and branch. All keys live in the Snackbar Secret Store only.
 
 ## Find your work
 
@@ -61,15 +79,15 @@ Mail and calendar items remain records/feed activity unless explicitly promoted 
 
 ## Apple permissions
 
-Apple connection discovery uses the native apps on macOS. Grant only the app access you intend to use. If discovery fails, check macOS System Settings → Privacy & Security and the relevant Automation/app permissions for the process hosting uCore. The displayed process name can depend on how uCore was launched. Return to **Settings → Feeds** and retry discovery after changing permissions; do not grant unrelated access.
+Apple connection discovery uses the native apps on macOS. Grant only the app access you intend to use. If discovery fails, check macOS System Settings → Privacy & Security and the relevant Automation/app permissions for the process hosting MarkSmith. The displayed process name can depend on how MarkSmith was launched. Return to **Settings → Feeds** and retry discovery after changing permissions; do not grant unrelated access.
 
-Apple is a local adapter, not an OAuth login. iCloud account synchronization is managed by macOS and its apps. uCore does not sign into iCloud separately.
+Apple is a local adapter, not an OAuth login. iCloud account synchronization is managed by macOS and its apps. MarkSmith does not sign into iCloud separately.
 
 ## Pause, disconnect and review
 
 Disable Sync automatically to stop scheduled polling. Disconnect also removes that connection’s local account token; local records remain. Revoke access in your Google account separately if you want to remove the grant at Google. Review conflicts through Keep local, Use incoming or Combine values. Duplicate suggestions require explicit review; a matching title does not prove identity.
 
-Current limits: provider deletions do not propagate; Google notes are uCore Markdown files in Drive rather than consumer Keep; rich Apple Notes/attachments are protected from plaintext replacement; Gmail supports import and read/star/flag changes, not sending. Background polling is bounded but does not yet use incremental cursors for every provider. See [implementation status](../plans/CONNECTIONS_AND_USER_SETUP_2026-11-09.md).
+Current limits: provider deletions do not propagate; Google notes are MarkSmith Markdown files in Drive rather than consumer Keep; rich Apple Notes/attachments are protected from plaintext replacement; Gmail supports import and read/star/flag changes, not sending. Background polling is bounded but does not yet use incremental cursors for every provider. See [implementation status](../plans/CONNECTIONS_AND_USER_SETUP_2026-11-09.md).
 
 ## Location and local seed data
 

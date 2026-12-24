@@ -1,5 +1,10 @@
 # Feedmachine
 
+> **Current hosting (2026-12-24):** Feedmachine is **Dell-canonical**;
+> its Google lane is Dell-only. Macs get a hosted-on-dell stub — do not
+> install/configure a local Feedmachine or Google lane on a Mac. Secrets
+> via the Snackbar Secret Store only.
+
 Direction set 2026-12-16: uCoreConnect renamed **Feedmachine**; uSocial merges into it; udos-social is a vault, not code.
 
 ## Role

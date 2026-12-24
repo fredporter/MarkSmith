@@ -1,14 +1,14 @@
 # User guides
 
-Owner: Product owners. Updated 2026-12-04.
+Owner: Product owners. Updated 2026-12-24.
 
-These are the canonical task guides. Each one answers "how do I do this in uDos" and points at
+These are the canonical task guides. Each one answers "how do I do this in MarkSmith" and points at
 the specification that owns the contract, rather than restating it. Specs stay in [`docs/`](../);
 historical pages are kept for provenance and are listed in the redirect table below.
 
 There are three audiences in this folder. **Beginner task guides** are for
 everyday use. **Installation & recovery** guides get a Mac from nothing to a
-running uCore, and back from breakage. **Maintainer & installation-administrator**
+running MarkSmith, and back from breakage. **Maintainer & installation-administrator**
 guides are for the person who owns the machine installation itself; they stay
 in this folder for discoverability but are separate from beginner learning and
 are labelled as such.
@@ -28,7 +28,7 @@ are labelled as such.
 
 | Guide | Use it when |
 | --- | --- |
-| [Install uCore on macOS](INSTALL_MACOS.md) | You are installing uCore on a Mac for the first time |
+| [Install MarkSmith on macOS](INSTALL_MACOS.md) | You are installing MarkSmith on a Mac for the first time (easy install: Sonic 0.1.0) |
 | [Offline models, apps and skills](OFFLINE_MODELS_APPS_AND_SKILLS.md) | You want local AI, or a straight answer about apps and skills |
 | [Recovery](RECOVERY.md) | Something that was running is now broken |
 | [Install Snackbar on macOS](SNACKBAR_MACOS.md) | You want the Popcorn menu, clipboard and Safari dock app |
@@ -38,7 +38,7 @@ are labelled as such.
 | Guide | Use it when |
 | --- | --- |
 | [Google OAuth app setup](GOOGLE_OAUTH_SETUP.md) | You are the installation administrator creating the Google credentials a connection needs |
-| [Backend environment ownership and recovery](BACKEND_ENVIRONMENT.md) | You are rebuilding or repairing the backend Python environment (maintainer) |
+| [Backend environment ownership and recovery](BACKEND_ENVIRONMENT.md) | You are rebuilding or repairing the one canonical backend venv (maintainer; see also [ONE-VENV.md](../ONE-VENV.md)) |
 
 ## Superseded pages and their redirects
 

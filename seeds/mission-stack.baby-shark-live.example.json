@@ -1,0 +1,70 @@
+{
+  "_comment": "Seed example: truthful stack declaration for the baby-shark-live Mission binder. Spec: docs/MISSION-STACK.md. Copy into binder.json mission.stack; secrets are Snackbar namespace references, never values.",
+  "mission": {
+    "title": "Baby Shark Live! tour",
+    "goal": "Sell Baby Shark Live! Australia 2027: Brisbane, Melbourne, Sydney, Adelaide, Perth",
+    "stack": {
+      "terminal": {
+        "host": "dell-mint",
+        "agent": "muse"
+      },
+      "memory": {
+        "binder": "baby-shark-live",
+        "vault": [
+          "~/Documents/Vault/baby-shark-live",
+          "~/Documents/Binder/baby-shark-live"
+        ]
+      },
+      "connectivity": [
+        {
+          "id": "gmail",
+          "account": "fred@dvlive.co"
+        },
+        {
+          "id": "cogsend",
+          "account": "fitzroysttheatre",
+          "secret": "snackbar/feedmachine/fitzroysttheatre/api-token",
+          "client": "feedmachine"
+        },
+        {
+          "id": "meta-ads",
+          "account": "fitzroysttheatre"
+        }
+      ],
+      "skills": [
+        {
+          "id": "binder-librarian",
+          "gate": null
+        },
+        {
+          "id": "email-tagging",
+          "gate": null,
+          "requires": [
+            "binder-librarian"
+          ]
+        },
+        {
+          "id": "spend-sales-forecast",
+          "gate": null,
+          "requires": [
+            "email-tagging"
+          ]
+        },
+        {
+          "id": "approval",
+          "gate": "fred",
+          "requires": [
+            "spend-sales-forecast"
+          ]
+        },
+        {
+          "id": "publish",
+          "gate": "fred",
+          "requires": [
+            "approval"
+          ]
+        }
+      ]
+    }
+  }
+}

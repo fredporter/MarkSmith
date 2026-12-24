@@ -60,7 +60,8 @@ Rules:
 - **Terminal is a host, not a hope.** A mission declared for `dell-mint`
   advances on Dell-Mint; elsewhere preflight says so.
 
-Seed example: `seeds/mission-stack.fst.example.json` (truthful FST config).
+Seed examples: `seeds/mission-stack.fst.example.json` and
+`seeds/mission-stack.baby-shark-live.example.json` (truthful show configs).
 
 ## Preflight
 
@@ -77,3 +78,26 @@ skipped, instead of failing downstream.
 
 Implementation: `backend/app/flow/mission_stack.py`
 (`default_stack`, `normalise_stack`, `preflight`, `require_ready`).
+
+## Landed on Dell-Mint (2026-12-24)
+
+The six binders (fst, baby-shark-live, barrel-well, agdm-trust,
+agent-digital-blog, aussie-rock-musical) landed on Dell-Mint from the
+MacBook: Vault markdown/config + `Vault/index` registry + Binder
+mirror text layer into `~/Documents/Vault/<binder>` and
+`~/Documents/Binder/<binder>`, rsync checksum, keep-both, no deletes,
+1,252 files checksum-verified against the manifest in
+`Vault/index/receipts/binder-landing-dell-2026-12-24.sha256` (receipt
+beside it). Binders are private access class, so they live in the
+personal Vault tree, not `Documents/Shared` (explicit sharing only).
+Binder-mirror originals/binaries remain on the MacBook for a later
+originals pass; their Vault records landed.
+
+`fst` and `baby-shark-live` carry the mission declarations above in
+their real `binder.json`. Live preflight on Dell: terminal, memory
+and skills `ok`; connectivity `missing` — the CogSend api-token
+secret reference is absent from the Dell Snackbar store pending
+Fred's GUI migration, named by preflight and by the Feedmachine
+Setup Story (badge unchanged at that landing: 3 stories / 6 steps).
+Ready except that named connectivity gap. The other four binders
+remain collections and are not gated.

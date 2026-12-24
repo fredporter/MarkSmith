@@ -1,1 +1,70 @@
-{"_comment":"Seed example: truthful stack declaration for the fst Mission binder. Spec: docs/MISSION-STACK.md. Copy into binder.json mission.stack; secrets are Snackbar namespace references, never values.","mission":{"goal":"Sell the FST season: Grindr, Baby Shark Live! and Dolly","stack":{"connectivity":[{"account":"fred@dvlive.co","id":"gmail"},{"account":"fitzroysttheatre","client":"feedmachine","id":"cogsend","secret":"snackbar/feedmachine/fitzroysttheatre/api-token"},{"account":"fitzroysttheatre","id":"meta-ads"}],"memory":{"binder":"fst","vault":[]},"skills":[{"gate":null,"id":"binder-librarian"},{"gate":null,"id":"email-tagging","requires":["binder-librarian"]},{"gate":null,"id":"social-drafts","requires":["email-tagging"]},{"gate":"fred","id":"approval","requires":["social-drafts"]},{"gate":"fred","id":"publish","requires":["approval"]}],"terminal":{"agent":"muse","host":"dell-mint"}},"title":"Fitzroy St Theatre shows"}}
+{
+  "_comment": "Seed example: truthful stack declaration for the fst Mission binder. Spec: docs/MISSION-STACK.md. Copy into binder.json mission.stack; secrets are Snackbar namespace references, never values.",
+  "mission": {
+    "goal": "Sell the FST season: Grindr, Baby Shark Live! and Dolly",
+    "stack": {
+      "connectivity": [
+        {
+          "account": "fred@dvlive.co",
+          "id": "gmail"
+        },
+        {
+          "account": "fitzroysttheatre",
+          "client": "feedmachine",
+          "id": "cogsend",
+          "secret": "snackbar/feedmachine/fitzroysttheatre/api-token"
+        },
+        {
+          "account": "fitzroysttheatre",
+          "id": "meta-ads"
+        }
+      ],
+      "memory": {
+        "binder": "fst",
+        "vault": [
+          "~/Documents/Vault/fst",
+          "~/Documents/Binder/fst"
+        ]
+      },
+      "skills": [
+        {
+          "gate": null,
+          "id": "binder-librarian"
+        },
+        {
+          "gate": null,
+          "id": "email-tagging",
+          "requires": [
+            "binder-librarian"
+          ]
+        },
+        {
+          "gate": null,
+          "id": "social-drafts",
+          "requires": [
+            "email-tagging"
+          ]
+        },
+        {
+          "gate": "fred",
+          "id": "approval",
+          "requires": [
+            "social-drafts"
+          ]
+        },
+        {
+          "gate": "fred",
+          "id": "publish",
+          "requires": [
+            "approval"
+          ]
+        }
+      ],
+      "terminal": {
+        "agent": "muse",
+        "host": "dell-mint"
+      }
+    },
+    "title": "Fitzroy St Theatre shows"
+  }
+}

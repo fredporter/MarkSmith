@@ -38,7 +38,7 @@
           <span>{{ model.running ? 'Loaded' : 'Installed' }}<template v-if="model.size_gb"> · {{ model.size_gb }} GB</template></span>
         </li>
       </ul>
-      <p v-else class="ollama-settings__muted">No models installed yet. The planned general model is llama3.2:3b.</p>
+      <p v-else class="ollama-settings__muted">No models installed yet. The planned general model is qwen3.5:9b.</p>
     </template>
   </section>
 </template>

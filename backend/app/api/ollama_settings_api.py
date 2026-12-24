@@ -78,10 +78,10 @@ def ollama_status() -> dict:
         from app.core.settings import settings
         default_model = settings.ollama_default_model
     except Exception:
-        default_model = "llama3.2:3b"
+        default_model = "qwen3.5:9b"
     names = [m["name"] for m in models]
     if names and default_model not in names:
-        default_model = "llama3.2:3b" if "llama3.2:3b" in names else names[0]
+        default_model = "qwen3.5:9b" if "qwen3.5:9b" in names else names[0]
     return {
         "eligible": is_eligible,
         "requirement": "M4+ Mac",

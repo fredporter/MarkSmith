@@ -26,15 +26,17 @@
           <template v-if="step.kind === 'migrate-encryption-key'">
             <p>
               Copies the current CogSend encryption key into the Snackbar
-              Secret Store, hash-verified, original kept. The key itself is
-              not rotated — rotating it would mean reconnecting every
-              social account.
+              Secret Store on Dell-Mint, hash-verified, MacBook original
+              kept until Dell verifies. Never rotated — rotating would
+              mean reconnecting every social account. On Dell the button
+              reports the exact MacBook Terminal command:
+              <code>python3 ~/Code/Feedmachine/social/scripts/migrate_secrets_to_dell.py</code>
             </p>
             <button
               type="button"
               class="usx-btn usx-btn--primary"
               :disabled="busy"
-              @click="migrate"
+              @click="migrate(step)"
             >
               <UIcon name="key" />{{ busy ? 'Migrating…' : 'Migrate to Snackbar' }}
             </button>
@@ -42,7 +44,7 @@
 
           <template v-else-if="step.kind === 'cogsend-api-key'">
             <p>
-              In CogSend (fitzroysttheatre workspace) open
+              In CogSend ({{ step.workspace }} workspace) open
               <strong>Settings → API &amp; MCP</strong> and generate a
               <strong>Read + write</strong> personal key. Paste the key
               shown once, starting <code>cog_</code>, here — it goes
@@ -50,7 +52,7 @@
             </p>
             <a
               class="usx-btn"
-              href="https://usocial.fitzroysttheatre.workers.dev/"
+              :href="`https://usocial.${step.workspace}.workers.dev/`"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -63,14 +65,14 @@
                 type="password"
                 autocomplete="off"
                 placeholder="cog_…"
-                @keydown.enter.prevent="saveApiKey"
+                @keydown.enter.prevent="saveApiKey(step)"
               />
             </label>
             <button
               type="button"
               class="usx-btn usx-btn--primary"
               :disabled="busy || !apiKey.trim()"
-              @click="saveApiKey"
+              @click="saveApiKey(step)"
             >
               <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
             </button>
@@ -234,17 +236,17 @@ async function run(action: () => Promise<unknown>, done: string) {
   }
 }
 
-function migrate() {
+function migrate(step: SetupStep) {
   return run(
-    () => post('/api/setup-stories/feedmachine-fitzroysttheatre/migrate-encryption-key'),
+    () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/migrate-encryption-key`),
     'Encryption key migrated to Snackbar and verified.',
   )
 }
 
-function saveApiKey() {
+function saveApiKey(step: SetupStep) {
   const value = apiKey.value
   return run(async () => {
-    await post('/api/setup-stories/feedmachine-fitzroysttheatre/cogsend-api-key', { value })
+    await post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/cogsend-api-key`, { value })
     apiKey.value = ''
   }, 'CogSend API key saved to Snackbar.')
 }

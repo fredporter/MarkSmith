@@ -36,6 +36,19 @@ STORIES = [
         ],
     },
     {
+        "id": "feedmachine-fredporter",
+        "title": "Feedmachine / CogSend — Fred Porter",
+        "workspace": "fredporter",
+        "requires": [
+            ("snackbar/feedmachine/fredporter/app-encryption-key",
+             "feedmachine", "Migrate encryption key to Snackbar (Dell)",
+             "migrate-encryption-key"),
+            ("snackbar/feedmachine/fredporter/api-token",
+             "feedmachine", "CogSend API key into Snackbar (Dell)",
+             "cogsend-api-key"),
+        ],
+    },
+    {
         "id": "publishsmith-wordpress",
         "title": "PublishSmith — WordPress",
         "workspace": "wizard",
@@ -48,11 +61,21 @@ STORIES = [
     },
 ]
 
-LEGACY_ENCRYPTION_KEY = (
-    "snackbar/marksmith/env/usocial-fitzroysttheatre-app-encryption-key")
-CANONICAL_ENCRYPTION_KEY = (
-    "snackbar/feedmachine/fitzroysttheatre/app-encryption-key")
-COGSEND_API_KEY = "snackbar/feedmachine/fitzroysttheatre/api-token"
+def _legacy_encryption_key(ws):
+    return f"snackbar/marksmith/env/usocial-{ws}-app-encryption-key"
+
+
+def _canonical_encryption_key(ws):
+    return f"snackbar/feedmachine/{ws}/app-encryption-key"
+
+
+def _cogsend_api_key(ws):
+    return f"snackbar/feedmachine/{ws}/api-token"
+
+
+LEGACY_ENCRYPTION_KEY = _legacy_encryption_key("fitzroysttheatre")
+CANONICAL_ENCRYPTION_KEY = _canonical_encryption_key("fitzroysttheatre")
+COGSEND_API_KEY = _cogsend_api_key("fitzroysttheatre")
 
 
 def _secrets():
@@ -61,12 +84,10 @@ def _secrets():
 
 
 def _present(namespace: str, client: str) -> bool:
+    """Metadata only via Snackbar broker: age store on Linux, Keychain on macOS."""
     try:
-        return subprocess.run(
-            ["security", "find-generic-password", "-a", client,
-             "-s", namespace],
-            capture_output=True, timeout=10).returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
+        return bool(_secrets().exists(namespace, client))
+    except Exception:
         return False
 
 
@@ -222,31 +243,39 @@ def _store_verified(namespace: str, client: str, value: str) -> None:
         raise RuntimeError("Snackbar verification mismatch")
 
 
-def migrate_encryption_key() -> dict:
-    """Legacy MarkSmith namespace -> canonical Feedmachine namespace."""
+def migrate_encryption_key(workspace: str = "fitzroysttheatre") -> dict:
+    """Legacy MarkSmith namespace -> canonical Feedmachine namespace.
+
+    On Dell/Linux the legacy key lives only in the MacBook Keychain, so
+    this raises with the exact GUI migration command; secrets are never
+    deleted on the MacBook before Dell copies hash-verify.
+    """
     secrets = _secrets()
-    if secrets.exists(CANONICAL_ENCRYPTION_KEY, "feedmachine"):
-        return {"ok": True, "already_in_snackbar": True,
-                "stored": CANONICAL_ENCRYPTION_KEY}
+    canonical = _canonical_encryption_key(workspace)
+    if secrets.exists(canonical, "feedmachine"):
+        return {"ok": True, "already_in_snackbar": True, "stored": canonical}
     try:
-        value = secrets.use(LEGACY_ENCRYPTION_KEY, "marksmith")
+        value = secrets.use(_legacy_encryption_key(workspace), "marksmith")
     except Exception as exc:
         raise RuntimeError(
-            "Existing encryption key not found in Snackbar legacy "
-            "namespace; nothing migrated") from exc
+            "Encryption key not on this host. In Terminal on the MacBook run: "
+            "python3 ~/Code/Feedmachine/social/scripts/"
+            "migrate_secrets_to_dell.py — hash-verified into the Dell age "
+            "store, MacBook originals kept, never rotated") from exc
     if not value:
         raise RuntimeError("Existing encryption key is empty; nothing migrated")
-    _store_verified(CANONICAL_ENCRYPTION_KEY, "feedmachine", value)
+    _store_verified(canonical, "feedmachine", value)
     return {"ok": True, "migrated": True, "verified": True,
-            "original_kept": True, "stored": CANONICAL_ENCRYPTION_KEY}
+            "original_kept": True, "stored": canonical}
 
 
-def save_cogsend_api_key(value: str) -> dict:
+def save_cogsend_api_key(value: str, workspace: str = "fitzroysttheatre") -> dict:
     value = (value or "").strip()
     if not value.startswith("cog_"):
         raise ValueError("CogSend API key must start with cog_")
-    _store_verified(COGSEND_API_KEY, "feedmachine", value)
-    return {"ok": True, "stored": COGSEND_API_KEY}
+    namespace = _cogsend_api_key(workspace)
+    _store_verified(namespace, "feedmachine", value)
+    return {"ok": True, "stored": namespace}
 
 
 def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
@@ -271,9 +300,18 @@ async def handle_setup_stories(request):
                                                for i in items)})
 
 
+def _story_workspace(request) -> str:
+    story_id = request.match_info.get("story_id", "")
+    for story in STORIES:
+        if story["id"] == story_id:
+            return story["workspace"]
+    return "fitzroysttheatre"
+
+
 async def handle_migrate_encryption_key(request):
     try:
-        return web.json_response(migrate_encryption_key())
+        return web.json_response(
+            migrate_encryption_key(_story_workspace(request)))
     except Exception as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=500)
 
@@ -285,7 +323,8 @@ async def handle_cogsend_api_key(request):
         return web.json_response({"ok": False, "error": "Invalid JSON body"},
                                  status=400)
     try:
-        return web.json_response(save_cogsend_api_key(body.get("value", "")))
+        return web.json_response(save_cogsend_api_key(
+            body.get("value", ""), _story_workspace(request)))
     except ValueError as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=400)
     except Exception as exc:

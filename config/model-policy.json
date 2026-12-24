@@ -20,26 +20,23 @@
   "tasks": {
     "writing": {
       "prefer": [
-        "ollama",
         "apple-intelligence",
         "openrouter-free",
         "openrouter-deepseek"
       ],
-      "why": "Local first: prose leaves the machine only if the local model cannot answer."
+      "why": "Apple Intelligence first (Fred, 2026-12-24); Ollama is declared-only on the iMac, not a writing backend on Dell/MacBook."
     },
     "summarise": {
       "prefer": [
-        "ollama",
         "apple-intelligence",
         "openrouter-free",
         "openrouter-deepseek"
       ],
-      "why": "Summaries are cheap locally and the canary already proves the model generates."
+      "why": "Apple Intelligence first; summaries leave the machine only via the named cloud tiers."
     },
     "code": {
       "prefer": [
         "openrouter-deepseek",
-        "ollama",
         "openrouter-free"
       ],
       "why": "Cheap cloud chat beats a 4B local model on code, and stays far below premium tiers."
@@ -119,6 +116,10 @@
         "purpose": "Muse Glimmer 30B MLX build for Apple Silicon (unqualified: no licence layer recorded)."
       }
     ],
-    "why_curated": "The Wizard-curated local set for this host. Capability (fits RAM + disk floor), installation, active slot and Depot-pack state are measured live against this list in the model library; the list itself is policy, not code."
+    "why_curated": "The Wizard-curated local set for this host. Capability (fits RAM + disk floor), installation, active slot and Depot-pack state are measured live against this list in the model library; the list itself is policy, not code.",
+    "enabled": false,
+    "declared_only": true,
+    "host_device": "freddy-imac",
+    "note": "Declared-only addon sheet (OllamaAddon repo, iMac). No Ollama binary installed on Dell, MacBook or iMac as of 2026-12-24; install + one general model (llama3.2:3b) is Fred's tap via the Setup Story. Dell/MacBook never run Ollama locally."
   }
 }

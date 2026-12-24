@@ -20,6 +20,12 @@ def _ensure_dir() -> None:
 #: existing readers (health summary, ``GET /api/skills/state``) keep working.
 ENABLED_KEY = "_skills_enabled"
 
+#: Skills that ship disabled until a host explicitly enables them.
+#: ollama_models curates a local Ollama library; Ollama is declared-only
+#: on the iMac (Fred, 2026-12-24) with no binary installed anywhere, so
+#: the skill must not present as enabled on Dell/MacBook/iMac.
+DEFAULT_DISABLED_SKILLS = frozenset({"ollama_models"})
+
 
 def skill_enabled_map() -> dict[str, bool]:
     """Return the persisted ``{skill_id: enabled}`` map; default is enabled."""
@@ -37,8 +43,10 @@ def skill_enabled_map() -> dict[str, bool]:
 
 
 def is_skill_enabled(skill_id: str) -> bool:
-    """Whether one skill is enabled; skills never toggled default to enabled."""
-    return skill_enabled_map().get(skill_id, True)
+    """Whether one skill is enabled; never-toggled skills default to
+    enabled, except DEFAULT_DISABLED_SKILLS which default to disabled."""
+    return skill_enabled_map().get(
+        skill_id, skill_id not in DEFAULT_DISABLED_SKILLS)
 
 
 def read_state() -> dict:

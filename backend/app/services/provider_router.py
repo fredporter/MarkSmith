@@ -20,6 +20,15 @@ from app.core.settings import settings
 
 log = logging.getLogger("snackbar.provider_router")
 
+
+def ollama_enabled() -> bool:
+    """Ollama is declared-only (Fred, 2026-12-24): iMac addon sheet, no
+    binary installed anywhere yet, Dell/MacBook never run it locally.
+    The provider therefore ships disabled and demoted; it only enables
+    when a host explicitly opts in after a real install."""
+    return os.environ.get("UCORE_OLLAMA_ENABLED", "").strip().lower() in (
+        "1", "true", "yes")
+
 _env_loaded = False
 
 
@@ -148,7 +157,8 @@ class ProviderRouter:
         self.providers["ollama"] = ProviderConfig(
             name="ollama", type="ollama",
             base_url=os.environ.get("OLLAMA_BASE_URL", settings.ollama_base_url),
-            default_model=settings.ollama_default_model, priority=1,
+            default_model=settings.ollama_default_model, priority=10,
+            enabled=ollama_enabled(),
             models=["format-smith", "qwen2.5-coder:3b", "qwen2.5-coder:7b-instruct-q4_K_M",
                     "llama3.2", "mistral"],
         )
@@ -188,11 +198,11 @@ class ProviderRouter:
             enabled.sort(key=lambda p: p.priority)
             return enabled[0]
 
-        # No providers configured — return safe default
+        # No enabled provider — never resurrect dead localhost Ollama.
         return ProviderConfig(
-            name="ollama", type="ollama",
-            base_url="http://localhost:11434",
-            default_model="qwen2.5-coder:7b-instruct-q4_K_M",
+            name="openrouter", type="openrouter",
+            base_url="https://openrouter.ai/api/v1",
+            default_model="openrouter/free", enabled=False,
         )
 
     def get_provider_required(self, name: str) -> ProviderConfig:
@@ -219,9 +229,10 @@ class ProviderRouter:
                 for p in self.providers.values()
             ]
         return [
-            {"id": "ollama", "name": "Ollama (local)",
+            {"id": "ollama", "name": "Ollama (iMac, declared-only)",
+             "enabled": ollama_enabled(),
              "base_url": os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")},
-            {"id": "openrouter", "name": "OpenRouter (cloud)",
+            {"id": "openrouter", "name": "OpenRouter (cloud)", "enabled": True,
              "base_url": "https://openrouter.ai/api/v1"},
         ]
 
@@ -246,6 +257,8 @@ class ProviderRouter:
         }
         models: list[dict[str, Any]] = []
         for prov in self.providers.values():
+            if not prov.enabled:
+                continue
             if prov.models:
                 for m in prov.models:
                     entry: dict[str, Any] = {
@@ -264,9 +277,6 @@ class ProviderRouter:
         if models:
             return models
         return [
-            {"id": "ollama/qwen2.5-coder:3b", "provider": "ollama", "cost": "free"},
-            {"id": "ollama/qwen2.5-coder:7b-instruct-q4_K_M",
-             "provider": "ollama", "cost": "free"},
             {"id": "openrouter/qwen/qwen2.5-coder-32b-instruct",
              "provider": "openrouter", "cost": "mid"},
             {"id": "openrouter/anthropic/claude-3.5-sonnet",
@@ -313,7 +323,8 @@ class ProviderRouter:
         """Send chat completion with caching, fallback, and latency tracking."""
         import time
 
-        provider_name = provider or ("openrouter" if model and model.startswith("openrouter/") else "ollama")
+        provider_name = provider or (
+            "ollama" if model and model.startswith("ollama/") else "openrouter")
         model_name = model if model and model != "auto" else self._default_model(provider_name)
 
         # Check cache if available
@@ -432,7 +443,7 @@ class ProviderRouter:
         **kwargs: Any,
     ) -> dict[str, Any] | None:
         """Invoke Ollama fallback and merge fallback metadata."""
-        if "ollama" not in self.providers:
+        if "ollama" not in self.providers or not self.providers["ollama"].enabled:
             return None
         ollama = self.providers["ollama"]
         fallback_model = ollama.default_model or model
@@ -509,7 +520,7 @@ class ProviderRouter:
         provider: str | None = None, **kwargs: Any,
     ) -> dict[str, Any]:
         import aiohttp
-        config = self.get_provider_required(provider or "ollama")
+        config = self.get_provider_required(provider or self.get_provider().name)
         is_openrouter = config.type == "openrouter"
         base_url = config.base_url.rstrip("/")
         if is_openrouter:
@@ -582,7 +593,7 @@ class ProviderRouter:
                 }
 
     def _default_model(self, provider: str | None = None) -> str:
-        config = self.get_provider_required(provider or "ollama")
+        config = self.get_provider_required(provider or self.get_provider().name)
         return config.default_model
 
 

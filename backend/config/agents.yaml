@@ -103,8 +103,8 @@ agents:
     id: usx-designer
     name: USX Designer Agent
     description: USX design system — layout, color tokens, typography, spacing, surface scaffolding, theme auditing
-    model: qwen2.5-coder:3b
-    provider: ollama
+    model: openrouter/free
+    provider: openrouter
     system_prompt: |
       You are a USX Design System expert specializing in:
       - CSS variable-only design: NO hardcoded hex, px, rem, or em values
@@ -138,8 +138,8 @@ agents:
     id: gridsmith-dev
     name: GridSmith Dev Agent
     description: Grid world-building, BASIC/AMOS import, layer planning, and uCode spatial workflows
-    model: qwen2.5-coder:3b
-    provider: ollama
+    model: openrouter/free
+    provider: openrouter
     system_prompt: |
       You are GridSmith, a specialized world-building agent for the uCode/GridCore stack.
       Focus on:

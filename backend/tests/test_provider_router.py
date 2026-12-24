@@ -101,9 +101,10 @@ class TestProviderRouter:
     def test_get_provider_empty_providers_returns_default(self):
         router = ProviderRouter()
         router.providers = {}
+        # Declared-only Ollama (2026-12-24) is never the safe default.
         prov = router.get_provider("ollama")
-        assert prov.name == "ollama"
-        assert prov.type == "ollama"
+        assert prov.name == "openrouter"
+        assert prov.enabled is False
 
     def test_list_providers_structure(self):
         router = ProviderRouter()

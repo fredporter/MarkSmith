@@ -163,7 +163,9 @@ def test_host_tools_load_from_the_repository_config():
 
     assert tools["node"]["provider"] == "depot:node-22.23.1-darwin-arm64"
     assert tools["git"]["provider"] == "os"
-    assert tools["ollama"]["installed_version"] == "0.40.19"
+    # Declared-only since 2026-12-24: pin retained, nothing installed.
+    assert tools["ollama"]["installed_version"] is None
+    assert tools["ollama"]["declared_only"] is True
 
 
 def test_nanocoder_host_tool_pin_is_complete():

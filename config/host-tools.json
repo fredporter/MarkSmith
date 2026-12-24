@@ -11,7 +11,7 @@
     "ollama": {
       "provider": "depot:ollama-0.40.19-darwin-arm64",
       "version": "0.40.19",
-      "installed_version": "0.40.19",
+      "installed_version": null,
       "lane": "ollama-models",
       "used_by": [
         "provider_router",
@@ -20,8 +20,11 @@
         "writing_assist"
       ],
       "model_policy": "config/model-policy.json",
-      "writing_model": "mistral:7b",
-      "note": "Bottle pinned for offline reinstall, and installed from that bottle on 2026-12-01 so the running binary matches the pin. Model weights stay in the ollama-models lane and are never copied into the Depot; the lane is generated from `ollama list` by `scripts/ollama_models.py --sync-catalogue`, so it cannot drift. Which model serves which job lives in config/model-policy.json, not here. qwen3:4b was removed on 2026-12-01 after the roundtable showed it returned no text for every rewrite; llama3.2:3b replaced it."
+      "writing_model": "llama3.2:3b",
+      "note": "Declared-only (Fred, 2026-12-24): Ollama removed from Dell, never installed on iMac, MacBook service dead with broken model-store symlink archived. Bottle pin retained for a future iMac-only install of one general model; installed_version is null until that install is proven. Model weights would stay in the ollama-models lane, never the Depot.",
+      "enabled": false,
+      "declared_only": true,
+      "host_device": "freddy-imac"
     },
     "docker": {
       "provider": "depot:docker-cli-29.10.1-darwin-arm64",

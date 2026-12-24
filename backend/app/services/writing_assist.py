@@ -112,7 +112,9 @@ def preference_order(task: str = "writing") -> list[str]:
     order = (tasks.get(task) or {}).get("prefer")
     if isinstance(order, list) and order:
         return [str(name) for name in order]
-    return ["ollama", "apple-intelligence", "openrouter-free", "openrouter-deepseek"]
+    # Apple Intelligence first (Fred, 2026-12-24); Ollama is declared-only
+    # on the iMac and never a default writing backend.
+    return ["apple-intelligence", "openrouter-free", "openrouter-deepseek"]
 
 
 def openrouter_key() -> str:
@@ -410,7 +412,20 @@ async def backends(url: str | None = None) -> dict[str, Any]:
         "model": OLLAMA_MODEL,
         "available": False,
         "generating": False,
+        "enabled": os.environ.get("UCORE_OLLAMA_ENABLED", "").strip().lower()
+        in ("1", "true", "yes"),
     }
+    if not ollama["enabled"]:
+        ollama["detail"] = "declared-only (iMac addon); not enabled on this host"
+        report["backends"]["ollama"] = ollama
+        for backend in ("openrouter-free", "openrouter-deepseek"):
+            report["backends"][backend] = await _openrouter_probe(backend)
+        order = preference_order("writing")
+        report["preferred"] = next(
+            (name for name in order
+             if report["backends"].get(name, {}).get("generating")), "")
+        report["policy_order"] = order
+        return report
     try:
         # Probe the path the skills actually take, not a bespoke one: the first version
         # sent a bare "Summarise in one sentence" and mistral:7b answered with nothing,

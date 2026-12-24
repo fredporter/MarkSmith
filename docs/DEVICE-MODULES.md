@@ -24,3 +24,18 @@ iMac/MacBook. macOS MarkSmith backends register no Feedmachine routes;
 `GET /api/feedmachine/social/workspaces` returns the honest
 `hosted_on: dell-mint` stub with the tailnet URL. See Feedmachine
 `docs/HOME-NETWORK.md`.
+
+## Ollama declared-only (2026-12-24)
+
+Ollama was removed from Dell, was never installed on the iMac, and the
+MacBook service is dead (broken model-store symlink archived). The
+`ollama-addon` module therefore shows on the iMac only, as
+`status: declared`, `declared_only: true`, `enabled: false` until Fred
+installs the binary + one general model (`llama3.2:3b`) via the
+OllamaAddon Setup Story and opts in with `UCORE_OLLAMA_ENABLED=1`.
+The MarkSmith Ollama provider ships disabled/demoted (not priority 1
+dead localhost), the `ollama_models` skill ships disabled, and module
+registry rows never claim `enabled` + `installed` for a module with no
+checkout on that host (virtual rows are `declared`).
+Apple Intelligence is first for writing/summarise in
+`config/model-policy.json`.

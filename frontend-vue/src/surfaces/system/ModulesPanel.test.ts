@@ -33,6 +33,9 @@ it('card per installed repo, core toggle disabled, optional toggles off/on', asy
   expect(wrapper.find('.modules__depot .depot').exists()).toBe(true)
   expect(wrapper.text()).toContain('Installed on this device via Depot (MacBook.local)')
   expect(wrapper.text().indexOf('wp-operations')).toBeLessThan(wrapper.text().indexOf('Depot'))
+  // Device switcher rides one column wide in the header row, chevron-box picker.
+  expect(wrapper.find('.modules__header .modules__device select[aria-label="Device"]').exists()).toBe(true)
+  expect(wrapper.find('.modules__device .u-select-chevron').exists()).toBe(true)
   expect(wrapper.findAll('.modules__card')).toHaveLength(2)
   expect(wrapper.text()).toContain('cannot be turned off')
   const boxes = wrapper.findAll('button[role="switch"]')

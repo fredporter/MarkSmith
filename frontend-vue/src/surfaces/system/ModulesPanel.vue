@@ -1,17 +1,23 @@
 <template>
   <section class="modules" aria-labelledby="modules-heading">
-    <h2 id="modules-heading" class="modules__title">Modules</h2>
-    <p class="modules__intro">
-      One card for each installed repo. Turning a module off is a safe
-      disable: nothing is deleted, no data or secrets are touched, and
-      turning it back on restores it exactly. Use it to confirm how the
-      ecosystem behaves with each module off.
-    </p>
-    <label class="modules__toggle">Device
-      <select v-model="device" @change="load" aria-label="Device">
-        <option v-for="d in devices" :key="d.id" :value="d.id">{{ d.name }} ({{ d.platform }})</option>
-      </select>
-    </label>
+    <header class="modules__header">
+      <div class="modules__heading">
+        <h2 id="modules-heading" class="modules__title">Modules</h2>
+        <p class="modules__intro">
+          One card for each installed repo. Turning a module off is a safe
+          disable: nothing is deleted, no data or secrets are touched, and
+          turning it back on restores it exactly. Use it to confirm how the
+          ecosystem behaves with each module off.
+        </p>
+      </div>
+      <label class="modules__device">Device
+        <USelectChevron>
+          <select v-model="device" @change="load" aria-label="Device">
+            <option v-for="d in devices" :key="d.id" :value="d.id">{{ d.name }} ({{ d.platform }})</option>
+          </select>
+        </USelectChevron>
+      </label>
+    </header>
     <p v-if="loading" role="status">Loading modules…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <ul v-else class="modules__grid">
@@ -49,6 +55,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import UsxToggle from '../../skills/molecules/UsxToggle.vue';
+import USelectChevron from '../../skills/atoms/USelectChevron.vue';
 import DepotPanel from './DepotPanel.vue';
 
 export interface ModuleCard {
@@ -108,6 +115,11 @@ onMounted(load);
 
 <style scoped>
 .modules { display: grid; gap: var(--usx-spacing-sm); }
+.modules__header { display: flex; flex-wrap: wrap; align-items: start; gap: var(--usx-spacing-sm) var(--usx-spacing-md); }
+.modules__heading { flex: 1 1 24rem; min-width: min(100%, 16rem); display: grid; gap: var(--usx-spacing-sm); }
+/* One card-column wide (16rem, matching the grid column), riding in the
+   header row instead of occupying a full row of its own. */
+.modules__device { flex: 0 1 16rem; inline-size: min(100%, 16rem); display: grid; gap: var(--usx-spacing-xs); font-size: var(--usx-font-size-sm); color: var(--usx-color-on-surface-muted); }
 .modules__title { margin: 0; font-size: var(--usx-font-size-lg); }
 .modules__intro { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
 .modules__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--usx-spacing-sm); margin: 0; padding: 0; list-style: none; }

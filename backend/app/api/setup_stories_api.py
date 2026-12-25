@@ -234,7 +234,120 @@ STORIES = [
               "link": "https://photos.google.com/"}),
         ],
     },
+    {
+        # CmMint gate-1 USB boot test (Fred, 2026-12-25): the MXT
+        # microSD/reader (serial 150101v01) corrupted the ISO twice
+        # (hash mismatch each copy) — never boot from it. This story is
+        # the restart test Fred runs once a reliable stick is written
+        # and hash-verified. DONE markers only.
+        "id": "cmmint-usb-restart-test",
+        "title": "CmMint — USB restart test",
+        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "requires": [
+            ("snackbar/cmmint/usb-test/reliable-stick", "cmmint",
+             "Plug in a reliable blank USB stick", "secret",
+             {"detail": "Do NOT boot the MXT microSD stick (serial "
+              "150101v01, still /dev/sdc): it corrupted the Mint ISO "
+              "twice, different wrong hash each copy. Plug in a "
+              "quality blank stick, 8GB minimum, 128GB for the "
+              "reference layout. Tell Agent Digital \"stick in\" — "
+              "it identifies the device by size/model/serial, "
+              "distinct from the internal SSD and the KODAK HDD, and "
+              "you confirm the exact wipe phrase before anything is "
+              "written. Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/usb-test/write-verified", "cmmint",
+             "Ventoy write hash-verified on-stick", "secret",
+             {"detail": "Agent Digital writes Ventoy 1.1.19 + Mint "
+              "22.3 ISO + CmMint capsule + GridCore Bootstrap theme, "
+              "then reads the ISO back off the stick: sha256 must "
+              "match a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3"
+              "f1a1b88097c459bd4 exactly. Any mismatch means stop — "
+              "do not boot, the stick is faulty. Type DONE only "
+              "after Agent Digital reports the on-stick hash "
+              "verified.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/usb-test/boot-menu", "cmmint",
+             "Restart and pick the USB in the boot menu", "secret",
+             {"detail": "Save your work, restart the Dell, and tap "
+              "F12 repeatedly as it powers on for the Dell boot "
+              "menu. Choose the UEFI USB entry for the stick (not "
+              "the internal SSD, not KODAK). Success is the "
+              "GridCore Ventoy menu: teletext grid, PressStart2P "
+              "font, Bootstrap colours. If Mint boots from the "
+              "internal disk instead, nothing is harmed — restart "
+              "and tap F12 earlier. Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/usb-test/try-inspect", "cmmint",
+             "Try Mint and inspect — do not install", "secret",
+             {"detail": "In the Ventoy menu pick the Classic Modern "
+              "Mint entry (TRY / INSTALL / INSPECT). In Mint's own "
+              "boot menu choose Start Linux Mint — that is Try "
+              "mode. Do NOT choose Install: the Dell already runs "
+              "Mint 22.3 and is the always-on host. Check the "
+              "desktop loads, display and Wi-Fi work, and Files can "
+              "see the internal disk untouched. Note anything odd. "
+              "Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/usb-test/return-report", "cmmint",
+             "Shut down, return, and report the result", "secret",
+             {"detail": "Shut down from the Try desktop, remove the "
+              "stick, and power on — the Dell boots its internal "
+              "Mint as normal, services and all. Tell Agent "
+              "Digital what you saw (menu, Try desktop, any "
+              "errors); that records the gate-1 verdict for Sonic "
+              "0.1.0. Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
+    {
+        # Standard Linux desktop (Fred, 2026-12-25): Steam connected
+        # and Thunderbird accounts live on dell-mint; browser roles
+        # and the office/media gaps are Fred's calls. DONE markers.
+        "id": "linux-desktop-apps",
+        "title": "Linux desktop — standard apps",
+        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "requires": [
+            ("snackbar/linux-desktop/steam-connected", "homenook",
+             "Steam connected on Linux", "secret",
+             {"detail": "Steam is installed (/usr/games/steam), "
+              "running, and signed in on dell-mint (loginusers "
+              "present, verified 2026-12-25). Type DONE to record "
+              "it; redoing is safe.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/linux-desktop/thunderbird-accounts", "homenook",
+             "Thunderbird accounts live on Linux", "secret",
+             {"detail": "Thunderbird 153.9.0esr is installed and "
+              "the default mail handler, with 3 accounts in the "
+              "profile (verified 2026-12-25). Type DONE to record "
+              "it; redoing is safe.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/linux-desktop/browser-default", "homenook",
+             "Confirm the browser split for daily ops", "secret",
+             {"detail": "Recommended split, already the live "
+              "default: Chrome 159 is the daily-ops default "
+              "(xdg default-web-browser, Muse extension, Google "
+              "services); Firefox 162 from the Mint repo (never "
+              "snap) stays pinned as secondary for Feedmachine "
+              "newsgroup parsing and fallback; Zen is the CmMint "
+              "capsule browser, optional, not default. Type DONE "
+              "to accept Chrome-default, or tell Agent Digital to "
+              "make Firefox the default instead.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/linux-desktop/office-media", "homenook",
+             "Decide the office and media gaps", "secret",
+             {"detail": "Installed standard set: Nemo files, "
+              "GNOME Terminal, Xed editor, Celluloid media, "
+              "Obsidian, Steam, Thunderbird, Chrome + Firefox. "
+              "Missing: LibreOffice, VLC, GIMP, VS Code — all "
+              "available from apt (LibreOffice 24.2.7, VLC 3.0.20, "
+              "GIMP 2.10.36). Tell Agent Digital which to install "
+              "(or none — the Macs cover office), then type DONE.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
 ]
+
 
 def _marker(namespace: str) -> str:
     """Rotated-marker namespace: presence proves rotation, not an old copy."""
@@ -253,6 +366,17 @@ STEP_VALUES = {
     "snackbar/homenook/photos-takeout/export-created": {"DONE"},
     "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
     "snackbar/homenook/photos-takeout/tranche-deleted": {"DONE"},
+
+    # CmMint USB restart test + Linux desktop markers: DONE only.
+    "snackbar/cmmint/usb-test/reliable-stick": {"DONE"},
+    "snackbar/cmmint/usb-test/write-verified": {"DONE"},
+    "snackbar/cmmint/usb-test/boot-menu": {"DONE"},
+    "snackbar/cmmint/usb-test/try-inspect": {"DONE"},
+    "snackbar/cmmint/usb-test/return-report": {"DONE"},
+    "snackbar/linux-desktop/steam-connected": {"DONE"},
+    "snackbar/linux-desktop/thunderbird-accounts": {"DONE"},
+    "snackbar/linux-desktop/browser-default": {"DONE"},
+    "snackbar/linux-desktop/office-media": {"DONE"},
 }
 
 

@@ -199,7 +199,9 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "publishsmith-wordpress": "user",
                 "exposed-keys-rotation": "system",
                 "homenook-samba-kodak": "system",
-                "photos-takeout": "maintenance"}
+                "photos-takeout": "maintenance",
+                "cmmint-usb-restart-test": "system",
+                "linux-desktop-apps": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
     assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
@@ -212,3 +214,28 @@ def test_story_categories_classified_and_grouped(monkeypatch):
         sum(len(i["missingSteps"]) for i in items)
     assert groups["maintenance"]["stories"][0]["id"] == "photos-takeout"
     assert groups["vault"]["stepCount"] == 0  # collections is macOS
+
+
+def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    stories = {s["id"]: s for s in api.outstanding()}
+    usb = stories["cmmint-usb-restart-test"]
+    assert usb["category"] == "system"
+    assert len(usb["steps"]) == 5
+    assert "150101v01" in usb["steps"][0]["detail"]
+    assert "F12" in usb["steps"][2]["detail"]
+    desk = stories["linux-desktop-apps"]
+    assert desk["category"] == "system"
+    assert len(desk["steps"]) == 4
+
+
+def test_usb_desktop_markers_done_only(fake):
+    with pytest.raises(ValueError):
+        api.save_story_secret(
+            "cmmint-usb-restart-test",
+            "snackbar/cmmint/usb-test/reliable-stick", "yes")
+    result = api.save_story_secret(
+        "linux-desktop-apps",
+        "snackbar/linux-desktop/steam-connected", "DONE")
+    assert result["ok"]

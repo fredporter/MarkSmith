@@ -51,6 +51,6 @@ All frontend components **MUST** use USX CSS custom properties. Never hardcode r
 
 ## MarkSmith Copilot Context
 
-- Follow the repository root `AGENTS.md`; use the MarkSmith MCP server configured in `.vscode/mcp.json` for read-only tasks, binders, knowledge, and agent instructions.
+- Follow the repository root `AGENTS.md`; use the MarkSmith MCP server configured in `.vscode/mcp.json` and `.cursor/mcp.json` for read-only tasks, binders, knowledge, and agent instructions.
 - The Copilot model provider reads OpenRouter, DeepSeek, and Gemini credentials only through Snackbar Secret Store. Never copy keys into files, settings, environment variables, or chat.
 - OpenRouter free routes are explicitly labeled. Direct DeepSeek/Gemini models use their respective provider routes; Gemini through OpenRouter does not require a direct Gemini key.

@@ -50,6 +50,9 @@ Thumbs.db
 .vscode/*
 !.vscode/
 !.vscode/mcp.json
+.cursor/*
+!.cursor/
+!.cursor/mcp.json
 
 # Purged legacy dot-folders (moved to docs/archive/)
 .tasker.archived/

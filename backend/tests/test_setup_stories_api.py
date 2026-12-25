@@ -369,7 +369,7 @@ def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
     assert not any(s["id"] == "imac-github-ssh"
                    for s in api.outstanding())
-    monkeypatch.setattr(api.platform, "node", lambda: "freddy-imac.local")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
     story = next(s for s in api.outstanding()
                  if s["id"] == "imac-github-ssh")

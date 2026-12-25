@@ -486,7 +486,7 @@ STORIES = [
         "id": "imac-github-ssh",
         "title": "iMac — GitHub SSH key",
         "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
-        "device": "freddy-imac",
+        "device": "freddyimac",  # hostname FreddyiMac.local
         "requires": [
             ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
              "Re-register the iMac GitHub SSH key", "secret",
@@ -593,7 +593,8 @@ def outstanding() -> list[dict]:
             continue
         # Device-specific stories (e.g. iMac SSH key) only nag on
         # that device, never on the MacBook badge.
-        if story.get("device") and not platform.node().lower().startswith(
+        if story.get("device") and not re.sub(
+                r"[^a-z0-9]", "", platform.node().lower()).startswith(
                 story["device"]):
             continue
         steps = [
@@ -1076,7 +1077,7 @@ def imac_github_ssh() -> dict:
     """
     probe = ("ssh -T -o BatchMode=yes -o ConnectTimeout=10 "
              "-o StrictHostKeyChecking=accept-new git@github.com")
-    if platform.node().lower().startswith("freddy-imac"):
+    if re.sub(r"[^a-z0-9]", "", platform.node().lower()).startswith("freddyimac"):
         cmd = ["sh", "-c", probe]
     else:
         cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",

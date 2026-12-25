@@ -2,7 +2,7 @@
   <section class="modules" aria-labelledby="modules-heading">
     <header class="modules__header">
       <div class="modules__heading">
-        <h2 id="modules-heading" class="modules__title">Modules</h2>
+        <h2 id="modules-heading" class="modules__title">Module Config</h2>
         <p class="modules__intro">
           One card for each installed repo. Turning a module off is a safe
           disable: nothing is deleted, no data or secrets are touched, and

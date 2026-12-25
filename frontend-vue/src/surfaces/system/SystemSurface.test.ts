@@ -32,4 +32,11 @@ describe("SystemSurface lane placement", () => {
     );
     expect(source).toContain('if (tab !== "advanced") return;');
   });
+
+  it("uses the 25 Dec markup tab labels", () => {
+    expect(source).toContain('{ id: "identity", label: "User Settings", icon: "person" }');
+    expect(source).toContain('{ id: "preferences", label: "Device Settings", icon: "devices" }');
+    expect(source).toContain('{ id: "space", label: "Space Setup", icon: "workspaces" }');
+    expect(source).toContain('{ id: "modules", label: "Module Config", icon: "extension" }');
+  });
 });

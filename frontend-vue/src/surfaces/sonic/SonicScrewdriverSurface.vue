@@ -35,6 +35,7 @@
         <p>When Sonic is not installed on this host, its catalogue and hardware assessment report unavailable; nothing here fabricates a result.</p>
       </section>
       <DesktopCompilerPanel />
+      <AgentShellsPanel />
       <p class="sonic-cli-hint">CLI tools live in the SonicScrewdriver repository beside uCore; media creation and flashing belong to that repository, not this surface.</p>
     </div>
   </div>
@@ -49,6 +50,7 @@
  */
 import UIcon from '../../skills/atoms/UIcon.vue'
 import DesktopCompilerPanel from './DesktopCompilerPanel.vue'
+import AgentShellsPanel from './AgentShellsPanel.vue'
 </script>
 
 <style scoped>

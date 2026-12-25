@@ -514,6 +514,29 @@ STORIES = [
               "actionLabel": "Verify iMac GitHub SSH"}),
         ],
     },
+    {
+        "id": "agent-shells",
+        "title": "Agent shells — Universal (Codex/Gemini/Grok/wizolt)",
+        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "requires": [
+            ("snackbar/marksmith/agent-shells/codex-ready", "marksmith",
+             "Codex shell ready", "secret",
+             {"detail": "Codex installed user-local. Sign in or store OpenRouter/DeepSeek key via exposed-keys story, then run codex mcp list and confirm marksmith. Type DONE.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/marksmith/agent-shells/gemini-ready", "marksmith",
+             "Gemini shell ready", "secret",
+             {"detail": "Gemini installed. Paid Code Assist/API only (free tier ended 2026-06-18). Authenticate, confirm GEMINI.md + marksmith MCP, type DONE.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/marksmith/agent-shells/grok-ready", "marksmith",
+             "Grok shell ready", "secret",
+             {"detail": "Grok installed. Sign in, run grok inspect, confirm AGENTS.md + marksmith MCP loaded, type DONE.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/marksmith/agent-shells/wizolt-ready", "marksmith",
+             "wizolt shell ready (no sandbox)", "secret",
+             {"detail": "wizolt installed, NO sandbox: read-only/container tasks only. DeepSeek/OpenRouter key from Snackbar, confirm marksmith MCP, type DONE.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
 ]
 
 
@@ -525,6 +548,10 @@ def _marker(namespace: str) -> str:
 # In-page decision steps accept only these exact entries.
 STEP_VALUES = {
     "snackbar/wp-operations/github-oauth/decision": {"DELETED", "NONE-FOUND"},
+    "snackbar/marksmith/agent-shells/wizolt-ready": {"DONE"},
+    "snackbar/marksmith/agent-shells/grok-ready": {"DONE"},
+    "snackbar/marksmith/agent-shells/gemini-ready": {"DONE"},
+    "snackbar/marksmith/agent-shells/codex-ready": {"DONE"},
     "snackbar/marksmith/security/ecosystem-decision": {"RETIRE", "PURGE"},
     "snackbar/marksmith/security/macbook-reaudit": {"DONE"},
     # Samba story markers: DONE only, the password itself is never entered.

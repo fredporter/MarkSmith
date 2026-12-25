@@ -180,3 +180,5 @@ five surfaces at all three viewports, before and after.
 |---|---|
 | 2026-12-24 | Baseline recorded at MarkSmith HEAD `87c6d0b2` (above), incl. geometry baseline and Preferences/system dry-run entry. Layout metrics unmeasured at baseline. |
 | 2026-12-24 | Layout + element standard measured (above): alignment delta 32→0 excluding documentation, Preferences element variance 14→0, chevron-box 0→100%. |
+| 2026-12-25 | shell/toolbar | fce03ae8 → collapse fix | routes with 360px toolbar overflow (10 sampled, light+dark) | 10 | 0 | -10 | usx-shell-std-probe.mjs rerun | right edge 476 → 344; overflow menu below 520px, menu/home/settings visible at 48px |
+| 2026-12-25 | shell frame | fce03ae8 → collapse fix | .app-main frame width at 1600px viewport | full-bleed | 1280 centred (x=160) | frame adopted | Playwright measure | max-width var(--usx-page-max-width), surfaces keep inner padding |

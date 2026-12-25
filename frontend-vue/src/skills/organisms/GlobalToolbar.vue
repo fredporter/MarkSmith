@@ -11,7 +11,7 @@
         <UIcon name="menu" class="global-toolbar__icon" />
       </button>
       <button
-        class="global-toolbar__tab global-toolbar__tab--nav"
+        class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
         @click="shell.toggleTabOrientation()"
         :title="
           shell.tabOrientation === 'horizontal'
@@ -34,13 +34,13 @@
       >
         <UIcon name="home" class="global-toolbar__icon" />
       </button>
-      <button class="global-toolbar__tab global-toolbar__tab--nav"
+      <button class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
         :class="{ 'global-toolbar__tab--active': route.path.includes('/documentation') }"
         @click="navigate('/documentation?tab=wiki')" title="Knowledge">
         <UIcon name="auto_stories" class="global-toolbar__icon" />
       </button>
       <button
-        class="global-toolbar__tab global-toolbar__tab--nav"
+        class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
         :class="{
           'global-toolbar__tab--active': route.path.includes('/workflow'),
         }"
@@ -50,7 +50,7 @@
         <UIcon name="schedule" class="global-toolbar__icon" />
       </button>
       <button
-        class="global-toolbar__tab global-toolbar__tab--nav"
+        class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
         :class="{
           'global-toolbar__tab--active': route.path.includes('/ucode'),
         }"
@@ -67,9 +67,9 @@
 
     <!-- Right: explicit global mode + display controls -->
     <div class="global-toolbar__right">
-      <button v-if="settings.advancedView" type="button" class="usx-btn" aria-label="Developer Mode ON, turn off" title="Developer Mode ON — turn off (re-enable in User Settings)" @click="settings.setAdvancedView(false)"aria-pressed="true"><span>Developer</span><span aria-hidden="true">ON</span></button>
+      <button v-if="settings.advancedView" type="button" class="usx-btn global-toolbar__collapse" aria-label="Developer Mode ON, turn off" title="Developer Mode ON — turn off (re-enable in User Settings)" @click="settings.setAdvancedView(false)"aria-pressed="true"><span>Developer</span><span aria-hidden="true">ON</span></button>
       <button
-        class="global-toolbar__icon-only global-toolbar__sync-btn"
+        class="global-toolbar__icon-only global-toolbar__sync-btn global-toolbar__collapse"
         title="Sync active (Dashboard)"
         @click="navigate('/')"
       >
@@ -77,12 +77,49 @@
         <UIcon name="sync" />
       </button>
       <button
-        class="global-toolbar__icon-only global-toolbar__theme-toggle"
+        class="global-toolbar__icon-only global-toolbar__theme-toggle global-toolbar__collapse"
         :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
         @click="toggleTheme"
       >
         <UIcon :name="isDark ? 'light_mode' : 'dark_mode'" />
       </button>
+      <div class="global-toolbar__overflow-anchor">
+        <button
+          type="button"
+          class="global-toolbar__icon-only global-toolbar__more-btn"
+          title="More navigation"
+          aria-label="More navigation"
+          aria-haspopup="menu"
+          :aria-expanded="overflowOpen"
+          @click="overflowOpen = !overflowOpen"
+          @keydown.escape="overflowOpen = false"
+        >
+          <UIcon name="more_horiz" />
+        </button>
+        <div v-if="overflowOpen" class="global-toolbar__overflow-dropdown" role="menu">
+          <button type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(() => shell.toggleTabOrientation())">
+            <UIcon :name="shell.tabOrientation === 'horizontal' ? 'swap_vert' : 'swap_horiz'" /> Layout
+          </button>
+          <button type="button" class="global-toolbar__overflow-item" :class="{ 'global-toolbar__overflow-item--active': route.path.includes('/documentation') }" role="menuitem" @click="overflowAction(() => navigate('/documentation?tab=wiki'))">
+            <UIcon name="auto_stories" /> Knowledge
+          </button>
+          <button type="button" class="global-toolbar__overflow-item" :class="{ 'global-toolbar__overflow-item--active': route.path.includes('/workflow') }" role="menuitem" @click="overflowAction(() => navigate('/workflow?tab=mission-control'))">
+            <UIcon name="schedule" /> Workflow
+          </button>
+          <button type="button" class="global-toolbar__overflow-item" :class="{ 'global-toolbar__overflow-item--active': route.path.includes('/ucode') }" role="menuitem" @click="overflowAction(() => navigate('/ucode'))">
+            <UIcon name="grid_on" /> uCode
+          </button>
+          <button type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(() => navigate('/'))">
+            <UIcon name="sync" /> Sync
+          </button>
+          <button type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(toggleTheme)">
+            <UIcon :name="isDark ? 'light_mode' : 'dark_mode'" /> {{ isDark ? 'Light mode' : 'Dark mode' }}
+          </button>
+          <button v-if="settings.advancedView" type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(() => settings.setAdvancedView(false))">
+            <UIcon name="developer_mode" /> Developer OFF
+          </button>
+        </div>
+      </div>
       <button
         class="global-toolbar__icon-only global-toolbar__settings-btn"
         :title="setupStories.hasOutstanding
@@ -117,7 +154,7 @@
  * @category organisms
  */
 import { lastSurfaceQuery, rememberSurface } from "../../stores/surfaceHistory";
-import { computed, onMounted, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useShellStore } from "../../stores/shell";
 import { useSettingsStore } from "../../stores/settings";
@@ -142,6 +179,11 @@ const settings = useSettingsStore();
 const setupStories = useSetupStoriesStore();
 onMounted(() => setupStories.refresh());
 
+const overflowOpen = ref(false);
+function overflowAction(action: () => void) {
+  overflowOpen.value = false;
+  action();
+}
 const isDark = computed(() => settings.themeMode === "dark");
 const sidebarDisabled = computed(() => false);
 const sidebarTitle = computed(() => "Finder");

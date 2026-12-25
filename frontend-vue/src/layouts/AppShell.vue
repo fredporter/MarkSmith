@@ -434,6 +434,12 @@ async function handleNewFile(binderId: string) {
   flex-direction: column;
   min-width: 0;
   flex: 1;
+  /* Shell frame (USX Standardisation slot 1): every surface aligns to
+     the shared .usx-page frame width; surfaces keep their own inner
+     padding, so no double padding. */
+  width: 100%;
+  max-width: var(--usx-page-max-width);
+  margin-inline: auto;
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;

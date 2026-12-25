@@ -383,3 +383,30 @@
 .usx-prose--lg {
   max-width: var(--usx-prose-width);
 }
+
+/* ─── Shell collapse below 520px (USX Standardisation slot 1) ───
+   Menu / home / overflow / settings stay visible at recipe size;
+   secondary nav + sync/theme/developer move into the overflow menu.
+   Never shrink below --usx-touch-min. */
+.global-toolbar__overflow-anchor {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .global-toolbar {
+    padding: 0 var(--usx-spacing-md);
+  }
+  .global-toolbar__left,
+  .global-toolbar__right {
+    gap: var(--usx-spacing-xs);
+  }
+  .global-toolbar__collapse {
+    display: none;
+  }
+  .global-toolbar__overflow-anchor {
+    display: inline-flex;
+  }
+  .global-toolbar__overflow-item {
+    min-height: var(--usx-touch-min);
+  }
+}

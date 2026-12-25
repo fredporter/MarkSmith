@@ -62,6 +62,109 @@ class ProviderBridgeTests(unittest.TestCase):
             "test",
         ))
 
+    def test_openai_and_grok_catalogs_only_include_chat_models(self):
+        catalogs = {
+            "ucoreopenai": {
+                "data": [
+                    {"id": "gpt-4.1"},
+                    {"id": "o3-mini"},
+                    {"id": "text-embedding-3-small"},
+                    {"id": "gpt-4o-audio-preview"},
+                ],
+            },
+            "ucorexai": {
+                "data": [
+                    {"id": "grok-3"},
+                    {"id": "grok-3-mini"},
+                    {"id": "xai-embed-large"},
+                ],
+            },
+        }
+        for group, catalog in catalogs.items():
+            with self.subTest(group=group), patch.object(
+                bridge,
+                "_request_json",
+                return_value=catalog,
+            ):
+                result = bridge.run({"list": True, "group": group}, FakeStore({
+                    bridge.PROVIDERS[group]["key_names"][0]: "test",
+                }))
+            self.assertEqual(
+                [model["id"] for model in result["models"]],
+                [row["id"] for row in catalog["data"][:2]],
+            )
+
+    def test_claude_catalog_uses_anthropic_auth_headers(self):
+        with patch.object(bridge, "_request_json", return_value={
+            "data": [
+                {"id": "claude-sonnet-latest", "display_name": "Claude Sonnet"},
+                {"id": "claude-opus-latest"},
+                {"id": "embedding-model"},
+            ],
+        }) as request:
+            result = bridge.run(
+                {"list": True, "group": "ucoreanthropic"},
+                FakeStore({"ANTHROPIC_API_KEY": "test"}),
+            )
+        self.assertEqual(
+            [model["id"] for model in result["models"]],
+            ["claude-sonnet-latest", "claude-opus-latest"],
+        )
+        self.assertEqual(request.call_args.args[:3], (
+            "GET",
+            "https://api.anthropic.com/v1/models?limit=1000",
+            "test",
+        ))
+        self.assertEqual(request.call_args.kwargs["extra_headers"], {
+            "x-api-key": "test",
+            "anthropic-version": "2023-06-01",
+        })
+
+    def test_claude_completion_converts_tools_and_response(self):
+        with patch.object(bridge, "_request_json", return_value={
+            "content": [
+                {"type": "text", "text": "Done."},
+                {"type": "tool_use", "id": "call-1", "name": "lookup", "input": {"q": "x"}},
+            ],
+        }) as request:
+            result = bridge.run({
+                "group": "ucoreanthropic",
+                "model": "claude-sonnet-latest",
+                "availableModels": ["claude-sonnet-latest"],
+                "messages": [
+                    {"role": "system", "content": "Be concise."},
+                    {"role": "user", "content": "Find x."},
+                    {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [{
+                            "id": "call-0",
+                            "function": {
+                                "name": "lookup",
+                                "arguments": "{\"q\":\"x\"}",
+                            },
+                        }],
+                    },
+                    {"role": "tool", "tool_call_id": "call-0", "content": "Found x."},
+                ],
+                "tools": [{
+                    "name": "lookup",
+                    "description": "Find a record.",
+                    "inputSchema": {"type": "object"},
+                }],
+                "toolChoice": "required",
+            }, FakeStore({"ANTHROPIC_API_KEY": "test"}))
+        self.assertEqual(result["content"], "Done.")
+        self.assertEqual(result["tool_calls"][0]["function"], {
+            "name": "lookup",
+            "arguments": "{\"q\": \"x\"}",
+        })
+        body = request.call_args.args[3]
+        self.assertEqual(body["system"], "Be concise.")
+        self.assertEqual(body["messages"][1]["content"][0]["type"], "tool_use")
+        self.assertEqual(body["messages"][2]["content"][0]["type"], "tool_result")
+        self.assertEqual(body["tool_choice"], {"type": "any"})
+
     def test_completion_rejects_models_outside_the_catalog(self):
         store = FakeStore({"OPENROUTER_API_KEY": "test"})
         with patch.object(bridge, "_request_json") as request, self.assertRaisesRegex(

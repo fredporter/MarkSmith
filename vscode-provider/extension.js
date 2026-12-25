@@ -4,7 +4,14 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const vendors = ["ucoreopenrouter", "ucoreai", "ucoregemini"];
+const vendors = [
+  "ucoreopenrouter",
+  "ucoreai",
+  "ucoregemini",
+  "ucoreopenai",
+  "ucoreanthropic",
+  "ucorexai",
+];
 const missingCredentialWarnings = new Set();
 
 function paths() {

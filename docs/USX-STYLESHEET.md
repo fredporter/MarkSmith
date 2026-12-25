@@ -43,6 +43,28 @@ All copies are byte-identical and sha256-pinned; the tests fail if the bundle
 is stale or the template copy drifts. Legacy per-token copies under
 `~/Public/assets/usx/` remain for old pages but nothing new links them.
 
+## Docs one-style (v3.4.0)
+
+The bundle also carries the Documentation surface, canonically, so local and
+published articles are the same style from the same file:
+
+| Piece | Canonical classes | Local source mirrored |
+|---|---|---|
+| Card catalogue | `.usx-docs`, `.usx-catalogue`, `.usx-catalogue-card` (+`__icon/__body/__title/__meta/__hint/__count/__actions`), `.usx-catalogue-list` | KnowledgeIndex topic/layer/library cards |
+| LHS reader | `.usx-reader-layout` > `.usx-sidebar` + `.usx-reader-content` > `.usx-article.usx-prose` | LocalWikiReader wiki-body/sidebar/content/article |
+| Sidebar | `.usx-sidebar` (+`__head/__filter/__nav/__group/__group-title/__outline`), `.usx-nav-list`, `.usx-nav-link[aria-current]`, `.usx-outline-link` | DocumentationSidebar |
+| Prose | `.usx-prose` (unchanged contract) | DocumentArticle / wiki article |
+| Published aliases | `nav.top-nav`, `div.layout`, `aside.sidebar`, `.section-label`, `.site-header/.site-main/.site-footer`, `.repo-card`, `.doc-row` | global-knowledge `_site` + docs-publish HTML, no markup change needed |
+
+Published wiring: `~/Public/global-knowledge/_site/style.css` is now a single
+`@import "/assets/usx/usx.css"`; `backend/app/services/docs_publish.py` writes
+the canonical bundle bytes as its `assets/style.css` and marks pages
+`body.usx-reader` with `.usx-prose` article bodies — its old forked palette is
+gone. Local surfaces add the canonical classes alongside their scoped hooks
+(DocumentationSidebar / DocumentationSurface / KnowledgeIndex / LocalWikiReader
+were mid-edit in another lane when v3.4.0 landed; the classes are in the
+bundle they already import, ready to adopt without a style fork).
+
 ## Gate
 
 USX gate (`docs/USX-GATE.md`) runs strict on the token-only sources

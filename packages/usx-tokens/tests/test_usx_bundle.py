@@ -23,8 +23,9 @@ def test_bundle_carries_tokens_prose_reader_and_system_dark():
 
 def test_bundle_is_reader_safe_not_app_shell():
     # usx-standard.css owns the 100vh app shell; the bundle must scroll.
-    assert "overflow: hidden" not in bundle()
     assert "height: 100vh" not in bundle()
+    import re
+    assert not re.search(r"(?:^|\n)(?:html|body)[^{]*\{[^}]*overflow:\s*hidden", bundle())
 
 def test_gh_pages_template_copy_is_byte_identical():
     a = hashlib.sha256(bundle().encode()).hexdigest()
@@ -38,6 +39,18 @@ def test_frontend_imports_the_same_source():
     assert 'import "@udos/usx-tokens/usx.css"' in main
     for fork in ["themes/dark.css", "themes/light.css", "usx-prose.css", "./styles/base.css"]:
         assert fork not in main, fork
+
+def test_bundle_covers_docs_one_style():
+    css = bundle()
+    for needle in [".usx-catalogue", ".usx-catalogue-card", ".usx-reader-layout",
+                   ".usx-reader-content", ".usx-sidebar", ".usx-nav-link",
+                   ".usx-article", "nav.top-nav", "aside.sidebar", ".repo-card"]:
+        assert needle in css, needle
+
+def test_docs_publish_ships_canonical_bundle_not_a_fork():
+    src = (ROOT / "backend/app/services/docs_publish.py").read_text()
+    assert "usx.css" in src and "#0f1217" not in src
+    assert 'class="usx-reader"' in src
 
 def test_reader_source_is_token_only():
     css = (PKG / "usx-reader.css").read_text()

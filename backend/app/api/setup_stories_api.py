@@ -486,24 +486,28 @@ STORIES = [
         "id": "imac-github-ssh",
         "title": "iMac — GitHub SSH key",
         "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
+        "device": "freddy-imac",
         "requires": [
             ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
              "Re-register the iMac GitHub SSH key", "secret",
-             {"detail": "The iMac GitHub SSH key was refused on "
-              "25 Dec (Permission denied (publickey)) although it "
-              "authenticated on 24 Dec, so iMac git pull/push over "
-              "SSH fails until the key is registered again. Open "
-              "GitHub SSH keys and check whether an iMac key is "
-              "listed. If it is missing, add the existing public "
-              "key from the iMac file ~/.ssh/id_ed25519.pub (copy "
-              "it on the iMac; never paste a private key anywhere). "
-              "Do not generate, replace or delete keys without "
-              "deciding that first. Then open Setup on the iMac "
-              "and verify there: the check asks the iMac to "
-              "authenticate to GitHub over SSH and clears only on "
-              "success. Safe to redo.",
-              "linkLabel": "Open GitHub SSH keys",
-              "link": "https://github.com/settings/keys",
+             {"detail": "Root cause (SSH lane, 25 Dec): this iMac "
+              "key is no longer registered to fredporter on GitHub, "
+              "so git over SSH is refused. One GUI step on this "
+              "iMac, because Keychain writes refuse from SSH: copy "
+              "the command below into iMac Terminal and run it — "
+              "it refreshes the key with the passphrase straight "
+              "to the Secret Store and prints the public key. "
+              "Paste that public key at GitHub new SSH key, title "
+              "freddy-imac github. Then tap Verify here: it checks "
+              "GitHub SSH authentication from this iMac and clears "
+              "only on success. Only after verify succeeds, revoke "
+              "the old key at github.com/settings/keys. Never "
+              "paste a private key anywhere. Safe to redo.",
+              "linkLabel": "Open GitHub new SSH key",
+              "link": "https://github.com/settings/ssh/new",
+              "copyText": "cd ~/Code/Snackbar && python3 -m "
+                          "snackbar.ssh_keys refresh-github "
+                          "--host freddy-imac",
               "action": "imac-github-ssh",
               "actionLabel": "Verify iMac GitHub SSH"}),
         ],
@@ -586,6 +590,11 @@ def outstanding() -> list[dict]:
     out = []
     for story in STORIES:
         if story.get("hosts") and platform.system() not in story["hosts"]:
+            continue
+        # Device-specific stories (e.g. iMac SSH key) only nag on
+        # that device, never on the MacBook badge.
+        if story.get("device") and not platform.node().lower().startswith(
+                story["device"]):
             continue
         steps = [
             {"label": label, "kind": kind, "namespace": ns,

@@ -364,13 +364,23 @@ def test_macbook_reaudit_finding_does_not_clear(fake, tmp_path):
 
 def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    # Device-specific: absent on MacBook, present on freddy-imac.
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
+    assert not any(s["id"] == "imac-github-ssh"
+                   for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "node", lambda: "freddy-imac.local")
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
     story = next(s for s in api.outstanding()
                  if s["id"] == "imac-github-ssh")
     step = story["steps"][0]
-    assert step["link"] == "https://github.com/settings/keys"
+    assert step["link"] == "https://github.com/settings/ssh/new"
     assert step["action"] == "imac-github-ssh"
-    assert "never paste a private key" in step["detail"]
+    assert step["copyText"] == (
+        "cd ~/Code/Snackbar && python3 -m snackbar.ssh_keys "
+        "refresh-github --host freddy-imac")
+    assert "Never paste a private key" in step["detail"]
+    assert "revoke" in step["detail"]
     monkeypatch.setattr(api.subprocess, "run", lambda *a, **k: types.SimpleNamespace(
         returncode=1, stdout="", stderr="Hi fredporter! You've successfully authenticated, but GitHub does not provide shell access."))
     assert api.imac_github_ssh()["verified"]

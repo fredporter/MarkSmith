@@ -152,6 +152,18 @@
             >
               <UIcon name="open_in_new" />{{ step.linkLabel || 'Open provider settings' }}
             </a>
+            <div v-if="step.copyText" class="setup-steps__copy">
+              <code>{{ step.copyText }}</code>
+              <button
+                type="button"
+                class="usx-btn setup-steps__copy-btn"
+                :aria-label="`Copy command: ${step.copyText}`"
+                title="Copy command"
+                @click="copyText(step.copyText)"
+              >
+                <UIcon name="content_copy" />
+              </button>
+            </div>
             <div v-if="step.choices?.length" class="setup-steps__actions">
               <button
                 v-for="choice in step.choices"
@@ -383,6 +395,16 @@ function enableCollections() {
   )
 }
 
+async function copyText(text: string) {
+  error.value = ''
+  try {
+    await navigator.clipboard.writeText(text)
+    status.value = 'Command copied — paste it in Terminal on this iMac.'
+  } catch {
+    error.value = 'Copy failed — select the command text and copy it manually.'
+  }
+}
+
 function exitStoryMode() {
   router.push('/system?tab=preferences')
 }
@@ -543,6 +565,25 @@ onMounted(() => store.refresh())
 .setup-steps__hint {
   color: var(--usx-color-on-surface-muted);
   font-size: var(--usx-font-size-sm);
+}
+.setup-steps__copy {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+  width: 100%;
+  box-sizing: border-box;
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+}
+.setup-steps__copy code {
+  flex: 1;
+  min-width: 0;
+}
+.setup-steps__copy-btn {
+  flex-shrink: 0;
+  min-height: var(--usx-touch-min-sm);
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
 }
 .setup-steps__exit {
   min-height: var(--usx-touch-min-sm);

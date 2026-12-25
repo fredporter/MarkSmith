@@ -4,21 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Edition title</title>
-<!-- One canonical USX stylesheet, same bytes as MarkSmith + Public/Funnel.
-     Light by default, system dark automatically; pin data-theme="dark"
-     or data-theme="light" on <html> to force a mode. No JS needed. -->
+<!-- One canonical USX stylesheet, same bytes as MarkSmith Documentation +
+     Public/Funnel articles: tokens, card catalogue, LHS reader, sidebar,
+     prose, light/dark/system. Pin data-theme="dark"|"light" to force. -->
 <link rel="stylesheet" href="usx.css">
 </head>
 <body class="usx-reader">
 <header class="topbar"><h1>Edition title</h1></header>
-<main>
-<article class="usx-prose">
-<h1>Edition title</h1>
-<p class="lede">Replace this template body with the edition content.</p>
-<p>Prose, headings, code, tables and callouts are styled by the
-<code>.usx-prose</code> contract inside <code>usx.css</code>.</p>
-</article>
-</main>
+<div class="usx-reader-layout">
+  <aside class="usx-sidebar" aria-label="Edition navigation">
+    <nav class="usx-sidebar__nav">
+      <a class="usx-nav-home usx-nav-home--active" href="#">Overview</a>
+      <section class="usx-sidebar__group">
+        <h2 class="usx-sidebar__group-title">Sections</h2>
+        <ul class="usx-nav-list">
+          <li><a class="usx-nav-link" href="#catalogue">Catalogue</a></li>
+          <li><a class="usx-nav-link" href="#article">Article</a></li>
+        </ul>
+      </section>
+    </nav>
+  </aside>
+  <main class="usx-reader-content">
+    <article class="usx-article usx-prose" id="article">
+      <h1>Edition title</h1>
+      <p class="lede">Replace this template body with the edition content.</p>
+      <h2 id="catalogue">Catalogue</h2>
+      <ul class="usx-catalogue">
+        <li><a class="usx-catalogue-card" href="#">
+          <span class="usx-catalogue-card__body">
+            <span class="usx-catalogue-card__title">Card title</span>
+            <span class="usx-catalogue-card__meta">Card meta</span>
+            <span class="usx-catalogue-card__hint">Read</span>
+          </span></a></li>
+      </ul>
+      <p>Prose, headings, code, tables and callouts are styled by the
+      <code>.usx-prose</code> contract inside <code>usx.css</code> — identical
+      to local Documentation.</p>
+    </article>
+  </main>
+</div>
 <footer>USX edition</footer>
 </body>
 </html>

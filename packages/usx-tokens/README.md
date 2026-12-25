@@ -1,6 +1,6 @@
 # @udos/usx-tokens
 
-**USX Design Token System v3.3.0** — shared CSS custom properties for uDos surfaces.
+**USX Design Token System v3.4.0** — shared CSS custom properties for uDos surfaces.
 
 Used by:
 - **uCore** (`@udos/ui-hub-vue`) — developer dashboard, workflow, assist UI
@@ -94,5 +94,5 @@ npm publish --access public
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 3.3.0 | 2026-12-25 | Canonical `usx.css` bundle: tokens + prose + reader, light/dark/system, Depot pin, Public/Funnel + GitHub Pages copies. |\n| 3.2.0 | 2026-11-23 | `usx-prose.css` published as the Prose contract: token-only markdown, reading stack `--usx-font-family-reading`, `--usx-line-height-code`, citation chips, callouts on status tokens. |
+| 3.4.0 | 2026-12-25 | Docs one-style in the bundle: card catalogue, LHS reader layout, sidebar, article prose + published-article aliases, identical local Documentation and online. |\n| 3.3.0 | 2026-12-25 | Canonical `usx.css` bundle: tokens + prose + reader, light/dark/system, Depot pin, Public/Funnel + GitHub Pages copies. |\n| 3.2.0 | 2026-11-23 | `usx-prose.css` published as the Prose contract: token-only markdown, reading stack `--usx-font-family-reading`, `--usx-line-height-code`, citation chips, callouts on status tokens. |
 | 3.0.0 | 2026-07-08 | Extracted from uCore `frontend-vue/src/styles/`. Added HomeNest 10-foot console additions. Added PicoCSS peer dependency. |

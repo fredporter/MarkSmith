@@ -78,6 +78,70 @@
           </div>
           <p v-if="preferences.syncError" role="status">{{ preferences.syncError }} · Settings are kept on this device.</p>
         </section>
+        <template v-if="showAdvancedSettings">
+          <section class="system-panel settings-card" aria-labelledby="device-settings-heading">
+            <h2 id="device-settings-heading" class="surface__panel-title">Device</h2>
+            <p v-if="installVariablesError" class="system-muted-copy" role="status">{{ installVariablesError }}</p>
+            <button v-if="installVariablesError" type="button" class="usx-btn" :disabled="loadingInstallVariables" @click="fetchVariables">
+              <UIcon name="refresh" /> Retry device details
+            </button>
+            <div class="system-settings-form">
+              <div v-if="installVariables.hostname" class="settings-row"><span>Hostname</span><output>{{ installVariables.hostname }}</output></div>
+              <div v-if="installVariables.platform" class="settings-row"><span>Platform</span><output>{{ installVariables.platform }}</output></div>
+              <div class="settings-row"><span>Timezone</span><output>{{ deviceTimezone }}</output></div>
+            </div>
+            <button type="button" class="usx-btn" @click="activeTab = 'identity'"><UIcon name="person" />Profiles</button>
+
+          </section>
+          <section class="system-panel settings-card" aria-labelledby="vault-paths-heading">
+            <div class="settings-heading">
+              <h2 id="vault-paths-heading" class="surface__panel-title">Vault Paths</h2>
+              <button type="button" class="usx-btn settings-icon-button" aria-label="Reload vault paths"
+                title="Reload vault paths" :disabled="loadingVaultPaths || savingVaultPaths" @click="fetchVaultPaths">
+                <UIcon name="refresh" aria-hidden="true" />
+              </button>
+            </div>
+            <p class="system-muted-copy">Configure the personal, shared, and public content roots. Changes are applied when uCore restarts.</p>
+            <p v-if="vaultPathsError" class="profile-error" role="alert">{{ vaultPathsError }}</p>
+            <div class="system-settings-form">
+              <label class="settings-row settings-row--stacked"><span>Personal vault</span><input v-model="vaultPaths.user" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
+              <label class="settings-row settings-row--stacked"><span>Shared vault root</span><input v-model="vaultPaths.shared" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
+              <label class="settings-row settings-row--stacked"><span>Public vault root</span><input v-model="vaultPaths.public" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
+            </div>
+            <p v-if="vaultEnvironmentOverrides.length" class="system-muted-copy">Environment override{{ vaultEnvironmentOverrides.length === 1 ? '' : 's' }} active: {{ vaultEnvironmentOverrides.join(', ') }}. Those values take precedence after restart.</p>
+            <p v-if="vaultPathsSaved" class="system-muted-copy" role="status">{{ vaultPathsSaved }}</p>
+          <div class="profile-card-actions">
+              <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="resetVaultPaths"><UIcon name="restart_alt" /> Reset form</button>
+              <button type="button" class="usx-btn usx-btn--primary" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
+            </div>
+          </section>
+        </template>
+      </div>
+      <div v-if="currentTab === 'setup'" class="system-tab-shell system-tab-shell--setup">
+        <SetupStoriesPanel />
+      </div>
+
+      <div v-if="currentTab === 'skills'" class="system-panel system-tab-shell">
+        <SkillsSettingsPanel />
+        <SnackbarSnacksPanel />
+        <details class="system-skill-tools"><summary>Skill tools</summary><WorkflowSkillsPanel /></details>
+      </div>
+      <div v-if="currentTab === 'modules'" class="system-panel system-tab-shell">
+        <ModulesPanel />
+      </div>
+      <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
+        <OllamaSettingsPanel />
+      </div>
+      <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
+        <h2 class="surface__panel-title">Workspace Settings</h2>
+        <!-- Entry 55: Feedmachine workspace settings render in place
+             here; Feedmachine's old workspace links redirect to this tab. -->
+        <WorkspaceSettingsPanel />
+      </div>
+      <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
+        <!-- Entry 56: capability/provider readiness is Developer-lane
+             content; it lives here, behind the Developer tab gate
+             (Developer Mode + canManageSystem), not on Device. -->
         <section class="system-readiness system-panel settings-card" aria-labelledby="readiness-heading">
           <div class="system-readiness-head">
             <h2 id="readiness-heading" class="surface__panel-title">Capability Readiness</h2>
@@ -158,67 +222,6 @@
             <p v-if="openRouterRepairError" role="alert">{{ openRouterRepairError }}</p>
           </form>
         </section>
-        <template v-if="showAdvancedSettings">
-          <section class="system-panel settings-card" aria-labelledby="device-settings-heading">
-            <h2 id="device-settings-heading" class="surface__panel-title">Device</h2>
-            <p v-if="installVariablesError" class="system-muted-copy" role="status">{{ installVariablesError }}</p>
-            <button v-if="installVariablesError" type="button" class="usx-btn" :disabled="loadingInstallVariables" @click="fetchVariables">
-              <UIcon name="refresh" /> Retry device details
-            </button>
-            <div class="system-settings-form">
-              <div v-if="installVariables.hostname" class="settings-row"><span>Hostname</span><output>{{ installVariables.hostname }}</output></div>
-              <div v-if="installVariables.platform" class="settings-row"><span>Platform</span><output>{{ installVariables.platform }}</output></div>
-              <div class="settings-row"><span>Timezone</span><output>{{ deviceTimezone }}</output></div>
-            </div>
-            <button type="button" class="usx-btn" @click="activeTab = 'identity'"><UIcon name="person" />Profiles</button>
-
-          </section>
-          <section class="system-panel settings-card" aria-labelledby="vault-paths-heading">
-            <div class="settings-heading">
-              <h2 id="vault-paths-heading" class="surface__panel-title">Vault Paths</h2>
-              <button type="button" class="usx-btn settings-icon-button" aria-label="Reload vault paths"
-                title="Reload vault paths" :disabled="loadingVaultPaths || savingVaultPaths" @click="fetchVaultPaths">
-                <UIcon name="refresh" aria-hidden="true" />
-              </button>
-            </div>
-            <p class="system-muted-copy">Configure the personal, shared, and public content roots. Changes are applied when uCore restarts.</p>
-            <p v-if="vaultPathsError" class="profile-error" role="alert">{{ vaultPathsError }}</p>
-            <div class="system-settings-form">
-              <label class="settings-row settings-row--stacked"><span>Personal vault</span><input v-model="vaultPaths.user" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
-              <label class="settings-row settings-row--stacked"><span>Shared vault root</span><input v-model="vaultPaths.shared" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
-              <label class="settings-row settings-row--stacked"><span>Public vault root</span><input v-model="vaultPaths.public" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
-            </div>
-            <p v-if="vaultEnvironmentOverrides.length" class="system-muted-copy">Environment override{{ vaultEnvironmentOverrides.length === 1 ? '' : 's' }} active: {{ vaultEnvironmentOverrides.join(', ') }}. Those values take precedence after restart.</p>
-            <p v-if="vaultPathsSaved" class="system-muted-copy" role="status">{{ vaultPathsSaved }}</p>
-          <div class="profile-card-actions">
-              <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="resetVaultPaths"><UIcon name="restart_alt" /> Reset form</button>
-              <button type="button" class="usx-btn usx-btn--primary" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
-            </div>
-          </section>
-        </template>
-      </div>
-      <div v-if="currentTab === 'setup'" class="system-tab-shell system-tab-shell--setup">
-        <SetupStoriesPanel />
-      </div>
-
-      <div v-if="currentTab === 'skills'" class="system-panel system-tab-shell">
-        <SkillsSettingsPanel />
-        <SnackbarSnacksPanel />
-        <details class="system-skill-tools"><summary>Skill tools</summary><WorkflowSkillsPanel /></details>
-      </div>
-      <div v-if="currentTab === 'modules'" class="system-panel system-tab-shell">
-        <ModulesPanel />
-      </div>
-      <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
-        <OllamaSettingsPanel />
-      </div>
-      <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
-        <h2 class="surface__panel-title">Workspace Settings</h2>
-        <!-- Entry 55: Feedmachine workspace settings render in place
-             here; Feedmachine's old workspace links redirect to this tab. -->
-        <WorkspaceSettingsPanel />
-      </div>
-      <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
         <AdvancedToolsPanel />
         <DevSkillsPanel />
           <section class="system-panel settings-card" aria-labelledby="github-profile-heading">
@@ -850,7 +853,7 @@ async function loadOpenRouterModels(signal: AbortSignal) {
 }
 
 watch([currentTab, () => identityStore.activeProfileId], ([tab], _previous, onCleanup) => {
-  if (tab !== "preferences") return;
+  if (tab !== "advanced") return;
   const request = new AbortController();
   onCleanup(() => request.abort());
   void loadOpenRouterModels(request.signal);

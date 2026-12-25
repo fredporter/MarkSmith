@@ -1,50 +1,62 @@
 > Canonical runbook is in uDocs; this local copy reflects only the active implementation.
 
-# uCore MCP Setup
+# MarkSmith MCP and VS Code Setup
 
-uCore exposes one self-hosted MCP stdio server. External developer
-clients may connect to it, but their configuration is not part of uCore.
+MarkSmith owns the local MCP gateway and Copilot model providers. The gateway
+is read-only; it exposes workflow, binder, knowledge, instruction, and bounded
+system/developer inventory APIs.
 
-## Canonical MCP Server
+## VS Code MCP Server
 
-- Server id: udos-mcp
+- Server id: marksmith
 - Source: backend/app/mcp/udos_mcp
 - Command: node backend/app/mcp/udos_mcp/build/index.js
 - Env: UCORE_URL=http://127.0.0.1:8484
 
-The gateway advertises bounded read-only tools for system health, Developer
-repositories and operations, workflow tasks, knowledge search, GridSmith, and
-uSocial inventory.
+The tracked `.vscode/mcp.json` starts this server from the MarkSmith workspace.
+The local API must be running at `127.0.0.1:8484`. Available workflow tools
+include task listing/context, binder listing/reading, knowledge search, and
+active agent instructions (`AGENTS.md`).
 
-## Start Sequence
+Before first use after cloning, install the gateway dependencies and compile
+the ignored build output:
 
 ```bash
-cd /Users/fredbook/Code/uCore
-pnpm run dev:backend
-cd /Users/fredbook/Code/uCore/backend/app/mcp/udos_mcp && npm ci
+cd ~/Code/MarkSmith/backend/app/mcp/udos_mcp
+npm ci
+npm run build
 ```
+
+## Copilot Models
+
+```bash
+cd ~/Code/MarkSmith/vscode-provider
+npm run package
+```
+
+The `udos.ucore-models` extension is packaged as a 1.0 prerelease and connects
+Copilot Chat to OpenRouter, DeepSeek, and Gemini. OpenRouter free models are
+listed from its live catalog; the `openrouter/free` route is explicitly free.
+Direct DeepSeek and Gemini models use their provider catalogs. API credentials
+are read only from the Snackbar Secret Store; do not put keys in VS Code
+settings, workspace files, environment files, or chat.
+
+Direct Gemini requires `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in the MarkSmith
+Snackbar Secret Store. Gemini through OpenRouter uses the OpenRouter key and
+does not require a separate Gemini key. Add the direct key through the
+Copilot models Setup Step in **System → Setup**; the Secrets tab remains
+metadata-only and never displays values.
 
 ## Diagnostics
 
 ```bash
-cd /Users/fredbook/Code/uCore/backend/app/mcp/udos_mcp
+cd ~/Code/MarkSmith/backend/app/mcp/udos_mcp
+npm ci
 npm test
+
+cd ~/Code/MarkSmith/vscode-provider
+python3 -m unittest -v
 ```
-
-Copilot CLI uses the same gateway through its user-owned MCP configuration.
-uEngineering owns the installer and preflight:
-
-```bash
-cd /Users/fredbook/Code/uEngineering
-python3 engineering.py copilot-mcp-status
-python3 engineering.py copilot-mcp-install --pin
-```
-
-The installer replaces the retired `~/.continue/mcp-udos.py` entry while
-preserving unrelated MCP servers. Pinning remains Plan-only: Copilot receives
-read-only tools and an unchanged write/shell denial, and cannot become an Act
-writer. A missing gateway, stale config, incomplete catalogue or unavailable
-uCore backend fails admission before a session is inserted.
 
 Expected checks:
 
@@ -52,3 +64,5 @@ Expected checks:
 - the exact read-only tool catalogue is advertised
 - calls reach the expected owned API routes
 - invalid input is rejected by the SDK schema
+- model catalogs and completions use the provider selected in Copilot
+- missing credentials or API failures are reported without logging key values

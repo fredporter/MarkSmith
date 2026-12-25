@@ -92,6 +92,62 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   wrapper.unmount()
 })
 
+it('saves the direct Gemini key through its Setup story', async () => {
+  const secret = 'fixture-gemini-key'
+  const story = {
+    id: 'marksmith-direct-gemini',
+    title: 'Copilot models — Direct Gemini',
+    workspace: 'wizard',
+    category: 'system',
+    missingSteps: ['Add a direct Gemini API key for Copilot'],
+    steps: [{
+      label: 'Add a direct Gemini API key for Copilot',
+      kind: 'secret',
+      namespace: 'snackbar/marksmith/env/gemini-api-key',
+      detail: 'Create an API key in Google AI Studio.',
+      link: 'https://aistudio.google.com/app/apikey',
+      linkLabel: 'Open Google AI Studio',
+    }],
+  }
+  let saved = false
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    if (String(url).endsWith('/api/setup-stories')) {
+      return {
+        ok: true,
+        json: async () => ({
+          outstanding: saved ? [] : [story],
+          count: saved ? 0 : 1,
+          stepCount: saved ? 0 : 1,
+        }),
+      }
+    }
+    if (String(url).endsWith('/secret')) {
+      expect(JSON.parse((init as any).body)).toEqual({
+        namespace: 'snackbar/marksmith/env/gemini-api-key',
+        value: secret,
+      })
+      saved = true
+      return { ok: true, json: async () => ({ ok: true }) }
+    }
+    throw new Error(`Unexpected setup request: ${url}`)
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const wrapper = mount(SetupStoriesPanel, {
+    global: { plugins: [createPinia()] },
+  })
+  await flushPromises()
+  expect(wrapper.text()).toContain('Copilot models — Direct Gemini · system')
+  await wrapper.get('input[type="password"]').setValue(secret)
+  const save = wrapper.findAll('button').find(b => b.text().includes('Save to Snackbar'))!
+  await save.trigger('click')
+  await flushPromises()
+  expect(fetchMock.mock.calls.some(([url]) =>
+    String(url).endsWith('/api/setup-stories/marksmith-direct-gemini/secret'))).toBe(true)
+  expect(wrapper.text()).toContain('All setup steps complete')
+  expect(wrapper.text()).not.toContain(secret)
+  wrapper.unmount()
+})
+
 
 it('collections story: disposable FST steps verify in-page, then enable', async () => {
   const kinds = ['collections-reminders', 'collections-contacts', 'collections-notes', 'collections-enable']

@@ -1,0 +1,46 @@
+{
+  "name": "ucore-models",
+  "displayName": "uDOS Copilot Models",
+  "description": "Local Copilot Chat model providers backed by the Snackbar Secret Store.",
+  "version": "1.0.0-rc.1",
+  "publisher": "udos",
+  "engines": {
+    "vscode": "^1.110.0"
+  },
+  "categories": [
+    "Machine Learning"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "files": [
+    "extension.js",
+    "bridge.py",
+    "README.md"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "ucoreopenrouter",
+        "displayName": "OpenRouter"
+      },
+      {
+        "vendor": "ucoreai",
+        "displayName": "DeepSeek"
+      },
+      {
+        "vendor": "ucoregemini",
+        "displayName": "Gemini"
+      }
+    ]
+  },
+  "scripts": {
+    "package": "npx --yes @vscode/vsce@3.9.1 package --pre-release --no-dependencies"
+  }
+}

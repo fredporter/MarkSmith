@@ -7,6 +7,10 @@
       </div>
       <button type="button" class="usx-btn" :disabled="loading" @click="load">Refresh</button>
     </header>
+    <a class="usx-btn" href="/system?tab=setup">
+      <UIcon name="checklist" aria-hidden="true" />
+      Open Setup Steps
+    </a>
     <p v-if="loading" role="status">Loading Secret Store metadata…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <template v-else-if="data">
@@ -68,6 +72,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import UIcon from '../../../skills/atoms/UIcon.vue';
 import UBadge from '../../../skills/atoms/UBadge.vue';
 import { UCORE_BASE } from '../../../api/base';
 
@@ -109,6 +114,7 @@ async function load() {
     loading.value = false;
   }
 }
+
 onMounted(load);
 </script>
 

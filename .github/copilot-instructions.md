@@ -48,3 +48,9 @@ All frontend components **MUST** use USX CSS custom properties. Never hardcode r
 ### Required Review/Build Behavior
 - For prompts such as "review a surface for USX compliance", compare against `docs/USX_SURFACE_BASELINE_SPEC.md` first, then token files.
 - For prompts such as "build a new surface in the USX standard style", scaffold from `docs/USX_SURFACE_BASELINE_SPEC.md` and only use `var(--usx-*)` tokens.
+
+## MarkSmith Copilot Context
+
+- Follow the repository root `AGENTS.md`; use the MarkSmith MCP server configured in `.vscode/mcp.json` for read-only tasks, binders, knowledge, and agent instructions.
+- The Copilot model provider reads OpenRouter, DeepSeek, and Gemini credentials only through Snackbar Secret Store. Never copy keys into files, settings, environment variables, or chat.
+- OpenRouter free routes are explicitly labeled. Direct DeepSeek/Gemini models use their respective provider routes; Gemini through OpenRouter does not require a direct Gemini key.

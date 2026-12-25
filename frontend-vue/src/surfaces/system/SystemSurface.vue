@@ -487,8 +487,8 @@ onMounted(() => setupStories.refresh());
 const ollamaEligible = ref(false);
 onMounted(async () => { ollamaEligible.value = (await fetchOllamaStatus())?.eligible ?? false; });
 const visibleSystemTabs = computed(() => [
-  // Setup tab exists only while setup steps need completion.
-  ...(setupStories.hasOutstanding
+  // Keep setup deep links valid while the initial step count loads.
+  ...(setupStories.hasOutstanding || !setupStories.loaded
     ? [{ id: 'setup', label: 'Setup', icon: 'checklist', badge: setupStories.totalSteps }]
     : []),
   ...SYSTEM_TABS.flatMap((tab) => {

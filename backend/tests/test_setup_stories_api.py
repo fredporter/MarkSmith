@@ -76,6 +76,26 @@ def test_generic_secret_allowlisted(fake):
     assert result["ok"]
 
 
+def test_direct_gemini_setup_story_stores_key_in_snackbar_and_clears(fake):
+    namespace = "snackbar/marksmith/env/gemini-api-key"
+    story = next(item for item in api.outstanding()
+                 if item["id"] == "marksmith-direct-gemini")
+    step = story["steps"][0]
+    assert step["label"] == "Add a direct Gemini API key for Copilot"
+    assert step["kind"] == "secret"
+    assert step["namespace"] == namespace
+    assert "Google AI Studio" in step["detail"]
+    assert step["link"] == "https://aistudio.google.com/app/apikey"
+
+    result = api.save_story_secret(
+        "marksmith-direct-gemini", namespace, "fixture-gemini-key")
+    assert result["ok"]
+    assert "fixture-gemini-key" not in str(result)
+    assert fake.data[(namespace, "marksmith")] == "fixture-gemini-key"
+    assert not any(item["id"] == "marksmith-direct-gemini"
+                   for item in api.outstanding())
+
+
 def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
     # PublishSmith secrets present, CogSend key absent: no Dell pointer.
     # Collections story is macOS-only; pin platform so this also passes
@@ -209,6 +229,8 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "feedmachine-fredporter": "user",
                 "publishsmith-wordpress": "user",
                 "exposed-keys-rotation": "system",
+                "marksmith-direct-gemini": "system",
+                "agent-shells": "system",
                 "homenook-samba-kodak": "system",
                 "photos-takeout": "maintenance",
                 "cmmint-usb-restart-test": "system",

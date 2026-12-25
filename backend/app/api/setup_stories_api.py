@@ -204,6 +204,22 @@ STORIES = [
         ],
     },
     {
+        "id": "marksmith-direct-gemini",
+        "title": "Copilot models — Direct Gemini",
+        "workspace": "wizard", "category": "system",
+        "requires": [
+            ("snackbar/marksmith/env/gemini-api-key", "marksmith",
+             "Add a direct Gemini API key for Copilot",
+             "secret",
+             {"detail": "Create an API key in Google AI Studio and enter "
+              "it below. It will be stored in the Snackbar Secret Store "
+              "for direct Gemini models; Gemini through OpenRouter "
+              "continues to work without this key.",
+              "linkLabel": "Open Google AI Studio",
+              "link": "https://aistudio.google.com/app/apikey"}),
+        ],
+    },
+    {
         # KODAK Share (Samba audit 2026-12-24): authenticated drop on
         # dell-mint, wizard-only ACL, guest denied. Fred sets the Samba
         # password himself in a Dell GUI terminal; it lives only in the

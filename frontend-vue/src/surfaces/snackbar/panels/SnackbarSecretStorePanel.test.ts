@@ -49,3 +49,13 @@ it('shows an honest error when metadata is unavailable', async () => {
   expect(wrapper.text()).toContain('Secret Store metadata unavailable');
   wrapper.unmount();
 });
+
+it('links to Setup Steps for secret entry while keeping this panel metadata-only', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => payload })));
+  const wrapper = mount(SnackbarSecretStorePanel);
+  await flushPromises();
+  expect(wrapper.text()).toContain('metadata only');
+  expect(wrapper.find('a[href="/system?tab=setup"]').text()).toContain('Open Setup Steps');
+  expect(wrapper.find('input[type="password"]').exists()).toBe(false);
+  wrapper.unmount();
+});

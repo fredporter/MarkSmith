@@ -37,7 +37,6 @@ blob-report/
 playwright/.cache/
 
 # IDE
-.vscode/
 .idea/
 
 # OS
@@ -47,9 +46,10 @@ Thumbs.db
 # Stray paths
 /Users/
 
-# IDE configs
-.vscode/
-.idea/
+# IDE configs; keep the reviewed MCP server config trackable.
+.vscode/*
+!.vscode/
+!.vscode/mcp.json
 
 # Purged legacy dot-folders (moved to docs/archive/)
 .tasker.archived/

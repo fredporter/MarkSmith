@@ -5,7 +5,7 @@
         <h1 id="social-dashboard-title">Social</h1>
         <p>Publish from one workspace, with media and content-engine metadata kept together.</p>
       </div>
-      <RouterLink class="usx-btn" to="/system?tab=social-connect">
+      <RouterLink class="usx-btn" to="/system?tab=workspace">
         <UIcon name="settings" aria-hidden="true" /> Workspace settings
       </RouterLink>
     </header>

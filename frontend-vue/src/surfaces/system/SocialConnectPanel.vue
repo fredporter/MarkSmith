@@ -10,9 +10,9 @@
       <div class="social-actions">
         <div class="social-picker">
           <select id="social-workspace" v-model="selectedName" :disabled="busy || loading">
-            <option v-if="!legacyUrl && !workspaces.length" value="">No workspaces yet</option>
-            <option v-if="legacyUrl && !workspaces.some((workspace) => workspace.name === 'fredporter')" value="">fredporter</option>
-            <option v-for="workspace in workspaces" :key="workspace.name" :value="workspace.name">
+            <option v-if="!legacyUrl && !visibleWorkspaces.length" value="">No workspaces yet</option>
+            <option v-if="legacyUrl && !visibleWorkspaces.some((workspace) => workspace.name === 'fredporter')" value="">fredporter</option>
+            <option v-for="workspace in visibleWorkspaces" :key="workspace.name" :value="workspace.name">
               {{ workspace.name }}
             </option>
           </select>
@@ -21,7 +21,7 @@
         <a v-if="openUrl" class="usx-btn usx-btn--primary" :href="openUrl" target="_blank" rel="noopener noreferrer">
           <UIcon name="open_in_new" /> Open workspace
         </a>
-        <button class="usx-btn" type="button" :disabled="busy || loading" @click="showCreate = !showCreate">
+        <button v-if="creatableWorkspaces.length" class="usx-btn" type="button" :disabled="busy || loading" @click="showCreate = !showCreate">
           <UIcon :name="showCreate ? 'close' : 'add'" /> {{ showCreate ? "Close setup" : "Add workspace" }}
         </button>
         <button class="usx-btn" type="button" :disabled="busy || loading" @click="refresh()">
@@ -34,13 +34,17 @@
     <p v-if="error" role="alert" class="social-error">{{ error }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>
 
-    <form v-if="showCreate" class="social-panel" @submit.prevent="create">
+    <form v-if="showCreate && creatableWorkspaces.length" class="social-panel" @submit.prevent="create">
       <h3>Add a workspace</h3>
       <label class="social-field">
-        Workspace name
-        <input v-model.trim="newName" autocomplete="off" maxlength="32"
-          pattern="[a-z][a-z0-9]*(?:-[a-z0-9]+)*" placeholder="studio" required :disabled="busy" />
-        <small>Start with a lowercase letter. Use lowercase letters, digits and single hyphens.</small>
+        Workspace
+        <span class="social-picker">
+          <select v-model="newName" required :disabled="busy">
+            <option v-for="name in creatableWorkspaces" :key="name" :value="name">{{ name }}</option>
+          </select>
+          <UIcon class="social-picker-chevron" name="expand_more" aria-hidden="true" />
+        </span>
+        <small>Feedmachine has three workspaces: fredporter and fitzroysttheatre (User){{ developerMode ? ", wizard (Developer Mode)" : "" }}.</small>
       </label>
       <label class="social-field">
         Cloudflare Account ID
@@ -237,6 +241,19 @@ import { UCORE_BASE } from "../../api/base";
 import { fetchUiHubCards } from "../../api/uiHubCards";
 import type { SocialFeedSettings } from "../../api/social";
 import UIcon from "../../skills/atoms/UIcon.vue";
+import { FEEDMACHINE_WORKSPACES } from "../feedmachine/sections";
+
+/**
+ * Workspace settings controls (entry 55): rendered in place under
+ * System > Workspace via WorkspaceSettingsPanel. Only the three
+ * Feedmachine workspaces exist here — fredporter and fitzroysttheatre
+ * (User), wizard only when Developer Mode is on, so user and developer
+ * workspace settings stay mutually hidden. Secret values are never
+ * shown; user and workspace secrets stay in separate lists.
+ */
+const props = withDefaults(defineProps<{ developerMode?: boolean }>(), {
+  developerMode: false,
+});
 
 interface SocialWorkspace {
   name: string;
@@ -256,7 +273,18 @@ const workspaceApi = `${UCORE_BASE}/api/system/social/workspaces`;
 const workspaces = ref<SocialWorkspace[]>([]);
 const legacyUrl = ref("");
 const selectedName = ref(localStorage.getItem(selectionKey) ?? "");
-const selected = computed(() => workspaces.value.find((workspace) => workspace.name === selectedName.value));
+const visibleWorkspaces = computed(() =>
+  FEEDMACHINE_WORKSPACES
+    .filter((workspace) => workspace.mode !== "Developer Mode" || props.developerMode)
+    .flatMap((workspace) => workspaces.value.filter((row) => row.name === workspace.name)),
+);
+const creatableWorkspaces = computed(() =>
+  FEEDMACHINE_WORKSPACES
+    .filter((workspace) => workspace.mode !== "Developer Mode" || props.developerMode)
+    .map((workspace) => workspace.name)
+    .filter((name) => !workspaces.value.some((row) => row.name === name)),
+);
+const selected = computed(() => visibleWorkspaces.value.find((workspace) => workspace.name === selectedName.value));
 const openUrl = computed(() => selected.value ? selected.value.url : legacyUrl.value);
 const loading = ref(true);
 const busy = ref(false);
@@ -301,6 +329,14 @@ watch(selected, (workspace) => {
   ctaUrl.value = workspace.feed.cta.url;
   apiKey.value = "";
 }, { immediate: true });
+watch(creatableWorkspaces, (names) => {
+  if (!names.includes(newName.value as (typeof names)[number])) newName.value = names[0] ?? "";
+}, { immediate: true });
+watch(() => props.developerMode, () => {
+  if (selectedName.value && !selected.value) {
+    selectedName.value = visibleWorkspaces.value[0]?.name ?? "";
+  }
+});
 watch(() => selected.value?.has_key, (hasKey) => {
   if (hasKey) {
     key.value = "";
@@ -331,8 +367,8 @@ async function refresh() {
     }
     if (result.status === "rejected") throw result.reason;
     workspaces.value = result.value.workspaces;
-    if (!selected.value) selectedName.value = legacyUrl.value ? "" : workspaces.value[0]?.name ?? "";
-    if (!legacyUrl.value && !workspaces.value.length) showCreate.value = true;
+    if (!selected.value) selectedName.value = legacyUrl.value ? "" : visibleWorkspaces.value[0]?.name ?? "";
+    if (!legacyUrl.value && !visibleWorkspaces.value.length) showCreate.value = true;
   } catch (failure) {
     error.value = failure instanceof Error ? failure.message : "Could not load Socials workspaces.";
   } finally {
@@ -416,7 +452,7 @@ async function removeWorkspace() {
   await execute("Removing workspace…", async () => {
     await request<{ removed: string }>(`/${name}/remove`, { confirm: name });
     workspaces.value = workspaces.value.filter((row) => row.name !== name);
-    selectedName.value = workspaces.value[0]?.name ?? "";
+    selectedName.value = visibleWorkspaces.value[0]?.name ?? "";
     removeConfirm.value = "";
   }, "Workspace removed. Its vault and Cloudflare resources were kept.");
 }

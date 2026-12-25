@@ -214,8 +214,9 @@
       </div>
       <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
         <h2 class="surface__panel-title">Workspace Settings</h2>
-        <p class="system-muted-copy">Workspaces are owned by Feedmachine: fredporter and fitzroysttheatre (User), wizard (Developer Mode). User and workspace secrets stay in separate lists.</p>
-        <RouterLink class="usx-btn" to="/feeds?section=workspace-settings">Open Feedmachine workspace settings</RouterLink>
+        <!-- Entry 55: Feedmachine workspace settings render in place
+             here; Feedmachine's old workspace links redirect to this tab. -->
+        <WorkspaceSettingsPanel />
       </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
         <AdvancedToolsPanel />
@@ -415,7 +416,8 @@ import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 
 // Reconciled 2026-12-17: System owns only User/Device settings + Wizard tools.
 // Interests/Feeds -> Feedmachine (/feeds), Skills -> SnackMachine catalogue,
-// Pages -> Server > System Pages, Workspace settings -> Feedmachine.
+// Pages -> Server > System Pages. Workspace settings render in place in
+// the Workspace tab (entry 55, 2026-12-25); Feedmachine links redirect here.
 export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User", icon: "person" },
   { id: "preferences", label: "Device", icon: "devices" },
@@ -452,7 +454,7 @@ import {
   type CapabilityPreflightResult,
 } from "../../api/preflight";
 import ConnectionSettingsPanel from "./ConnectionSettingsPanel.vue";
-import SocialConnectPanel from "./SocialConnectPanel.vue";
+import WorkspaceSettingsPanel from "../feedmachine/panels/WorkspaceSettingsPanel.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import USelectChevron from "../../skills/atoms/USelectChevron.vue";
 import UBadge from "../../skills/atoms/UBadge.vue";

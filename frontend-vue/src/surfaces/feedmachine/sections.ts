@@ -2,14 +2,18 @@
  * Feedmachine surface sections.
  *
  * One canonical home for the section vocabulary so deep links written by
- * older surfaces keep landing in the right place: interests and
- * workspace-settings arrive from Settings, social-connect from the old
- * uSocial picker, and tab=social from the retired uiHub dashboard tab.
+ * older surfaces keep landing in the right place: interests arrive from
+ * Settings and tab=social from the retired uiHub dashboard tab.
+ *
+ * Workspace settings are NOT a Feedmachine section any more (Fred,
+ * 2026-12-25, entry 55): they render in place under System > Workspace,
+ * and the old Feedmachine workspace links redirect there — one settings
+ * surface, never a duplicate. `isWorkspaceSettingsLink` names those
+ * legacy links for the router guard.
  */
 export type FeedmachineSection =
   | "feeds"
   | "interests"
-  | "workspaces"
   | "social"
   | "dispatch";
 
@@ -20,7 +24,6 @@ export const FEEDMACHINE_TABS: Array<{
 }> = [
   { id: "feeds", label: "Feeds", icon: "rss_feed" },
   { id: "interests", label: "Interests", icon: "interests" },
-  { id: "workspaces", label: "Workspaces", icon: "workspaces" },
   { id: "social", label: "Social", icon: "share" },
   { id: "dispatch", label: "Dispatch", icon: "send" },
 ];
@@ -30,15 +33,31 @@ const SECTION_ALIASES: Record<string, FeedmachineSection> = {
   feed: "feeds",
   interests: "interests",
   interest: "interests",
-  workspaces: "workspaces",
-  workspace: "workspaces",
-  "workspace-settings": "workspaces",
-  "social-connect": "workspaces",
   social: "social",
   carousel: "social",
   dispatch: "dispatch",
   dispatches: "dispatch",
 };
+
+/** Legacy Feedmachine workspace-settings links; the router sends these
+ * to /system?tab=workspace, where the settings now live. */
+const WORKSPACE_SETTINGS_ALIASES = new Set([
+  "workspaces",
+  "workspace",
+  "workspace-settings",
+  "social-connect",
+]);
+
+export function isWorkspaceSettingsLink(
+  section: unknown,
+  tab?: unknown,
+): boolean {
+  return [section, tab].some(
+    (value) =>
+      typeof value === "string" &&
+      WORKSPACE_SETTINGS_ALIASES.has(value.trim().toLowerCase()),
+  );
+}
 
 export function resolveFeedmachineSection(
   section: unknown,
@@ -53,7 +72,8 @@ export function resolveFeedmachineSection(
   return "feeds";
 }
 
-/** Feedmachine workspaces: two User workspaces, wizard is Developer Mode. */
+/** Feedmachine workspaces: two User workspaces, wizard is Developer Mode.
+ * Settings render under System > Workspace; wizard only in Developer Mode. */
 export const FEEDMACHINE_WORKSPACES = [
   {
     name: "fredporter",

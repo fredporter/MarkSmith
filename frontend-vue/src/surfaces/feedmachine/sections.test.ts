@@ -3,6 +3,7 @@ import {
   CAROUSEL_MAX_SLIDES,
   FEEDMACHINE_TABS,
   FEEDMACHINE_WORKSPACES,
+  isWorkspaceSettingsLink,
   orderedCarouselSlides,
   resolveFeedmachineSection,
 } from "./sections";
@@ -18,10 +19,20 @@ describe("resolveFeedmachineSection", () => {
 
   it("preserves legacy deep links", () => {
     expect(resolveFeedmachineSection("interests")).toBe("interests");
-    expect(resolveFeedmachineSection("workspace-settings")).toBe("workspaces");
-    expect(resolveFeedmachineSection("social-connect")).toBe("workspaces");
     expect(resolveFeedmachineSection(undefined, "social")).toBe("social");
     expect(resolveFeedmachineSection("carousel")).toBe("social");
+  });
+
+  it("names the legacy workspace-settings links for the redirect (entry 55)", () => {
+    for (const alias of ["workspaces", "workspace", "workspace-settings", "social-connect"]) {
+      expect(isWorkspaceSettingsLink(alias)).toBe(true);
+      expect(isWorkspaceSettingsLink(undefined, alias)).toBe(true);
+      // No longer a Feedmachine section: the router redirects instead.
+      expect(resolveFeedmachineSection(alias)).toBe("feeds");
+    }
+    expect(isWorkspaceSettingsLink("social")).toBe(false);
+    expect(isWorkspaceSettingsLink(undefined)).toBe(false);
+    expect(FEEDMACHINE_TABS.map((tab) => tab.id)).not.toContain("workspaces");
   });
 
   it("prefers section over tab", () => {

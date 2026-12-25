@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 describe("FeedmachineSurface", () => {
-  it("offers Feeds, Interests, Workspaces, Social and Dispatch tabs", async () => {
+  it("offers Feeds, Interests, Social and Dispatch tabs (no Workspaces, entry 55)", async () => {
     const { wrapper } = await mountSurface("/feeds");
     const nav = wrapper.findComponent({ name: "SurfaceTabNav" });
     expect(nav.props("tabs")).toEqual(FEEDMACHINE_TABS);
@@ -36,7 +36,6 @@ describe("FeedmachineSurface", () => {
 
   it.each([
     ["/feeds?section=interests", "interests", "InterestsSettingsPanel"],
-    ["/feeds?section=workspace-settings", "workspaces", "SocialConnectPanel"],
     ["/feeds?section=social", "social", "SocialDashboardPanel"],
     ["/feeds?section=dispatch", "dispatch", "DispatchPanel"],
   ])("deep link %s opens %s", async (path, section, panel) => {
@@ -55,10 +54,7 @@ describe("FeedmachineSurface", () => {
     expect(router.currentRoute.value.query).toEqual({ binder: "garden", section: "social" });
   });
 
-  it("shows the workspace roster and CogSend panel in their sections", async () => {
-    const workspaces = await mountSurface("/feeds?section=workspaces");
-    expect(workspaces.wrapper.text()).toContain("fitzroysttheatre");
-    expect(workspaces.wrapper.text()).toContain("wizard");
+  it("shows the CogSend panel in the social section", async () => {
     const social = await mountSurface("/feeds?section=social");
     expect(social.wrapper.text()).toContain("CogSend workspaces");
     expect(social.wrapper.text()).toContain("12 slides");

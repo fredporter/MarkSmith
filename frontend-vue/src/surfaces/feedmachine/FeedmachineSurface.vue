@@ -16,7 +16,7 @@
         kicker="Feedmachine"
         :description="descriptions[section]"
         :view="showViewToggle ? viewMode : undefined"
-        view-label="Workspace and dispatch list or card view"
+        view-label="Dispatch list or card view"
         @update:view="viewMode = $event"
       />
 
@@ -24,28 +24,6 @@
 
       <section v-else-if="section === 'interests'" class="feedmachine-section">
         <InterestsSettingsPanel />
-      </section>
-
-      <section v-else-if="section === 'workspaces'" class="feedmachine-section"
-        aria-labelledby="feedmachine-workspaces-heading">
-        <div class="feedmachine-section__intro">
-          <h3 id="feedmachine-workspaces-heading">Workspaces</h3>
-          <p>
-            Workspaces are owned by Feedmachine. Settings below write to the
-            selected workspace; user and workspace secrets stay in separate lists.
-          </p>
-        </div>
-        <div class="feedmachine-workspaces" :class="`feedmachine-workspaces--${viewMode}`">
-          <article v-for="workspace in FEEDMACHINE_WORKSPACES" :key="workspace.name"
-            class="feedmachine-workspace">
-            <div class="feedmachine-workspace__copy">
-              <strong>{{ workspace.name }}</strong>
-              <span>{{ workspace.note }}</span>
-            </div>
-            <span class="feedmachine-workspace__mode">{{ workspace.mode }}</span>
-          </article>
-        </div>
-        <SocialConnectPanel />
       </section>
 
       <section v-else-if="section === 'social'" class="feedmachine-section"
@@ -69,11 +47,12 @@
 
 <script setup lang="ts">
 /**
- * Feedmachine surface: the canonical home for feeds, interests,
- * workspaces, social and dispatch. Existing panels are reused as-is —
- * FeedsPanel (workflow), InterestsSettingsPanel and SocialConnectPanel
- * (system), SocialDashboardPanel (dashboard) — so no logic is duplicated
- * and their APIs stay Feedmachine-owned.
+ * Feedmachine surface: the canonical home for feeds, interests, social
+ * and dispatch. Existing panels are reused as-is — FeedsPanel
+ * (workflow), InterestsSettingsPanel (system), SocialDashboardPanel
+ * (dashboard) — so no logic is duplicated and their APIs stay
+ * Feedmachine-owned. Workspace settings moved to System > Workspace
+ * (entry 55); the router redirects the old links there.
  */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -82,14 +61,12 @@ import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import UsxTopRow from "../../skills/molecules/UsxTopRow.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import InterestsSettingsPanel from "../system/InterestsSettingsPanel.vue";
-import SocialConnectPanel from "../system/SocialConnectPanel.vue";
 import SocialDashboardPanel from "../dashboard/SocialDashboardPanel.vue";
 import CogSendPanel from "./panels/CogSendPanel.vue";
 import DispatchPanel from "./panels/DispatchPanel.vue";
 import {
   CAROUSEL_MAX_SLIDES,
   FEEDMACHINE_TABS,
-  FEEDMACHINE_WORKSPACES,
   resolveFeedmachineSection,
   type FeedmachineSection,
 } from "./sections";
@@ -104,14 +81,11 @@ const section = computed<FeedmachineSection>(() =>
 );
 
 /** Feeds and Social panels carry their own view toggles; do not double up. */
-const showViewToggle = computed(
-  () => section.value === "workspaces" || section.value === "dispatch",
-);
+const showViewToggle = computed(() => section.value === "dispatch");
 
 const descriptions: Record<FeedmachineSection, string> = {
   feeds: "Incoming and outgoing feeds, normalised by Feedmachine.",
   interests: "Your interest digest, sources and budgets.",
-  workspaces: "Feedmachine-owned workspaces and their settings.",
   social: "Publish from one workspace; carousels keep their order.",
   dispatch: "Ephemeral interactive stories and their responses.",
 };
@@ -149,41 +123,6 @@ function selectSection(next: FeedmachineSection) {
   margin: 0;
 }
 .feedmachine-section__intro p {
-  color: var(--usx-color-on-surface-muted);
-  font-size: var(--usx-font-size-sm);
-}
-.feedmachine-workspaces {
-  display: grid;
-  gap: var(--usx-spacing-sm);
-  min-width: 0;
-}
-.feedmachine-workspaces--cards {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-}
-.feedmachine-workspace {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--usx-spacing-sm);
-  min-width: 0;
-  padding: var(--usx-card-padding);
-  border: var(--usx-border-width) solid var(--usx-color-border);
-  border-radius: var(--usx-radius-md);
-  background: var(--usx-color-surface-variant);
-}
-.feedmachine-workspace__copy {
-  display: grid;
-  gap: var(--usx-spacing-xs);
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-.feedmachine-workspace__copy strong,
-.feedmachine-workspace__copy span {
-  overflow-wrap: anywhere;
-}
-.feedmachine-workspace__copy span,
-.feedmachine-workspace__mode {
   color: var(--usx-color-on-surface-muted);
   font-size: var(--usx-font-size-sm);
 }

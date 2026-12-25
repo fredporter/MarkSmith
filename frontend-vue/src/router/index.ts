@@ -1,4 +1,5 @@
 import { normaliseSystemQuery } from "./workspaceRoutes";
+import { isWorkspaceSettingsLink } from "../surfaces/feedmachine/sections";
 import { cardDestination, fetchUiHubCards, matchCard } from "../api/uiHubCards";
 /**
  * @module router
@@ -354,8 +355,15 @@ router.beforeEach((to) => {
     }
   }
 
-  if (to.name === "system" && to.query.tab === "social-connect") {
-    return { path: "/feeds", query: { section: "workspace-settings" }, hash: to.hash, replace: true };
+  // Entry 55: workspace settings live in System > Workspace. The old
+  // Feedmachine workspace links (and the older social-connect tab)
+  // redirect there; deep links keep working, no duplicate surface.
+  if (to.name === "feedmachine" && isWorkspaceSettingsLink(to.query.section, to.query.tab)) {
+    const { section, tab, ...query } = to.query;
+    return { path: "/system", query: { ...query, tab: "workspace" }, hash: to.hash, replace: true };
+  }
+  if (to.name === "system" && ["social-connect", "workspace-settings"].includes(String(to.query.tab))) {
+    return { path: "/system", query: { ...to.query, tab: "workspace" }, hash: to.hash, replace: true };
   }
   if (to.name === "system" && ["interests", "feeds"].includes(String(to.query.tab))) {
     return { path: "/feeds", query: { section: String(to.query.tab) }, hash: to.hash, replace: true };

@@ -1,0 +1,67 @@
+/* usx-reader.css — USX reader primitives (source for the canonical usx.css bundle).
+   Token-only: no colour literals, no inline styling. Scoped to body.usx-reader
+   so the bundle is safe inside the MarkSmith app shell (usx-standard.css owns
+   the 100vh shell) and standalone on Public/Funnel + GitHub Pages editions. */
+body.usx-reader {
+  margin: 0;
+  background: var(--usx-color-background);
+  color: var(--usx-color-on-surface);
+  font-family: var(--usx-font-family-ui);
+  font-size: var(--usx-font-size-base);
+  line-height: var(--usx-line-height-normal);
+}
+body.usx-reader .topbar,
+.usx-reader-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--usx-spacing-md);
+  min-height: var(--usx-surface-topbar-height);
+  padding: var(--usx-surface-topbar-padding);
+  background: var(--usx-color-surface);
+  border-bottom: var(--usx-border-width) solid var(--usx-color-border);
+}
+body.usx-reader .topbar h1 { font-size: var(--usx-font-size-lg); font-weight: var(--usx-font-weight-semibold); margin: 0; }
+body.usx-reader > main,
+.usx-reader-main {
+  max-width: var(--usx-prose-width);
+  margin: 0 auto;
+  padding: var(--usx-spacing-xl) var(--usx-spacing-md);
+}
+body.usx-reader .lede { color: var(--usx-color-on-surface-muted); margin: 0 0 var(--usx-spacing-lg); }
+body.usx-reader .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--usx-grid-min-col-width)), 1fr));
+  gap: var(--usx-spacing-md); list-style: none; margin: 0; padding: 0;
+}
+body.usx-reader .card {
+  background: var(--usx-color-surface);
+  border: var(--usx-card-border);
+  border-radius: var(--usx-card-radius);
+  padding: var(--usx-spacing-lg);
+}
+body.usx-reader .card a {
+  color: var(--usx-color-primary);
+  font-weight: var(--usx-font-weight-semibold);
+  text-decoration: none; display: block;
+  min-height: var(--usx-touch-min);
+}
+body.usx-reader .card p { color: var(--usx-color-on-surface-muted); margin: var(--usx-spacing-sm) 0 0; font-size: var(--usx-font-size-sm); }
+body.usx-reader a:focus-visible,
+body.usx-reader select:focus-visible {
+  outline: var(--usx-border-width-thick) solid var(--usx-color-primary);
+  outline-offset: var(--usx-spacing-xs);
+}
+body.usx-reader .account { display: flex; gap: var(--usx-spacing-sm); align-items: center; }
+body.usx-reader .account a {
+  color: var(--usx-color-primary); text-decoration: none;
+  font-weight: var(--usx-font-weight-semibold);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-btn-radius);
+  background: var(--usx-color-surface-variant);
+}
+body.usx-reader > footer {
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+  padding: var(--usx-spacing-lg) var(--usx-spacing-md);
+  text-align: center;
+}

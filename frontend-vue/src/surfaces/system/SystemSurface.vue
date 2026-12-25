@@ -424,10 +424,10 @@ import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 // the Space tab (entry 55, 2026-12-25; Workspace became Space the same
 // day); Feedmachine links redirect here.
 export const SYSTEM_TABS: TabDef[] = [
-  { id: "identity", label: "User", icon: "person" },
-  { id: "preferences", label: "Device", icon: "devices" },
-  { id: "space", label: "Space", icon: "workspaces" },
-  { id: "modules", label: "Modules", icon: "extension" },
+  { id: "identity", label: "User Settings", icon: "person" },
+  { id: "preferences", label: "Device Settings", icon: "devices" },
+  { id: "space", label: "Space Setup", icon: "workspaces" },
+  { id: "modules", label: "Module Config", icon: "extension" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];
 </script>

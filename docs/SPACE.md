@@ -1,7 +1,7 @@
 # Space
 
 Workspace became Space (Fred, 2026-12-25). Space settings live in
-System > Space (`/system?tab=space`); old workspace links
+System > Space Setup (`/system?tab=space`); old workspace links
 (`?tab=workspace`, `?tab=workspace-settings`, Feedmachine
 `?section=workspace*`, `social-connect`) redirect there.
 

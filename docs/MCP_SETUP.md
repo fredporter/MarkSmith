@@ -1,6 +1,6 @@
 > Canonical runbook is in uDocs; this local copy reflects only the active implementation.
 
-# MarkSmith MCP and VS Code Setup
+# MarkSmith MCP, VS Code, and Cursor Setup
 
 MarkSmith owns the local MCP gateway and Copilot model providers. The gateway
 is read-only; it exposes workflow, binder, knowledge, instruction, and bounded
@@ -14,9 +14,11 @@ system/developer inventory APIs.
 - Env: UCORE_URL=http://127.0.0.1:8484
 
 The tracked `.vscode/mcp.json` starts this server from the MarkSmith workspace.
-The local API must be running at `127.0.0.1:8484`. Available workflow tools
-include task listing/context, binder listing/reading, knowledge search, and
-active agent instructions (`AGENTS.md`).
+Cursor and Grok Build read the same gateway from `.cursor/mcp.json`
+(`mcpServers.marksmith`, stdio). Self-hosted Cursor workers on this Mac also
+read `~/.cursor/mcp.json`. The local API must be running at `127.0.0.1:8484`.
+Available workflow tools include task listing/context, binder listing/reading,
+knowledge search, and active agent instructions (`AGENTS.md`).
 
 Before first use after cloning, install the gateway dependencies and compile
 the ignored build output:

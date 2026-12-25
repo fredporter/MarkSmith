@@ -1187,6 +1187,24 @@ watch(() => identityStore.authenticated, authenticated => {
   margin-inline: auto;
   box-sizing: border-box;
 }
+/* Bounded height chain: shell main is overflow-hidden when a
+   surface provides .surface__content, so content must be the
+   one scroller or tall tabs (Setup) clip with no scroll. */
+.surface {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.surface--tab-nav-vertical {
+  flex-direction: row;
+}
+.surface__content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
 .system-tab-shell {
   min-width: 0;
 }

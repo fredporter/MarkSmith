@@ -480,38 +480,64 @@ STORIES = [
         ],
     },
     {
-        # Markup commit lane 2026-12-25: iMac GitHub SSH key refused
-        # (Permission denied (publickey)) though it authenticated
-        # 24 Dec; iMac synced via HTTPS fetch, remote unchanged.
-        # Step verifies live from the iMac; it never generates,
-        # replaces or deletes keys — that needs Fred's approval.
+        # 25 Dec: Fred deleted all SSH keys from GitHub. Local keys
+        # on all three hosts are intact and correctly configured;
+        # recovery is re-registering the EXISTING public keys.
+        # Never generates/replaces/deletes keys.
         "id": "imac-github-ssh",
-        "title": "iMac — GitHub SSH key",
+        "title": "GitHub SSH keys — re-register all hosts",
         "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
         "device": "freddyimac",  # hostname FreddyiMac.local
         "requires": [
             ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
-             "Re-register the iMac GitHub SSH key", "secret",
-             {"detail": "Root cause (SSH lane, 25 Dec): this iMac "
-              "key is no longer registered to fredporter on GitHub, "
-              "so git over SSH is refused. One GUI step on this "
-              "iMac, because Keychain writes refuse from SSH: copy "
-              "the command below into iMac Terminal and run it — "
-              "it refreshes the key with the passphrase straight "
-              "to the Secret Store and prints the public key. "
-              "Paste that public key at GitHub new SSH key, title "
-              "freddy-imac github. Then tap Verify here: it checks "
-              "GitHub SSH authentication from this iMac and clears "
-              "only on success. Only after verify succeeds, revoke "
-              "the old key at github.com/settings/keys. Never "
-              "paste a private key anywhere. Safe to redo.",
+             "Re-register the agentdigital (iMac) GitHub SSH key", "secret",
+             {"detail": "All GitHub SSH keys were deleted 25 Dec; "
+              "this iMac keypair is intact (~/.ssh/id_ed25519, "
+              "config correct) — only the GitHub registration is "
+              "gone. No new key needed. Open the GitHub new SSH "
+              "key page, Title exactly: agentdigital github. Paste "
+              "the public key below (copy button) as the Key, "
+              "click Add SSH key. Then tap Verify here — it checks "
+              "GitHub SSH from this iMac and clears only on "
+              "success (Hi fredporter). Never paste a private key "
+              "anywhere; public keys are safe. Safe to redo.",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
-              "copyText": "cd ~/Code/Snackbar && python3 -m "
-                          "snackbar.ssh_keys refresh-github "
-                          "--host freddy-imac",
+              "copyText": "ssh-ed25519 "
+                          "AAAAC3NzaC1lZDI1NTE5AAAAIEmGAX2ycgn0ui+crbX1DeAEoYDcBUM9JoxnvMqXSt8l "
+                          "fredporter@alextickets.com.au",
               "action": "imac-github-ssh",
-              "actionLabel": "Verify iMac GitHub SSH"}),
+              "actionLabel": "Verify agentdigital GitHub SSH"}),
+            ("snackbar/marksmith/github/dell-ssh-verified", "marksmith",
+             "Re-register the everland (Dell) GitHub SSH key", "secret",
+             {"detail": "Same recovery for everland (Dell-Mint): keypair "
+              "intact (~/.ssh/github_ed25519), registration "
+              "deleted. At GitHub new SSH key, Title exactly: "
+              "everland github. Paste the public key below, Add "
+              "SSH key. Then on everland (Dell) run: ssh -T git@github.com "
+              "— success reads Hi fredporter. Type DONE here "
+              "only after that. Never paste a private key. "
+              "Safe to redo.",
+              "linkLabel": "Open GitHub new SSH key",
+              "link": "https://github.com/settings/ssh/new",
+              "copyText": "ssh-ed25519 "
+                          "AAAAC3NzaC1lZDI1NTE5AAAAIBV1mW6mM8Va7wQrkelxEJqccZksFCuaKBVRULpcV+P2 "
+                          "fredporter@linux"}),
+            ("snackbar/marksmith/github/macbook-ssh-verified", "marksmith",
+             "Re-register the wonderland (MacBook) GitHub SSH key", "secret",
+             {"detail": "Same recovery for wonderland (MacBook): keypair "
+              "intact (~/.ssh/github_ed25519), registration "
+              "deleted. At GitHub new SSH key, Title exactly: "
+              "wonderland github. Paste the public key below, Add "
+              "SSH key. Then on wonderland (MacBook) run: ssh -T "
+              "git@github.com — success reads Hi fredporter. "
+              "Type DONE here only after that. Never paste a "
+              "private key. Safe to redo.",
+              "linkLabel": "Open GitHub new SSH key",
+              "link": "https://github.com/settings/ssh/new",
+              "copyText": "ssh-ed25519 "
+                          "AAAAC3NzaC1lZDI1NTE5AAAAIHBbZ3/R86llsCc72ixRMoiU8IBbVMCZkasJRfaTE/gy "
+                          "github-wpmudev"}),
         ],
     },
 ]
@@ -554,6 +580,9 @@ STEP_VALUES = {
     "snackbar/cmmint/installer/hero-panels": {"DONE"},
     "snackbar/cmmint/installer/first-run": {"DONE"},
     "snackbar/cmmint/installer/proof": {"DONE"},
+    # GitHub SSH re-registration markers: DONE only.
+    "snackbar/marksmith/github/dell-ssh-verified": {"DONE"},
+    "snackbar/marksmith/github/macbook-ssh-verified": {"DONE"},
 }
 
 

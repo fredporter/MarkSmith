@@ -428,16 +428,18 @@ def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
     step = story["steps"][0]
     assert step["link"] == "https://github.com/settings/ssh/new"
     assert step["action"] == "imac-github-ssh"
-    assert step["copyText"] == (
-        "cd ~/Code/Snackbar && python3 -m snackbar.ssh_keys "
-        "refresh-github --host freddy-imac")
+    assert step["copyText"].startswith("ssh-ed25519 AAAA")
+    assert "agentdigital github" in step["detail"]
     assert "Never paste a private key" in step["detail"]
-    assert "revoke" in step["detail"]
+    assert len(story["steps"]) == 3
+    assert "everland github" in story["steps"][1]["detail"]
+    assert "wonderland github" in story["steps"][2]["detail"]
     monkeypatch.setattr(api.subprocess, "run", lambda *a, **k: types.SimpleNamespace(
         returncode=1, stdout="", stderr="Hi fredporter! You've successfully authenticated, but GitHub does not provide shell access."))
     assert api.imac_github_ssh()["verified"]
-    assert not any(s["id"] == "imac-github-ssh"
-                   for s in api.outstanding())
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "imac-github-ssh")
+    assert len(story["steps"]) == 2
 
 
 # --- Synced setup markers: decisions/rotations clear estate-wide ---

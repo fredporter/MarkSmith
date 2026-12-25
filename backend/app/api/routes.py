@@ -131,6 +131,10 @@ def register_routes(app: web.Application) -> None:
 
     register_ui_hub_card_routes(app)
 
+    # Sonic Desktop Compiler — prose -> config sheet -> dry-run capsule/reflash
+    from .desktop_compiler_api import register_desktop_compiler_routes
+    register_desktop_compiler_routes(app)
+
     # Central config
     app.router.add_get("/api/config", handle_get_config)
     # Variables API

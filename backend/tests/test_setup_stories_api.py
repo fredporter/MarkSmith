@@ -201,7 +201,8 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "homenook-samba-kodak": "system",
                 "photos-takeout": "maintenance",
                 "cmmint-usb-restart-test": "system",
-                "linux-desktop-apps": "system"}
+                "linux-desktop-apps": "system",
+                "cmmint-installer": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
     assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
@@ -239,3 +240,30 @@ def test_usb_desktop_markers_done_only(fake):
         "linux-desktop-apps",
         "snackbar/linux-desktop/steam-connected", "DONE")
     assert result["ok"]
+
+
+def test_cmmint_installer_story_try_install_first_run(monkeypatch, fake):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    story = {s["id"]: s for s in api.outstanding()}["cmmint-installer"]
+    assert story["category"] == "system"
+    assert len(story["steps"]) == 7
+    labels = [s["label"] for s in story["steps"]]
+    assert labels[0].startswith("Boot the GridCore")
+    assert "Try the desktop" in labels[1]
+    assert "Install on the target" in labels[3]
+    assert "First run" in labels[5]
+    assert "apply-installer-hero.sh" in story["steps"][5]["detail"]
+    # Theme pack is an exact choice; everything else DONE only.
+    with pytest.raises(ValueError):
+        api.save_story_secret("cmmint-installer",
+                              "snackbar/cmmint/installer/theme-pack",
+                              "classic")
+    result = api.save_story_secret(
+        "cmmint-installer", "snackbar/cmmint/installer/theme-pack",
+        "CLASSIC")
+    assert result["ok"]
+    with pytest.raises(ValueError):
+        api.save_story_secret("cmmint-installer",
+                              "snackbar/cmmint/installer/boot-hero",
+                              "yes")

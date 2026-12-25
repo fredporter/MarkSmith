@@ -346,6 +346,91 @@ STORIES = [
               "linkLabel": "", "link": ""}),
         ],
     },
+    {
+        # Installer hero (Fred, 2026-12-25): CmMint branding is the
+        # hero through Try -> Install -> first run, GridCore block
+        # styling like the Sonic/Ventoy skin. Assets in Sonic payload
+        # src/installer-hero/ (wallpaper/splash/panels, Plymouth +
+        # Ubiquity slideshow staged); stock ISO never modified.
+        # DONE markers + exact CLASSIC/FLAT theme-pack choice.
+        "id": "cmmint-installer",
+        "title": "CmMint — installer hero (Try → Install → first run)",
+        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "requires": [
+            ("snackbar/cmmint/installer/boot-hero", "cmmint",
+             "Boot the GridCore hero menu", "secret",
+             {"detail": "Tap F12 at power-on and pick the UEFI USB "
+              "entry for the CmMint stick. Success is the GridCore "
+              "Ventoy hero: teletext grid, Bootstrap colours, "
+              "PressStart2P readable at 10 feet, alias TRY / INSTALL "
+              "/ INSPECT — CLASSIC MODERN MINT. If the internal disk "
+              "boots instead, nothing is harmed — restart and tap F12 "
+              "earlier. Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/installer/try-desktop", "cmmint",
+             "Try the desktop — install nothing yet", "secret",
+             {"detail": "Pick the Classic Modern Mint entry, then "
+              "Start Linux Mint. Success: the Try desktop loads with "
+              "the CmMint hero wallpaper and panel, display and "
+              "Wi-Fi work, and Files sees internal disks untouched. "
+              "On the Dell always-on host stop here — never install "
+              "over it. Note anything odd, then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/installer/theme-pack", "cmmint",
+             "Choose the theme pack", "secret",
+             {"detail": "Enter exactly CLASSIC for Classic Modern "
+              "(System 7, the default hero) or FLAT for Flat Modern "
+              "(opt-in alternative). This choice must match the "
+              "--theme-pack / --pack value used at first run. Safe "
+              "to redo before first run.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/installer/install-target", "cmmint",
+             "Install on the target machine only", "secret",
+             {"detail": "Target machine only, backup first — this "
+              "is the destructive step. In the installer enter: "
+              "language English, your keyboard layout, tick "
+              "multimedia codecs, choose the disk layout "
+              "deliberately (erase only a disk you mean to erase), "
+              "then your name, computer name, username and "
+              "password. Success: install completes and offers "
+              "restart. Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/installer/hero-panels", "cmmint",
+             "Installer hero panels on screen", "secret",
+             {"detail": "Success: GridCore Try / Install / First "
+              "run panels in the installer slideshow. If stock Mint "
+              "slides showed instead, the live overlay did not "
+              "stage ubiquity-slideshow/ before install — tell "
+              "Agent Digital which you saw; the capsule still "
+              "carries the branding and first run applies it. Then "
+              "type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/installer/first-run", "cmmint",
+             "First run from the capsule", "secret",
+             {"detail": "From the unpacked capsule enter exactly: "
+              "bash INSTALL.sh --apply --theme-pack classic (or "
+              "flat, matching your choice), then bash "
+              "scripts/apply-installer-hero.sh --apply --pack "
+              "classic. Success: backup taken first, hero wallpaper "
+              "set, Diamond dashboard and Popcorn panel present, "
+              "Plymouth and slideshow staged user-local. Dry-run is "
+              "the default and --apply is idempotent, so redoing is "
+              "safe. Then type DONE here.",
+              "linkLabel": "", "link": ""}),
+            ("snackbar/cmmint/installer/proof", "cmmint",
+             "Proof — hero live, Diamond and Popcorn ready", "secret",
+             {"detail": "Enter exactly: gsettings get "
+              "org.cinnamon.desktop.background picture-uri and ls "
+              "~/.local/share/cmmint/installer-hero. Success: "
+              "picture-uri names cmmint-hero-classic.png (or "
+              "-flat), plymouth/ubiquity-slideshow/panels are "
+              "staged, and Diamond opens as a large-icon dashboard "
+              "with no sidebar. The system Plymouth splash stays "
+              "the printed manual sudo step, never silent. Then "
+              "type DONE here.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
 ]
 
 
@@ -377,6 +462,14 @@ STEP_VALUES = {
     "snackbar/linux-desktop/thunderbird-accounts": {"DONE"},
     "snackbar/linux-desktop/browser-default": {"DONE"},
     "snackbar/linux-desktop/office-media": {"DONE"},
+    # CmMint installer hero markers: DONE, theme pack exact choice.
+    "snackbar/cmmint/installer/boot-hero": {"DONE"},
+    "snackbar/cmmint/installer/try-desktop": {"DONE"},
+    "snackbar/cmmint/installer/theme-pack": {"CLASSIC", "FLAT"},
+    "snackbar/cmmint/installer/install-target": {"DONE"},
+    "snackbar/cmmint/installer/hero-panels": {"DONE"},
+    "snackbar/cmmint/installer/first-run": {"DONE"},
+    "snackbar/cmmint/installer/proof": {"DONE"},
 }
 
 

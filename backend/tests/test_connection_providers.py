@@ -4,7 +4,6 @@ import json
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-
 from snackbar.connections.apple import AppleAdapter
 
 
@@ -70,7 +69,7 @@ def test_capability_matrix_matches_adapter_declarations():
     """The record must not drift from the write maps the adapters actually export."""
     from snackbar.connections.apple import AppleAdapter
     from snackbar.connections.capabilities import COLLECTIONS, WRITABLE
-    
+
     for provider, adapter in (("apple", AppleAdapter),):
         assert adapter.writable == WRITABLE[provider]
         supported = {
@@ -80,7 +79,10 @@ def test_capability_matrix_matches_adapter_declarations():
         for kind, entry in COLLECTIONS[provider].items():
             if entry["supported"]:
                 assert WRITABLE[provider][kind] == frozenset(entry["writable_fields"])
-                assert entry["writable_fields"]
+                if entry["operations"]["create"] or entry["operations"]["update"]:
+                    assert entry["writable_fields"]
+                else:
+                    assert entry["writable_fields"] == ()
             else:
                 assert kind not in WRITABLE[provider]
 

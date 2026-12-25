@@ -54,7 +54,7 @@ def test_declared_context_param_compiles():
 
 
 def test_literal_type_mismatch_diagnostic():
-    text = '''RECIPE "X"\nVERSION 2\nSTEP "s"\n  USE ollama_health\n  WITH deep = "not-a-bool"\n'''
+    text = '''RECIPE "X"\nVERSION 2\nSTEP "s"\n  USE ollama_models\n  WITH apply = "not-a-bool"\n'''
     result = compile_recipe(text, skill_lookup=_lookup)
     assert any(d["code"] == "incompatible_type" for d in result["diagnostics"])
 

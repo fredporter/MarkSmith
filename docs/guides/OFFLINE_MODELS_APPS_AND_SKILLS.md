@@ -18,8 +18,8 @@ There are three different things on this page, and they behave differently:
 | Thing | Who owns the bytes | Status |
 | --- | --- | --- |
 | Ollama and its models | The host — Ollama installed on your machine | **Installed / provided by host** |
-| Applications (in the catalogue) | uCore stages a verified copy under `UDOS_HOME/apps/<id>` | **Installed** as a catalogue (62 entries); execution **Supported** for reviewed apps that declare it (A02, Docker); Offline Reading Pack shipped (A03) |
-| Skills (43 in the catalogue) | Host-provided builtin skills | **Installed / provided by host**, enable/disable gated |
+| Applications (in the catalogue) | uCore stages a verified copy under `UDOS_HOME/apps/<id>` | **Installed** as a catalogue (59 entries); execution **Supported** for reviewed apps that declare it (A02, Docker); Offline Reading Pack shipped (A03) |
+| Skills (41 in the catalogue) | Host-provided builtin skills | **Installed / provided by host**, enable/disable gated |
 
 ## Local models: Ollama is host-provided
 
@@ -58,16 +58,16 @@ There are three different things on this page, and they behave differently:
 ## Applications: a reviewed catalogue, most of it not installable
 
 The catalogue (`config/app-catalogue.json`, checked by
-`scripts/check_app_catalogue.py`) holds **62 entries**: 2 reviewed
+`scripts/check_app_catalogue.py`) holds **59 entries**: 2 reviewed
 applications (Ollama, host-provided as above, and Offline Reading Pack,
-staged from the Depot with a runnable execution contract), **9 `discovered-unqualified`
+staged from the Depot with a runnable execution contract), **8 `discovered-unqualified`
 applications** (uCode Studio, uCore Publish, HomeNook, uCode+ Studio,
-Groovebox, Sonic Screwdriver, uCoreGoo Bridge, SnackMachine, uCode2), 8 model
+Groovebox, Sonic Screwdriver, SnackMachine, uCode2), 8 model
 entries (the reviewed Ollama tags named above, plus the
-discovered-unqualified Qwen2.5 Coder 3B), and 43 reviewed
+discovered-unqualified Qwen2.5 Coder 3B), and 41 reviewed
 skills (below).
 
-- **Discovered-unqualified means never installable.** Those 9 entries exist so
+- **Discovered-unqualified means never installable.** Those 8 entries exist so
   their owner is visible. They have no reviewed licence/version/signature and
   the installer refuses them before writing a byte. Any guide, badge or memory
   that says they can be installed from here is wrong until a catalogue review
@@ -111,7 +111,7 @@ skills (below).
 
 ## Skills: host-provided, enable/disable gated
 
-- **Installed (host-provided).** The 43 catalogue skills are builtin skills
+- **Installed (host-provided).** The 41 catalogue skills are builtin skills
   published through the skills registry, with version and provenance shown in
   Settings. They are not staged by the app installer, and externally packaged
   Python/shell skill bundles stay refused — the A02 executor runs reviewed

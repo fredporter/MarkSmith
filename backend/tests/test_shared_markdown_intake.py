@@ -277,7 +277,7 @@ async def test_sandbox_mission_feed_and_linked_notebook(tmp_path, monkeypatch):
         lambda: {
             "authenticated": True,
             "active_profile_id": "pilot",
-            "active_profile": {"id": "pilot", "role": "developer"},
+            "active_profile": {"id": "pilot", "role": "wizard", "name": "Wizard"},
         },
     )
     tasks = tmp_path / "tasks"

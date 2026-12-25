@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -31,6 +32,40 @@ for _snackbar_root in _SNACKBAR_CANDIDATES:
         if str(_snackbar_root) not in sys.path:
             sys.path.insert(0, str(_snackbar_root))
         break
+
+
+def _snackbar_available() -> bool:
+    try:
+        import snackbar  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def pytest_ignore_collect(collection_path, config):
+    """Snackbar is a private sibling. CI cannot check it out with GITHUB_TOKEN.
+
+    Tests that import it run on a machine that has the checkout, and stay
+    uncollected where the package is absent.
+    """
+    path = Path(str(collection_path))
+    if path.suffix != ".py" or _snackbar_available():
+        return False
+    try:
+        source = path.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    # Match the sibling package only. Host module `app.core.snackbar` stays collected.
+    if re.search(r"(?m)^\s*(?:from|import)\s+snackbar(?:\.|\s|$)", source):
+        return True
+    # These host modules import Snackbar at module level, so collecting a test
+    # that imports them fails before any test runs.
+    dependent = r"snacks|connections_api|apps_api|publish_api|executables_api|executable_registry"
+    return re.search(
+        rf"(?m)^\s*(?:from|import)\s+(?:app\.)?(?:api\.(?:{dependent})|services\.executable_registry)\b"
+        rf"|^\s*from\s+app\.(?:api|services)\s+import\s+[^\n]*\b(?:{dependent})\b",
+        source,
+    ) is not None
 
 # Job-level vault roots are deployment configuration, not test input. CI sets
 # UDOS_VAULT_ROOT/UDOS_SHARED_ROOT/UDOS_PUBLIC_ROOT for the whole backend job;

@@ -14,16 +14,16 @@ from pathlib import Path
 import pytest
 from aiohttp import web
 from aiohttp.test_utils import AioHTTPTestCase
-
-from app.services.activity_markdown import (
-    append_activity_events,
-    update_daily_activity_markdown,
-)
 from snackbar.modules_pkg.modules.launchers import (
     get_active_launchers,
     handle_get_activity,
     handle_list_launchers,
     handle_sync_activity,
+)
+
+from app.services.activity_markdown import (
+    append_activity_events,
+    update_daily_activity_markdown,
 )
 
 
@@ -33,7 +33,7 @@ def test_launcher_discovery_hides_absent(tmp_path):
     for item in launchers:
         assert item["installed"] is True
         assert item["id"] in ("obsidian", "ucore", "ucode", "ucode2", "udos-publishing", "ucore-publish",
-                              "homenest", "uvector", "groovebox", "sonicscrewdriver",
+                              "homenest", "homenook", "uvector", "groovebox", "sonicscrewdriver",
                               "snackmachine", "apple-notes", "apple-reminders", "apple-calendar", "apple-mail", "ucode_plus")
 
     all_items = get_active_launchers(include_absent=True)

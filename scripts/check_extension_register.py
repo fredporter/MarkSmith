@@ -62,6 +62,7 @@ CATALOGUE_ONLY_EXPLAINED = {
 REGISTER_ONLY_EXPLAINED = {
     "ucore-mac": "platform addon discovered via manifest; not a catalogue application",
     "ucore-linux": "platform addon discovered via manifest; not a catalogue application",
+    "ucode_plus": "spatial tool discovered via manifest; the in-tree client shares the id and is not this extension",
 }
 
 BEGIN = "<!-- register:begin -->"

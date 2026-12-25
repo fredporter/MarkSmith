@@ -4,7 +4,16 @@ import asyncio
 
 from aiohttp import web
 
-from snackbar.connections.store import CollectionStore
+try:
+    from snackbar.connections.store import CollectionStore
+except ImportError:
+    CollectionStore = None
+
+
+def _collection_store():
+    if CollectionStore is None:
+        raise web.HTTPServiceUnavailable(text="Snackbar is not installed")
+    return CollectionStore
 
 
 def owner(request):
@@ -25,7 +34,7 @@ def _sync_status_payload(profile):
     from snackbar.connections.capabilities import provider_capabilities
     from snackbar.connections.engine import sync_plan
 
-    store = CollectionStore()
+    store = _collection_store()()
     connections = store.connections(profile)
     host = platform.system()
     # One capability summary per provider present, computed once per request.
@@ -90,7 +99,7 @@ async def browser_import(request):
     try:
         result = await asyncio.to_thread(
             import_html,
-            CollectionStore(),
+            _collection_store()(),
             profile,
             body.get("html"),
             body.get("source", "browser"),
@@ -153,7 +162,7 @@ async def standard_import(request):
     try:
         result = await asyncio.to_thread(
             import_standard,
-            CollectionStore(),
+            _collection_store()(),
             profile_id,
             bytes(content),
             source=source,
@@ -172,7 +181,7 @@ async def browser_export(request):
     from app.services.browser_library import export_html
 
     return web.Response(
-        text=export_html(CollectionStore().records(profile)),
+        text=export_html(_collection_store()().records(profile)),
         content_type="text/html",
         headers={
             "Content-Disposition": 'attachment; filename="udos-bookmarks.html"',
@@ -230,7 +239,7 @@ async def messages_import(request):
     row = next((r for r in read_collections() if r["slug"] == binder), None)
     if not row or not row["enabled"]:
         raise web.HTTPBadRequest(text="Binder collection is not enabled")
-    store, imported, skipped = CollectionStore(), 0, 0
+    store, imported, skipped = _collection_store()(), 0, 0
     for raw in (body.get("records") or [])[:200]:
         if not isinstance(raw, dict):
             skipped += 1

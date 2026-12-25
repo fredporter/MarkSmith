@@ -117,13 +117,10 @@ class ServerSurfaceAPITest(AioHTTPTestCase):
         assert isinstance(data["agents"], list)
 
     async def test_budget_endpoint(self):
+        # The server-surface budget card was removed with the budget strip.
+        # Live budget reads use /api/budget/status.
         resp = await self.client.get("/api/server/budget")
-        assert resp.status == 200
-        data = await resp.json()
-        assert "remaining" in data
-        assert "used" in data
-        assert "limit" in data
-        assert "over_limit" in data
+        assert resp.status == 404
 
 
     async def test_unified_services_removed_and_developer_only(self):

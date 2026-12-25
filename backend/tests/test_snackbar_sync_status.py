@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 
 import pytest
+from snackbar.connections.store import CollectionStore
 
 import app.api.apps_api as apps_api
-from snackbar.connections.store import CollectionStore
 
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def test_sync_status_includes_plans_capabilities_and_counts(store, monkeypatch):
     assert payload["capabilities"]["google"]["readiness"] == "unsupported_provider"
     assert payload["capabilities"]["apple"]["collections"]["tasks"]["limitations"]
     assert payload["counts"] == {
-        "tasks": 0, "contacts": 0, "notes": 0, "calendar": 0, "mail": 0,
+        "tasks": 0, "contacts": 0, "notes": 0, "calendar": 0, "mail": 0, "messages": 0,
     }
     assert payload["conflicts"] == 0 and payload["pending_exports"] == 0
 

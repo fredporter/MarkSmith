@@ -10,8 +10,13 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from snackbar.popcorn.system_snacks import list_system_snacks, run_system_snack
 from app.skills.registry import list_skills, run_skill_by_id
+
+try:
+    from snackbar.popcorn.system_snacks import list_system_snacks, run_system_snack
+except ImportError:
+    list_system_snacks = None
+    run_system_snack = None
 
 log = logging.getLogger("ucore.executables")
 
@@ -38,7 +43,7 @@ def list_executables() -> list[dict[str, Any]]:
         })
 
     # ── Snack plugins — menu-bar/system executable containers ────
-    for snack in list_system_snacks():
+    for snack in list_system_snacks() if list_system_snacks else ():
         kind = str(snack.get("kind") or "action")
         exes.append({
             "id": snack["id"],
@@ -89,5 +94,7 @@ async def run_executable(
     text = kwargs.get("text")
     if text is not None and not isinstance(text, str):
         return {"success": False, "error": "Snack text must be a string"}
+    if run_system_snack is None:
+        return {"success": False, "error": "Snackbar is not installed"}
     result = await asyncio.to_thread(run_system_snack, exe_id, action, text)
     return {**result, "success": result.get("status") == "success"}

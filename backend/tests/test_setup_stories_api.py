@@ -22,10 +22,21 @@ class FakeSecrets:
         self.data[(ns, client)] = value
 
 
+@pytest.fixture(autouse=True)
+def isolated_marker_register(monkeypatch, tmp_path):
+    monkeypatch.setenv("MARKSMITH_SETUP_MARKERS",
+                       str(tmp_path / "setup-markers.json"))
+    monkeypatch.setattr(api, "push_marker", lambda record: None)
+
+
 @pytest.fixture
-def fake(monkeypatch):
+def fake(monkeypatch, tmp_path):
     fake = FakeSecrets()
     monkeypatch.setattr(api, "_secrets", lambda: fake)
+    # Marker register + peer push stay inside the test sandbox.
+    monkeypatch.setenv("MARKSMITH_SETUP_MARKERS",
+                       str(tmp_path / "setup-markers.json"))
+    monkeypatch.setattr(api, "push_marker", lambda record: None)
     return fake
 
 
@@ -386,3 +397,117 @@ def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
     assert api.imac_github_ssh()["verified"]
     assert not any(s["id"] == "imac-github-ssh"
                    for s in api.outstanding())
+
+
+# --- Synced setup markers: decisions/rotations clear estate-wide ---
+
+def test_shared_markers_are_exposed_keys_minus_device_steps():
+    assert set(api.SHARED_MARKER_STEPS) == {
+        "snackbar/marksmith/env/openrouter-api-key",
+        "snackbar/marksmith/env/deepseek-api-key",
+        "snackbar/marksmith/env/mistral-api-key",
+        "snackbar/marksmith/github/token",
+        "snackbar/wp-operations/github-oauth/decision",
+        "snackbar/marksmith/security/ecosystem-decision"}
+    # Per-device steps never sync.
+    for ns in ("snackbar/marksmith/security/macbook-reaudit",
+               "snackbar/marksmith/github/imac-ssh-verified",
+               "snackbar/publishsmith/media-studio/app-password"):
+        assert ns not in api.SHARED_MARKER_STEPS
+
+
+def test_merge_markers_applies_and_clears_outstanding(fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
+    result = api.merge_markers([
+        {"namespace": "snackbar/marksmith/env/openrouter-api-key",
+         "value": "rotated", "host": "macbook",
+         "ts": "2026-12-25T04:00:00+00:00", "evidence": "in-page"},
+        {"namespace": "snackbar/marksmith/security/ecosystem-decision",
+         "value": "RETIRE", "host": "macbook",
+         "ts": "2026-12-25T04:01:00+00:00", "evidence": "in-page"},
+        # Secret-shaped and per-device records are rejected outright.
+        {"namespace": "snackbar/marksmith/env/openrouter-api-key",
+         "value": "sk-live-secret", "host": "macbook", "ts": None},
+        {"namespace": "snackbar/publishsmith/media-studio/app-password",
+         "value": "hunter2", "host": "macbook", "ts": None},
+    ])
+    assert len(result["applied"]) == 2 and result["rejected"] == 2
+    # Marker mirrored locally; the secret itself never arrived.
+    assert fake.data[("snackbar/marksmith/env/openrouter-api-key"
+                      "/rotated-2026-12-24", "marksmith")] == "rotated"
+    assert ("snackbar/marksmith/env/openrouter-api-key",
+            "marksmith") not in fake.data
+    assert fake.data[("snackbar/marksmith/security/ecosystem-decision",
+                      "marksmith")] == "RETIRE"
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "exposed-keys-rotation")
+    labels = [s["label"] for s in story["steps"]]
+    assert not any("OpenRouter" in label for label in labels)
+    assert not any("ecosystem" in label for label in labels)
+    assert story["parkedUntil"] == "2026-12-28"  # parked behaviour kept
+
+
+def test_marker_conflict_latest_wins_with_history(fake):
+    ns = "snackbar/marksmith/security/ecosystem-decision"
+    api.merge_markers([{"namespace": ns, "value": "RETIRE",
+                        "host": "macbook",
+                        "ts": "2026-12-25T04:00:00+00:00"}])
+    result = api.merge_markers([{"namespace": ns, "value": "PURGE",
+                                 "host": "freddy-imac",
+                                 "ts": "2026-12-25T05:00:00+00:00"}])
+    assert result["conflicts"] == [{"namespace": ns, "kept": "PURGE",
+                                    "superseded": "RETIRE"}]
+    register = api._read_register()
+    assert register["markers"][ns]["value"] == "PURGE"
+    assert [h["value"] for h in register["history"]] == ["RETIRE"]
+    # An older conflicting record never beats the latest decision.
+    api.merge_markers([{"namespace": ns, "value": "RETIRE",
+                        "host": "macbook",
+                        "ts": "2026-12-25T04:30:00+00:00"}])
+    assert api._read_register()["markers"][ns]["value"] == "PURGE"
+
+
+def test_local_markers_backfill_from_store_presence(fake):
+    fake.data[("snackbar/marksmith/env/mistral-api-key"
+               "/rotated-2026-12-24", "marksmith")] = "rotated"
+    fake.data[("snackbar/wp-operations/github-oauth/decision",
+               "wp-operations")] = "NONE-FOUND"
+    markers = {m["namespace"]: m for m in api.local_markers()}
+    assert markers["snackbar/marksmith/env/mistral-api-key"]["value"] \
+        == "rotated"
+    decision = markers["snackbar/wp-operations/github-oauth/decision"]
+    assert decision["value"] == "NONE-FOUND"
+    assert decision["evidence"] == "local-store-backfill"
+    assert decision["ts"] is None
+
+
+def test_sync_markers_offline_peer_queues(fake, monkeypatch):
+    monkeypatch.setenv("MARKSMITH_MARKER_PEERS",
+                       "https://macbook.example:8443,"
+                       "https://dell-mint.example:8443")
+
+    def fetch(base):
+        if "dell" in base:
+            raise OSError("offline")
+        return [{"namespace": "snackbar/marksmith/github/token",
+                 "value": "rotated", "host": "macbook",
+                 "ts": "2026-12-25T04:00:00+00:00"}]
+
+    result = api.sync_markers(fetch=fetch)
+    assert result["peers"]["https://macbook.example:8443"]["applied"] == 1
+    assert not result["peers"]["https://dell-mint.example:8443"]["ok"]
+    assert any(m["namespace"] == "snackbar/marksmith/github/token"
+               for m in result["markers"])
+
+
+def test_clearing_shared_step_records_marker_without_secret(fake):
+    result = api.save_story_secret(
+        "exposed-keys-rotation",
+        "snackbar/marksmith/env/deepseek-api-key", "new-secret-value")
+    assert result["ok"]
+    register = api._read_register()
+    record = register["markers"]["snackbar/marksmith/env/deepseek-api-key"]
+    assert record["value"] == "rotated" and record["ts"]
+    assert "new-secret-value" not in str(register)

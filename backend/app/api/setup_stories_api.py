@@ -17,6 +17,8 @@ import platform
 import re
 import subprocess
 import tempfile
+import urllib.request
+from datetime import UTC, datetime
 from pathlib import Path
 
 from aiohttp import web
@@ -586,6 +588,265 @@ def _present(namespace: str, client: str) -> bool:
         return False
 
 
+# --- Synced setup markers (Fred, 2026-12-25) -------------------------
+# Decision and rotation-completion markers are estate facts, not
+# device facts: clearing one on the MacBook must not leave the same
+# step nagging on the iMac. Markers only ever sync — step namespace,
+# canonical decision value (or "rotated"), host, timestamp, evidence
+# type. Secret values never leave the host that received them.
+# One home, mirrors: each host keeps a register mirror at
+# ~/.udos/runtime/setup-markers.json; peers reconcile over the
+# tailnet MarkSmith API (Tailscale Serve :8443, the existing estate
+# transport). Pull on Setup fetch (throttled) and on demand, push
+# best-effort when a shared step clears in-page; an offline host
+# catches up on its next sync. Conflict rule: latest timestamp
+# wins, superseded records kept in history; a record with no
+# timestamp (pre-sync backfill) never beats a timestamped one.
+# Device-bound steps stay per-device and never sync: MacBook
+# re-audit (scans that Mac), iMac GitHub SSH (that key), PublishSmith
+# password and CogSend keys (the secret itself), Samba/Photos/
+# CmMint/Linux-desktop DONE markers (that host's state), Collections.
+SHARED_MARKER_STEPS = {
+    req[0]: {"story": story["id"], "client": req[1],
+             "kind": "rotation" if req[3] == "rotate-secret" else "decision",
+             "values": {"rotated"} if req[3] == "rotate-secret"
+             else STEP_VALUES.get(req[0], set())}
+    for story in STORIES if story["id"] == "exposed-keys-rotation"
+    for req in story["requires"]
+    if req[0] != "snackbar/marksmith/security/macbook-reaudit"
+}
+MARKER_PEER_HOSTS = ("macbook", "freddy-imac", "dell-mint")
+
+
+def _host_id() -> str:
+    node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
+    if node.startswith("freddyimac"):
+        return "freddy-imac"
+    if node.startswith("macbook"):
+        return "macbook"
+    if node.startswith(("dell", "linux")):
+        return "dell-mint"
+    return platform.node().lower() or "unknown"
+
+
+def _register_path() -> Path:
+    override = os.environ.get("MARKSMITH_SETUP_MARKERS")
+    if override:
+        return Path(override).expanduser()
+    return Path.home() / "Code" / ".udos" / "runtime" / "setup-markers.json"
+
+
+def _read_register() -> dict:
+    try:
+        data = json.loads(_register_path().read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("markers"), dict):
+            data.setdefault("history", [])
+            return data
+    except Exception:
+        pass
+    return {"schema": 1, "markers": {}, "history": []}
+
+
+def _write_register(register: dict) -> None:
+    path = _register_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = tempfile.NamedTemporaryFile(
+        "w", dir=path.parent, delete=False, encoding="utf-8")
+    try:
+        handle.write(json.dumps(register, indent=1, sort_keys=True) + "\n")
+        handle.close()
+        os.chmod(handle.name, 0o600)
+        os.replace(handle.name, path)
+    except Exception:
+        try:
+            os.unlink(handle.name)
+        except OSError:
+            pass
+        raise
+
+
+def _valid_marker(record) -> dict | None:
+    """Allowlist gate: shared steps only, canonical values only."""
+    if not isinstance(record, dict):
+        return None
+    namespace = str(record.get("namespace") or "")
+    spec = SHARED_MARKER_STEPS.get(namespace)
+    if spec is None:
+        return None
+    value = str(record.get("value") or "")
+    if value not in spec["values"]:
+        return None
+    ts = record.get("ts")
+    if ts is not None:
+        try:
+            datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        ts = str(ts)
+    return {"namespace": namespace, "story": spec["story"],
+            "kind": spec["kind"], "value": value,
+            "host": str(record.get("host") or "unknown")[:64],
+            "ts": ts,
+            "evidence": str(record.get("evidence") or "peer-sync")[:64]}
+
+
+def _marker_ts(record: dict) -> datetime:
+    if not record.get("ts"):
+        return datetime.min.replace(tzinfo=UTC)
+    stamp = datetime.fromisoformat(str(record["ts"]).replace("Z", "+00:00"))
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=UTC)
+
+
+def _apply_marker_locally(record: dict) -> bool:
+    """Mirror a winning marker into the local Secret Store (marker only)."""
+    spec = SHARED_MARKER_STEPS[record["namespace"]]
+    target = (_marker(record["namespace"]) if spec["kind"] == "rotation"
+              else record["namespace"])
+    try:
+        _store_verified(target, spec["client"], record["value"])
+        return True
+    except Exception:
+        return False
+
+
+def merge_markers(records) -> dict:
+    """Merge peer/local marker records; latest wins, history kept."""
+    register = _read_register()
+    applied, conflicts, rejected = [], [], 0
+    for raw in records or []:
+        record = _valid_marker(raw)
+        if record is None:
+            rejected += 1
+            continue
+        current = register["markers"].get(record["namespace"])
+        if current == record:
+            continue
+        if current is None or _marker_ts(record) > _marker_ts(current):
+            if current is not None and current["value"] != record["value"]:
+                conflicts.append({"namespace": record["namespace"],
+                                  "kept": record["value"],
+                                  "superseded": current["value"]})
+                register["history"].append(current)
+            register["markers"][record["namespace"]] = record
+            record = dict(record)
+            record["storedLocally"] = _apply_marker_locally(record)
+            applied.append(record)
+        elif current["value"] != record["value"]:
+            # Older conflicting decision: history only, never applied.
+            if record not in register["history"]:
+                register["history"].append(record)
+            conflicts.append({"namespace": record["namespace"],
+                              "kept": current["value"],
+                              "superseded": record["value"]})
+    if applied or conflicts:
+        _write_register(register)
+    return {"applied": applied, "conflicts": conflicts,
+            "rejected": rejected}
+
+
+def local_markers() -> list[dict]:
+    """Shared markers evidenced on this host; backfills the register.
+
+    Presence in the local store is evidence; decision values are read
+    back only to name the canonical choice (never a secret), rotation
+    markers export as the literal "rotated".
+    """
+    register = _read_register()
+    out, changed = [], False
+    for namespace, spec in SHARED_MARKER_STEPS.items():
+        target = (_marker(namespace) if spec["kind"] == "rotation"
+                  else namespace)
+        if not _present(target, spec["client"]):
+            if namespace in register["markers"]:
+                out.append(register["markers"][namespace])
+            continue
+        known = register["markers"].get(namespace)
+        if known is not None:
+            out.append(known)
+            continue
+        value = "rotated"
+        if spec["kind"] == "decision":
+            try:
+                value = str(_secrets().use(namespace, spec["client"]))
+            except Exception:
+                continue  # fail closed: unreadable decision, no export
+            if value not in spec["values"]:
+                continue
+        record = {"namespace": namespace, "story": spec["story"],
+                  "kind": spec["kind"], "value": value,
+                  "host": _host_id(), "ts": None,
+                  "evidence": "local-store-backfill"}
+        register["markers"][namespace] = record
+        changed = True
+        out.append(record)
+    if changed:
+        _write_register(register)
+    return out
+
+
+def record_local_marker(namespace: str, value: str) -> dict | None:
+    """Record a shared step cleared in-page here, with a real timestamp."""
+    record = _valid_marker({
+        "namespace": namespace, "value": value, "host": _host_id(),
+        "ts": datetime.now(UTC).isoformat(), "evidence": "in-page"})
+    if record is None:
+        return None
+    merge_markers([record])
+    return record
+
+
+def marker_peers() -> list[str]:
+    override = os.environ.get("MARKSMITH_MARKER_PEERS", "").strip()
+    if override:
+        return [p.strip().rstrip("/") for p in override.split(",")
+                if p.strip()]
+    return [f"https://{host}.tailc7bdeb.ts.net:8443"
+            for host in MARKER_PEER_HOSTS if host != _host_id()]
+
+
+def _fetch_peer_markers(base: str) -> list[dict]:
+    request = urllib.request.Request(
+        base + "/api/setup-stories/markers",
+        headers={"Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=5) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    markers = payload.get("markers")
+    if not isinstance(markers, list):
+        raise ValueError("peer returned no marker list")
+    return markers
+
+
+def sync_markers(fetch=None) -> dict:
+    """Pull shared markers from every peer; offline peers queue silently."""
+    fetch = fetch or _fetch_peer_markers
+    peers, applied, conflicts = {}, [], []
+    for base in marker_peers():
+        try:
+            result = merge_markers(fetch(base))
+            peers[base] = {"ok": True, "applied": len(result["applied"]),
+                           "rejected": result["rejected"]}
+            applied += result["applied"]
+            conflicts += result["conflicts"]
+        except Exception as exc:  # offline host catches up next sync
+            peers[base] = {"ok": False, "error": type(exc).__name__}
+    return {"ok": True, "host": _host_id(), "peers": peers,
+            "applied": applied, "conflicts": conflicts,
+            "markers": local_markers()}
+
+
+def push_marker(record: dict) -> None:
+    """Best-effort push of one freshly cleared marker to online peers."""
+    body = json.dumps({"markers": [record]}).encode("utf-8")
+    for base in marker_peers():
+        try:
+            request = urllib.request.Request(
+                base + "/api/setup-stories/markers/import", data=body,
+                headers={"Content-Type": "application/json"}, method="POST")
+            urllib.request.urlopen(request, timeout=5).read()
+        except Exception:
+            pass  # peer pulls on its next sync instead
+
+
 def outstanding() -> list[dict]:
     out = []
     for story in STORIES:
@@ -597,13 +858,17 @@ def outstanding() -> list[dict]:
                 r"[^a-z0-9]", "", platform.node().lower()).startswith(
                 story["device"]):
             continue
+        synced = _read_register()["markers"]
         steps = [
             {"label": label, "kind": kind, "namespace": ns,
              **(req[4] if len(req) > 4 else {})}
             for req in story["requires"]
             for ns, client, label, kind in [req[:4]]
-            if not _present(_marker(ns) if kind == "rotate-secret" else ns,
-                            client)
+            # Shared decision/rotation markers cleared on any host
+            # clear here too; device-bound steps need local presence.
+            if ns not in synced
+            and not _present(_marker(ns) if kind == "rotate-secret" else ns,
+                             client)
         ]
         if steps:
             entry = {k: story[k] for k in ("id", "title", "workspace",
@@ -872,6 +1137,15 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
                 _store_verified(ns, client, value)
                 if kind == "rotate-secret":
                     _store_verified(_marker(ns), client, "rotated")
+                if ns in SHARED_MARKER_STEPS:
+                    # Marker only syncs; the secret value stays here.
+                    record = record_local_marker(
+                        ns, "rotated" if kind == "rotate-secret" else value)
+                    if record is not None:
+                        import threading
+                        threading.Thread(target=push_marker,
+                                         args=(record,),
+                                         daemon=True).start()
                 return {"ok": True, "stored": ns}
     raise ValueError("namespace is not a declared setup step")
 
@@ -890,7 +1164,18 @@ def grouped(items: list[dict]) -> dict:
     return groups
 
 
+_last_marker_sync = 0.0
+
+
 async def handle_setup_stories(request):
+    # Opportunistic marker pull, throttled: an offline host catches
+    # up here on wake without blocking the badge read.
+    global _last_marker_sync
+    import time
+    if time.monotonic() - _last_marker_sync > 60:
+        _last_marker_sync = time.monotonic()
+        import asyncio
+        asyncio.get_running_loop().run_in_executor(None, sync_markers)
     items = outstanding()
     groups = grouped(items)
     return web.json_response({
@@ -965,6 +1250,7 @@ async def handle_collections_verify(request):
 async def handle_collections_enable(request):
     try:
         import asyncio
+
         from app.api.connections_api import profile as owner_profile
         result = await asyncio.to_thread(enable_fst_collection, owner_profile(request))
         return web.json_response(result, status=200 if result["ok"] else 409)
@@ -1128,8 +1414,38 @@ async def handle_story_action(request):
                                  status=500)
 
 
+async def handle_markers(request):
+    """Shared markers only: namespaces, canonical values, provenance."""
+    import asyncio
+    markers = await asyncio.to_thread(local_markers)
+    return web.json_response({"ok": True, "host": _host_id(),
+                              "markers": markers})
+
+
+async def handle_markers_import(request):
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "Invalid JSON body"},
+                                 status=400)
+    import asyncio
+    result = await asyncio.to_thread(
+        merge_markers, body.get("markers") if isinstance(body, dict) else [])
+    return web.json_response({"ok": True, **result})
+
+
+async def handle_markers_sync(request):
+    import asyncio
+    return web.json_response(await asyncio.to_thread(sync_markers))
+
+
 def register_setup_stories_routes(app):
     app.router.add_get("/api/setup-stories", handle_setup_stories)
+    app.router.add_get("/api/setup-stories/markers", handle_markers)
+    app.router.add_post("/api/setup-stories/markers/import",
+                        handle_markers_import)
+    app.router.add_post("/api/setup-stories/markers/sync",
+                        handle_markers_sync)
     app.router.add_post(
         "/api/setup-stories/feedmachine-fitzroysttheatre/migrate-encryption-key",
         handle_migrate_encryption_key)

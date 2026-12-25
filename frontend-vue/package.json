@@ -55,6 +55,7 @@
     "@marp-team/marp-core": "^4.3.0",
     "@picocss/pico": "^2.1.1",
     "@udos/usx-tokens": "workspace:*",
+    "@zumer/snapdom": "^3.11.1",
     "codemirror": "^6.0.2",
     "dompurify": "^3.4.13",
     "katex": "^0.18.7",

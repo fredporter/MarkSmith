@@ -77,3 +77,43 @@ def test_bad_screenshot_is_rejected_without_bytes(notes):
     record = markup_api.build_record(payload, {})
     assert record["screenshot"]["status"] == "error"
     assert record["screenshot"]["path"] is None
+
+
+def test_click_comes_from_diagnostics_not_popup_position(notes):
+    payload = _payload()
+    payload["x"], payload["y"] = 8, 8  # clamped popup position (legacy bug)
+    payload["diagnostics"]["click"] = {
+        "clientX": 360, "clientY": 130, "pageX": 360, "pageY": 130,
+        "offsetInElement": {"x": 12, "y": 9, "xPercent": 4.0, "yPercent": 30.0},
+    }
+    record = markup_api.build_record(payload, {})
+    assert record["schemaVersion"] == 3
+    assert record["click"]["x"] == 360 and record["click"]["y"] == 130
+    assert record["click"]["offsetInElement"]["xPercent"] == 4.0
+    assert "@(360,130)" in markup_api.format_record(record)
+
+
+def test_screenshot_failure_is_visible_in_summary(notes):
+    payload = _payload()
+    payload["screenshot"] = {
+        "status": "error", "method": "snapdom",
+        "error": "SecurityError: canvas tainted",
+    }
+    record = markup_api.build_record(payload, {})
+    text = markup_api.format_record(record)
+    assert "screenshot: FAILED (SecurityError: canvas tainted)" in text
+    assert record["screenshot"]["status"] == "error"
+
+
+def test_screenshot_summary_references_saved_path(notes, tmp_path):
+    payload = _payload()
+    jpeg = b"\xff\xd8\xff" + b"annotated"
+    payload["screenshot"] = {
+        "status": "captured", "method": "snapdom", "annotated": True,
+        "mimeType": "image/jpeg", "width": 1512, "height": 982,
+        "dataUrl": "data:image/jpeg;base64," + base64.b64encode(jpeg).decode(),
+    }
+    record = markup_api.build_record(payload, {})
+    assert record["screenshot"]["annotated"] is True
+    assert f"screenshot: {record['screenshot']['path']}" in markup_api.format_record(record)
+    assert "Vault" not in record["screenshot"]["path"]

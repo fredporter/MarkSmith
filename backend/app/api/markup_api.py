@@ -1,11 +1,14 @@
 """Markup notes: Fred right-clicks a view, note lands for Muse.
 
-Schema v2 stores a human-readable summary line followed by a fenced JSON
-diagnostics block (browser UA/client hints, viewport/screen, click point,
-element tag/classes/selector/size/position/computed styles, ancestors, and
-icon-font ligature-vs-glyph evidence). An opt-in screenshot data URL is
-saved beside the notes and referenced by path; the image bytes never land
-in the markdown.
+Schema v3 stores a human-readable summary line followed by a fenced JSON
+diagnostics block (browser UA/client hints, viewport/screen, click point
+with offset inside the element, element identity incl. role/accessible
+name/component/selector/size/computed styles, point stack, ancestors, and
+icon-font ligature-vs-glyph evidence). Every note carries an automatic
+annotated viewport screenshot; the image is saved under the MarkSmith
+data dir (never Vault/git — no binaries in Vault) and referenced by path
+from the summary line and the JSON. A failed capture is recorded with
+its reason in both places; the note still saves.
 """
 from __future__ import annotations
 
@@ -21,9 +24,22 @@ from typing import Any
 from aiohttp import web
 
 NOTES = Path.home() / "Documents/Vault/index/markup-notes.md"
-SCREENSHOT_DIR = NOTES.parent / "markup-screenshots"
+
+
+def _screenshot_dir() -> Path:
+    """Local non-git home for markup screenshots (data dir, like captures).
+
+    Resolved live so tests/hosts can redirect settings.data_dir.
+    """
+    from app.core.settings import settings
+
+    return Path(settings.data_dir).expanduser() / "markup-screenshots"
+
+
+# Back-compat name for tests/tools that monkeypatch a fixed directory.
+SCREENSHOT_DIR: Path | None = None
 MAX_DIAGNOSTICS_BYTES = 100_000
-MAX_SCREENSHOT_BYTES = 6_000_000
+MAX_SCREENSHOT_BYTES = 3_000_000
 
 _IMAGE_TYPES = {
     "image/jpeg": (".jpg", b"\xff\xd8\xff"),
@@ -46,6 +62,8 @@ def _save_screenshot(screenshot: Any) -> dict[str, Any]:
         "mimeType": screenshot.get("mimeType"),
         "width": screenshot.get("width"),
         "height": screenshot.get("height"),
+        "annotated": screenshot.get("annotated"),
+        "method": screenshot.get("method"),
     }
     if screenshot.get("error"):
         metadata["error"] = _one_line(screenshot["error"], 300)
@@ -70,16 +88,16 @@ def _save_screenshot(screenshot: Any) -> dict[str, Any]:
     if not raw.startswith(magic):
         return {**metadata, "status": "error", "error": "screenshot bytes do not match declared type"}
 
-    SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    directory = SCREENSHOT_DIR if SCREENSHOT_DIR is not None else _screenshot_dir()
+    directory.mkdir(parents=True, exist_ok=True)
     filename = f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:8]}{suffix}"
-    path = SCREENSHOT_DIR / filename
+    path = directory / filename
     path.write_bytes(raw)
     return {
         **metadata,
         "status": "saved",
         "mimeType": mime_type,
         "path": str(path),
-        "relativePath": f"markup-screenshots/{filename}",
         "bytes": len(raw),
     }
 
@@ -108,14 +126,25 @@ def build_record(data: dict[str, Any], request_headers: Any) -> dict[str, Any]:
         or (diagnostics.get("route") if isinstance(diagnostics, dict) else ""),
         500,
     )
+    diag_click = diagnostics.get("click") if isinstance(diagnostics, dict) else None
+    if isinstance(diag_click, dict) and diag_click.get("clientX") is not None:
+        click = {
+            "x": diag_click.get("clientX"),
+            "y": diag_click.get("clientY"),
+            "pageX": diag_click.get("pageX"),
+            "pageY": diag_click.get("pageY"),
+            "offsetInElement": diag_click.get("offsetInElement"),
+        }
+    else:
+        click = {"x": data.get("x"), "y": data.get("y")}
     return {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "receivedAt": datetime.now(timezone.utc).isoformat(),
         "capturedAt": diagnostics.get("capturedAt") if isinstance(diagnostics, dict) else None,
         "route": route,
         "note": str(data.get("note") or ""),
         "target": str(data.get("target") or "")[:300],
-        "click": {"x": data.get("x"), "y": data.get("y")},
+        "click": click,
         # Fallback so even an old cached frontend still records the browser.
         "requestUserAgent": request_headers.get("User-Agent"),
         "diagnostics": diagnostics,
@@ -125,11 +154,21 @@ def build_record(data: dict[str, Any], request_headers: Any) -> dict[str, Any]:
 
 def format_record(record: dict[str, Any]) -> str:
     click = record.get("click") or {}
+    shot = record.get("screenshot") or {}
+    if shot.get("status") == "saved" and shot.get("path"):
+        shot_text = f"screenshot: {shot['path']}"
+    elif shot.get("status") in ("error", "unavailable"):
+        shot_text = (
+            f"screenshot: FAILED ({_one_line(shot.get('error') or shot['status'], 200)})"
+        )
+    else:
+        shot_text = f"screenshot: {shot.get('status') or 'missing'}"
     summary = (
         f"- {time.strftime('%Y-%m-%d %H:%M')} `{record.get('route', '')}` "
         f"@({click.get('x')},{click.get('y')}) "
         f"target: {_one_line(record.get('target'), 120)!r} "
-        f"note: {_one_line(record.get('note'))}\n"
+        f"note: {_one_line(record.get('note'))} "
+        f"[{shot_text}]\n"
     )
     structured = json.dumps(record, ensure_ascii=False, indent=2)
     indented = "\n".join(f"  {line}" for line in structured.splitlines())
@@ -148,7 +187,12 @@ async def handle_markup_note(request: web.Request) -> web.Response:
     with NOTES.open("a", encoding="utf-8") as f:
         f.write(format_record(record))
     return web.json_response(
-        {"ok": True, "screenshotPath": record["screenshot"].get("path")}
+        {
+            "ok": True,
+            "screenshotStatus": record["screenshot"].get("status"),
+            "screenshotPath": record["screenshot"].get("path"),
+            "screenshotError": record["screenshot"].get("error"),
+        }
     )
 
 

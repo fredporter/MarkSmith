@@ -49,3 +49,30 @@ describe("buildSelector", () => {
     expect(buildSelector(second)).toContain("button.toggle.wide:nth-of-type(2)");
   });
 });
+
+import { accessibleName, componentName, implicitRole } from "./markupDiagnostics";
+
+describe("element identity", () => {
+  it("derives implicit role and accessible name", () => {
+    document.body.innerHTML =
+      '<section class="depot" aria-label="Depot"><button>Install</button></section>';
+    const section = document.querySelector("section")!;
+    const button = document.querySelector("button")!;
+    expect(implicitRole(section)).toBe("region");
+    expect(accessibleName(section)).toBe("Depot");
+    expect(implicitRole(button)).toBe("button");
+    expect(accessibleName(button)).toBe("Install");
+  });
+
+  it("unlabelled section has no region role", () => {
+    document.body.innerHTML = '<section class="depot">x</section>';
+    expect(implicitRole(document.querySelector("section")!)).toBeNull();
+  });
+
+  it("finds nearest Vue component name when exposed", () => {
+    document.body.innerHTML = '<div id="host"><span id="leaf">x</span></div>';
+    const host = document.querySelector("#host") as unknown as Record<string, unknown>;
+    host.__vueParentComponent = { type: { __name: "DepotPanel" } };
+    expect(componentName(document.querySelector("#leaf")!)).toBe("DepotPanel");
+  });
+});

@@ -6,7 +6,15 @@
  * at what rendered size, and — for icon-font elements — whether the
  * ligature became a glyph or stayed visible as text (e.g. a large
  * "view_list" button instead of a small list icon).
+ *
+ * Schema v3 (2026-12-25): every note also carries the accessible name,
+ * implicit/explicit role, nearest Vue component, the element stack at the
+ * click point, the click offset inside the element (px and %), and an
+ * automatic annotated viewport screenshot (SnapDOM DOM capture — no
+ * permission prompt, works in Safari, markup box excluded). A failed
+ * capture is recorded with its reason, never silently dropped.
  */
+import { snapdom } from "@zumer/snapdom";
 
 export type JsonValue =
   | string
@@ -127,6 +135,105 @@ function computedStyles(element: Element): { [key: string]: JsonValue } {
   return out;
 }
 
+
+const IMPLICIT_ROLES: Record<string, string> = {
+  a: "link", button: "button", nav: "navigation", main: "main",
+  header: "banner", footer: "contentinfo", aside: "complementary",
+  section: "region", article: "article", form: "form", table: "table",
+  ul: "list", ol: "list", li: "listitem", img: "img", select: "combobox",
+  textarea: "textbox", h1: "heading", h2: "heading", h3: "heading",
+  h4: "heading", h5: "heading", h6: "heading",
+};
+
+export function implicitRole(element: Element): string | null {
+  const explicit = element.getAttribute("role");
+  if (explicit) return explicit;
+  const tag = element.tagName.toLowerCase();
+  if (tag === "input") {
+    const type = (element.getAttribute("type") || "text").toLowerCase();
+    if (type === "checkbox") return "checkbox";
+    if (type === "radio") return "radio";
+    if (type === "button" || type === "submit") return "button";
+    return "textbox";
+  }
+  if (tag === "a" && !element.hasAttribute("href")) return null;
+  if (tag === "section" && !element.hasAttribute("aria-label") &&
+      !element.hasAttribute("aria-labelledby")) return null;
+  return IMPLICIT_ROLES[tag] ?? null;
+}
+
+/** Accessible name, best-effort in accname order. */
+export function accessibleName(element: Element): string | null {
+  const labelledBy = element.getAttribute("aria-labelledby");
+  if (labelledBy) {
+    const text = labelledBy.split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+    if (cleanText(text)) return cleanText(text, 200);
+  }
+  for (const attr of ["aria-label", "alt", "title", "placeholder"]) {
+    const value = cleanText(element.getAttribute(attr), 200);
+    if (value) return value;
+  }
+  const html = element as HTMLElement;
+  if (html.id) {
+    const label = document.querySelector(`label[for="${cssEscape(html.id)}"]`);
+    const text = cleanText(label?.textContent, 200);
+    if (text) return text;
+  }
+  const wrappingLabel = element.closest("label");
+  if (wrappingLabel && wrappingLabel !== element) {
+    const text = cleanText(wrappingLabel.textContent, 200);
+    if (text) return text;
+  }
+  const role = implicitRole(element);
+  if (role && ["button", "link", "tab", "heading", "menuitem", "option"].includes(role)) {
+    const text = cleanText(html.innerText || element.textContent, 200);
+    if (text) return text;
+  }
+  return null;
+}
+
+interface VueComponentLike {
+  type?: { __name?: string; name?: string; __file?: string };
+}
+
+/** Nearest Vue component owning this element, if the runtime exposes it. */
+export function componentName(element: Element): string | null {
+  let current: Element | null = element;
+  while (current) {
+    const instance = (current as unknown as {
+      __vueParentComponent?: VueComponentLike;
+    }).__vueParentComponent;
+    const type = instance?.type;
+    if (type) {
+      if (type.__name) return type.__name;
+      if (type.name) return type.name;
+      if (type.__file) return type.__file.split("/").pop() ?? null;
+    }
+    current = current.parentElement;
+  }
+  return null;
+}
+
+function pointStack(clientX: number, clientY: number): JsonValue {
+  if (typeof document.elementsFromPoint !== "function") return [];
+  return document.elementsFromPoint(clientX, clientY)
+    .filter((el) => !el.closest(".markup-note"))
+    .slice(0, 6)
+    .map((el) => ({
+      tag: el.tagName.toLowerCase(),
+      id: el.id || null,
+      classes: Array.from(el.classList).slice(0, MAX_CLASSES),
+      role: implicitRole(el),
+      accessibleName: accessibleName(el),
+      component: componentName(el),
+      selector: buildSelector(el),
+      text: cleanText((el as HTMLElement).innerText || el.textContent, 120),
+      rect: rectOf(el.getBoundingClientRect()),
+    }));
+}
+
 function elementSummary(element: Element): { [key: string]: JsonValue } {
   const html = element as HTMLElement;
   const attributes: { [key: string]: JsonValue } = {};
@@ -148,6 +255,9 @@ function elementSummary(element: Element): { [key: string]: JsonValue } {
     tag: element.tagName.toLowerCase(),
     id: element.id || null,
     classes: Array.from(element.classList).slice(0, MAX_CLASSES),
+    role: implicitRole(element),
+    accessibleName: accessibleName(element),
+    component: componentName(element),
     selector: buildSelector(element),
     attributes,
     text: cleanText(html.innerText || element.textContent),
@@ -357,6 +467,11 @@ export async function captureMarkupDiagnostics(
       tag: ancestor.tagName.toLowerCase(),
       id: ancestor.id || null,
       classes: Array.from(ancestor.classList).slice(0, MAX_CLASSES),
+      role: implicitRole(ancestor),
+      accessibleName: accessibleName(ancestor),
+      component: componentName(ancestor),
+      text: cleanText(
+        (ancestor as HTMLElement).innerText || ancestor.textContent, 120),
       selector: buildSelector(ancestor),
       rect: rectOf(ancestor.getBoundingClientRect()),
     });
@@ -365,8 +480,11 @@ export async function captureMarkupDiagnostics(
   }
 
   const visual = window.visualViewport;
+  const targetRect = target.getBoundingClientRect();
+  const offsetX = event.clientX - targetRect.left;
+  const offsetY = event.clientY - targetRect.top;
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     capturedAt: new Date().toISOString(),
     route: location.pathname + location.search + location.hash,
     url: location.href,
@@ -414,14 +532,25 @@ export async function captureMarkupDiagnostics(
       metaKey: event.metaKey,
       ctrlKey: event.ctrlKey,
       shiftKey: event.shiftKey,
+      offsetInElement: {
+        x: round(offsetX),
+        y: round(offsetY),
+        xPercent: targetRect.width
+          ? round((offsetX / targetRect.width) * 100) : null,
+        yPercent: targetRect.height
+          ? round((offsetY / targetRect.height) * 100) : null,
+        inside: offsetX >= 0 && offsetY >= 0 &&
+          offsetX <= targetRect.width && offsetY <= targetRect.height,
+      },
     },
+    pointStack: pointStack(event.clientX, event.clientY),
     element: elementSummary(target),
     ancestors,
     icons: iconDiagnostics(target),
     screenshot: {
-      status: "not-requested",
+      status: "capturing",
       path: null,
-      note: "Opt in with the screenshot checkbox; browsers require permission for a real capture.",
+      note: "Automatic annotated viewport capture started at click time.",
     },
   };
 }
@@ -433,48 +562,81 @@ export interface ScreenshotResult {
   height?: number;
   dataUrl?: string;
   error?: string;
+  annotated?: boolean;
+  method?: string;
 }
 
+export interface ScreenshotInput {
+  clientX: number;
+  clientY: number;
+  rect: { x: number; y: number; width: number; height: number };
+}
+
+const MAX_SCREENSHOT_WIDTH = 1600;
+
 /**
- * Real screenshot via getDisplayMedia. Explicit opt-in only: the browser
- * asks Fred to choose what to share, and the stream is stopped immediately
- * after one frame is grabbed.
+ * Automatic viewport screenshot at click time via SnapDOM DOM capture.
+ * No permission prompt (unlike getDisplayMedia, which Safari re-asks on
+ * every note), the markup box is excluded, and the shot is annotated with
+ * an outline around the target element plus a marker at the click point.
+ * Failure is returned, never thrown, so the note still saves and says why.
  */
-export async function captureScreenshot(): Promise<ScreenshotResult> {
-  const mediaDevices = navigator.mediaDevices as
-    | (MediaDevices & {
-        getDisplayMedia?: (options?: DisplayMediaStreamOptions) => Promise<MediaStream>;
-      })
-    | undefined;
-  if (!mediaDevices?.getDisplayMedia) {
-    return {
-      status: "unavailable",
-      error: "getDisplayMedia is not available in this browser",
-    };
-  }
-  let stream: MediaStream | null = null;
+export async function captureMarkupScreenshot(
+  input: ScreenshotInput,
+): Promise<ScreenshotResult> {
+  const started = performance.now();
   try {
-    stream = await mediaDevices.getDisplayMedia({
-      video: { displaySurface: "browser" } as MediaTrackConstraints,
-      audio: false,
+    const viewportWidth = Math.max(1, window.innerWidth);
+    const scale = Math.min(1, MAX_SCREENSHOT_WIDTH / viewportWidth);
+    const canvas = await snapdom.toCanvas(document.documentElement, {
+      clip: "viewport",
+      exclude: [".markup-note"],
+      excludeMode: "hide",
+      dpr: scale,
+      backgroundColor: "#ffffff",
     });
-    const video = document.createElement("video");
-    video.srcObject = stream;
-    video.muted = true;
-    await video.play();
-    await new Promise<void>((resolve) => {
-      if (video.readyState >= 2) resolve();
-      else video.addEventListener("loadeddata", () => resolve(), { once: true });
-    });
-    const scale = Math.min(1, 1600 / Math.max(1, video.videoWidth));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    if (!canvas.width || !canvas.height) {
+      return { status: "error", method: "snapdom",
+        error: "capture produced an empty canvas" };
+    }
+    // Map viewport CSS pixels onto canvas pixels (dpr/scale may differ).
+    const sx = canvas.width / viewportWidth;
+    const sy = canvas.height / Math.max(1, window.innerHeight);
     const context = canvas.getContext("2d");
-    if (!context) return { status: "error", error: "canvas 2d context unavailable" };
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    let annotated = false;
+    if (context) {
+      const line = Math.max(2, Math.round(2 * sx));
+      context.save();
+      context.strokeStyle = "#e11d48";
+      context.lineWidth = line;
+      context.strokeRect(
+        input.rect.x * sx, input.rect.y * sy,
+        Math.max(1, input.rect.width * sx),
+        Math.max(1, input.rect.height * sy),
+      );
+      const cx = input.clientX * sx;
+      const cy = input.clientY * sy;
+      const radius = Math.max(7, Math.round(9 * sx));
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, Math.PI * 2);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(cx - radius * 1.7, cy);
+      context.lineTo(cx + radius * 1.7, cy);
+      context.moveTo(cx, cy - radius * 1.7);
+      context.lineTo(cx, cy + radius * 1.7);
+      context.stroke();
+      context.fillStyle = "#e11d48";
+      context.beginPath();
+      context.arc(cx, cy, Math.max(2, line), 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+      annotated = true;
+    }
     return {
       status: "captured",
+      method: "snapdom",
+      annotated,
       mimeType: "image/jpeg",
       width: canvas.width,
       height: canvas.height,
@@ -483,9 +645,13 @@ export async function captureScreenshot(): Promise<ScreenshotResult> {
   } catch (error) {
     return {
       status: "error",
-      error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+      method: "snapdom",
+      error: `${error instanceof Error
+        ? `${error.name}: ${error.message}` : String(error)}` +
+        ` (after ${Math.round(performance.now() - started)}ms)`,
     };
-  } finally {
-    stream?.getTracks().forEach((track) => track.stop());
   }
 }
+
+/** Back-compat alias; capture is automatic now, never opt-in. */
+export const captureScreenshot = captureMarkupScreenshot;

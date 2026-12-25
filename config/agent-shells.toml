@@ -1,0 +1,141 @@
+# Agent shell registry — MarkSmith driven by other agents (Universal system).
+# Verified 2026-12-25 against vendor docs/repos; brief claims corrected in
+# docs/AGENT-SHELLS.md. Secrets only as snackbar:// references, never values.
+# Roles: primary | daily | batch | byok | reference | backup | watchlist | excluded
+
+[universal]
+instructions_source = "docs/agent-shells/UNIVERSAL.md"
+generated = ["AGENTS.md", "GEMINI.md", "CLAUDE.md"]
+skills_canonical = "skills/"
+mcp_server_id = "marksmith"
+mcp_stdio_command = "node"
+mcp_stdio_args = ["backend/app/mcp/udos_mcp/build/index.js"]
+mcp_env = { UCORE_URL = "http://127.0.0.1:8484" }
+mcp_http_url = "http://127.0.0.1:8485/mcp"
+mcp_token_ref = "snackbar://marksmith/mcp/token"
+
+[[shell]]
+id = "muse-code"
+name = "Muse Code"
+role = "primary"
+command = "muse"
+licence = "proprietary (Everyday Usage)"
+install = "Depot pin: ~/Code/Depot/muse-code/PIN.md"
+instructions = "AGENTS.md"
+skills_dir = "skills/"
+mcp_config = "registered gateway: marksmith (stdio)"
+providers = ["muse"]
+secret_refs = []
+verdict = "Existing executor; seven MarkSmith skills live."
+
+[[shell]]
+id = "codex"
+name = "Codex CLI"
+role = "batch"
+command = "codex"
+licence = "Apache-2.0"
+install = "npm install -g --prefix ~/.local @openai/codex"
+instructions = "AGENTS.md"
+skills_dir = ".agents/skills/"
+mcp_config = "~/.codex/config.toml [mcp_servers.marksmith]"
+providers = ["openai", "openrouter", "deepseek"]
+secret_refs = ["snackbar://marksmith/env/openrouter-api-key", "snackbar://marksmith/env/deepseek-api-key"]
+verdict = "Best BYOK shell; OpenRouter/DeepSeek verified via model_providers."
+
+[[shell]]
+id = "gemini"
+name = "Gemini CLI"
+role = "daily"
+command = "gemini"
+licence = "Apache-2.0"
+install = "npm install -g --prefix ~/.local @google/gemini-cli"
+instructions = "GEMINI.md"
+skills_dir = ".agents/skills/"
+mcp_config = "~/.gemini/settings.json mcpServers.marksmith"
+providers = ["gemini", "vertex"]
+secret_refs = ["snackbar://marksmith/agent-shells/gemini-api-key"]
+verdict = "1M context research shell. Consumer free tier ended 2026-06-18; paid Code Assist/API only. No native OpenRouter/DeepSeek."
+
+[[shell]]
+id = "grok"
+name = "Grok CLI / Grok Build"
+role = "daily"
+command = "grok"
+licence = "Apache-2.0 (harness source)"
+install = "npm install -g --prefix ~/.local @xai-official/grok"
+instructions = "AGENTS.md"
+skills_dir = ".grok/skills/"
+mcp_config = "~/.grok/config.toml [mcp_servers.marksmith]"
+providers = ["xai"]
+secret_refs = ["snackbar://marksmith/agent-shells/grok-api-key"]
+verdict = "Reads AGENTS.md/CLAUDE.md/MCP configs. OpenRouter/DeepSeek BYOK unverified — do not claim."
+
+[[shell]]
+id = "wizolt"
+name = "wizolt"
+role = "byok"
+command = "wizolt"
+licence = "BSD-3-Clause"
+install = "uv tool install wizolt"
+instructions = "AGENTS.md"
+skills_dir = "skills/ (markdown packs)"
+mcp_config = "~/.wizolt/config.toml [mcp.marksmith]"
+providers = ["deepseek", "openrouter", "anthropic-compatible"]
+secret_refs = ["snackbar://marksmith/env/deepseek-api-key", "snackbar://marksmith/env/openrouter-api-key"]
+verdict = "Real, small, one maintainer, NO sandbox — container/VM or read-only tasks only."
+
+[[shell]]
+id = "claude-code"
+name = "Claude Code"
+role = "reference"
+command = "claude"
+licence = "proprietary"
+install = "npm install -g --prefix ~/.local @anthropic-ai/claude-code"
+instructions = "CLAUDE.md"
+skills_dir = ".claude/skills/"
+mcp_config = ".mcp.json / claude mcp add"
+providers = ["anthropic", "bedrock", "vertex"]
+secret_refs = ["snackbar://marksmith/agent-shells/anthropic-api-key"]
+verdict = "Design benchmark for skills/MCP/memory patterns, not daily shell. Non-Claude routing unsupported by Anthropic."
+
+[[shell]]
+id = "copilot"
+name = "Copilot CLI"
+role = "backup"
+command = "copilot"
+licence = "proprietary"
+install = "npm install -g --prefix ~/.local @github/copilot"
+instructions = "AGENTS.md"
+skills_dir = ".agents/skills/"
+mcp_config = "~/.copilot/mcp-config.json"
+providers = ["github", "openrouter", "deepseek-anthropic-endpoint"]
+secret_refs = ["snackbar://marksmith/env/openrouter-api-key"]
+verdict = "Backup shell; AI-credit billing, BYOK env verified. Dell /usr/bin/copilot is a stub, not the CLI."
+
+[[shell]]
+id = "mivia"
+name = "Mivia"
+role = "watchlist"
+command = "mivia"
+licence = "unverified"
+install = "none verified — repo 404 on 2026-12-25; pip mivia is a different product"
+instructions = "unverified"
+skills_dir = "unverified"
+mcp_config = "unverified"
+providers = ["unverified"]
+secret_refs = []
+verdict = "Watchlist only. Brief install/MCP/OpenRouter claims unverifiable."
+
+[[shell]]
+id = "gary"
+name = "Gary (marketing)"
+role = "excluded"
+command = ""
+licence = "proprietary hosted SaaS"
+install = "none — hosted GrowthOS via Slack, no CLI shell"
+instructions = "n/a"
+skills_dir = "n/a"
+mcp_config = "n/a"
+providers = ["hosted"]
+secret_refs = []
+verdict = "Excluded: not a CLI/agent shell, no MCP/AGENTS.md/SKILL.md. Brief conflated it with unrelated Gary CLIs."

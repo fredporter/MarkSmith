@@ -1,35 +1,49 @@
-# uCore — agent contract
+<!-- GENERATED from docs/agent-shells/UNIVERSAL.md — edit the source, regenerate. -->
+# MarkSmith — Universal agent contract
 
-The workspace contract at `/Users/fredbook/Code/AGENTS.md` governs everything here.
-Read it first; it wins where this file is silent.
+One contract, every shell: Muse Code, Codex, Gemini, Grok, wizolt,
+Claude Code, Copilot. Registry: `config/agent-shells.toml`.
+Guide: `docs/AGENT-SHELLS.md`.
 
-## One branch, one checkout
+## Lanes
+- User Workflow (shows/email) and Engineering Dev Flow (MarkSmith family)
+  stay separate. Echo/Barrel Well separate again.
+- Coding agents: advanced development/backend + building the skillset.
+  User functions: Skills + low-power agents.
 
-- Work on `main`, in the primary checkout `/Users/fredbook/Code/uCore`.
-- **No** `codex/*`, `sprint/*`, `feat/*`, `fix/*` branches and **no git worktrees** for
-  a UI tweak, fix or experiment. `git worktree list` should show one entry.
-- `git pull --rebase --autostash`, then `git status`, before touching anything.
-- Commit and push in the same session. Never amend, rebase or force-push a commit you
-  did not author in this session.
-- A round worktree under `.udos/runtime/rounds/` is legitimate only while its card is
-  open, and is removed when the card closes.
+## Vault / Binder boundaries
+- Vault is source of truth for binder markdown; mirrors in Binder/<slug>/.
+- Read: Vault, Binder, Shared. Write: only the binder/workspace the task
+  names. Never merge FST and Baby Shark audiences.
+- No media/PDFs/binaries into Vault or git. Originals by UID reference.
+- Personal contact details stay in material addressed to Fred.
 
-## Shared surfaces need a second look
+## Secrets
+- All secrets in Snackbar Secret Store, referenced as
+  `snackbar://<product>/<service>/<key>`. Never values in files, env
+  files, chat, logs or commits. Missing secret = Setup Story step.
 
-`src/surfaces/ucode/UCodeSurface.vue` is ~7,000 lines and is touched by almost every
-surface change, which makes it the most likely collision point in the repository.
+## Repo rules
+- Work on `main`, one checkout, no worktrees for small fixes.
+- Repository writes need Fred's approval each time; archiving/deleting a
+  repo needs explicit per-repo approval. Never force-push.
+- One venv per device: canonical `MarkSmith/backend/.venv`; family via
+  PYTHONPATH. Needing a package = `uv add` there, never a new venv.
+- Frontend: USX Recipe, no inline styling, audit gate + visual proof.
+- Fun commit messages: a wink plus searchable, honest facts.
 
-Before editing it:
+## Skills routing
+- Canonical skills live in `skills/<name>/SKILL.md`. Shells that want
+  `.agents/skills/`, `.claude/skills/` or `.grok/skills/` read the same
+  files via the registry mapping — one source, never forked copies.
+- Check for a skill before improvising a workflow.
 
-    git status
-    git log -3 --oneline -- src/surfaces/ucode/UCodeSurface.vue
+## MCP
+- MarkSmith MCP gateway `marksmith`: stdio
+  `node backend/app/mcp/udos_mcp/build/index.js`,
+  env `UCORE_URL=http://127.0.0.1:8484`; HTTP tailnet-only with token
+  `snackbar://marksmith/mcp/token`. Read-only tools by default.
 
-If someone else's change is in flight, say so instead of editing over it.
-
-## Verify before pushing
-
-    cd frontend-vue && npm run type-check   # vue-tsc must exit 0
-    cd frontend-vue && npm run test
-
-`vue-tsc` is the gate that has blocked builds before, so a red type-check is a stop, not
-a warning.
+## Verify
+- Live proof before claiming done: health endpoint, tests, screenshot
+  for UI. Own errors plainly. Check the system that owns the state.

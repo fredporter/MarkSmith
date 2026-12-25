@@ -1,0 +1,49 @@
+<!-- GENERATED from docs/agent-shells/UNIVERSAL.md — edit the source, regenerate. -->
+# MarkSmith — Universal agent contract
+
+One contract, every shell: Muse Code, Codex, Gemini, Grok, wizolt,
+Claude Code, Copilot. Registry: `config/agent-shells.toml`.
+Guide: `docs/AGENT-SHELLS.md`.
+
+## Lanes
+- User Workflow (shows/email) and Engineering Dev Flow (MarkSmith family)
+  stay separate. Echo/Barrel Well separate again.
+- Coding agents: advanced development/backend + building the skillset.
+  User functions: Skills + low-power agents.
+
+## Vault / Binder boundaries
+- Vault is source of truth for binder markdown; mirrors in Binder/<slug>/.
+- Read: Vault, Binder, Shared. Write: only the binder/workspace the task
+  names. Never merge FST and Baby Shark audiences.
+- No media/PDFs/binaries into Vault or git. Originals by UID reference.
+- Personal contact details stay in material addressed to Fred.
+
+## Secrets
+- All secrets in Snackbar Secret Store, referenced as
+  `snackbar://<product>/<service>/<key>`. Never values in files, env
+  files, chat, logs or commits. Missing secret = Setup Story step.
+
+## Repo rules
+- Work on `main`, one checkout, no worktrees for small fixes.
+- Repository writes need Fred's approval each time; archiving/deleting a
+  repo needs explicit per-repo approval. Never force-push.
+- One venv per device: canonical `MarkSmith/backend/.venv`; family via
+  PYTHONPATH. Needing a package = `uv add` there, never a new venv.
+- Frontend: USX Recipe, no inline styling, audit gate + visual proof.
+- Fun commit messages: a wink plus searchable, honest facts.
+
+## Skills routing
+- Canonical skills live in `skills/<name>/SKILL.md`. Shells that want
+  `.agents/skills/`, `.claude/skills/` or `.grok/skills/` read the same
+  files via the registry mapping — one source, never forked copies.
+- Check for a skill before improvising a workflow.
+
+## MCP
+- MarkSmith MCP gateway `marksmith`: stdio
+  `node backend/app/mcp/udos_mcp/build/index.js`,
+  env `UCORE_URL=http://127.0.0.1:8484`; HTTP tailnet-only with token
+  `snackbar://marksmith/mcp/token`. Read-only tools by default.
+
+## Verify
+- Live proof before claiming done: health endpoint, tests, screenshot
+  for UI. Own errors plainly. Check the system that owns the state.

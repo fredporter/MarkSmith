@@ -222,6 +222,7 @@
             <p v-if="openRouterRepairError" role="alert">{{ openRouterRepairError }}</p>
           </form>
         </section>
+        <AgentShellsPanel />
         <AdvancedToolsPanel />
         <DevSkillsPanel />
           <section class="system-panel settings-card" aria-labelledby="github-profile-heading">
@@ -444,6 +445,7 @@ import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
+import AgentShellsPanel from "../sonic/AgentShellsPanel.vue";
 import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
 import GitHubCIPanel from "./GitHubCIPanel.vue";

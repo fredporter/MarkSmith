@@ -93,6 +93,8 @@ See [backend environment](docs/guides/BACKEND_ENVIRONMENT.md) and
 [ONE-VENV.md](docs/ONE-VENV.md) for the locked Python setup. The full
 Xcode IDE is not required.
 
+Fail-closed governance: capabilities are registered explicitly and fail closed; loose runtime scripts, fake users, compatibility shims and duplicated MCP facades are unsupported.
+
 ## Documentation
 
 - [User guides](docs/guides/README.md) — quickstart, install, recovery

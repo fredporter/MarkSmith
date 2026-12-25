@@ -71,9 +71,8 @@ it("pause-all flips the server switch", async () => {
   const fetchMock = respond();
   const wrapper = mount(InterestsSettingsPanel);
   await flushPromises();
-  const boxes = wrapper.findAll('input[type="checkbox"]');
-  // [0] digest on, [1] pause all
-  await boxes[1].setValue(true);
+  const pause = wrapper.get('button[aria-label="Pause all"]');
+  await pause.trigger('click');
   await flushPromises();
   expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/feedmachine/interests/pause"))).toBe(true);
   expect(wrapper.text()).toContain("paused (pause all)");

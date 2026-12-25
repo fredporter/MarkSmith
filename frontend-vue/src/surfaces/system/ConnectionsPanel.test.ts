@@ -251,7 +251,7 @@ it('keeps binder setup separate from All Contacts and saves only flagged reminde
   expect(wrapper.find('#connection-general').exists()).toBe(false);
   await click('Set up Apple sync');
   expect(requests[0].config).toEqual({apple_binder:'tour',enabled:false,collections:{}});
-  await wrapper.get('fieldset input').setValue(true);
+  await wrapper.get('button[aria-label="Enable Reminders lists collection"]').trigger('click');
   await click('Choose groups, lists and folders');
   await wrapper.get('input[value="tour-list"]').setValue(true);
   await wrapper.get('.connection-scope select').setValue('flagged');

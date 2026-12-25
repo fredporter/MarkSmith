@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -14,6 +15,22 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+# Snackbar is a sibling product. Prefer an explicit path, then the CI
+# checkout, then the local family checkout. Tests that import snackbar
+# still fail closed when none of those exist.
+_SNACKBAR_CANDIDATES = (
+    Path(os.environ["UCORE_SNACKBAR_PATH"]).expanduser()
+    if os.environ.get("UCORE_SNACKBAR_PATH")
+    else None,
+    REPO_ROOT / "external" / "Snackbar",
+    REPO_ROOT.parent / "Snackbar",
+)
+for _snackbar_root in _SNACKBAR_CANDIDATES:
+    if _snackbar_root is not None and (_snackbar_root / "snackbar").is_dir():
+        if str(_snackbar_root) not in sys.path:
+            sys.path.insert(0, str(_snackbar_root))
+        break
 
 # Job-level vault roots are deployment configuration, not test input. CI sets
 # UDOS_VAULT_ROOT/UDOS_SHARED_ROOT/UDOS_PUBLIC_ROOT for the whole backend job;

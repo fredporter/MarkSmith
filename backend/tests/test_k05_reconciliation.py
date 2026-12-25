@@ -251,7 +251,7 @@ def flag_world(tmp_path, monkeypatch):
     # before dispatch. This fixture injects a fake adapter, so present the
     # host as Darwin — same stub test_k04_snackbar_sync_proof uses.
     monkeypatch.setattr(
-        "app.services.connections.engine.platform.system", lambda: "Darwin"
+        "snackbar.connections.engine.platform.system", lambda: "Darwin"
     )
     monkeypatch.setattr(identity, "load_identity", lambda: SimpleNamespace(
         profiles=[SimpleNamespace(id="default", role="owner")]

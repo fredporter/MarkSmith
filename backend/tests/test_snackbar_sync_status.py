@@ -47,7 +47,7 @@ def test_sync_status_includes_plans_capabilities_and_counts(store, monkeypatch):
     apple = _apple(store)
     google = _google(store)
     monkeypatch.setattr(
-        "app.services.connections.engine.SyncEngine.__init__",
+        "snackbar.connections.engine.SyncEngine.__init__",
         lambda self, *a, **kw: (_ for _ in ()).throw(AssertionError("adapter built")),
     )
     payload = apps_api._sync_status_payload("default")

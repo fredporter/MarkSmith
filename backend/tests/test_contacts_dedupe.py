@@ -108,7 +108,7 @@ def test_store_report_is_empty_for_a_profile_without_contacts(tmp_path, monkeypa
     from snackbar.connections.store import CollectionStore
 
     store = CollectionStore(tmp_path / "collection.sqlite3")
-    monkeypatch.setattr("app.services.connections.store.CollectionStore", lambda: store)
+    monkeypatch.setattr("snackbar.connections.store.CollectionStore", lambda: store)
 
     result = dedupe.store_report("tester")
 
@@ -130,7 +130,7 @@ def test_import_apple_mirrors_rows_idempotently(tmp_path, monkeypatch):
             },
         },
     )
-    monkeypatch.setattr("app.services.connections.store.CollectionStore", lambda: store)
+    monkeypatch.setattr("snackbar.connections.store.CollectionStore", lambda: store)
 
     class Adapter:
         def pull(self, connection, kind, scope):
@@ -168,7 +168,7 @@ def test_import_apple_can_read_one_dump(tmp_path, monkeypatch):
             },
         },
     )
-    monkeypatch.setattr("app.services.connections.store.CollectionStore", lambda: store)
+    monkeypatch.setattr("snackbar.connections.store.CollectionStore", lambda: store)
     monkeypatch.setattr(dedupe, "run_text", lambda script, **kwargs: DUMP)
 
     result = dedupe.import_apple("tester", connection["id"], from_dump=True, archive=tmp_path / "a")

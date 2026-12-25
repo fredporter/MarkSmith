@@ -78,7 +78,6 @@ def register_routes(app: web.Application) -> None:
         handle_run_skill,
         handle_skill_usage,
     )
-    from .snacks import register_snack_routes
     from .surfaces import register_surface_routes
     from .tools import handle_list_tools, handle_tool_status
     from .user_workflow import (
@@ -114,6 +113,9 @@ def register_routes(app: web.Application) -> None:
     app.router.add_get("/api/cost/models", handle_cost_models)
     app.router.add_post("/api/cost/estimate", handle_cost_estimate)
     app.router.add_get("/api/cost/stats", handle_cost_stats)
+    app.router.add_get("/api/budget/status", handle_budget_status_new)
+    app.router.add_post("/api/budget/can-spend", handle_budget_can_spend)
+    app.router.add_get("/api/budget/report", handle_budget_report)
 
     # Secret Store
     app.router.add_get("/api/secrets", handle_list_secrets)
@@ -353,7 +355,12 @@ def register_routes(app: web.Application) -> None:
     app.router.add_patch("/api/binder/score", handle_binder_score)
 
     register_surface_routes(app)
-    register_snack_routes(app)
+    try:
+        from .snacks import register_snack_routes
+
+        register_snack_routes(app)
+    except ImportError as e:
+        log.warning("Snack routes unavailable without Snackbar: %s", e)
 
     # ── Snackbar Launchers & Activity ──────────────────────────────
     try:

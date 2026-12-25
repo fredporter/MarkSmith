@@ -39,8 +39,12 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
     global: { plugins: [createPinia()] },
   })
   await flushPromises()
-  expect(wrapper.get('#setup-steps-heading').text()).toBe('Setup Steps')
-  expect(wrapper.text()).toContain('2 steps to complete')
+  // Story Mode: no heading/category rows above the panel; the
+  // Setup Steps title and count live in the panel footer.
+  expect(wrapper.find('#setup-steps-heading').exists()).toBe(false)
+  expect(wrapper.find('.setup-steps__categories').exists()).toBe(false)
+  expect(wrapper.text()).toContain('Setup Steps · Step 1 of 2 to complete')
+  expect(wrapper.text()).toContain('Exit setup')
   expect(wrapper.text()).toContain('Migrate encryption key to Snackbar')
   expect(wrapper.text()).not.toContain('CogSend API key into Snackbar')
   expect(wrapper.text()).not.toMatch(/Step \d+:/)
@@ -75,7 +79,6 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   // Completed step drops out and the rest renumber: the CogSend step
   // is now step 1 of 1, shown immediately, title carries no number.
   expect(wrapper.text()).toContain('CogSend API key into Snackbar')
-  expect(wrapper.text()).toContain('1 step to complete')
   expect(wrapper.text()).toContain('Step 1 of 1 to complete')
   expect(wrapper.text()).not.toMatch(/Step \d+:/)
   expect(wrapper.findAll('button').some(b => b.text().includes('Migrate to Snackbar'))).toBe(false)
@@ -111,7 +114,7 @@ it('collections story: disposable FST steps verify in-page, then enable', async 
   vi.stubGlobal('fetch', fetchMock)
   const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
   await flushPromises()
-  expect(wrapper.text()).toContain('4 steps to complete')
+  expect(wrapper.text()).toContain('Setup Steps · Step 1 of 4 to complete')
   expect(wrapper.text()).toContain('Create the FST Reminders list')
   expect(wrapper.text()).toContain('K04 pilot test — delete me')
   const button = (label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
@@ -132,29 +135,68 @@ it('collections story: disposable FST steps verify in-page, then enable', async 
   wrapper.unmount()
 })
 
-it('groups stories by category with badges; total unchanged', async () => {
+it('story mode: no category nav above panel, category in slide subtitle', async () => {
   const stories = [
     { id: 'exposed-keys-rotation', title: 'Exposed keys', workspace: 'wizard', category: 'system', missingSteps: ['Rotate key'], steps: [{ label: 'Rotate key', kind: 'secret', namespace: 'snackbar/x' }] },
     { id: 'photos-takeout', title: 'Google Photos — Takeout reclaim', workspace: 'wizard', category: 'maintenance', missingSteps: ['Create export'], steps: [{ label: 'Create export', kind: 'secret', namespace: 'snackbar/y' }] },
-    { id: 'collections-fst', title: 'Collections — FST', workspace: 'fitzroysttheatre', category: 'vault', missingSteps: ['Create list'], steps: [{ label: 'Create list', kind: 'collections-reminders', namespace: '' }] },
   ]
   vi.stubGlobal('fetch', vi.fn(async () => ({
     ok: true,
-    json: async () => ({ outstanding: stories, count: 3, stepCount: 3 }),
+    json: async () => ({ outstanding: stories, count: 2, stepCount: 2 }),
   })))
   const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
   await flushPromises()
-  expect(wrapper.text()).toContain('3 steps to complete')
-  for (const label of ['System', 'Vault', 'Maintenance', 'User', 'All'])
-    expect(wrapper.text()).toContain(label)
-  expect(wrapper.text()).toContain('Developer-leaning')
-  expect(wrapper.text()).toContain('Google Photos — Takeout reclaim')
-  // Filtering to Maintenance shows only its step in the wizard.
-  const maintenance = wrapper.findAll('button')
-    .find(b => b.text().startsWith('Maintenance'))!
-  await maintenance.trigger('click')
+  expect(wrapper.find('.setup-steps__categories').exists()).toBe(false)
+  expect(wrapper.find('.setup-steps__group').exists()).toBe(false)
+  expect(wrapper.text()).toContain('Exposed keys · system')
+  expect(wrapper.text()).toContain('Setup Steps · Step 1 of 2 to complete')
+  const button = (label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
+  await button('Next').trigger('click')
   await flushPromises()
-  expect(wrapper.text()).toContain('Step 1 of 1 to complete')
-  expect(wrapper.text()).toContain('3 steps to complete')
+  expect(wrapper.text()).toContain('Google Photos — Takeout reclaim · maintenance')
+  wrapper.unmount()
+})
+
+it('decision and action steps clear in-slide; parked note inside panel', async () => {
+  const stories = [{
+    id: 'exposed-keys-rotation', title: 'Exposed keys', workspace: 'wizard',
+    category: 'system', parkedUntil: '2026-12-28',
+    parkedNote: 'Parked by Fred until Mon 28 Dec 2026',
+    missingSteps: ['Check for a GitHub OAuth app', 'Confirm MacBook secret re-audit'],
+    steps: [
+      { label: 'Check for a GitHub OAuth app', kind: 'secret', namespace: 'snackbar/wp-operations/github-oauth/decision', detail: 'Look for callback https://agentdigital.co/callback', link: 'https://github.com/settings/developers', linkLabel: 'Open GitHub Developer settings', choices: [{ value: 'DELETED', label: 'Deleted the app' }, { value: 'NONE-FOUND', label: 'No such app — record confirm-none' }] },
+      { label: 'Confirm MacBook secret re-audit', kind: 'secret', namespace: 'snackbar/marksmith/security/macbook-reaudit', detail: 'Run the re-audit from here', action: 'macbook-reaudit', actionLabel: 'Run MacBook secret re-audit' },
+    ],
+  }]
+  let remaining = stories
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    const path = String(url)
+    if (path.endsWith('/secret')) {
+      expect(JSON.parse((init as any).body).value).toBe('NONE-FOUND')
+      remaining = [{ ...stories[0], missingSteps: stories[0].missingSteps.slice(1), steps: stories[0].steps.slice(1) }]
+    }
+    if (path.endsWith('/action')) {
+      expect(JSON.parse((init as any).body)).toEqual({ action: 'macbook-reaudit' })
+      remaining = []
+      return { ok: true, json: async () => ({ ok: true, verified: true, detail: 'Scanned 10 tracked files: clean.' }) }
+    }
+    return { ok: true, json: async () => ({ outstanding: remaining, count: remaining.length, stepCount: remaining[0]?.steps.length ?? 0 }) }
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.find('.setup-steps__group').exists()).toBe(false)
+  expect(wrapper.find('#setup-steps-heading').exists()).toBe(false)
+  expect(wrapper.text()).toContain('Parked by Fred until Mon 28 Dec 2026')
+  expect(wrapper.text()).toContain('parked until 2026-12-28')
+  expect(wrapper.find('input[type="password"]').exists()).toBe(false)
+  const button = (label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
+  await button('No such app').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('Confirm MacBook secret re-audit')
+  expect(wrapper.find('input[type="password"]').exists()).toBe(false)
+  await button('Run MacBook secret re-audit').trigger('click')
+  await flushPromises()
+  expect(wrapper.text()).toContain('All setup steps complete')
   wrapper.unmount()
 })

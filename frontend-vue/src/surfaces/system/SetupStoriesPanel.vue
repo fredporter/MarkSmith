@@ -1,6 +1,6 @@
 <template>
   <section class="setup-steps" aria-labelledby="setup-steps-heading">
-    <div class="setup-steps__heading">
+    <div v-if="!visibleSteps.length" class="setup-steps__heading">
       <div>
         <h2 id="setup-steps-heading" class="surface__panel-title">Setup Steps</h2>
         <p class="setup-steps__count" role="status">
@@ -11,49 +11,6 @@
         <UIcon name="refresh" />Re-check
       </button>
     </div>
-
-    <nav v-if="store.steps.length" class="setup-steps__categories" aria-label="Setup story categories">
-      <button
-        v-for="group in orderedGroups"
-        :key="group.id"
-        type="button"
-        class="usx-btn setup-steps__category"
-        :class="{ 'usx-btn--primary': selectedCategory === group.id }"
-        :aria-pressed="selectedCategory === group.id"
-        :disabled="!group.stepCount"
-        @click="selectCategory(group.id)"
-      >
-        {{ group.label }}
-        <span class="setup-steps__badge">{{ group.stepCount }}</span>
-        <small v-if="group.id === 'system'">Developer-leaning</small>
-      </button>
-      <button
-        type="button"
-        class="usx-btn setup-steps__category"
-        :class="{ 'usx-btn--primary': selectedCategory === 'all' }"
-        :aria-pressed="selectedCategory === 'all'"
-        @click="selectCategory('all')"
-      >
-        All <span class="setup-steps__badge">{{ store.totalSteps }}</span>
-      </button>
-    </nav>
-    <section
-      v-for="group in orderedGroups.filter(g => g.stepCount && (selectedCategory === 'all' || selectedCategory === g.id))"
-      :key="`section-${group.id}`"
-      class="setup-steps__group"
-      :aria-label="`${group.label} setup stories`"
-    >
-      <h3>
-        {{ group.label }}
-        <span class="setup-steps__badge">{{ group.stepCount }}</span>
-      </h3>
-      <ul>
-        <li v-for="story in group.stories" :key="story.id">
-          {{ story.title }} — {{ story.missingSteps.length }}
-          {{ story.missingSteps.length === 1 ? 'step' : 'steps' }}
-        </li>
-      </ul>
-    </section>
 
     <StoryWizard
       v-if="visibleSteps.length"
@@ -181,6 +138,9 @@
           </template>
 
           <template v-else>
+            <p v-if="step.parkedNote" class="setup-steps__parked" role="status">
+              {{ step.parkedNote }}
+            </p>
             <p v-if="step.detail">{{ step.detail }}</p>
             <p v-else>Enter this value here; it goes straight to the Snackbar Secret Store.</p>
             <a
@@ -192,23 +152,50 @@
             >
               <UIcon name="open_in_new" />{{ step.linkLabel || 'Open provider settings' }}
             </a>
-            <label class="setup-steps__field">
-              <span>{{ step.label }}</span>
-              <input
-                v-model="secretValue"
-                type="password"
-                autocomplete="off"
-                @keydown.enter.prevent="saveSecret(step)"
-              />
-            </label>
+            <div v-if="step.choices?.length" class="setup-steps__actions">
+              <button
+                v-for="choice in step.choices"
+                :key="choice.value"
+                type="button"
+                class="usx-btn usx-btn--primary"
+                :disabled="busy"
+                @click="saveChoice(step, choice.value)"
+              >
+                <UIcon name="check_circle" />{{ busy ? 'Saving…' : choice.label }}
+              </button>
+            </div>
             <button
+              v-if="step.action"
               type="button"
               class="usx-btn usx-btn--primary"
-              :disabled="busy || !secretValue.trim()"
-              @click="saveSecret(step)"
+              :disabled="busy"
+              @click="runAction(step)"
             >
-              <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+              <UIcon name="check_circle" />{{ busy ? 'Working…' : (step.actionLabel || 'Run check') }}
             </button>
+            <template v-if="!step.choices?.length && !step.action">
+              <label class="setup-steps__field">
+                <span>{{ step.label }}</span>
+                <input
+                  v-model="secretValue"
+                  type="password"
+                  autocomplete="off"
+                  @keydown.enter.prevent="saveSecret(step)"
+                />
+              </label>
+              <p class="setup-steps__hint">
+                Goes straight to the Snackbar Secret Store. Safe to redo:
+                saving again overwrites cleanly.
+              </p>
+              <button
+                type="button"
+                class="usx-btn usx-btn--primary"
+                :disabled="busy || !secretValue.trim()"
+                @click="saveSecret(step)"
+              >
+                <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+              </button>
+            </template>
           </template>
 
           <p v-if="status" class="setup-steps__status" role="status">{{ status }}</p>
@@ -216,11 +203,21 @@
         </div>
       </template>
       <template #footer-center>
-        <span>Step {{ current + 1 }} of {{ visibleSteps.length }} to complete</span>
+        <span>
+          Setup Steps · Step {{ current + 1 }} of {{ visibleSteps.length }}
+          to complete
+        </span>
+        <button
+          type="button"
+          class="usx-btn setup-steps__exit"
+          @click="exitStoryMode"
+        >
+          <UIcon name="close" />Exit setup
+        </button>
       </template>
     </StoryWizard>
-    <p v-else-if="store.loaded" role="status">All setup steps complete.</p>
-    <p v-else role="status">Checking setup steps…</p>
+    <p v-else-if="store.loaded" class="setup-steps__empty" role="status">All setup steps complete.</p>
+    <p v-else class="setup-steps__empty" role="status">Checking setup steps…</p>
   </section>
 </template>
 
@@ -237,30 +234,13 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
 import StoryWizard from '../../skills/organisms/StoryWizard.vue'
-import { useSetupStoriesStore, type SetupCategory, type SetupStep } from '../../stores/setupStories'
-import { useSettingsStore } from '../../stores/settings'
+import { useSetupStoriesStore, type SetupStep } from '../../stores/setupStories'
+import { useRouter } from 'vue-router'
 import { UCORE_BASE } from '../../api/base'
 
 const store = useSetupStoriesStore()
-const settings = useSettingsStore()
-// Developer Mode leads with System; user mode leads with the
-// Maintenance/User/Vault work. Every category stays visible and
-// the heading/cog totals count all categories either way.
-const selectedCategory = ref<SetupCategory | 'all'>('all')
-const orderedGroups = computed(() => {
-  const order: SetupCategory[] = settings.advancedView
-    ? ['system', 'vault', 'maintenance', 'user']
-    : ['maintenance', 'user', 'vault', 'system']
-  return [...store.groups].sort(
-    (a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-})
-const visibleSteps = computed(() => selectedCategory.value === 'all'
-  ? store.steps
-  : store.steps.filter(step => step.category === selectedCategory.value))
-function selectCategory(category: SetupCategory | 'all') {
-  selectedCategory.value = category
-  current.value = 0
-}
+const router = useRouter()
+const visibleSteps = computed(() => store.steps)
 const current = ref(0)
 const busy = ref(false)
 const status = ref('')
@@ -271,7 +251,7 @@ const verified = ref<Record<string, string>>({})
 const wizardSteps = computed(() =>
   visibleSteps.value.map(step => ({
     title: step.label,
-    subtitle: `${step.storyTitle} · ${step.category}`,
+    subtitle: `${step.storyTitle} · ${step.category}${step.parkedUntil ? ` · parked until ${step.parkedUntil}` : ''}`,
   })),
 )
 // When the outstanding list changes (a step completed, steps
@@ -301,8 +281,8 @@ async function run(action: () => Promise<unknown>, done: string) {
   error.value = ''
   status.value = ''
   try {
-    await action()
-    status.value = done
+    const result = await action() as { detail?: string } | undefined
+    status.value = result?.detail || done
     await store.refresh()
     current.value = 0
   } catch (exc) {
@@ -336,6 +316,25 @@ function saveSecret(step: SetupStep) {
     })
     secretValue.value = ''
   }, 'Saved to Snackbar.')
+}
+
+function saveChoice(step: SetupStep, value: string) {
+  return run(
+    () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/secret`, {
+      namespace: step.namespace,
+      value,
+    }),
+    'Decision recorded.',
+  )
+}
+
+function runAction(step: SetupStep) {
+  return run(
+    () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/action`, {
+      action: step.action,
+    }),
+    'Done and verified.',
+  )
 }
 
 function collectionsApp(kind: string) {
@@ -384,16 +383,32 @@ function enableCollections() {
   )
 }
 
+function exitStoryMode() {
+  router.push('/system?tab=preferences')
+}
+
 onMounted(() => store.refresh())
 </script>
 
 <style scoped>
+/* Story Mode (Fred, 25 Dec): top navigations disappear, each story
+   step is one panel. The way out lives in the panel footer. */
+:global(.surface:has(> .surface__content .setup-steps) > .surface-tab-nav) {
+  display: none;
+}
 .setup-steps {
+  /* One slide panel: heading, categories, wizard and every output
+     live inside it; the slide scrolls internally when content
+     exceeds the viewport height, nothing stacks above the panel. */
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
   box-sizing: border-box;
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md);
+  background: var(--usx-color-surface);
   /* One column: heading, wizard chrome and step share the prose
      measure and the same outer padding token, instead of the
      heading spanning the surface while the step centres narrower.
@@ -403,8 +418,8 @@ onMounted(() => store.refresh())
   max-width: var(--usx-prose-width);
   margin-inline: auto;
   margin-bottom: 0;
-  padding: 0;
-  gap: var(--usx-spacing-md);
+  padding: var(--usx-spacing-md) 0 0;
+  gap: var(--usx-spacing-sm);
 }
 .setup-steps__heading {
   display: flex;
@@ -413,35 +428,6 @@ onMounted(() => store.refresh())
   gap: var(--usx-spacing-md);
   flex-shrink: 0;
   padding-inline: var(--usx-spacing-lg);
-}
-.setup-steps__categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--usx-spacing-sm);
-  padding-inline: var(--usx-spacing-lg);
-}
-.setup-steps__category {
-  min-height: var(--usx-touch-min);
-  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
-}
-.setup-steps__badge {
-  border: var(--usx-border-width) solid var(--usx-color-border);
-  border-radius: var(--usx-radius-md);
-  padding-inline: var(--usx-spacing-sm);
-  font-size: var(--usx-font-size-sm);
-}
-.setup-steps__group {
-  padding-inline: var(--usx-spacing-lg);
-}
-.setup-steps__group h3 {
-  margin: 0;
-  font-size: var(--usx-font-size-md);
-}
-.setup-steps__group ul {
-  margin: var(--usx-spacing-xs) 0 0;
-  padding-inline-start: var(--usx-spacing-lg);
-  color: var(--usx-color-on-surface-muted);
-  font-size: var(--usx-font-size-sm);
 }
 .setup-steps__count {
   margin: 0;
@@ -459,6 +445,7 @@ onMounted(() => store.refresh())
   height: 100%;
   box-sizing: border-box;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
 }
 /* Wizard chrome shares the column outer padding token. */
@@ -546,6 +533,25 @@ onMounted(() => store.refresh())
   .setup-steps :deep(.story-wizard__nav-btn.usx-btn) {
     padding-inline: var(--usx-spacing-md);
   }
+}
+.setup-steps__parked {
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md);
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+  color: var(--usx-color-on-surface-muted);
+}
+.setup-steps__hint {
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+}
+.setup-steps__exit {
+  min-height: var(--usx-touch-min-sm);
+  padding: var(--usx-spacing-xs) var(--usx-spacing-md);
+  margin-inline-start: var(--usx-spacing-sm);
+}
+.setup-steps__empty {
+  padding: var(--usx-spacing-lg);
+  margin: 0;
 }
 .setup-steps__status {
   color: var(--usx-color-success);

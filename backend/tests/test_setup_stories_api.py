@@ -202,7 +202,8 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "photos-takeout": "maintenance",
                 "cmmint-usb-restart-test": "system",
                 "linux-desktop-apps": "system",
-                "cmmint-installer": "system"}
+                "cmmint-installer": "system",
+                "imac-github-ssh": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
     assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
@@ -254,11 +255,12 @@ def test_cmmint_installer_story_try_install_first_run(monkeypatch, fake):
     assert "Install on the target" in labels[3]
     assert "First run" in labels[5]
     assert "apply-installer-hero.sh" in story["steps"][5]["detail"]
-    # Theme pack is an exact choice; everything else DONE only.
+    # Theme pack is a choice (any case, stored canonical);
+    # everything else DONE only.
     with pytest.raises(ValueError):
         api.save_story_secret("cmmint-installer",
                               "snackbar/cmmint/installer/theme-pack",
-                              "classic")
+                              "retro")
     result = api.save_story_secret(
         "cmmint-installer", "snackbar/cmmint/installer/theme-pack",
         "CLASSIC")
@@ -267,3 +269,110 @@ def test_cmmint_installer_story_try_install_first_run(monkeypatch, fake):
         api.save_story_secret("cmmint-installer",
                               "snackbar/cmmint/installer/boot-hero",
                               "yes")
+
+
+def test_wpmudev_step_is_decision_not_rotation(fake, monkeypatch):
+    # Traced 2026-12-25: flagged pair does not match GitHub formats,
+    # nothing consumes it — Fred clears by DELETED or NONE-FOUND.
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "exposed-keys-rotation")
+    assert story["parkedUntil"] == "2026-12-28"
+    step = next(s for s in story["steps"]
+                if "github-oauth" in s["namespace"])
+    assert step["kind"] == "secret"
+    assert [c["value"] for c in step["choices"]] == ["DELETED", "NONE-FOUND"]
+    assert "agentdigital.co/callback" in step["detail"]
+    assert step["link"] == "https://github.com/settings/developers"
+    with pytest.raises(ValueError):
+        api.save_story_secret("exposed-keys-rotation",
+                              step["namespace"], "rotate-it")
+    # Any case accepted, canonical value stored.
+    assert api.save_story_secret("exposed-keys-rotation",
+                                 step["namespace"], "none-found")["ok"]
+    assert fake.data[(step["namespace"], "wp-operations")] == "NONE-FOUND"
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "exposed-keys-rotation")
+    assert not any("github-oauth" in s["namespace"]
+                   for s in story["steps"])
+
+
+def test_ecosystem_decision_choices_and_case_insensitive(fake):
+    story = next(s for s in api.STORIES
+                 if s["id"] == "exposed-keys-rotation")
+    step = next(req[4] for req in story["requires"]
+                if req[0].endswith("ecosystem-decision"))
+    assert [c["value"] for c in step["choices"]] == ["RETIRE", "PURGE"]
+    assert api.save_story_secret(
+        "exposed-keys-rotation",
+        "snackbar/marksmith/security/ecosystem-decision", "retire")["ok"]
+    assert fake.data[("snackbar/marksmith/security/ecosystem-decision",
+                      "marksmith")] == "RETIRE"
+
+
+def test_feedmachine_pointer_clears_on_migrated_marker(fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
+    fake.data[(api.COGSEND_API_KEY, "feedmachine")] = "cog_x"
+    # All other stories satisfied.
+    for story in api.STORIES:
+        for req in story["requires"]:
+            ns, client, _label, kind = req[:4]
+            fake.data[(api._marker(ns) if kind == "rotate-secret" else ns,
+                       client)] = "x"
+    stories = api.outstanding()
+    assert [s["id"] for s in stories] == ["feedmachine-on-dell-mint"]
+    step = stories[0]["steps"][0]
+    assert step["kind"] == "host-action"
+    assert step["action"] == "feedmachine-migrate-to-dell"
+    assert "python3" not in step["label"]
+    # Migration keeps MacBook originals; marker is what clears it.
+    fake.data[(api.FEEDMACHINE_MIGRATED_MARKER, "feedmachine")] = "DONE"
+    assert api.outstanding() == []
+
+
+def test_macbook_reaudit_clean_scan_clears(fake, tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / ".git").mkdir()
+    (repo / "app.py").write_text("x = 1\n")
+    import subprocess as sp
+    sp.run(["git", "-C", str(repo), "init", "-q"], check=True)
+    sp.run(["git", "-C", str(repo), "add", "app.py"], check=True)
+    result = api.macbook_reaudit(tmp_path)
+    assert result["verified"] and result["findings"] == []
+    assert fake.data[("snackbar/marksmith/security/macbook-reaudit",
+                      "marksmith")] == "DONE"
+
+
+def test_macbook_reaudit_finding_does_not_clear(fake, tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "cfg.py").write_text(
+        'api_key = "abcd1234efgh5678ijkl9012"\n')
+    import subprocess as sp
+    sp.run(["git", "-C", str(repo), "init", "-q"], check=True)
+    sp.run(["git", "-C", str(repo), "add", "cfg.py"], check=True)
+    result = api.macbook_reaudit(tmp_path)
+    assert not result["verified"]
+    assert result["findings"] == [{"path": "repo/cfg.py", "hits": 1}]
+    assert "abcd1234" not in str(result)
+    assert ("snackbar/marksmith/security/macbook-reaudit",
+            "marksmith") not in fake.data
+
+
+def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
+    story = next(s for s in api.outstanding()
+                 if s["id"] == "imac-github-ssh")
+    step = story["steps"][0]
+    assert step["link"] == "https://github.com/settings/keys"
+    assert step["action"] == "imac-github-ssh"
+    assert "never paste a private key" in step["detail"]
+    monkeypatch.setattr(api.subprocess, "run", lambda *a, **k: types.SimpleNamespace(
+        returncode=1, stdout="", stderr="Hi fredporter! You've successfully authenticated, but GitHub does not provide shell access."))
+    assert api.imac_github_ssh()["verified"]
+    assert not any(s["id"] == "imac-github-ssh"
+                   for s in api.outstanding())

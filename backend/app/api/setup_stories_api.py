@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -80,6 +81,11 @@ STORIES = [
         "id": "exposed-keys-rotation",
         "title": "Exposed keys — rotate into Snackbar",
         "workspace": "wizard", "category": "system",
+        # Fred deferred rotation to Mon 28 Dec 2026; steps stay
+        # clearable any time but read as parked, not broken.
+        "parkedUntil": "2026-12-28",
+        "parkedNote": "Parked by Fred until Mon 28 Dec 2026 — "
+                      "clear any step early if you like.",
         "requires": [
             ("snackbar/marksmith/env/openrouter-api-key", "marksmith",
              "Rotate OpenRouter key into Snackbar", "rotate-secret",
@@ -125,34 +131,74 @@ STORIES = [
               "fine-grained set, not the old 21.",
               "linkLabel": "Open GitHub token settings",
               "link": "https://github.com/settings/tokens"}),
-            ("snackbar/wp-operations/github-oauth/client-secret",
+            # Traced 2026-12-25: the flagged pair sits in a Nov 2024
+            # Code Snippets export (wpmudev-remote, iMac) for a
+            # half-built "Log in with GitHub" on agentdigital.co, but
+            # the client_id is 7 numeric digits (real GitHub IDs are
+            # 20 chars) and the secret is not 40-hex, and nothing in
+            # the estate consumes it. There is probably no GitHub
+            # OAuth app to rotate, so this is a decision step Fred
+            # can clear truthfully either way, not a rotation.
+            ("snackbar/wp-operations/github-oauth/decision",
              "wp-operations",
-             "Rotate wpmudev GitHub OAuth secret into Snackbar",
-             "rotate-secret",
-             {"detail": "Exposed as a literal client_secret in tracked "
-              "wpmudev-remote snippets/github-oauth-callback-handler."
-              "code-snippets.json. In the GitHub OAuth app settings, "
-              "generate a new client secret, paste it here — it stores "
-              "to snackbar/wp-operations/github-oauth/client-secret — "
-              "then update the WordPress snippet to read it from "
-              "Snackbar, never a literal.",
-              "linkLabel": "Open GitHub OAuth apps",
-              "link": "https://github.com/settings/developers"}),
+             "Check for a GitHub OAuth app for agentdigital.co",
+             "secret",
+             {"detail": "A 2024 WordPress snippet in wpmudev-remote "
+              "holds a hardcoded GitHub client_id/secret for callback "
+              "https://agentdigital.co/callback, but the values do "
+              "not match GitHub credential formats and nothing uses "
+              "them, so there may be no app at all. Open GitHub "
+              "Developer settings, choose OAuth Apps in the left "
+              "sidebar (also glance at GitHub Apps, and any "
+              "organisations: profile menu, Your organizations, "
+              "Settings, Developer settings, OAuth Apps). Look for "
+              "an app whose Authorization callback URL is "
+              "https://agentdigital.co/callback. If one exists, "
+              "delete it (app page, Advanced, Delete application) "
+              "— nothing consumes it, so deleting beats rotating — "
+              "then choose Deleted the app below. If no such app "
+              "exists anywhere, choose No such app. Either way, "
+              "deactivate the two GitHub OAuth snippets in Code "
+              "Snippets on agentdigital.co if still active there. "
+              "Safe to redo: choosing again overwrites the record.",
+              "linkLabel": "Open GitHub Developer settings",
+              "link": "https://github.com/settings/developers",
+              "choices": [
+                  {"value": "DELETED",
+                   "label": "Deleted the app"},
+                  {"value": "NONE-FOUND",
+                   "label": "No such app — record confirm-none"},
+              ]}),
             ("snackbar/marksmith/security/ecosystem-decision", "marksmith",
              "Decide ecosystem and Apps: retire or purge history", "secret",
-             {"detail": "After rotation: type RETIRE to retire the iMac "
-              "ecosystem and Apps clones (superseded by DevStudio, "
-              "MarkSmith, Snackbar), or PURGE to keep them and purge "
-              "secure.md, openrouter.env and .continue from history "
-              "with filter-repo. Either way the old keys stay revoked.",
-              "linkLabel": "", "link": ""}),
+             {"detail": "Choose RETIRE to retire the iMac ecosystem "
+              "and Apps clones (superseded by DevStudio, MarkSmith, "
+              "Snackbar), or PURGE to keep them and purge secure.md, "
+              "openrouter.env and .continue from history with "
+              "filter-repo. Either way the old keys stay revoked. "
+              "Choosing only records the decision here; nothing is "
+              "deleted or rewritten until Agent Digital runs it "
+              "with your approval. Safe to redo before then: "
+              "choosing again overwrites the record.",
+              "linkLabel": "", "link": "",
+              "choices": [
+                  {"value": "RETIRE", "label": "Retire ecosystem and Apps"},
+                  {"value": "PURGE", "label": "Keep and purge history"},
+              ]}),
             ("snackbar/marksmith/security/macbook-reaudit", "marksmith",
              "Confirm MacBook secret re-audit", "secret",
              {"detail": "The MacBook was offline for the 2026-12-24 "
               "Secret Auditor and held the historic .udos secrets "
-              "material. Type DONE once the auditor has re-run against "
-              "the MacBook and any findings are rotated the same way.",
-              "linkLabel": "", "link": ""}),
+              "material. Run the re-audit from here: it scans this "
+              "MacBook metadata-only (file names, permissions, "
+              "tracked-file pattern counts — never secret values) "
+              "and reports inside this step. The step clears only "
+              "if the scan finds no live-shaped tracked secrets; "
+              "findings are listed by path so they can be rotated "
+              "the same way. Safe to redo any time.",
+              "linkLabel": "", "link": "",
+              "action": "macbook-reaudit",
+              "actionLabel": "Run MacBook secret re-audit"}),
         ],
     },
     {
@@ -431,6 +477,37 @@ STORIES = [
               "linkLabel": "", "link": ""}),
         ],
     },
+    {
+        # Markup commit lane 2026-12-25: iMac GitHub SSH key refused
+        # (Permission denied (publickey)) though it authenticated
+        # 24 Dec; iMac synced via HTTPS fetch, remote unchanged.
+        # Step verifies live from the iMac; it never generates,
+        # replaces or deletes keys — that needs Fred's approval.
+        "id": "imac-github-ssh",
+        "title": "iMac — GitHub SSH key",
+        "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
+        "requires": [
+            ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
+             "Re-register the iMac GitHub SSH key", "secret",
+             {"detail": "The iMac GitHub SSH key was refused on "
+              "25 Dec (Permission denied (publickey)) although it "
+              "authenticated on 24 Dec, so iMac git pull/push over "
+              "SSH fails until the key is registered again. Open "
+              "GitHub SSH keys and check whether an iMac key is "
+              "listed. If it is missing, add the existing public "
+              "key from the iMac file ~/.ssh/id_ed25519.pub (copy "
+              "it on the iMac; never paste a private key anywhere). "
+              "Do not generate, replace or delete keys without "
+              "deciding that first. Then open Setup on the iMac "
+              "and verify there: the check asks the iMac to "
+              "authenticate to GitHub over SSH and clears only on "
+              "success. Safe to redo.",
+              "linkLabel": "Open GitHub SSH keys",
+              "link": "https://github.com/settings/keys",
+              "action": "imac-github-ssh",
+              "actionLabel": "Verify iMac GitHub SSH"}),
+        ],
+    },
 ]
 
 
@@ -441,6 +518,7 @@ def _marker(namespace: str) -> str:
 
 # In-page decision steps accept only these exact entries.
 STEP_VALUES = {
+    "snackbar/wp-operations/github-oauth/decision": {"DELETED", "NONE-FOUND"},
     "snackbar/marksmith/security/ecosystem-decision": {"RETIRE", "PURGE"},
     "snackbar/marksmith/security/macbook-reaudit": {"DONE"},
     # Samba story markers: DONE only, the password itself is never entered.
@@ -488,6 +566,7 @@ def _cogsend_api_key(ws):
 LEGACY_ENCRYPTION_KEY = _legacy_encryption_key("fitzroysttheatre")
 CANONICAL_ENCRYPTION_KEY = _canonical_encryption_key("fitzroysttheatre")
 COGSEND_API_KEY = _cogsend_api_key("fitzroysttheatre")
+FEEDMACHINE_MIGRATED_MARKER = "snackbar/feedmachine/migrated-to-dell-mint"
 
 
 def _secrets():
@@ -517,26 +596,43 @@ def outstanding() -> list[dict]:
                             client)
         ]
         if steps:
-            out.append({k: story[k] for k in ("id", "title", "workspace",
-                                          "category")}
+            entry = {k: story[k] for k in ("id", "title", "workspace",
+                                           "category")}
+            for meta in ("parkedUntil", "parkedNote"):
+                if story.get(meta):
+                    entry[meta] = story[meta]
+            out.append(entry
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})
     if platform.system() == "Darwin":
         collections = collections_story()
         if collections:
             out.append(collections)
-        # MacBook holds the only Feedmachine secret copies until migration;
-        # point at Dell, never ask for local Feedmachine secrets here.
-        if _present(_cogsend_api_key("fitzroysttheatre"), "feedmachine"):
-            label = ("Run on this Mac: python3 ~/Code/Feedmachine/social/"
-                     "scripts/migrate_secrets_to_dell.py then open Dell Setup")
+        # MacBook holds Feedmachine secret copies until migration to
+        # Dell; never ask for local Feedmachine secrets here. The
+        # step clears on a migrated marker, not on key absence: the
+        # migration keeps MacBook originals, so presence alone made
+        # this step unclearable.
+        if _present(_cogsend_api_key("fitzroysttheatre"), "feedmachine") \
+                and not _present(FEEDMACHINE_MIGRATED_MARKER, "feedmachine"):
+            label = "Migrate Feedmachine secrets to dell-mint"
             out.append({"id": "feedmachine-on-dell-mint",
                         "title": "Feedmachine — hosted on dell-mint",
                         "workspace": "fitzroysttheatre",
                         "category": "system",
                         "missingSteps": [label],
-                        "steps": [{"label": label, "kind": "host-pointer",
-                                   "namespace": ""}]})
+                        "steps": [{"label": label, "kind": "host-action",
+                                   "namespace": "",
+                                   "action": "feedmachine-migrate-to-dell",
+                                   "actionLabel": "Run migration to dell-mint",
+                                   "detail": "Feedmachine runs on dell-mint; "
+                                   "this MacBook still holds secret copies "
+                                   "it needs. Run the migration from here: "
+                                   "copies are hash-verified into the Dell "
+                                   "age store, MacBook originals are kept, "
+                                   "nothing is rotated or deleted. Safe to "
+                                   "redo. Afterwards finish any Feedmachine "
+                                   "steps in Setup on dell-mint."}]})
     return out
 
 
@@ -756,9 +852,13 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
             ns, client, _label, kind = req[:4]
             if ns == namespace and kind in ("secret", "rotate-secret"):
                 allowed = STEP_VALUES.get(ns)
-                if allowed and value not in allowed:
-                    raise ValueError(
-                        "enter one of: " + ", ".join(sorted(allowed)))
+                if allowed:
+                    # Decision entries are not secrets: accept any
+                    # case, store the canonical value.
+                    value = value.upper()
+                    if value not in allowed:
+                        raise ValueError(
+                            "choose one of: " + ", ".join(sorted(allowed)))
                 _store_verified(ns, client, value)
                 if kind == "rotate-secret":
                     _store_verified(_marker(ns), client, "rotated")
@@ -877,6 +977,147 @@ async def handle_collections_open_app(request):
         return web.json_response({"ok": False, "error": str(exc)}, status=500)
 
 
+# --- In-page actions: run from the slide, output inside the slide ---
+_SECRET_LITERAL = re.compile(
+    r"(?i)(client_secret|api[_-]?key|access_token|auth[_-]?token|"
+    r"private[_-]?key)\s*[:=]\s*[\"']([A-Za-z0-9_\-./+]{20,})[\"']")
+_SCAN_SKIP = re.compile(r"(?i)(test|fixture|example|sample|mock|\.md$|lock)")
+
+
+def macbook_reaudit(code_root: Path | None = None) -> dict:
+    """Metadata-only secret re-audit of this Mac's tracked code.
+
+    Scans git-tracked files for live-shaped secret literals; only
+    paths and hit counts leave this function, never values. Clears
+    the story step (stores DONE) only when the scan is clean.
+    """
+    root = code_root or (Path.home() / "Code")
+    findings, repos, tracked = [], 0, 0
+    for repo in sorted(root.iterdir()) if root.exists() else []:
+        if not (repo / ".git").exists():
+            continue
+        repos += 1
+        out = subprocess.run(
+            ["git", "-C", str(repo), "ls-files", "-z"],
+            capture_output=True, timeout=60, check=False).stdout
+        for rel in out.decode(errors="ignore").split("\0"):
+            if not rel:
+                continue
+            tracked += 1
+            if _SCAN_SKIP.search(rel):
+                continue
+            path = repo / rel
+            try:
+                if path.stat().st_size > 524288:
+                    continue
+                text = path.read_text(errors="ignore")
+            except OSError:
+                continue
+            hits = [m for m in _SECRET_LITERAL.finditer(text)
+                    if not re.search(
+                        r"(?i)(example|placeholder|your|xxxx|test|dummy|fake)",
+                        m.group(2))]
+            if hits:
+                findings.append({"path": f"{repo.name}/{rel}",
+                                 "hits": len(hits)})
+    verified = not findings
+    if verified:
+        _store_verified("snackbar/marksmith/security/macbook-reaudit",
+                        "marksmith", "DONE")
+    return {"ok": True, "verified": verified, "repos": repos,
+            "trackedFiles": tracked, "findings": findings[:20],
+            "detail": (f"Scanned {tracked} tracked files in {repos} "
+                       f"repos on this Mac: "
+                       + ("no live-shaped tracked secrets found."
+                          if verified else
+                          f"{len(findings)} file(s) with live-shaped "
+                          "secret literals — rotate those, then re-run."))}
+
+
+def feedmachine_migrate_to_dell() -> dict:
+    """Run the hash-verified MacBook -> Dell secret migration in-page."""
+    script = (Path.home() / "Code" / "Feedmachine" / "social"
+              / "scripts" / "migrate_secrets_to_dell.py")
+    if not script.exists():
+        raise RuntimeError(f"Migration script not found: {script}")
+    result = subprocess.run(
+        ["python3", str(script)], capture_output=True, text=True,
+        timeout=240, check=False)
+    tail = [line for line in (result.stdout + result.stderr)
+            .splitlines() if line.strip()][-6:]
+    # Script prints namespaces/hashes only; still redact long tokens.
+    tail = [re.sub(r"[A-Za-z0-9_\-]{32,}", "<redacted>", line)
+            for line in tail]
+    if result.returncode:
+        raise RuntimeError(
+            "Migration did not complete (exit "
+            f"{result.returncode}): " + " | ".join(tail))
+    _store_verified(FEEDMACHINE_MIGRATED_MARKER, "feedmachine", "DONE")
+    return {"ok": True, "verified": True,
+            "detail": "Feedmachine secrets migrated to dell-mint and "
+                      "hash-verified; MacBook originals kept. "
+                      + " | ".join(tail)}
+
+
+def imac_github_ssh() -> dict:
+    """Ask the iMac to authenticate to GitHub over SSH; clear on success.
+
+    Never generates, replaces or deletes keys, and no key material
+    is read or returned — only GitHub's auth verdict.
+    """
+    probe = ("ssh -T -o BatchMode=yes -o ConnectTimeout=10 "
+             "-o StrictHostKeyChecking=accept-new git@github.com")
+    if platform.node().lower().startswith("freddy-imac"):
+        cmd = ["sh", "-c", probe]
+    else:
+        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+               "-o", "StrictHostKeyChecking=accept-new",
+               "fredporter@freddy-imac.tailc7bdeb.ts.net", probe]
+    result = subprocess.run(cmd, capture_output=True, text=True,
+                            timeout=45, check=False)
+    output = (result.stdout + result.stderr).strip()
+    if "successfully authenticated" in output:
+        _store_verified("snackbar/marksmith/github/imac-ssh-verified",
+                        "marksmith", "DONE")
+        return {"ok": True, "verified": True,
+                "detail": "iMac authenticated to GitHub over SSH."}
+    last = output.splitlines()[-1] if output else \
+        f"probe exited {result.returncode}"
+    if "freddy-imac" in last and "Permission denied" in last:
+        raise RuntimeError(
+            "Could not reach the iMac from this Mac over SSH, so "
+            "the GitHub check could not run. Open Setup on the "
+            "iMac and tap Verify there.")
+    raise RuntimeError(
+        "iMac GitHub SSH not verified yet: " + last
+        + ". Check the key is registered at "
+          "https://github.com/settings/keys, then verify again.")
+
+
+STORY_ACTIONS = {
+    "macbook-reaudit": macbook_reaudit,
+    "feedmachine-migrate-to-dell": feedmachine_migrate_to_dell,
+    "imac-github-ssh": imac_github_ssh,
+}
+
+
+async def handle_story_action(request):
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    action = STORY_ACTIONS.get(str(body.get("action", "")))
+    if action is None:
+        return web.json_response(
+            {"ok": False, "error": "Unknown setup action"}, status=400)
+    try:
+        import asyncio
+        return web.json_response(await asyncio.to_thread(action))
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": str(exc)},
+                                 status=500)
+
+
 def register_setup_stories_routes(app):
     app.router.add_get("/api/setup-stories", handle_setup_stories)
     app.router.add_post(
@@ -887,6 +1128,8 @@ def register_setup_stories_routes(app):
         handle_cogsend_api_key)
     app.router.add_post("/api/setup-stories/{story_id}/secret",
                         handle_story_secret)
+    app.router.add_post("/api/setup-stories/{story_id}/action",
+                        handle_story_action)
     app.router.add_post("/api/setup-stories/collections-fst/verify",
                         handle_collections_verify)
     app.router.add_post("/api/setup-stories/collections-fst/enable",

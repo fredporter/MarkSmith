@@ -2,12 +2,7 @@
   <section class="depot" aria-labelledby="depot-heading">
     <div class="depot__head">
       <h2 id="depot-heading" class="depot__title">Depot</h2>
-      <div class="depot__view" role="group" aria-label="Depot view">
-        <button type="button" class="depot__pill" :class="{ 'depot__pill--on': view === 'cards' }"
-          :aria-pressed="view === 'cards'" @click="view = 'cards'">Cards</button>
-        <button type="button" class="depot__pill" :class="{ 'depot__pill--on': view === 'list' }"
-          :aria-pressed="view === 'list'" @click="view = 'list'">List</button>
-      </div>
+      <ListCardToggle v-model="view" label="Depot view" />
     </div>
     <p class="depot__intro">
       Installed on this device via Depot<span v-if="device"> ({{ device }})</span>:
@@ -44,6 +39,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import UBadge from '../../skills/atoms/UBadge.vue';
+import ListCardToggle from '../../skills/molecules/ListCardToggle.vue';
 
 export interface DepotItem {
   id: string; name: string; kind: string; status: string; detail: string;
@@ -92,10 +88,6 @@ onMounted(load);
 .depot__head { display: flex; justify-content: space-between; align-items: center; gap: var(--usx-spacing-sm); flex-wrap: wrap; }
 .depot__title { margin: 0; font-size: var(--usx-font-size-lg); }
 .depot__intro, .depot__mismatch { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
-.depot__view { display: inline-flex; gap: var(--usx-spacing-xs); padding: var(--usx-spacing-xs); background: var(--usx-color-surface-variant); border: var(--usx-border-width) solid var(--usx-color-border); border-radius: var(--usx-radius-full); }
-.depot__pill { min-height: 2.5rem; padding: var(--usx-spacing-xs) var(--usx-spacing-md, var(--usx-spacing-sm)); border: 0; border-radius: var(--usx-radius-full); background: transparent; color: var(--usx-color-on-surface-muted); font: inherit; font-size: var(--usx-font-size-sm); font-weight: var(--usx-font-weight-semibold); cursor: pointer; }
-.depot__pill--on { background: var(--usx-color-primary); color: var(--usx-color-on-primary); }
-.depot__pill:focus-visible { outline: var(--usx-focus-ring-width, 2px) solid var(--usx-color-primary); outline-offset: 2px; }
 .depot__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--usx-spacing-sm); margin: 0; padding: 0; list-style: none; }
 .depot__list { display: grid; gap: var(--usx-spacing-xs); margin: 0; padding: 0; list-style: none; }
 .depot__card { display: grid; gap: var(--usx-spacing-sm); align-content: start; min-width: 0; padding: var(--usx-card-padding); background: var(--usx-color-surface-variant); border: var(--usx-border-width) solid var(--usx-color-border); border-radius: var(--usx-radius-lg); }

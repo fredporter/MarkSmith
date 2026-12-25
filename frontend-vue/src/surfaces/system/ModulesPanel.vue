@@ -115,11 +115,13 @@ onMounted(load);
 
 <style scoped>
 .modules { display: grid; gap: var(--usx-spacing-sm); }
-.modules__header { display: flex; flex-wrap: wrap; align-items: start; gap: var(--usx-spacing-sm) var(--usx-spacing-md); }
-.modules__heading { flex: 1 1 24rem; min-width: min(100%, 16rem); display: grid; gap: var(--usx-spacing-sm); }
-/* One card-column wide (16rem, matching the grid column), riding in the
-   header row instead of occupying a full row of its own. */
-.modules__device { flex: 0 1 16rem; inline-size: min(100%, 16rem); display: grid; gap: var(--usx-spacing-xs); font-size: var(--usx-font-size-sm); color: var(--usx-color-on-surface-muted); }
+/* Header uses the exact same column sizing and gap as the card grid
+   below, so the Device switcher is always exactly one card wide,
+   whatever the viewport; heading takes the remaining columns and the
+   pair stacks to one column when narrow. */
+.modules__header { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--usx-spacing-sm); align-items: start; }
+.modules__heading { grid-column: 1 / -2; min-width: 0; display: grid; gap: var(--usx-spacing-sm); }
+.modules__device { grid-column: -2 / -1; min-width: 0; display: grid; gap: var(--usx-spacing-xs); font-size: var(--usx-font-size-sm); color: var(--usx-color-on-surface-muted); }
 .modules__title { margin: 0; font-size: var(--usx-font-size-lg); }
 .modules__intro { margin: 0; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); }
 .modules__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--usx-spacing-sm); margin: 0; padding: 0; list-style: none; }
@@ -129,5 +131,5 @@ onMounted(load);
 .modules__meta { display: grid; grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr); gap: var(--usx-spacing-xs) var(--usx-spacing-sm); margin: 0; font-size: var(--usx-font-size-sm); }
 .modules__meta dt { color: var(--usx-color-on-surface-muted); }
 .modules__meta dd { margin: 0; overflow-wrap: anywhere; }
-.modules__depot { margin-top: var(--usx-spacing-md, var(--usx-spacing-sm)); padding-top: var(--usx-spacing-md, var(--usx-spacing-sm)); border-top: var(--usx-border-width) solid var(--usx-color-border); }
+.modules__depot { margin-top: var(--usx-spacing-md, var(--usx-spacing-sm)); }
 </style>

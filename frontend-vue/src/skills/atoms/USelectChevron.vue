@@ -42,8 +42,8 @@ import UIcon from "./UIcon.vue";
   outline-offset: -2px;
 }
 
-/* Chevron-down in its own box: a full-height compartment at the
-   inline end of the picker, same on every dropdown. */
+/* Plain chevron glyph on the picker's one uniform surface: no tinted
+   compartment, divider or extra highlighting at the inline end. */
 .u-select-chevron__icon {
   position: absolute;
   inset-block: 0;
@@ -51,10 +51,6 @@ import UIcon from "./UIcon.vue";
   inline-size: var(--usx-touch-min);
   display: grid;
   place-items: center;
-  border-inline-start: var(--usx-border-width) solid var(--usx-color-border);
-  border-start-end-radius: var(--usx-radius-md);
-  border-end-end-radius: var(--usx-radius-md);
-  background: var(--usx-color-surface-variant, var(--usx-color-surface));
   color: var(--usx-color-on-surface-muted);
   pointer-events: none;
 }

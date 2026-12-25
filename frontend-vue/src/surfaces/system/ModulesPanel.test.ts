@@ -36,6 +36,18 @@ it('card per installed repo, core toggle disabled, optional toggles off/on', asy
   // Device switcher rides one column wide in the header row, chevron-box picker.
   expect(wrapper.find('.modules__header .modules__device select[aria-label="Device"]').exists()).toBe(true)
   expect(wrapper.find('.modules__device .u-select-chevron').exists()).toBe(true)
+  // Depot view switch is the shared icon toggle, not a Cards/List text pill.
+  const depotToggle = wrapper.find('.depot .list-card-toggle')
+  expect(depotToggle.exists()).toBe(true)
+  expect(wrapper.find('.depot__pill').exists()).toBe(false)
+  const cardBtn = depotToggle.find('button[aria-label="Card view"]')
+  const listBtn = depotToggle.find('button[aria-label="List view"]')
+  expect(cardBtn.attributes('aria-pressed')).toBe('true')
+  await listBtn.trigger('click')
+  expect(listBtn.attributes('aria-pressed')).toBe('true')
+  expect(cardBtn.attributes('aria-pressed')).toBe('false')
+  await cardBtn.trigger('click')
+  expect(cardBtn.attributes('aria-pressed')).toBe('true')
   expect(wrapper.findAll('.modules__card')).toHaveLength(2)
   expect(wrapper.text()).toContain('cannot be turned off')
   const boxes = wrapper.findAll('button[role="switch"]')

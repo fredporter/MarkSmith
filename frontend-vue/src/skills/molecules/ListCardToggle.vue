@@ -27,7 +27,10 @@ defineEmits<{ showKanban: []; "update:modelValue": [value: "list" | "cards"] }>(
    so a slow/failed Material Symbols load can never render "view_list"
    as a wide text button. flex:none + max sizes stop header/action rows
    (flex:1 rules) stretching them into long buttons. */
-.list-card-toggle { display: inline-flex; flex: none; gap: var(--usx-spacing-xs); align-items: center; }
+/* inline-size/margin reset: Pico styles [role="group"] as a full-width
+   block with bottom margin, which stretched this toggle across its
+   header row; the toggle is only ever as wide as its icon buttons. */
+.list-card-toggle { display: inline-flex; flex: none; inline-size: fit-content; margin: 0; gap: var(--usx-spacing-xs); align-items: center; }
 .list-card-toggle__btn {
   flex: none;
   inline-size: var(--usx-control-size-md, 2.75rem);

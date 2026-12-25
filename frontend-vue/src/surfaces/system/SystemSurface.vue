@@ -132,11 +132,11 @@
       <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
         <OllamaSettingsPanel />
       </div>
-      <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
-        <h2 class="surface__panel-title">Workspace Settings</h2>
-        <!-- Entry 55: Feedmachine workspace settings render in place
+      <div v-if="currentTab === 'space'" class="system-panel system-tab-shell">
+        <h2 class="surface__panel-title">Space Settings</h2>
+        <!-- Entry 55: Feedmachine Space settings render in place
              here; Feedmachine's old workspace links redirect to this tab. -->
-        <WorkspaceSettingsPanel />
+        <SpaceSettingsPanel />
       </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
         <!-- Entry 56: capability/provider readiness is Developer-lane
@@ -419,12 +419,13 @@ import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 
 // Reconciled 2026-12-17: System owns only User/Device settings + Wizard tools.
 // Interests/Feeds -> Feedmachine (/feeds), Skills -> SnackMachine catalogue,
-// Pages -> Server > System Pages. Workspace settings render in place in
-// the Workspace tab (entry 55, 2026-12-25); Feedmachine links redirect here.
+// Pages -> Server > System Pages. Space settings render in place in
+// the Space tab (entry 55, 2026-12-25; Workspace became Space the same
+// day); Feedmachine links redirect here.
 export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User", icon: "person" },
   { id: "preferences", label: "Device", icon: "devices" },
-  { id: "workspace", label: "Workspace", icon: "workspaces" },
+  { id: "space", label: "Space", icon: "workspaces" },
   { id: "modules", label: "Modules", icon: "extension" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];
@@ -457,7 +458,7 @@ import {
   type CapabilityPreflightResult,
 } from "../../api/preflight";
 import ConnectionSettingsPanel from "./ConnectionSettingsPanel.vue";
-import WorkspaceSettingsPanel from "../feedmachine/panels/WorkspaceSettingsPanel.vue";
+import SpaceSettingsPanel from "../feedmachine/panels/SpaceSettingsPanel.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import USelectChevron from "../../skills/atoms/USelectChevron.vue";
 import UBadge from "../../skills/atoms/UBadge.vue";
@@ -499,6 +500,10 @@ const visibleSystemTabs = computed(() => [
 
 const LEGACY_SYSTEM_TABS: Record<string, string> = {
   "user-settings": "identity",
+  // Workspace became Space (2026-12-25); old links keep landing here.
+  "workspace": "space",
+  "workspace-settings": "space",
+  "social-connect": "space",
   // Depot lives under Modules cards now (device-specific section).
   "depot": "modules",
 };

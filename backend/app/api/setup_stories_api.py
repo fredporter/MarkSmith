@@ -35,7 +35,7 @@ CATEGORY_LABELS = {"system": "System", "vault": "Vault",
 STORIES = [
     {
         "id": "feedmachine-fitzroysttheatre",
-        "title": "Feedmachine / CogSend — Fitzroy St Theatre",
+        "title": "Feedmachine / CogSend — agentdigital Space",
         "workspace": "fitzroysttheatre", "category": "user", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fitzroysttheatre/app-encryption-key",
@@ -48,7 +48,7 @@ STORIES = [
     },
     {
         "id": "feedmachine-fredporter",
-        "title": "Feedmachine / CogSend — Fred Porter",
+        "title": "Feedmachine / CogSend — wonderland Space",
         "workspace": "fredporter", "category": "user", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fredporter/app-encryption-key",

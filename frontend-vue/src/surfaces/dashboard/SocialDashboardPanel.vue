@@ -3,10 +3,10 @@
     <header class="social-dashboard__header">
       <div>
         <h1 id="social-dashboard-title">Social</h1>
-        <p>Publish from one workspace, with media and content-engine metadata kept together.</p>
+        <p>Publish from one Space, with media and content-engine metadata kept together.</p>
       </div>
-      <RouterLink class="usx-btn" to="/system?tab=workspace">
-        <UIcon name="settings" aria-hidden="true" /> Workspace settings
+      <RouterLink class="usx-btn" to="/system?tab=space">
+        <UIcon name="settings" aria-hidden="true" /> Space settings
       </RouterLink>
     </header>
 
@@ -20,11 +20,11 @@
 
     <div class="social-dashboard__toolbar">
       <label class="social-dashboard__workspace">
-        <span>Workspace</span>
+        <span>Space</span>
         <USelectChevron>
           <select v-model="selectedName" :disabled="busy || loading">
             <option v-for="workspace in workspaces" :key="workspace.name" :value="workspace.name">
-              {{ workspace.name }}
+              {{ spaceDisplayName(workspace.name) }}
             </option>
           </select>
         </USelectChevron>
@@ -41,13 +41,13 @@
       </a>
     </div>
 
-    <p v-if="loading" class="social-dashboard__notice" role="status">Loading workspace…</p>
+    <p v-if="loading" class="social-dashboard__notice" role="status">Loading Space…</p>
     <p v-if="error" class="social-dashboard__error" role="alert">{{ error }}</p>
     <p v-if="notice" class="social-dashboard__notice" role="status">{{ notice }}</p>
     <p v-if="warning" class="social-dashboard__warning" role="status">{{ warning }}</p>
 
-    <section v-if="selected" class="social-dashboard__summary" aria-label="Workspace summary">
-      <div><strong>{{ feedSettings?.title }}</strong><span>{{ feedSettings?.description || "Add a feed description in Workspace settings." }}</span></div>
+    <section v-if="selected" class="social-dashboard__summary" aria-label="Space summary">
+      <div><strong>{{ feedSettings?.title }}</strong><span>{{ feedSettings?.description || "Add a feed description in Space settings." }}</span></div>
       <div><strong>{{ media.length }}</strong><span>media items</span></div>
       <div><strong>{{ feedItems.length }}</strong><span>feed items</span></div>
       <div><strong>{{ unsyncedLocalCount }}</strong><span>local files to sync</span></div>
@@ -72,7 +72,7 @@
       <div class="social-dashboard__section-head">
         <div>
           <h2>Media library</h2>
-          <p>CogSend/R2 assets and the selected workspace vault index.</p>
+          <p>CogSend/R2 assets and the selected Space vault index.</p>
         </div>
         <div class="social-dashboard__actions">
           <label class="usx-btn usx-btn--primary" :class="{ 'is-disabled': busy }">
@@ -140,7 +140,7 @@
       <div class="social-dashboard__section-head">
         <div>
           <h2>Slots</h2>
-          <p>Fixed placements for this workspace. Assign media from the library or replace a slot here; the previous file moves to history.</p>
+          <p>Fixed placements for this Space. Assign media from the library or replace a slot here; the previous file moves to history.</p>
         </div>
         <button class="usx-btn usx-btn--primary" type="button" @click="showSlotEditor = !showSlotEditor">
           <UIcon :name="showSlotEditor ? 'close' : 'add'" /> {{ showSlotEditor ? "Close" : "New slot" }}
@@ -236,7 +236,7 @@
         </div>
       </div>
       <p v-if="!slots.length" class="social-dashboard__empty">
-        No slots defined. Add <code>slots.json</code> to this workspace vault to create placements.
+        No slots defined. Add <code>slots.json</code> to this Space vault to create placements.
       </p>
     </template>
 
@@ -356,6 +356,7 @@
 import { usePanelView } from "../../composables/usePanelView";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { UCORE_BASE } from "../../api/base";
+import { spaceDisplayName } from "../feedmachine/sections";
 import {
   getSocialConnections,
   getSocialFeed,
@@ -597,7 +598,7 @@ async function saveSlotDefinition() {
     slots.value = result.slots;
     Object.assign(slotDraft, { existingId: "", id: "", label: "", kind: "image", aspect: "variable", recipe: "card-matrix", sort: 0 });
     showSlotEditor.value = false;
-    notice.value = "Slot saved to the workspace taxonomy.";
+    notice.value = "Slot saved to the Space taxonomy.";
   } catch (failure) {
     notice.value = "";
     error.value = message(failure);
@@ -777,7 +778,7 @@ function mediaIcon(mime: string): string {
 }
 
 function message(value: unknown): string {
-  return value instanceof Error ? value.message : "The social workspace operation failed.";
+  return value instanceof Error ? value.message : "The social Space operation failed.";
 }
 
 onMounted(refresh);

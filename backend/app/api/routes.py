@@ -541,6 +541,15 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Google lane routes not available: %s", e)
 
+    # Space roster + Tailscale/CogSocial config tabs (System > Space)
+    try:
+        from .space_api import register_space_routes
+
+        register_space_routes(app)
+        log.debug("Space routes registered")
+    except ImportError as e:
+        log.debug("Space routes not available: %s", e)
+
     # Depot items (installed via Depot on this device + status)
     try:
         from .depot_api import register_depot_routes

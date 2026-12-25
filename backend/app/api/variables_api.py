@@ -119,7 +119,9 @@ _LEGACY_KEYS = {
     "$UID": "$USERID",
     "$ROLEXXX": "$ROLE",
 }
-_PREFERENCES = {"model_routing", "local_model", "openrouter_model"}
+_PREFERENCES = {"model_routing", "local_model", "openrouter_model",
+                "tailscale_device_name", "tailscale_serve_port",
+                "tailscale_bridge_port"}
 
 _TRUE_VALUES = {"true", "1", "yes", "on"}
 _FALSE_VALUES = {"false", "0", "no", "off"}

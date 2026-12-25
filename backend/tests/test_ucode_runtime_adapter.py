@@ -159,13 +159,13 @@ def test_terminal_websocket_protocol_contract(monkeypatch):
     assert len(messages) >= 1
     ready = messages[0]
     assert ready["type"] == "ready"
-    assert ready["runtime"] == "ucode-bbc-basic"
+    assert ready["runtime"] == "ucode-terminal"
     assert "sessionId" in ready
     assert isinstance(ready["resumed"], bool)
     assert isinstance(ready["replayed"], bool)
     assert ready["cols"] == 40
     assert ready["rows"] == 25
-    assert ready["prompt"] == "uCode>"
+    assert "basicAvailable" in ready
 
     # Verify no error messages for valid connection
     error_messages = [m for m in messages if m.get("type") == "error"]

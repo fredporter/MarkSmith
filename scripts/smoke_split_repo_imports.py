@@ -75,7 +75,7 @@ def _check_registry_routes() -> None:
         "/api/workflows",
         "/api/knowledge/search",
         "/api/ceefax/pages",
-        "/api/budget/plugin/status",
+        "/api/budget/status",
         "/api/identity/plugin/profile",
         "/api/identity/variables",
         "/api/identity/stories",

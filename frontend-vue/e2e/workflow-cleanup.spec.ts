@@ -1,12 +1,10 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 // Intercept API requests so browser tests use only the test fixtures.
-// Re-pointed 2026-12-13 (5bf4a S2/S3) after the Workflow surface evolved:
-// Mission Control is now the intake wizard (WorkflowDashboardPanel +
-// MissionIntake), Binder rename lives in the binder tab (BinderActions in
-// NotebookBinderPanel), the task list is WorkflowTaskList/TasksPanel, and
-// the Editor mounts its WorkspaceTree beside the panel (15754 C1). The
-// flows asserted are the same N02 flows; only locators/fixtures changed.
+// Re-pointed after the Workflow surface evolved: Mission Story opens from
+// New Mission on Mission Control, Binder rename lives in the Missions tab,
+// the task list is WorkflowTaskList, opening a task hides the workspace
+// tree, and Feeds live on the Feedmachine route.
 
 const layouts = [1280, 548, 390].flatMap(width => (['light', 'dark'] as const).map(theme => [width, theme] as const));
 
@@ -144,7 +142,8 @@ for (const [width, theme] of layouts) {
     await expect(page.getByRole('button', { name: /^Plan planting/ })).toBeVisible();
     await page.getByRole('button', { name: /^Plan planting/ }).click();
     await expect(page).toHaveURL(/tab=editor/);
-    await expect(page.locator('.workflow-workspace-tree')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Plan planting', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Editor' })).toBeVisible();
     await noOverflow(page);
   });
 }
@@ -156,6 +155,7 @@ for (const [width, theme] of layouts) {
     await page.goto('/workflow?tab=mission-control');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await expect(page.getByRole('heading', { name: 'Mission Control', exact: true })).toBeVisible();
+    await page.locator('.mission-dashboard').getByRole('button', { name: 'New Mission', exact: true }).click();
     await page.getByLabel('Research question or objective').fill('Plan a garden');
     const next = page.locator('.story-wizard__nav-btn--primary');
     await next.click();
@@ -183,6 +183,7 @@ for (const [width, theme] of layouts) {
     await page.goto('/workflow?tab=mission-control');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await expect(page.getByRole('heading', { name: 'Mission Control', exact: true })).toBeVisible();
+    await page.locator('.mission-dashboard').getByRole('button', { name: 'New Mission', exact: true }).click();
     const question = page.getByLabel('Research question or objective');
     await question.focus();
     await expect(question).toBeFocused();
@@ -192,7 +193,7 @@ for (const [width, theme] of layouts) {
     await noOverflow(page);
     state.failTasks = true;
     await page.goto('/workflow?tab=tasks&binder=garden');
-    await page.getByRole('button', { name: /Task board/ }).click();
+    await page.getByRole('button', { name: 'Kanban view' }).click();
     const error = page.locator('.wf-state--error').first();
     await expect(error).toBeVisible({ timeout: 15000 });
     await expect(error).toContainText('503');
@@ -223,7 +224,7 @@ test('a promoted feed opens in Editor and appears in its mission queue', async (
   state.lists = [{ name: 'inbox', count: 0 }];
   state.runs = [{ run_id: 'run-fixture', workflow_name: 'Seed inventory', status: 'completed' }];
   await mockApi(page, 'light', state);
-  await page.goto('/workflow?tab=feeds&binder=garden&mission=mission-fixture');
+  await page.goto('/feeds?binder=garden&mission=mission-fixture');
   await expect(page.getByRole('heading', { name: 'Feeds', exact: true })).toBeVisible({ timeout: 10000 });
   await page.getByRole('button', { name: 'Add to tasks', exact: true }).click();
   await page.getByRole('link', { name: 'Open task', exact: true }).click();
@@ -357,6 +358,13 @@ for (const advancedView of [false, true]) {
     });
     await page.setViewportSize({ width: 647, height: 583 });
     await page.goto('/workflow?tab=skills');
+    if (advancedView) {
+      await expect(page.getByRole('heading', { name: 'Developer Skills' })).toBeVisible();
+      await expect(page.getByText('Developer Mode replaces Workflow Skills with Developer Skills (Wizard workspace).')).toBeVisible();
+      await expect(page.locator('.catalogue-card')).toHaveCount(0);
+      expect(requests).toBe(0);
+      return;
+    }
     const card = page.locator('.catalogue-card').filter({ hasText: skill.name });
     await card.click();
     const drawer = page.getByRole('dialog', { name: skill.name });
@@ -528,7 +536,7 @@ for (const width of [360, 647, 1200]) {
     await tabs.nth(2).click();
     await expect(choice).toHaveValue('binder:a');
     await sidebar.getByLabel('Vault', { exact: true }).click();
-    await tabs.nth(3).click();
+    await page.getByRole('link', { name: 'Skills', exact: true }).click();
     await expect(sidebar.getByLabel('Vault', { exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.locator('.global-toolbar [title="Finder"]').click();
     await tabs.nth(2).click();
@@ -545,18 +553,19 @@ test('Queue and renamed Workflow tabs keep their own routes', async ({ page }) =
   await page.setViewportSize({ width: 647, height: 583 });
   await page.goto('/workflow?tab=queue');
   const tabs = page.locator('.surface-tab-nav__link');
-  const titles = ['Mission Control', 'Task Lists', 'Board', 'Workflow Skills', 'Workflow Queue', 'Code Block Builder'];
-  const names = ['Control', 'Missions', 'Tasks', 'Skills', 'Queue', 'Blocks'];
+  const titles = ['Mission Control', 'Task Lists', 'Board', '', 'Workflow Skills', 'Workflow Queue', 'Code Block Builder'];
+  const names = ['Control', 'Missions', 'Tasks', 'Editor', 'Skills', 'Queue', 'Blocks'];
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
     await expect(tabs.nth(index)).toHaveAttribute('aria-label', name);
   }
-  await expect(tabs.nth(4)).toHaveAttribute('aria-current', 'page');
-  for (const [index, key] of [[0, 'mission-control'], [1, 'tasks'], [2, 'kanban'], [3, 'skills'], [5, 'automation'], [4, 'queue']] as const) {
+  await expect(tabs.nth(5)).toHaveAttribute('aria-current', 'page');
+  for (const [index, key] of [[0, 'mission-control'], [1, 'tasks'], [2, 'kanban'], [3, 'editor'], [4, 'skills'], [6, 'automation'], [5, 'queue']] as const) {
     await tabs.nth(index).click();
     await expect(page).toHaveURL(new RegExp('tab=' + key));
     await expect(tabs.nth(index)).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('.usx-top-row h2').first()).toHaveText(titles[index]);
+    if (key === 'editor') await expect(page.locator('.workflow-panel--editor')).toBeVisible();
+    else await expect(page.locator('.usx-top-row h2').first()).toHaveText(titles[index]);
   }
 });
 
@@ -590,9 +599,9 @@ test('Toolbar labels and first Workflow click at phone width', async ({ page }) 
   await mockApi(page, 'light', fixtureState());
   await page.setViewportSize({ width: 380, height: 583 });
   await page.goto('/workflow?tab=tasks');
-  const workflow = page.getByTitle('Workflow', { exact: true });
-  await workflow.hover();
-  await expect(page.getByRole('tooltip')).toHaveText('Workflow');
+  await page.getByRole('button', { name: 'More navigation' }).click();
+  const workflow = page.getByRole('menuitem', { name: 'Workflow' });
+  await expect(workflow).toBeVisible();
   await workflow.click();
   await expect(page).toHaveURL(/tab=mission-control/);
   await expect(page.locator('.mission-dashboard')).toBeVisible();
@@ -685,15 +694,15 @@ test('uCode Block saves a numbered chip without starting it', async ({ page }) =
   await expect(scheduler.getByRole('button', { name: 'Run', exact: true })).toBeDisabled();
 });
 
-test('Workflow keeps six labels when they fit and restores them after resizing', async ({ page }) => {
+test('Workflow keeps seven labels when they fit and restores them after resizing', async ({ page }) => {
   await mockApi(page, 'light', fixtureState());
   await page.goto('/workflow?tab=automation');
   const strip = page.locator('.surface-tab-nav__scroll');
-  await expect(strip.locator('.surface-tab-nav__label')).toHaveCount(6);
+  await expect(strip.locator('.surface-tab-nav__label')).toHaveCount(7);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1440, 1200, 1024, 647, 380, 1024]) {
     await page.setViewportSize({ width, height: 583 });
-    await expect(strip.locator('.surface-tab-nav__label:visible')).toHaveCount(width >= 1024 ? 6 : 0);
+    await expect(strip.locator('.surface-tab-nav__label:visible')).toHaveCount(width >= 1024 ? 7 : 0);
     if (width >= 1024) expect(await strip.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await expect(page.locator('.workflow-create-actions button')).toHaveCount(3);
     await expect(page.locator('.workflow-create-actions button > span:not(.u-icon)')).toHaveCount(0);

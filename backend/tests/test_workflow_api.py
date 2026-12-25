@@ -236,7 +236,7 @@ async def test_run_grants_developer_scope_only_from_role(tmp_path, monkeypatch):
         lambda: {
             "authenticated": True,
             "active_profile_id": "dev",
-            "active_profile": {"id": "dev", "role": "developer"},
+            "active_profile": {"id": "dev", "role": "wizard", "name": "Wizard"},
         },
     )
 

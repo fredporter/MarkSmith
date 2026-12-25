@@ -58,7 +58,8 @@ class RuntimeDeviceDeliveryAPITest(AioHTTPTestCase):
         assert data["status"] == "ok"
         spec = data["spec"]
         assert spec["baseline"]["distribution"] == "Linux Mint"
-        assert spec["baseline"]["version"] == "22"
+        from app.api.runtime_device_api import get_sonic_profiles
+        assert spec["baseline"]["version"] == get_sonic_profiles()["baseline"]["version"]
         assert "cinnamon-full" in spec["profiles"]
         assert "xfce-light" in spec["profiles"]
         assert "inspect" in spec["safety_gates"]

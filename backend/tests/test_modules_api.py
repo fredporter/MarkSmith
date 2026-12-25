@@ -30,10 +30,13 @@ def fake_code(tmp_path, monkeypatch):
 
 def test_lists_only_installed_repos_with_cards(fake_code):
     modules = {m["id"]: m for m in api.list_modules()}
-    # Installed repos plus the Linux virtual catalogue entries.
-    assert set(modules) == {"marksmith", "snackbar", "wp-operations",
-                            "google-plugin", "cogsocial", "usocial",
-                            "social-vault"}
+    # Installed repos plus the platform virtual catalogue entries.
+    expected = {"marksmith", "snackbar", "wp-operations"}
+    if api.local_device() == "dell-mint":
+        expected |= {"google-plugin", "cogsocial", "usocial", "social-vault"}
+    else:
+        expected |= {"apple-snacks"}
+    assert set(modules) == expected
     assert "ghost" not in modules
     assert modules["marksmith"]["kind"] == "core"
     assert not modules["marksmith"]["toggleable"]

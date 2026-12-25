@@ -1120,52 +1120,6 @@
       }
     },
     {
-      "id": "skill-engineering_reconcile",
-      "name": "Engineering round recovery",
-      "type": "skill",
-      "owner": "uEngineering",
-      "review_status": "reviewed",
-      "reviewed_at": "2026-12-10",
-      "licence": "Apache-2.0",
-      "description": "Requeue verified abandoned managed Engineering rounds",
-      "provenance": {
-        "source": "builtin skills registry (backend/app/skills/catalogue.json v2)",
-        "attribution": "Host-provided builtin skill; licence from the uCore repository."
-      },
-      "release": {
-        "source": "host-tool",
-        "host_path": "~/Code/uCore/backend/app/skills",
-        "version": "1.0.0",
-        "signature": null
-      },
-      "platform": {
-        "os": [
-          "macos",
-          "linux"
-        ],
-        "cpu": [
-          "arm64",
-          "x86_64"
-        ]
-      },
-      "requirements": {
-        "host_tools": [],
-        "runtime": "python-package",
-        "disk_bytes": 0
-      },
-      "conflicts_with": [],
-      "note": "Published by A06 as host-provided through the skills registry; nothing is staged. Installation/execution of packaged bundles is refused until A02.",
-      "skill": {
-        "skill_id": "engineering_reconcile",
-        "requires": {
-          "extensions": [],
-          "apps": [],
-          "capabilities": []
-        },
-        "uninstall_effects": "Disabling hides this builtin skill from the run paths; its source stays in the checkout and stored preferences are retained. Packaged skills are not removed here: data-preserving uninstall is A03/C06."
-      }
-    },
-    {
       "id": "skill-episodic_log",
       "name": "Episodic Log",
       "type": "skill",
@@ -1445,54 +1399,6 @@
           "extensions": [
             "ucore-skills"
           ],
-          "apps": [],
-          "capabilities": []
-        },
-        "uninstall_effects": "Disabling hides this builtin skill from the run paths; its source stays in the checkout and stored preferences are retained. Packaged skills are not removed here: data-preserving uninstall is A03/C06."
-      }
-    },
-    {
-      "id": "skill-ollama_health",
-      "name": "Ollama Health",
-      "type": "skill",
-      "owner": "uCore",
-      "review_status": "reviewed",
-      "reviewed_at": "2026-12-10",
-      "licence": "Apache-2.0",
-      "description": "Check the local models are present and can still generate",
-      "provenance": {
-        "source": "builtin skills registry (backend/app/skills/catalogue.json v2)",
-        "attribution": "Host-provided builtin skill; licence from the uCore repository."
-      },
-      "release": {
-        "source": "host-tool",
-        "host_path": "~/Code/uCore/backend/app/skills",
-        "version": "1.0.0",
-        "signature": null
-      },
-      "platform": {
-        "os": [
-          "macos",
-          "linux"
-        ],
-        "cpu": [
-          "arm64",
-          "x86_64"
-        ]
-      },
-      "requirements": {
-        "host_tools": [
-          "ollama"
-        ],
-        "runtime": "python-package",
-        "disk_bytes": 0
-      },
-      "conflicts_with": [],
-      "note": "Published by A06 as host-provided through the skills registry; nothing is staged. Installation/execution of packaged bundles is refused until A02.",
-      "skill": {
-        "skill_id": "ollama_health",
-        "requires": {
-          "extensions": [],
           "apps": [],
           "capabilities": []
         },

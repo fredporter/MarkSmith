@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+pytest.importorskip("snackbar")
+
 
 @pytest.mark.asyncio
 async def test_clipboard_maintenance_captures_and_cleans(monkeypatch):

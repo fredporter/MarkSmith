@@ -237,11 +237,12 @@ import BrowserUISurface from '../../browserui/BrowserUISurface.vue';
 import UIcon from '../../../skills/atoms/UIcon.vue';
 import { useToast } from '../../../composables/useToast';
 import { useOverlay } from '../../../composables/useOverlay';
+import { usePanelView } from '../../../composables/usePanelView';
 
 const wf = useWorkflowStore();
 const settings = useSettingsStore();
 const refreshing = ref(false);
-const viewMode = ref<"list" | "cards">("list");
+const viewMode = usePanelView("queue", "list");
 const busyRunId = ref('');
 const error = ref('');
 const RESUMABLE = ['interrupted', 'cancelled', 'timed_out'];

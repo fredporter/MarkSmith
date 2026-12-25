@@ -546,7 +546,7 @@ def create_app() -> web.Application:
         register_routes(app)
         log.debug("API module routes registered")
     except ImportError as e:
-        log.debug("API module not yet available: %s", e)
+        log.warning("API module routes not registered: %s", e)
 
 
     return app

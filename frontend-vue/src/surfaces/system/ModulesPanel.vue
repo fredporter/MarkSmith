@@ -40,12 +40,16 @@
       </li>
     </ul>
     <p v-if="saved" role="status">{{ saved }}</p>
+    <div class="modules__depot">
+      <DepotPanel :selected-device="device" :selected-device-name="selectedDeviceName" />
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import UsxToggle from '../../skills/molecules/UsxToggle.vue';
+import DepotPanel from './DepotPanel.vue';
 
 export interface ModuleCard {
   id: string; name: string; repo: string; role: string; path: string;
@@ -59,12 +63,14 @@ const loading = ref(true);
 const error = ref('');
 const busy = ref('');
 const saved = ref('');
+const selectedDeviceName = computed(() => devices.value.find(d => d.id === device.value)?.name ?? device.value);
 
 async function load() {
   loading.value = true;
   error.value = '';
   try {
-    const r = await fetch('/api/modules?device=' + encodeURIComponent(device.value || 'dell-mint'));
+    // No device param on first load: backend defaults to this device.
+    const r = await fetch('/api/modules' + (device.value ? '?device=' + encodeURIComponent(device.value) : ''));
     if (!r.ok) throw new Error(`Modules unavailable (HTTP ${r.status})`);
     const body = await r.json(); modules.value = body.modules ?? []; devices.value = body.devices ?? []; device.value = body.device ?? device.value;
   } catch (e) {
@@ -111,4 +117,5 @@ onMounted(load);
 .modules__meta { display: grid; grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr); gap: var(--usx-spacing-xs) var(--usx-spacing-sm); margin: 0; font-size: var(--usx-font-size-sm); }
 .modules__meta dt { color: var(--usx-color-on-surface-muted); }
 .modules__meta dd { margin: 0; overflow-wrap: anywhere; }
+.modules__depot { margin-top: var(--usx-spacing-md, var(--usx-spacing-sm)); padding-top: var(--usx-spacing-md, var(--usx-spacing-sm)); border-top: var(--usx-border-width) solid var(--usx-color-border); }
 </style>

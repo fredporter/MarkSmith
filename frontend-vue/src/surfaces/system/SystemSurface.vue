@@ -212,9 +212,6 @@
       <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
         <OllamaSettingsPanel />
       </div>
-      <div v-if="currentTab === 'depot'" class="system-panel system-tab-shell">
-        <DepotPanel />
-      </div>
       <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
         <h2 class="surface__panel-title">Workspace Settings</h2>
         <p class="system-muted-copy">Workspaces are owned by Feedmachine: fredporter and fitzroysttheatre (User), wizard (Developer Mode). User and workspace secrets stay in separate lists.</p>
@@ -424,7 +421,6 @@ export const SYSTEM_TABS: TabDef[] = [
   { id: "preferences", label: "Device", icon: "devices" },
   { id: "workspace", label: "Workspace", icon: "workspaces" },
   { id: "modules", label: "Modules", icon: "extension" },
-  { id: "depot", label: "Depot", icon: "inventory_2" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];
 </script>
@@ -436,7 +432,6 @@ import SetupStoriesPanel from "./SetupStoriesPanel.vue";
 import ModulesPanel from "./ModulesPanel.vue";
 import OllamaSettingsPanel from "./OllamaSettingsPanel.vue";
 import { fetchOllamaStatus } from "../../api/ollama";
-import DepotPanel from "./DepotPanel.vue";
 import UsxToggle from "../../skills/molecules/UsxToggle.vue";
 import { useSetupStoriesStore } from "../../stores/setupStories";
 import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
@@ -499,6 +494,8 @@ const visibleSystemTabs = computed(() => [
 
 const LEGACY_SYSTEM_TABS: Record<string, string> = {
   "user-settings": "identity",
+  // Depot lives under Modules cards now (device-specific section).
+  "depot": "modules",
 };
 const currentTab = computed(() => {
   const routeTab = String(route.query.tab || "");

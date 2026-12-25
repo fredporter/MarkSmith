@@ -118,8 +118,11 @@ def depot_items(root: Path | None = None) -> dict:
                 "bytes": sum(f["bytes"] for f in files),
                 **pin,
             })
+    from app.api.modules_api import local_device
+
     return {
         "device": socket.gethostname(),
+        "device_id": local_device(),
         "platform": platform.system().lower(),
         "depot": str(root),
         "depot_present": root.is_dir(),

@@ -373,6 +373,47 @@ def test_macbook_reaudit_finding_does_not_clear(fake, tmp_path):
             "marksmith") not in fake.data
 
 
+def test_macbook_reaudit_beyond_tracked(fake, tmp_path):
+    import os
+    import subprocess as sp
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    sp.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / "app.py").write_text(
+        'NS = "snackbar/feedmachine/fitzroysttheatre/api-token"\n')
+    sp.run(["git", "-C", str(repo), "add", "app.py"], check=True)
+    # Untracked literal, loose .env and embedded remote credential.
+    (repo / "scratch.py").write_text(
+        'api_key = "abcd1234efgh5678ijkl9012"\n')
+    env = repo / ".env"
+    env.write_text("MODE=local\n")
+    os.chmod(env, 0o644)
+    sp.run(["git", "-C", str(repo), "remote", "add", "origin",
+            "https://user:pass1234@example.invalid/repo.git"], check=True)
+    vault = tmp_path / "Vault"
+    vault.mkdir()
+    (vault / "note.md").write_text(
+        'token = "sk-' + "a" * 40 + '"\n')
+    clip = tmp_path / "Snackbar"
+    clip.mkdir()
+    (clip / "clipboard.jsonl").write_text("{}\n")
+    os.chmod(clip / "clipboard.jsonl", 0o644)
+    result = api.macbook_reaudit(tmp_path, vault_root=vault,
+                                 clipboard_dir=clip)
+    assert not result["verified"]
+    paths = {f["path"] for f in result["findings"]}
+    assert "repo/scratch.py" in paths
+    assert "repo/.env" in paths
+    assert "repo remote origin" in paths
+    assert "Vault/note.md" in paths
+    assert "Snackbar/clipboard.jsonl" in paths
+    assert "repo/app.py" not in paths  # namespace reference, not a secret
+    assert "abcd1234" not in str(result)
+    assert result["untrackedFiles"] >= 1
+    assert result["vaultFiles"] == 1
+    assert result["embeddedRemotes"] == 1
+
+
 def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     # Device-specific: absent on MacBook, present on freddy-imac.

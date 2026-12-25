@@ -193,9 +193,9 @@ STORIES = [
               "Secret Auditor and held the historic .udos secrets "
               "material. Run the re-audit from here: it scans this "
               "MacBook metadata-only (file names, permissions, "
-              "tracked-file pattern counts — never secret values) "
+              "tracked + untracked + Vault pattern counts, remotes " "and permissions — never secret values) "
               "and reports inside this step. The step clears only "
-              "if the scan finds no live-shaped tracked secrets; "
+              "if the scan finds no live-shaped secrets or loose " "secret-adjacent permissions; "
               "findings are listed by path so they can be rotated "
               "the same way. Safe to redo any time.",
               "linkLabel": "", "link": "",
@@ -1276,58 +1276,185 @@ async def handle_collections_open_app(request):
 # --- In-page actions: run from the slide, output inside the slide ---
 _SECRET_LITERAL = re.compile(
     r"(?i)(client_secret|api[_-]?key|access_token|auth[_-]?token|"
-    r"private[_-]?key)\s*[:=]\s*[\"']([A-Za-z0-9_\-./+]{20,})[\"']")
-_SCAN_SKIP = re.compile(r"(?i)(test|fixture|example|sample|mock|\.md$|lock)")
+    r"private[_-]?key|password|passwd|secret)\s*[:=]\s*"
+    r"[\"']([A-Za-z0-9_\-./+]{20,})[\"']")
+_PROVIDER_LITERAL = re.compile(
+    r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----|"
+    r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b|"
+    r"\bgithub_pat_[A-Za-z0-9_]{30,}\b|\bAKIA[0-9A-Z]{16}\b|"
+    r"\bAIza[0-9A-Za-z_\-]{35}\b|\bxox[baprs]-[A-Za-z0-9\-]{20,}\b|"
+    r"\bsk-ant-[A-Za-z0-9_\-]{30,}\b|\bsk-(?:proj-)?[A-Za-z0-9_\-]{32,}\b")
+_SCAN_SKIP = re.compile(r"(?i)(test|fixture|example|sample|mock|lock)")
+_SCAN_PRUNE = {"node_modules", ".venv", "venv", "__pycache__", "dist",
+               "build", ".git", "Depot"}
+_BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf",
+               ".zip", ".gz", ".tar", ".mp4", ".mov", ".mp3", ".woff",
+               ".woff2", ".ttf", ".otf", ".db", ".sqlite", ".pyc"}
 
 
-def macbook_reaudit(code_root: Path | None = None) -> dict:
-    """Metadata-only secret re-audit of this Mac's tracked code.
+def _secret_hits(text: str) -> int:
+    """Live-shaped literal count; values never leave this helper.
 
-    Scans git-tracked files for live-shaped secret literals; only
-    paths and hit counts leave this function, never values. Clears
-    the story step (stores DONE) only when the scan is clean.
+    Namespace references (``snackbar/.../api-key``) and placeholders are
+    not credentials, so slash-bearing generic values do not count.
+    """
+    hits = len(_PROVIDER_LITERAL.findall(text))
+    for match in _SECRET_LITERAL.finditer(text):
+        value = match.group(2)
+        if "/" in value or re.search(
+                r"(?i)(example|placeholder|your|xxxx|test|dummy|fake|"
+                r"sample|redacted|changeme)", value):
+            continue
+        hits += 1
+    return hits
+
+
+def _scan_file(path: Path) -> int | None:
+    try:
+        if path.suffix.lower() in _BINARY_EXT or \
+                path.stat().st_size > 524288:
+            return None
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if b"\0" in data[:8192]:
+        return None
+    return _secret_hits(data.decode(errors="ignore"))
+
+
+def _loose(path: Path) -> bool:
+    try:
+        return bool(path.stat().st_mode & 0o077)
+    except OSError:
+        return False
+
+
+def macbook_reaudit(code_root: Path | None = None,
+                    vault_root: Path | None = None,
+                    clipboard_dir: Path | None = None) -> dict:
+    """Metadata-only secret re-audit beyond tracked files.
+
+    Scans tracked + untracked repo text and Vault text for live-shaped
+    literals, flags embedded remote credentials, loose .env/auth/key
+    files, loose .udos secret-adjacent paths and clipboard stores.
+    Only paths and counts leave this function, never values. Git
+    history is a separate deep sweep (too slow for a slide button).
+    Clears the story step only when every check is clean.
     """
     root = code_root or (Path.home() / "Code")
-    findings, repos, tracked = [], 0, 0
+    if vault_root is None and code_root is None:
+        vault_root = Path.home() / "Documents" / "Vault"
+    if clipboard_dir is None and code_root is None:
+        clipboard_dir = (Path.home() / "Library" / "Application Support"
+                         / "Snackbar")
+    findings, repos, tracked, untracked = [], 0, 0, 0
+    vault_files = embedded_remotes = env_auth_files = 0
+    permission_checks = 0
     for repo in sorted(root.iterdir()) if root.exists() else []:
         if not (repo / ".git").exists():
             continue
         repos += 1
-        out = subprocess.run(
-            ["git", "-C", str(repo), "ls-files", "-z"],
-            capture_output=True, timeout=60, check=False).stdout
-        for rel in out.decode(errors="ignore").split("\0"):
-            if not rel:
-                continue
-            tracked += 1
-            if _SCAN_SKIP.search(rel):
-                continue
-            path = repo / rel
-            try:
-                if path.stat().st_size > 524288:
+        for args, is_untracked in ((["ls-files", "-z"], False),
+                                   (["ls-files", "--others",
+                                     "--exclude-standard", "-z"], True)):
+            out = subprocess.run(
+                ["git", "-C", str(repo), *args],
+                capture_output=True, timeout=60, check=False).stdout
+            for rel in out.decode(errors="ignore").split("\0"):
+                if not rel:
                     continue
-                text = path.read_text(errors="ignore")
-            except OSError:
-                continue
-            hits = [m for m in _SECRET_LITERAL.finditer(text)
-                    if not re.search(
-                        r"(?i)(example|placeholder|your|xxxx|test|dummy|fake)",
-                        m.group(2))]
-            if hits:
-                findings.append({"path": f"{repo.name}/{rel}",
-                                 "hits": len(hits)})
+                if is_untracked:
+                    untracked += 1
+                else:
+                    tracked += 1
+                if _SCAN_SKIP.search(rel):
+                    continue
+                hits = _scan_file(repo / rel)
+                if hits:
+                    findings.append({"path": f"{repo.name}/{rel}",
+                                     "hits": hits})
+        remotes = subprocess.run(
+            ["git", "-C", str(repo), "remote"], capture_output=True,
+            text=True, timeout=30, check=False).stdout.splitlines()
+        for remote in remotes:
+            url = subprocess.run(
+                ["git", "-C", str(repo), "remote", "get-url", remote],
+                capture_output=True, text=True, timeout=30,
+                check=False).stdout.strip()
+            if re.match(r"https?://[^/@]+:[^/@]+@", url):
+                embedded_remotes += 1
+                findings.append(
+                    {"path": f"{repo.name} remote {remote}", "hits": 1})
+        for dirpath, dirnames, filenames in os.walk(repo):
+            dirnames[:] = [d for d in dirnames if d not in _SCAN_PRUNE]
+            for name in filenames:
+                low = name.lower()
+                if not (low == ".env" or low.startswith(".env.") or
+                        low in {"auth.txt", "auth.json", "credentials",
+                                "credentials.json", ".netrc"} or
+                        low.endswith((".pem", ".key", ".p12"))):
+                    continue
+                if _SCAN_SKIP.search(name) or low.endswith(
+                        (".example", ".sample")):
+                    continue
+                env_auth_files += 1
+                path = Path(dirpath) / name
+                if _loose(path):
+                    findings.append(
+                        {"path": str(path.relative_to(root)), "hits": 1})
+    if vault_root is not None and vault_root.exists():
+        for dirpath, dirnames, filenames in os.walk(vault_root):
+            dirnames[:] = [d for d in dirnames if d not in _SCAN_PRUNE]
+            for name in filenames:
+                path = Path(dirpath) / name
+                hits = _scan_file(path)
+                if hits is None:
+                    continue
+                vault_files += 1
+                if hits:
+                    findings.append(
+                        {"path": f"Vault/{path.relative_to(vault_root)}",
+                         "hits": hits})
+    udos = root / ".udos"
+    perm_targets = [udos, udos / "secrets" / "secrets.audit.jsonl",
+                    udos / "runtime" / "secret-audit.log",
+                    udos / "config.yaml", udos / "workspaces.json"]
+    secrets_dir = udos / "secrets"
+    if secrets_dir.is_dir():
+        perm_targets += [p for p in secrets_dir.iterdir() if p.is_file()]
+    if clipboard_dir is not None:
+        perm_targets += [clipboard_dir / "clipboard.db",
+                         clipboard_dir / "clipboard.jsonl"]
+    for path in dict.fromkeys(perm_targets):
+        if not path.exists():
+            continue
+        permission_checks += 1
+        if _loose(path):
+            try:
+                label = str(path.relative_to(root))
+            except ValueError:
+                label = f"Snackbar/{path.name}"
+            findings.append({"path": label, "hits": 1})
     verified = not findings
     if verified:
         _store_verified("snackbar/marksmith/security/macbook-reaudit",
                         "marksmith", "DONE")
     return {"ok": True, "verified": verified, "repos": repos,
-            "trackedFiles": tracked, "findings": findings[:20],
-            "detail": (f"Scanned {tracked} tracked files in {repos} "
-                       f"repos on this Mac: "
-                       + ("no live-shaped tracked secrets found."
-                          if verified else
-                          f"{len(findings)} file(s) with live-shaped "
-                          "secret literals — rotate those, then re-run."))}
+            "trackedFiles": tracked, "untrackedFiles": untracked,
+            "vaultFiles": vault_files,
+            "embeddedRemotes": embedded_remotes,
+            "envAuthFiles": env_auth_files,
+            "permissionChecks": permission_checks,
+            "findings": findings[:20],
+            "detail": (f"Scanned {tracked} tracked + {untracked} "
+                       f"untracked files in {repos} repos and "
+                       f"{vault_files} Vault text files on this Mac, "
+                       f"plus remotes, .env/auth files and "
+                       f"secret-adjacent permissions: "
+                       + ("no live-shaped secrets or loose permissions "
+                          "found." if verified else
+                          f"{len(findings)} finding(s) by path — "
+                          "rotate or tighten those, then re-run."))}
 
 
 def feedmachine_migrate_to_dell() -> dict:

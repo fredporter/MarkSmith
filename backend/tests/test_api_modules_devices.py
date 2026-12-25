@@ -21,10 +21,13 @@ def test_ollama_imac_only():
     assert "ollama-addon" not in ids("dell-mint")
 
 def test_per_device_config_isolated():
-    m.put_device_config("dell-mint", {"feedmachine": False})
-    assert m.is_module_enabled("feedmachine", "dell-mint") is False
-    assert m.is_module_enabled("feedmachine", "imac") is True
-    m.put_device_config("dell-mint", {"feedmachine": True})
+    # google-plugin is a Linux virtual module, so it stays on the Dell
+    # sheet even when sibling checkouts are absent.
+    assert "google-plugin" in ids("dell-mint")
+    m.put_device_config("dell-mint", {"google-plugin": False})
+    assert m.is_module_enabled("google-plugin", "dell-mint") is False
+    assert m.is_module_enabled("google-plugin", "imac") is True
+    m.put_device_config("dell-mint", {"google-plugin": True})
 
 def test_unknown_device_rejected():
     try:

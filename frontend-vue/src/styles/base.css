@@ -1,15 +1,5 @@
-/* ═══════════════════════════════════════════════════════════════════
-   base.css — USX Token Imports
-   ═══════════════════════════════════════════════════════════════════
-   Import this FIRST to load all USX design tokens into :root.
-   Global resets, layout primitives, and component patterns are in
-   @udos/usx-tokens (usx-standard.css), imported later in main.ts.
-   ═══════════════════════════════════════════════════════════════════ */
-
-@import '@udos/usx-tokens/tokens/tokens-color.css';
-@import '@udos/usx-tokens/tokens/tokens-typography.css';
-@import '@udos/usx-tokens/tokens/tokens-spacing.css';
-@import '@udos/usx-tokens/tokens/tokens-touch.css';
-@import '@udos/usx-tokens/tokens/tokens-components.css';
-@import '@udos/usx-tokens/tokens/tokens-layout.css';
-@import '@udos/usx-tokens/tokens/tokens-elements.css';
+/* base.css — shim. The canonical USX bundle (tokens + light/dark/system +
+   prose reader) is @udos/usx-tokens/usx.css, imported in main.ts.
+   Kept only so any stray import lands on the same source. See
+   docs/USX-STYLESHEET.md. */
+@import '@udos/usx-tokens/usx.css';

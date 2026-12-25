@@ -1,5 +1,5 @@
 <template>
-  <aside class="docs-sidebar" aria-label="Documentation navigation">
+  <aside class="docs-sidebar doc-sidebar" aria-label="Documentation navigation">
     <div class="docs-sidebar__head">
       <label class="docs-sidebar__filter">
         <UIcon name="search" aria-hidden="true" />

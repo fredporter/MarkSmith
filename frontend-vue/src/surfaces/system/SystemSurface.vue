@@ -246,6 +246,7 @@
         </section>
         <AgentShellsPanel />
         <AdvancedToolsPanel />
+        <WikiReviewQueuePanel />
         <DevSkillsPanel />
           <section class="system-panel settings-card" aria-labelledby="github-profile-heading">
             <h2 id="github-profile-heading" class="surface__panel-title">GitHub</h2>
@@ -467,6 +468,7 @@ import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
+import WikiReviewQueuePanel from "../developer/WikiReviewQueuePanel.vue";
 import AgentShellsPanel from "../sonic/AgentShellsPanel.vue";
 import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";

@@ -38,7 +38,8 @@
         </div>
       </aside>
       <div class="surface__content">
-        <div v-if="activeTab==='code'" class="dev-repo-grid">
+        <WikiReviewQueuePanel v-if="activeTab==='wiki-review'" />
+        <div v-else-if="activeTab==='code'" class="dev-repo-grid">
           <div class="dev-lane-bar">
             <button class="usx-btn usx-btn--ghost" :class="{active:devLane==='core'}" @click="devLane='core'">Code</button>
             <button class="usx-btn usx-btn--ghost" :class="{active:devLane==='extension'}" @click="devLane='extension'">Extensions</button>
@@ -117,17 +118,19 @@ import DeveloperOperationsPanel from "./DeveloperOperationsPanel.vue";
 import DeveloperCommandPalette from "./DeveloperCommandPalette.vue";
 import DeveloperReviewPanel from "./DeveloperReviewPanel.vue";
 import DeveloperFileDialog from "./DeveloperFileDialog.vue";
+import WikiReviewQueuePanel from "./WikiReviewQueuePanel.vue";
 
 const shell = useShellStore();
 const route = useRoute();
 const router = useRouter();
-type DeveloperTab = "code" | "repository" | "editor" | "operations";
+type DeveloperTab = "code" | "repository" | "editor" | "operations" | "wiki-review";
 const activeTab = ref<DeveloperTab>("code");
 const DEV_TABS = [
   { id: "code", label: "Code", icon: "folder" },
   { id: "repository", label: "Repository", icon: "description" },
   { id: "editor", label: "Editor", icon: "diamond" },
   { id: "operations", label: "Operations", icon: "smart_toy" },
+  { id: "wiki-review", label: "Wiki review", icon: "rate_review" },
 ];
 
 interface Repo { name: string; branch: string; status: string; path: string; changes?: number; kind?: string; }
@@ -150,7 +153,7 @@ const saveRevision = ref(0);
 const loadingRepos = ref(true);
 const loadingFiles = ref(false);
 const loadingFile = ref(false);
-const showSidebar = computed(() => shell.developerSidebarOpen && activeTab.value !== "code");
+const showSidebar = computed(() => shell.developerSidebarOpen && activeTab.value !== "code" && activeTab.value !== "wiki-review");
 const sidebarRepo = ref("");
 const devLane = ref<"core" | "extension" | "project">("extension");
 const expandedDirs = ref<Set<string>>(new Set());
@@ -400,7 +403,7 @@ function onProposalApplied(event: Event) {
 }
 onMounted(() => {
   const routeTab = (route.query.tab as string) || "";
-  if (["code", "repository", "editor", "operations"].includes(routeTab)) {
+  if (["code", "repository", "editor", "operations", "wiki-review"].includes(routeTab)) {
     activeTab.value = routeTab as DeveloperTab;
   }
   shell.setSidebarOpen(false);
@@ -414,7 +417,7 @@ onMounted(() => {
       if (!saved?.repository || !repos.value.some((repo) => repo.name === saved.repository)) return;
       shell.setDeveloperSidebarOpen(true);
       await openSidebarRepo(saved.repository);
-      if (["repository", "editor", "operations"].includes(saved.tab)) activeTab.value = saved.tab;
+      if (["repository", "editor", "operations", "wiki-review"].includes(saved.tab)) activeTab.value = saved.tab;
       await nextTick();
       const paths = Array.isArray(saved.openPaths) ? saved.openPaths.filter((path: unknown) => typeof path === "string" && fileTree.value.some((item) => item.name === path)).slice(-10) : [];
       for (const path of paths) {
@@ -436,7 +439,7 @@ watch(
   () => route.query.tab,
   (tab) => {
     const t = (tab as string) || "";
-    if (["code", "repository", "editor", "operations"].includes(t) && activeTab.value !== t) {
+    if (["code", "repository", "editor", "operations", "wiki-review"].includes(t) && activeTab.value !== t) {
       activeTab.value = t as DeveloperTab;
     }
   },

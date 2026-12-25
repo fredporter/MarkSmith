@@ -297,6 +297,26 @@ async def handle_docs_root(_request: web.Request) -> web.Response:
             "description": "Index documentation from ~/Code/* repos",
         },
         {
+            "method": "GET",
+            "path": "/api/docs/wiki/libraries",
+            "description": "Published Public libraries on the home network, with tailscale URL",
+        },
+        {
+            "method": "POST",
+            "path": "/api/docs/wiki/submissions",
+            "description": "Submit a global-knowledge update for Wizard review (quality-gated)",
+        },
+        {
+            "method": "GET",
+            "path": "/api/docs/wiki/submissions",
+            "description": "Wizard review queue; ?status=pending|needs_changes|resubmit_requested|accepted|rejected",
+        },
+        {
+            "method": "POST",
+            "path": "/api/docs/wiki/submissions/{id}/review",
+            "description": "Accept (stages patch, no merge/commit), reject, or request resubmit with a note",
+        },
+        {
             "method": "POST",
             "path": "/api/docs/export",
             "description": "Export personal-vault markdown to DocLang jsonl",
@@ -784,6 +804,112 @@ async def handle_docs_content(request: web.Request) -> web.Response:
     return web.json_response(result)
 
 
+# ── Wiki submissions + Wizard review queue ─────────────────────────────
+# global-knowledge is Wizard-owned, read-only with uCode; users update by
+# Submission, Wizard accepts/rejects/requests resubmit in Developer flow.
+# Accept only stages a patch file in the vault index spool: no auto-merge,
+# no commit, no write into global-knowledge.
+
+async def _json_body(request: web.Request) -> dict[str, Any] | None:
+    try:
+        payload = await request.json()
+    except Exception:
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+async def handle_wiki_libraries(_request: web.Request) -> web.Response:
+    """GET /api/docs/wiki/libraries - published Public libraries, home network."""
+    from app.services.wiki_submissions import list_public_libraries
+
+    return web.json_response(await asyncio.to_thread(list_public_libraries))
+
+
+async def handle_wiki_mirror_receipt(request: web.Request) -> web.Response:
+    """POST /api/docs/wiki/libraries/{id}/mirror-receipt - record local mirror sync receipt."""
+    from app.services.wiki_submissions import mirror_receipt
+
+    receipt = await asyncio.to_thread(mirror_receipt, request.match_info.get("id", ""), write=True)
+    if receipt is None:
+        return web.json_response({"error": "Library not found"}, status=404)
+    return web.json_response(receipt, status=201)
+
+
+async def handle_wiki_offline_proof(request: web.Request) -> web.Response:
+    """GET /api/docs/wiki/offline-proof?article= - local mirror serves, cloud simulated down."""
+    from app.services.wiki_submissions import offline_proof
+
+    return web.json_response(await asyncio.to_thread(offline_proof, request.query.get("article", "global-knowledge/")))
+
+
+async def handle_wiki_submission_create(request: web.Request) -> web.Response:
+    """POST /api/docs/wiki/submissions - submit an update for Wizard review."""
+    from app.services.wiki_submissions import submit
+
+    payload = await _json_body(request)
+    if payload is None:
+        return web.json_response({"error": "Expected a JSON object"}, status=400)
+    record = await asyncio.to_thread(submit, payload)
+    return web.json_response(record, status=201 if record["checks"]["passed"] else 202)
+
+
+async def handle_wiki_submission_queue(request: web.Request) -> web.Response:
+    """GET /api/docs/wiki/submissions?status= - Wizard review queue."""
+    from app.services.wiki_submissions import list_queue
+
+    status = request.query.get("status") or None
+    records = await asyncio.to_thread(list_queue, status)
+    return web.json_response({"submissions": records, "count": len(records)})
+
+
+async def handle_wiki_submission_get(request: web.Request) -> web.Response:
+    """GET /api/docs/wiki/submissions/{id} - one submission with body."""
+    from app.services.wiki_submissions import get_submission
+
+    record = await asyncio.to_thread(get_submission, request.match_info.get("id", ""))
+    if record is None:
+        return web.json_response({"error": "Submission not found"}, status=404)
+    return web.json_response(record)
+
+
+async def handle_wiki_submission_review(request: web.Request) -> web.Response:
+    """POST /api/docs/wiki/submissions/{id}/review - accept/reject/resubmit."""
+    from app.services.wiki_submissions import review
+
+    payload = await _json_body(request)
+    if payload is None:
+        return web.json_response({"error": "Expected a JSON object"}, status=400)
+    try:
+        record = await asyncio.to_thread(
+            review,
+            request.match_info.get("id", ""),
+            action=str(payload.get("action") or ""),
+            note=str(payload.get("note") or ""),
+            reviewer=str(payload.get("reviewer") or "Wizard"),
+        )
+    except KeyError:
+        return web.json_response({"error": "Submission not found"}, status=404)
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=422)
+    return web.json_response(record)
+
+
+async def handle_wiki_submission_resubmit(request: web.Request) -> web.Response:
+    """POST /api/docs/wiki/submissions/{id}/resubmit - author revision."""
+    from app.services.wiki_submissions import resubmit
+
+    payload = await _json_body(request)
+    if payload is None:
+        return web.json_response({"error": "Expected a JSON object"}, status=400)
+    try:
+        record = await asyncio.to_thread(resubmit, request.match_info.get("id", ""), payload)
+    except KeyError:
+        return web.json_response({"error": "Submission not found"}, status=404)
+    except ValueError as exc:
+        return web.json_response({"error": str(exc)}, status=422)
+    return web.json_response(record)
+
+
 def register_documentation_routes(app: web.Application) -> None:
     """Register Documentation surface API routes."""
     app.router.add_get("/api/docs", handle_docs_root)
@@ -810,6 +936,14 @@ def register_documentation_routes(app: web.Application) -> None:
     app.router.add_get("/api/docs/content", handle_docs_content)
     app.router.add_get("/api/docs/wiki/tree", handle_docs_wiki_tree)
     app.router.add_get("/api/docs/wiki/search", handle_docs_wiki_search)
+    app.router.add_get("/api/docs/wiki/libraries", handle_wiki_libraries)
+    app.router.add_post("/api/docs/wiki/libraries/{id}/mirror-receipt", handle_wiki_mirror_receipt)
+    app.router.add_get("/api/docs/wiki/offline-proof", handle_wiki_offline_proof)
+    app.router.add_post("/api/docs/wiki/submissions", handle_wiki_submission_create)
+    app.router.add_get("/api/docs/wiki/submissions", handle_wiki_submission_queue)
+    app.router.add_get("/api/docs/wiki/submissions/{id}", handle_wiki_submission_get)
+    app.router.add_post("/api/docs/wiki/submissions/{id}/review", handle_wiki_submission_review)
+    app.router.add_post("/api/docs/wiki/submissions/{id}/resubmit", handle_wiki_submission_resubmit)
     app.router.add_post("/api/docs/publish", handle_docs_publish)
     app.router.add_get("/api/docs/publish/status", handle_docs_publish_status)
     log.debug("Documentation API routes registered")

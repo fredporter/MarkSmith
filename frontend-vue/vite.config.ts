@@ -151,10 +151,18 @@ export default defineConfig({
     port: PORT,
     strictPort: true,
     host: "localhost",
-    // Tailnet/LAN hosts (e.g. dell-mint) opt in via VITE_ALLOWED_HOSTS=a,b
-    allowedHosts: process.env.VITE_ALLOWED_HOSTS
-      ? process.env.VITE_ALLOWED_HOSTS.split(",").map((h) => h.trim()).filter(Boolean)
-      : undefined,
+    // Estate tailnet hosts are allowed by default: Tailscale Serve
+    // :8443 fronts this dev server (and its /api proxy) on every
+    // host, and peer setup-marker sync rides that path. Extra
+    // hosts opt in via VITE_ALLOWED_HOSTS=a,b.
+    allowedHosts: [
+      "macbook.tailc7bdeb.ts.net",
+      "freddy-imac.tailc7bdeb.ts.net",
+      "dell-mint.tailc7bdeb.ts.net",
+      ...(process.env.VITE_ALLOWED_HOSTS
+        ? process.env.VITE_ALLOWED_HOSTS.split(",").map((h) => h.trim()).filter(Boolean)
+        : []),
+    ],
     fs: {
       allow: [
         path.resolve(HERE, ".."),

@@ -41,6 +41,12 @@ DESKTOP_BROWSER = "chrome"
 DESKTOP_BROWSER_SECONDARY = "firefox"
 DESKTOP_BROWSER_HOMEPAGE = "about:blank"
 DESKTOP_TERMINAL = "sonic-terminal"
+# Finder (Nemo) compact chrome; alerts/toasts/panel stay 10-foot
+DESKTOP_NEMO_ICON_ZOOM = "smaller"
+DESKTOP_NEMO_THUMBNAIL_SIZE = 48
+DESKTOP_NEMO_TOOLBAR_BUTTON = 30
+DESKTOP_NEMO_TOOLBAR_ICON = 18
+DESKTOP_NEMO_SCROLLBAR_WIDTH = 10
 # Ventoy & USB
 VENTOY_MENU_STYLE = "sonic-terminal"
 VENTOY_TIMEOUT_SECONDS = 10
@@ -90,3 +96,10 @@ persistence = "$VENTOY_PERSISTENCE"
 [usb]
 label = "$USB_LABEL"
 filesystem = "$USB_FILESYSTEM"
+
+[finder]
+icon_zoom = "$DESKTOP_NEMO_ICON_ZOOM"
+thumbnail_size = "$DESKTOP_NEMO_THUMBNAIL_SIZE"
+toolbar_button = "$DESKTOP_NEMO_TOOLBAR_BUTTON"
+toolbar_icon = "$DESKTOP_NEMO_TOOLBAR_ICON"
+scrollbar_width = "$DESKTOP_NEMO_SCROLLBAR_WIDTH"

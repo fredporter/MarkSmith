@@ -56,8 +56,8 @@
             <h3>Tasks in this Mission</h3>
             <small>{{ relatedTasks.filter(task => task.status === 'completed').length }} of {{ relatedTasks.length }} done</small>
           </div>
-          <button class="usx-btn" @click="addBinderTask"><UIcon name="add" /> Add task</button>
-          <button class="usx-btn" @click="openDraftInEditor"><UIcon name="edit_document" /> Open draft in Editor</button>
+          <button type="button" class="usx-btn" @click="addBinderTask"><UIcon name="add" /> Add task</button>
+          <button type="button" class="usx-btn" @click="openDraftInEditor"><UIcon name="edit_document" /> Open draft in Editor</button>
         </div>
 
         <p v-if="!relatedTasks.length">Drop tasks here to link them to this mission.</p>
@@ -82,7 +82,7 @@
               @dragstart="wf.startTaskDrag($event, task)"
             >
               <input type="checkbox" :checked="task.status === 'completed'" :aria-label="`Complete ${task.title}`" @change="changeBinderTask(task, { status: task.status === 'completed' ? 'todo' : 'completed' })" />
-              <button class="binder-task-main usx-btn" @click="openBinderTask(task)">
+              <button type="button" class="binder-task-main usx-btn" @click="openBinderTask(task)">
                 <span class="binder-task-copy">
                   <strong>{{ task.title }}</strong>
                   <small>{{ wf.binders.find(b => b.id === task.binder)?.title || task.binder || "No Mission" }} · {{ formatStatus(task.status) }}</small>
@@ -93,8 +93,8 @@
                   <option v-if="!binderTaskStatuses.includes(task.status as any)" :value="task.status">{{ formatStatus(task.status) }}</option>
                   <option v-for="status in binderTaskStatuses" :key="status" :value="status">{{ formatStatus(status) }}</option>
                 </select>
-                <button class="usx-btn" :aria-label="`Move ${task.title}`" @click="moveBinderTask(task)"><UIcon name="drive_file_move" /></button>
-                <button class="usx-btn" :aria-label="`Copy ${task.title}`" @click="copyBinderTask(task)"><UIcon name="content_copy" /></button>
+                <button type="button" class="usx-btn" :aria-label="`Move ${task.title}`" @click="moveBinderTask(task)"><UIcon name="drive_file_move" /></button>
+                <button type="button" class="usx-btn" :aria-label="`Copy ${task.title}`" @click="copyBinderTask(task)"><UIcon name="content_copy" /></button>
               </div>
             </div>
           </div>
@@ -154,7 +154,7 @@
         <BinderConnections :key="selectedBinderId" :binder="selectedBinderId" @open-note="openSavedDocument" />
         <p>Stored in the host vault and accessible from any local uCore profile.</p>
         <p v-if="!activeBinder.documents?.length">No saved documents yet.</p>
-        <button v-for="document in activeBinder.documents || []" :key="document.path" class="usx-btn" @click="openSavedDocument(document)">
+        <button type="button" v-for="document in activeBinder.documents || []" :key="document.path" class="usx-btn" @click="openSavedDocument(document)">
           <UIcon name="description" /> {{ document.filename }}
         </button>
       </section>
@@ -322,9 +322,9 @@
         <!-- Stage 5: Zen Lite Editor & Anti-Drift Audit -->
         <section v-if="currentStage === 'draft'" class="stage-content stage-draft">
           <div class="draft-actions">
-            <button class="usx-btn" @click="openDraftInEditor"><UIcon name="edit" /> Edit draft</button>
-            <button class="usx-btn" :disabled="auditing" @click="runAudit"><UIcon name="fact_check" /> Check draft</button>
-            <button class="usx-btn" @click="reloadBinder"><UIcon name="refresh" /> Refresh</button>
+            <button type="button" class="usx-btn" @click="openDraftInEditor"><UIcon name="edit" /> Edit draft</button>
+            <button type="button" class="usx-btn" :disabled="auditing" @click="runAudit"><UIcon name="fact_check" /> Check draft</button>
+            <button type="button" class="usx-btn" @click="reloadBinder"><UIcon name="refresh" /> Refresh</button>
             <span>{{ wordCount }} words</span>
           </div>
           <!-- Anti-Drift Audit Result Banner -->
@@ -412,7 +412,7 @@
                 </div>
               </div>
               <div class="dispatch-header-actions">
-                <a :href="feedmachineDispatchPath('feed.xml')" target="_blank" class="wf-zen-subtle action-btn" title="Open Syndicated RSS 2.0 Feed with GIF enclosures">
+                <a :href="feedmachineDispatchPath('feed.xml')" target="_blank" rel="noopener noreferrer" class="wf-zen-subtle action-btn" title="Open Syndicated RSS 2.0 Feed with GIF enclosures">
                   <UIcon name="rss_feed" /> Syndicated RSS
                 </a>
                 <button class="usx-btn wf-zen-secondary" type="button" @click="showDispatchCreator = !showDispatchCreator">
@@ -572,10 +572,10 @@
                   </div>
 
                   <div class="dispatch-item-actions">
-                    <a :href="'/p/' + disp.token" target="_blank" class="wf-zen-secondary action-btn" title="Open Guest Interactive Story">
+                    <a :href="'/p/' + disp.token" target="_blank" rel="noopener noreferrer" class="wf-zen-secondary action-btn" title="Open Guest Interactive Story">
                       <UIcon name="open_in_new" /> Open Story (/p/{{ disp.token }})
                     </a>
-                    <a :href="feedmachineDispatchPath('preview-email/' + disp.id)" target="_blank" class="wf-zen-secondary action-btn" title="View Prose HTML Email">
+                    <a :href="feedmachineDispatchPath('preview-email/' + disp.id)" target="_blank" rel="noopener noreferrer" class="wf-zen-secondary action-btn" title="View Prose HTML Email">
                       <UIcon name="mail" /> Preview Email
                     </a>
                     <button
@@ -650,7 +650,7 @@
                           <span v-if="resp.task_id" class="task-badge" :title="'Linked task: ' + resp.task_id">
                             <UIcon name="task_alt" /> Linked
                           </span>
-                          <button
+                          <button type="button"
                             v-else
                             class="usx-btn usx-btn--ghost wf-zen-subtle create-task-btn"
                             :disabled="creatingTaskIndex === `${disp.id}-${rIdx}`"

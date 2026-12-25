@@ -421,6 +421,7 @@ defineExpose({
   gap: 6px;
 }
 
+.document-renderer :deep(.md-diagram__icon) { font-size: var(--usx-font-size-sm, 14px); }
 .document-renderer :deep(.md-diagram__btn) {
   display: inline-flex;
   align-items: center;

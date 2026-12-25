@@ -51,7 +51,7 @@
               <label>Default CTA<input v-model.trim="form.ctaLabel" maxlength="80" placeholder="Book tickets" :disabled="busy" /></label>
               <label>Default CTA URL<input v-model.trim="form.ctaUrl" type="url" placeholder="https://" :disabled="busy" /></label>
             </div>
-            <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed defaults</button>
+            <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed defaults</button>
           </form>
           <ul class="social-setup__checks" v-if="readiness">
             <li><UIcon :name="readiness.feedTitle ? 'check_circle' : 'error_outline'" /> Feed title</li>
@@ -73,7 +73,7 @@
               <input v-model.trim="form.vaultPath" required :disabled="busy" />
               <small>Choose a path beneath your Vault or Shared documents.</small>
             </label>
-            <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save media connection</button>
+            <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save media connection</button>
           </form>
           <ul class="social-setup__checks" v-if="readiness">
             <li><UIcon :name="readiness.apiKey ? 'check_circle' : 'error_outline'" /> CogSend personal API key</li>
@@ -90,7 +90,7 @@
           <form class="social-setup__form" @submit.prevent="saveConnection">
             <label>Workspace URL<input v-model.trim="form.url" type="url" placeholder="https://usocial.example.workers.dev" :disabled="busy" /></label>
             <label>Wrangler profile (optional)<input v-model.trim="form.profile" maxlength="64" :disabled="busy" /></label>
-            <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save connection</button>
+            <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save connection</button>
           </form>
           <form v-if="selected && !selected.has_key" class="social-setup__form" @submit.prevent="saveEncryptionKey">
             <label>
@@ -103,7 +103,7 @@
               <button class="usx-btn" type="button" :disabled="busy || !form.encryptionKey" @click="form.showKey = !form.showKey">
                 <UIcon :name="form.showKey ? 'visibility_off' : 'visibility'" /> {{ form.showKey ? "Hide" : "Show" }}
               </button>
-              <button class="usx-btn usx-btn--primary" :disabled="busy || !form.encryptionKey"><UIcon name="save" /> Save key</button>
+              <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy || !form.encryptionKey"><UIcon name="save" /> Save key</button>
             </div>
           </form>
           <ul class="social-setup__checks" v-if="readiness">

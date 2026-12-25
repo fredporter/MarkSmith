@@ -27,7 +27,7 @@
             <option :value="900">15 minutes</option><option :value="3600">1 hour</option><option :value="86400">24 hours</option>
           </select>
         </label>
-        <button class="usx-btn" :disabled="busy || !recipient || !connectionId || !listId"><UIcon name="key" />Grant preview access</button>
+        <button type="submit" class="usx-btn" :disabled="busy || !recipient || !connectionId || !listId"><UIcon name="key" />Grant preview access</button>
       </form>
       <p v-if="error" role="alert">{{ error }}</p>
       <ul v-if="grants.length">
@@ -35,8 +35,8 @@
           {{ grant.recipient === identity.activeProfileId ? 'Shared with you' : 'Shared with ' + profileName(grant.recipient) }}
           <span v-if="grant.revoked"> · Revoked</span>
           <span v-else> · Expires {{ new Date(grant.expires * 1000).toLocaleString() }}</span>
-          <button v-if="grant.recipient === identity.activeProfileId && !grant.revoked" class="usx-btn" :disabled="busy" @click="preview(grant.id)"><UIcon name="visibility" />Preview tasks</button>
-          <button v-if="canManage && grant.owner === identity.activeProfileId && !grant.revoked" class="usx-btn" :disabled="busy" @click="revoke(grant.id)"><UIcon name="block" />Revoke</button>
+          <button type="button" v-if="grant.recipient === identity.activeProfileId && !grant.revoked" class="usx-btn" :disabled="busy" @click="preview(grant.id)"><UIcon name="visibility" />Preview tasks</button>
+          <button type="button" v-if="canManage && grant.owner === identity.activeProfileId && !grant.revoked" class="usx-btn" :disabled="busy" @click="revoke(grant.id)"><UIcon name="block" />Revoke</button>
         </li>
       </ul>
       <section v-if="result" aria-label="Shared Google Tasks preview">

@@ -17,7 +17,7 @@
         <a
           class="usx-btn usx-btn--sm usx-btn--secondary"
           :href="grooveboxUrl"
-          target="_blank"
+          target="_blank" rel="noopener noreferrer"
           title="Open Groovebox in new tab"
         >
           <UIcon name="open_in_new" />

@@ -8,7 +8,7 @@
       <button class="usx-btn" @click="$emit('chatui')">Send to ChatUI</button>
     </div>
     <div class="preview-tab__meta" v-if="meta?.source">
-      <span>Source: <a :href="meta?.source" target="_blank">{{ sourceLabel }}</a></span>
+      <span>Source: <a :href="meta?.source" target="_blank" rel="noopener noreferrer">{{ sourceLabel }}</a></span>
       <span v-if="meta?.score !== undefined">Score: {{ meta.score }}/5</span>
     </div>
     <div class="preview-tab__content prose" v-html="rendered"></div>

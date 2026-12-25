@@ -167,7 +167,7 @@ defineExpose({
 }
 .md-preview::-webkit-scrollbar-thumb {
   background-color: var(--usx-color-border);
-  border-radius: 3px;
+  border-radius: var(--usx-radius-sm);
 }
 
 /* ─── Diagram & Chart containers ───────────────────────────────── */
@@ -220,6 +220,7 @@ defineExpose({
   gap: 6px;
 }
 
+.md-diagram__icon { font-size: var(--usx-font-size-sm, 14px); }
 .md-diagram__btn {
   display: inline-flex;
   align-items: center;
@@ -229,7 +230,7 @@ defineExpose({
   background: transparent;
   border: var(--usx-border-width) solid var(--usx-color-border);
   color: var(--usx-color-on-surface-muted);
-  font-size: 11px;
+  font-size: var(--usx-font-size-xs);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -259,7 +260,7 @@ defineExpose({
   padding: var(--usx-spacing-sm);
   color: var(--usx-color-danger);
   background: color-mix(in srgb, var(--usx-color-danger) 10%, transparent);
-  font-size: 12px;
+  font-size: var(--usx-font-size-sm);
 }
 
 /* ─── Teletext Screen Display ──────────────────────────────────── */
@@ -269,7 +270,7 @@ defineExpose({
   background: var(--gridcore-palette-0) !important;
   color: var(--gridcore-palette-7) !important;
   font-family: "VT323", "Press Start 2P", monospace !important;
-  font-size: 16px !important;
+  font-size: var(--usx-font-size-base) !important;
   line-height: var(--usx-line-height-tight) !important;
   letter-spacing: var(--usx-letter-spacing-wide);
   padding: var(--usx-spacing-md) !important;

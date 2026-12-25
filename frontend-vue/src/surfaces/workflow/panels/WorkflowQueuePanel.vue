@@ -9,11 +9,11 @@
             <strong class="curtain-title">{{ curtainAlert.title }}</strong>
             <span class="curtain-msg">{{ curtainAlert.message }}</span>
           </div>
-          <button v-if="curtainAlert.actionLabel" class="curtain-action-btn" @click="onCurtainAction">
+          <button type="button" v-if="curtainAlert.actionLabel" class="curtain-action-btn" @click="onCurtainAction">
             {{ curtainAlert.actionLabel }}
           </button>
         </div>
-        <button class="curtain-close-btn" aria-label="Dismiss alert" @click="dismissCurtain">
+        <button type="button" class="curtain-close-btn" aria-label="Dismiss alert" @click="dismissCurtain">
           <UIcon name="close" />
         </button>
       </div>
@@ -21,7 +21,7 @@
 
     <UsxTopRow :title="settings.advancedView ? 'Developer Queue' : 'Workflow Queue'" v-model:view="viewMode" view-label="Queue list or card view">
       <template #actions>
-        <button class="usx-btn" :disabled="refreshing" title="Refresh queue" aria-label="Refresh queue" @click="refresh">
+        <button type="button" class="usx-btn" :disabled="refreshing" title="Refresh queue" aria-label="Refresh queue" @click="refresh">
           <UIcon name="refresh" aria-hidden="true" />
         </button>
       </template>
@@ -35,7 +35,7 @@
     <section v-if="wf.currentTaskList" class="queue-section" aria-label="Mission task queue">
       <h3>{{ wf.taskListEntries.find(entry => entry.id === wf.currentTaskList)?.title }}</h3>
       <p v-if="!queuedTasks.length" class="wf-state wf-state--empty">No queued tasks for this mission.</p>
-      <button v-for="task in queuedTasks" :key="task.id" class="usx-btn wf-row queue-run" @click="wf.openTask(task)">
+      <button type="button" v-for="task in queuedTasks" :key="task.id" class="usx-btn wf-row queue-run" @click="wf.openTask(task)">
         <UIcon name="play_circle" aria-hidden="true" />
         <span class="wf-row__copy">
           <strong>{{ task.title }}</strong>
@@ -104,7 +104,7 @@
                 </ol>
               </details>
               <div v-if="run.status === 'running'" class="wf-row__actions queue-run__actions">
-                <button
+                <button type="button"
                   class="usx-btn"
                   :disabled="busyRunId === run.run_id"
                   :aria-label="`Cancel run ${run.workflow_name || run.workflow_id}`"
@@ -114,7 +114,7 @@
                 </button>
               </div>
               <div v-else-if="resumable(run.status)" class="wf-row__actions queue-run__actions">
-                <button
+                <button type="button"
                   class="usx-btn"
                   :disabled="busyRunId === run.run_id"
                   :aria-label="`Resume run ${run.workflow_name || run.workflow_id}`"
@@ -177,7 +177,7 @@
           <span>Enabled</span>
         </label>
         <div class="schedule-form__actions">
-          <button class="usx-btn usx-btn--primary" :disabled="saving">
+          <button type="submit" class="usx-btn usx-btn--primary" :disabled="saving">
             <UIcon name="check" aria-hidden="true" />{{ editingId ? 'Save changes' : 'Create schedule' }}
           </button>
           <button class="usx-btn" type="button" :disabled="saving" @click="cancelDraft">Cancel</button>
@@ -202,14 +202,14 @@
           </small>
         </div>
         <div class="wf-row__actions queue-run__actions">
-          <button class="usx-btn" :disabled="saving" @click="startEdit(schedule)">
+          <button type="button" class="usx-btn" :disabled="saving" @click="startEdit(schedule)">
             <UIcon name="edit" aria-hidden="true" />Edit
           </button>
-          <button class="usx-btn" :disabled="saving" @click="toggleEnabled(schedule)">
+          <button type="button" class="usx-btn" :disabled="saving" @click="toggleEnabled(schedule)">
             <UIcon :name="schedule.enabled ? 'pause' : 'play_arrow'" aria-hidden="true" />
             {{ schedule.enabled ? 'Disable' : 'Enable' }}
           </button>
-          <button
+          <button type="button"
             v-if="confirmDelete !== schedule.schedule_id"
             class="usx-btn"
             :disabled="saving"
@@ -217,7 +217,7 @@
           >
             <UIcon name="delete" aria-hidden="true" />Delete
           </button>
-          <button v-else class="usx-btn usx-btn--danger" :disabled="saving" @click="removeSchedule(schedule)">
+          <button type="button" v-else class="usx-btn usx-btn--danger" :disabled="saving" @click="removeSchedule(schedule)">
             <UIcon name="warning" aria-hidden="true" />Confirm delete
           </button>
         </div>

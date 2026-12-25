@@ -278,19 +278,19 @@
             Check service health and logs in Server.
           </p>
           <div class="system-runtime-actions">
-            <button
+            <button type="button"
               class="usx-btn system-action-btn"
               @click="goTo('/server')"
             >
               Open Server Overview
             </button>
-            <button
+            <button type="button"
               class="usx-btn system-action-btn"
               @click="goTo('/server?tab=services')"
             >
               Open Server Services
             </button>
-            <button
+            <button type="button"
               class="usx-btn system-action-btn"
               @click="goTo('/snackbar?tab=automation')"
             >
@@ -363,12 +363,12 @@
               <small>Swap in the Wizard role/workspace: Dev Skills and Dev Flow replace Workflow Skills and User Workflow. Your profile stays signed in.</small>
             </label>
           <div class="profile-card-actions">
-            <button
+            <button type="button"
               class="usx-btn system-save-settings-btn"
               :disabled="savingProfile || !identityStore.authenticated"
               @click="saveUserSettings(false)"
             >{{ savingProfile ? "Saving…" : "Save Profile" }}</button>
-            <button
+            <button type="button"
               class="usx-btn system-save-settings-btn"
               :disabled="savingProfile || !identityStore.authenticated"
               @click="saveUserSettings(true)"

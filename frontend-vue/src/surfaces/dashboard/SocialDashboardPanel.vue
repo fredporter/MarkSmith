@@ -183,7 +183,7 @@
           <button class="usx-btn" type="button" :disabled="busy" @click="showSlotEditor = false">
             <UIcon name="close" /> Cancel
           </button>
-          <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save slot</button>
+          <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save slot</button>
         </div>
       </form>
       <div v-for="group in groupedSlots" :key="group.family" class="social-dashboard__slot-group">
@@ -294,7 +294,7 @@
           <button class="usx-btn" type="button" :disabled="busy" @click="showComposer = false">
             <UIcon name="close" /> Cancel
           </button>
-          <button class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed item</button>
+          <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save feed item</button>
         </div>
       </form>
 

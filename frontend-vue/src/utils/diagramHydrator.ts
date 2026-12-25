@@ -83,7 +83,7 @@ export async function hydrateDiagrams(container: HTMLElement | null): Promise<vo
           const { svg } = await mermaid.render(id, rawCode);
           el.innerHTML = `
             <div class="md-diagram__viewport">${svg}</div>
-            <div class="md-diagram__source" style="display: none;"><pre><code>${escapeHtml(rawCode)}</code></pre></div>
+            <div class="md-diagram__source" hidden><pre><code>${escapeHtml(rawCode)}</code></pre></div>
           `;
           attachToolbar(el, "Mermaid Diagram", rawCode);
         } catch (err: any) {
@@ -153,15 +153,15 @@ function attachToolbar(el: HTMLElement, label: string, rawSource: string) {
   copyBtn.type = "button";
   copyBtn.className = "md-diagram__btn";
   copyBtn.title = "Copy SVG markup to clipboard";
-  copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span> SVG`;
+  copyBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">content_copy</span> SVG`;
   copyBtn.onclick = async () => {
     const svgEl = el.querySelector("svg");
     if (svgEl) {
       const svgMarkup = svgEl.outerHTML;
       await navigator.clipboard.writeText(svgMarkup);
-      copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">check</span> Copied`;
+      copyBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">check</span> Copied`;
       setTimeout(() => {
-        copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span> SVG`;
+        copyBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">content_copy</span> SVG`;
       }, 2000);
     }
   };
@@ -172,7 +172,7 @@ function attachToolbar(el: HTMLElement, label: string, rawSource: string) {
   dlBtn.type = "button";
   dlBtn.className = "md-diagram__btn";
   dlBtn.title = "Download SVG";
-  dlBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">download</span>`;
+  dlBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">download</span>`;
   dlBtn.onclick = () => {
     const svgEl = el.querySelector("svg");
     if (svgEl) {
@@ -193,7 +193,7 @@ function attachToolbar(el: HTMLElement, label: string, rawSource: string) {
     srcBtn.type = "button";
     srcBtn.className = "md-diagram__btn";
     srcBtn.title = "Toggle Markdown Source";
-    srcBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">code</span>`;
+    srcBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">code</span>`;
     srcBtn.onclick = () => {
       let srcBox = el.querySelector<HTMLElement>(".md-diagram__source");
       if (!srcBox) {
@@ -202,7 +202,7 @@ function attachToolbar(el: HTMLElement, label: string, rawSource: string) {
         srcBox.innerHTML = `<pre><code>${escapeHtml(rawSource)}</code></pre>`;
         el.appendChild(srcBox);
       } else {
-        srcBox.style.display = srcBox.style.display === "none" ? "block" : "none";
+        srcBox.hidden = !srcBox.hidden;
       }
     };
     actions.appendChild(srcBtn);
@@ -231,13 +231,13 @@ function attachCopyTextToolbar(el: HTMLElement, label: string) {
   copyBtn.type = "button";
   copyBtn.className = "md-diagram__btn";
   copyBtn.title = "Copy teletext block to clipboard";
-  copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span> Copy`;
+  copyBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">content_copy</span> Copy`;
   copyBtn.onclick = async () => {
     const code = el.querySelector("code")?.textContent || el.textContent || "";
     await navigator.clipboard.writeText(code);
-    copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">check</span> Copied`;
+    copyBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">check</span> Copied`;
     setTimeout(() => {
-      copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 14px;">content_copy</span> Copy`;
+      copyBtn.innerHTML = `<span class="material-symbols-outlined md-diagram__icon">content_copy</span> Copy`;
     }, 2000);
   };
   actions.appendChild(copyBtn);

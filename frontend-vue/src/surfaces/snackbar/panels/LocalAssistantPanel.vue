@@ -85,7 +85,7 @@
       <h3>Draft</h3>
       <p v-if="result.grounding">uCode draft only — validated and executed only by explicit authorisation in uCode. Registered bridges: {{ result.grounding.registered_bridges?.length ? result.grounding.registered_bridges.join(', ') : 'none' }} · Unavailable integrations: {{ result.grounding.unavailable_integrations?.length ? result.grounding.unavailable_integrations.join(', ') : 'none' }}<template v-if="result.grounding.truncated"> · Language reference truncated for this bounded pass.</template></p>
       <pre>{{ result.content }}</pre>
-      <button class="usx-btn" @click="download"><UIcon name="download" />Save Markdown copy</button>
+      <button type="button" class="usx-btn" @click="download"><UIcon name="download" />Save Markdown copy</button>
       <section v-if="result.sources?.length">
         <h4>Sources</h4>
         <ul>
@@ -230,7 +230,7 @@
     </section>
     <details v-if="modelsOnly && capabilities.manage_models"><summary>Download another model by tag (unreviewed)</summary><p>Reviewed application packs are listed above when the Wizard has seeded them. This by-tag path is explicitly unreviewed: downloading does not make it a reviewed uDOS pack.</p><a href="https://ollama.com/library" target="_blank" rel="noopener noreferrer">Browse the official library</a>
       <button type="button" class="usx-btn" :disabled="importingLibrary" @click="importLibrary">{{ importingLibrary ? 'Importing…' : 'Import library as a feed' }}</button>
-      <RouterLink class="usx-btn" to="/snackbar?tab=feeds&amp;source=ollama-library">Open Ollama Library feed</RouterLink><label for="model-reference">Official model reference</label><input id="model-reference" v-model="downloadModel" placeholder="model:tag" /><button class="usx-btn" :disabled="busy||!online||!downloadModel.trim()" @click="pull(downloadModel)">Download selected model</button><p>Check its licence, download size and device requirements first. Existing models are not deleted. The download runs as a durable background job — you can leave this panel and progress survives a refresh.</p></details>
+      <RouterLink class="usx-btn" to="/snackbar?tab=feeds&amp;source=ollama-library">Open Ollama Library feed</RouterLink><label for="model-reference">Official model reference</label><input id="model-reference" v-model="downloadModel" placeholder="model:tag" /><button type="button" class="usx-btn" :disabled="busy||!online||!downloadModel.trim()" @click="pull(downloadModel)">Download selected model</button><p>Check its licence, download size and device requirements first. Existing models are not deleted. The download runs as a durable background job — you can leave this panel and progress survives a refresh.</p></details>
   </section>
 </template>
 <script setup lang="ts">

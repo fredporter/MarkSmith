@@ -48,7 +48,7 @@
           pattern="[0-9a-f]{32}" required :disabled="busy" />
       </label>
       <div class="social-actions">
-        <button class="usx-btn usx-btn--primary" :disabled="busy">
+        <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy">
           <UIcon name="add" /> Create configuration
         </button>
       </div>
@@ -102,7 +102,7 @@
           <label class="social-field">Default CTA URL<input v-model.trim="ctaUrl" type="url" placeholder="https://" :disabled="busy" /></label>
         </div>
         <div class="social-actions">
-          <button class="usx-btn" :disabled="busy"><UIcon name="save" /> Save feed defaults</button>
+          <button type="submit" class="usx-btn" :disabled="busy"><UIcon name="save" /> Save feed defaults</button>
           <a class="usx-btn" :href="`${UCORE_BASE}${selected.feed_url}`" download>
             <UIcon name="rss_feed" /> Download JSON Feed
           </a>
@@ -127,7 +127,7 @@
           <input v-model.trim="url" type="url" placeholder="https://usocialfeed-studio.example.workers.dev" :disabled="busy" />
         </label>
         <div class="social-actions">
-          <button class="usx-btn" :disabled="busy || (url === selected.url && profile === selected.profile)">
+          <button type="submit" class="usx-btn" :disabled="busy || (url === selected.url && profile === selected.profile)">
             <UIcon name="save" /> Save connection
           </button>
         </div>
@@ -172,7 +172,7 @@
             <button class="usx-btn" type="button" :disabled="busy || !key" @click="showKey = !showKey">
               <UIcon :name="showKey ? 'visibility_off' : 'visibility'" /> {{ showKey ? "Hide key" : "Show key" }}
             </button>
-            <button class="usx-btn" :disabled="busy || !key"><UIcon name="save" /> Save key</button>
+            <button type="submit" class="usx-btn" :disabled="busy || !key"><UIcon name="save" /> Save key</button>
           </div>
         </form>
         <div class="social-actions" v-if="selected.has_key">
@@ -194,7 +194,7 @@
               <input v-model.trim="removeConfirm" autocomplete="off" :placeholder="selected.name" :disabled="busy" />
             </label>
             <div class="social-actions">
-              <button class="usx-btn usx-btn--danger" :disabled="busy || removeConfirm !== selected.name">
+              <button type="submit" class="usx-btn usx-btn--danger" :disabled="busy || removeConfirm !== selected.name">
                 <UIcon name="delete" /> Remove workspace
               </button>
             </div>
@@ -213,7 +213,7 @@
             <small v-if="selected.has_api_key">A key is already stored. Saving here replaces it.</small>
           </label>
           <div class="social-actions">
-            <button class="usx-btn" :disabled="busy || !apiKey"><UIcon name="save" /> Save API key</button>
+            <button type="submit" class="usx-btn" :disabled="busy || !apiKey"><UIcon name="save" /> Save API key</button>
           </div>
         </form>
         <form class="social-key-form" @submit.prevent="run('vault-settings', { vault: vaultPath })">
@@ -223,7 +223,7 @@
             <small>Choose a path beneath your Vault or Shared documents.</small>
           </label>
           <div class="social-actions">
-            <button class="usx-btn" :disabled="busy"><UIcon name="folder" /> Save vault path</button>
+            <button type="submit" class="usx-btn" :disabled="busy"><UIcon name="folder" /> Save vault path</button>
           </div>
         </form>
       </section>
@@ -440,7 +440,7 @@ onMounted(refresh);
 .social-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--usx-space-3, 0.75rem); }
 .social-setup-launchers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--usx-space-3, 0.75rem); }
 .social-setup-card { grid-template-columns: auto 1fr; align-items: start; }
-.social-setup-card > .u-icon { font-size: 1.75rem; color: var(--usx-color-primary); }
+.social-setup-card > .u-icon { font-size: var(--usx-font-size-2xl); color: var(--usx-color-primary); }
 .social-setup-card .usx-btn { grid-column: 2; justify-self: start; }
 .social-setup-card p { color: var(--usx-color-on-surface-muted); }
 .social-advanced > summary { cursor: pointer; font-weight: var(--usx-font-weight-semibold); }

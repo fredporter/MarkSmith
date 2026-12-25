@@ -24,15 +24,15 @@
       <Teleport v-if="wf.activeTab === 'editor' && activeEditorItem" defer
         to="#workflow-editor-sidebar-context" :key="String(shell.sidebarOpen)" :disabled="!shell.sidebarOpen">
       <div class="workflow-context" :class="{ 'workflow-context--compact': !shell.sidebarOpen }" aria-label="Current item">
-        <button class="usx-btn" aria-label="Open document index" title="Open document index"
+        <button type="button" class="usx-btn" aria-label="Open document index" title="Open document index"
           @click="shell.setSidebarMode('vault'); shell.setSidebarOpen(true)"><UIcon name="folder_open" aria-hidden="true" /></button>
-        <button v-if="wf.activeBinderId" class="usx-btn" aria-label="Open Mission" title="Open Mission" @click="wf.binders.some(binder => binder.id === wf.activeBinderId) ? wf.showBinder(wf.activeBinderId) : wf.showList('', wf.activeBinderId)"><UIcon name="book" aria-hidden="true" /><span class="workflow-context__label">{{ wf.binders.find(b => b.id === wf.activeBinderId)?.title || wf.activeBinderId }}</span></button>
-        <button class="usx-btn" aria-label="Tasks" title="Tasks" @click="wf.showList(wf.activeList, wf.activeBinderId)"><UIcon name="list" aria-hidden="true" /><span class="workflow-context__label">Tasks</span></button>
+        <button type="button" v-if="wf.activeBinderId" class="usx-btn" aria-label="Open Mission" title="Open Mission" @click="wf.binders.some(binder => binder.id === wf.activeBinderId) ? wf.showBinder(wf.activeBinderId) : wf.showList('', wf.activeBinderId)"><UIcon name="book" aria-hidden="true" /><span class="workflow-context__label">{{ wf.binders.find(b => b.id === wf.activeBinderId)?.title || wf.activeBinderId }}</span></button>
+        <button type="button" class="usx-btn" aria-label="Tasks" title="Tasks" @click="wf.showList(wf.activeList, wf.activeBinderId)"><UIcon name="list" aria-hidden="true" /><span class="workflow-context__label">Tasks</span></button>
         <small v-if="wf.hasEditorDraft">Unsaved</small>
         <span class="workflow-context__actions" v-if="activeEditorTask">
-          <button v-if="wf.relatedTasks.length > 1" class="usx-btn" aria-label="Previous task" title="Previous task" :disabled="contextPosition <= 0" @click="navigateTask(-1)"><UIcon name="chevron_left" /></button>
-          <button v-if="wf.relatedTasks.length > 1" class="usx-btn" aria-label="Next task" title="Next task" :disabled="contextPosition < 0 || contextPosition >= wf.relatedTasks.length - 1" @click="navigateTask(1)"><UIcon name="chevron_right" /></button>
-          <button class="usx-btn" :disabled="saving" :title="activeEditorTask.status === 'completed' ? 'Reopen' : 'Mark done'"
+          <button type="button" v-if="wf.relatedTasks.length > 1" class="usx-btn" aria-label="Previous task" title="Previous task" :disabled="contextPosition <= 0" @click="navigateTask(-1)"><UIcon name="chevron_left" /></button>
+          <button type="button" v-if="wf.relatedTasks.length > 1" class="usx-btn" aria-label="Next task" title="Next task" :disabled="contextPosition < 0 || contextPosition >= wf.relatedTasks.length - 1" @click="navigateTask(1)"><UIcon name="chevron_right" /></button>
+          <button type="button" class="usx-btn" :disabled="saving" :title="activeEditorTask.status === 'completed' ? 'Reopen' : 'Mark done'"
             :aria-label="activeEditorTask.status === 'completed' ? 'Reopen' : 'Mark done'" @click="completeTask">
             <UIcon :name="activeEditorTask.status === 'completed' ? 'undo' : 'check'" aria-hidden="true" />
           </button>
@@ -137,7 +137,7 @@
                   <strong>Publish</strong>
                   <span>{{ editorTitle }}</span>
                 </div>
-                <button class="usx-btn" aria-label="Close publishing" @click="publishOpen = false"><UIcon name="close" :size="20" /></button>
+                <button type="button" class="usx-btn" aria-label="Close publishing" @click="publishOpen = false"><UIcon name="close" :size="20" /></button>
               </header>
               <PublishPanel :source-title="editorTitle" :source-content="editorContent" embedded />
             </aside>

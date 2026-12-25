@@ -20,7 +20,7 @@
           required
         />
       </label>
-      <button class="usx-btn usx-btn--primary" :disabled="busy || !objective.trim()">
+      <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy || !objective.trim()">
         <UIcon name="flag" />Set mission
       </button>
     </form>
@@ -48,10 +48,10 @@
       <p class="mission-dashboard__progress">{{ completed }} of {{ wf.missionTasks.length }} tasks done</p>
 
       <div class="mission-dashboard__actions">
-        <button class="usx-btn" @click="wf.setTab('tasks')"><UIcon name="checklist" />Tasks</button>
-        <button class="usx-btn" @click="wf.setTab('queue')"><UIcon name="queue" />Queue</button>
-        <button class="usx-btn" @click="wf.setTab('binder')"><UIcon name="book" />Binder</button>
-        <button class="usx-btn" :disabled="busy" @click="setStatus(selectedMission.status === 'completed' ? 'active' : 'completed')">
+        <button type="button" class="usx-btn" @click="wf.setTab('tasks')"><UIcon name="checklist" />Tasks</button>
+        <button type="button" class="usx-btn" @click="wf.setTab('queue')"><UIcon name="queue" />Queue</button>
+        <button type="button" class="usx-btn" @click="wf.setTab('binder')"><UIcon name="book" />Binder</button>
+        <button type="button" class="usx-btn" :disabled="busy" @click="setStatus(selectedMission.status === 'completed' ? 'active' : 'completed')">
           {{ selectedMission.status === 'completed' ? 'Reopen mission' : 'Complete mission' }}
         </button>
       </div>
@@ -63,7 +63,7 @@
           <option v-for="binder in wf.binders" :key="binder.id" :value="binder.id">{{ binder.title || binder.id }}</option>
         </select>
       </label>
-      <button class="usx-btn" @click="wf.requestBinderCreation()">
+      <button type="button" class="usx-btn" @click="wf.requestBinderCreation()">
         <UIcon name="create_new_folder" />New Binder for materials
       </button>
     </section>
@@ -76,7 +76,7 @@
     <!-- Next Task -->
     <section v-if="nextTask" class="mission-dashboard__next-section">
       <h3>Up next</h3>
-      <button class="usx-btn mission-dashboard__next" @click="wf.openTask(nextTask)">
+      <button type="button" class="usx-btn mission-dashboard__next" @click="wf.openTask(nextTask)">
         <UIcon name="play_circle" />{{ nextTask.title }}<UIcon name="arrow_forward" />
       </button>
       <button
@@ -103,10 +103,10 @@
     <section v-else-if="wf.missions.length && !selectedMission" class="mission-dashboard__quick-actions">
       <h3>Quick actions</h3>
       <div class="mission-dashboard__action-grid">
-        <button class="usx-btn" @click="wf.setTab('tasks')"><UIcon name="checklist" />All Tasks</button>
-        <button class="usx-btn" @click="wf.setTab('binder')"><UIcon name="book" />All Binders</button>
-        <button class="usx-btn" @click="wf.setTab('queue')"><UIcon name="queue" />Queue</button>
-        <button class="usx-btn" @click="wf.requestBinderCreation()"><UIcon name="create_new_folder" />New Binder</button>
+        <button type="button" class="usx-btn" @click="wf.setTab('tasks')"><UIcon name="checklist" />All Tasks</button>
+        <button type="button" class="usx-btn" @click="wf.setTab('binder')"><UIcon name="book" />All Binders</button>
+        <button type="button" class="usx-btn" @click="wf.setTab('queue')"><UIcon name="queue" />Queue</button>
+        <button type="button" class="usx-btn" @click="wf.requestBinderCreation()"><UIcon name="create_new_folder" />New Binder</button>
       </div>
     </section>
   </section>

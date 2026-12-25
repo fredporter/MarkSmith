@@ -83,7 +83,7 @@
         class="filepicker-sidebar__tree-row"
         :style="{ '--depth': String(row.depth) }"
       >
-        <button
+        <button type="button"
           v-if="row.type === 'folder'"
           class="filepicker-sidebar__folder"
           @click="openUserFolder(row)"
@@ -122,14 +122,14 @@
           <span class="filepicker-sidebar__item-name" :title="fileTitle(row.file)">{{
             fileTitle(row.file)
           }}</span>
-          <button
+          <button type="button"
             class="filepicker-sidebar__item-open"
             title="Open prose"
             @click.stop="openInMode(row.file, 'prose')"
           >
             <UIcon name="notes" />
           </button>
-          <button
+          <button type="button"
             class="filepicker-sidebar__item-open"
             title="Open code"
             @click.stop="openInMode(row.file, 'code')"
@@ -202,7 +202,7 @@
             class="filepicker-sidebar__tree-row"
             :style="{ '--depth': String(row.depth) }"
           >
-            <button
+            <button type="button"
               v-if="row.type === 'folder'"
               class="filepicker-sidebar__folder"
               @click="toggleFolder(ws.source, row.path)"
@@ -243,14 +243,14 @@
               <span class="filepicker-sidebar__item-name" :title="fileTitle(row.file)">{{
                 fileTitle(row.file)
               }}</span>
-              <button
+              <button type="button"
                 class="filepicker-sidebar__item-open"
                 title="Open prose"
                 @click.stop="openInMode(row.file, 'prose')"
               >
                 <UIcon name="notes" />
               </button>
-              <button
+              <button type="button"
                 class="filepicker-sidebar__item-open"
                 title="Open code"
                 @click.stop="openInMode(row.file, 'code')"

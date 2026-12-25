@@ -3,7 +3,7 @@
       <form v-if="renaming" class="binder-rename" @submit.prevent="saveName">
         <label :for="inputId">{{ label }} name</label>
         <input :id="inputId" v-model="binderName" ref="nameInput" maxlength="200" required :disabled="renameBusy" />
-        <button class="usx-btn" :disabled="renameBusy || !binderName.trim()">Save name</button>
+        <button type="submit" class="usx-btn" :disabled="renameBusy || !binderName.trim()">Save name</button>
         <button type="button" class="usx-btn" :disabled="renameBusy" @click="renaming = false">Cancel</button>
       </form>
       <div v-else class="binder-actions">

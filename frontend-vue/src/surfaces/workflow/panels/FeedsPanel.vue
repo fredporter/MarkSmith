@@ -12,9 +12,9 @@
 
     <InterestsSettingsPanel v-if="showInterests" />
 
-    <section class="feed-monitor"><header><h3>Feed connections</h3><button class="usx-btn" @click="router.push('/feeds')">Manage feeds</button></header><p v-if="!connections.length">Choose source lists or groups in Settings → Feeds. Flags and stars can then select items or trigger rules.</p><article v-for="connection in connections" :key="connection.id"><span>{{ connection.health.account || connection.provider }} · {{ connection.health.state }}</span><small v-for="(scope,kind) in connection.config.collections" :key="kind">{{ kind }}: {{ scope.lists.length }} lists · {{ scope.direction === 'both' ? 'in + out' : 'in' }} · {{ connection.provider === 'google' ? 'manual' : connection.config.enabled ? 'monitored locally' : 'paused' }}</small><button class="usx-btn" :disabled="syncing" @click="syncConnection(connection)">Sync</button></article></section>
+    <section class="feed-monitor"><header><h3>Feed connections</h3><button type="button" class="usx-btn" @click="router.push('/feeds')">Manage feeds</button></header><p v-if="!connections.length">Choose source lists or groups in Settings → Feeds. Flags and stars can then select items or trigger rules.</p><article v-for="connection in connections" :key="connection.id"><span>{{ connection.health.account || connection.provider }} · {{ connection.health.state }}</span><small v-for="(scope,kind) in connection.config.collections" :key="kind">{{ kind }}: {{ scope.lists.length }} lists · {{ scope.direction === 'both' ? 'in + out' : 'in' }} · {{ connection.provider === 'google' ? 'manual' : connection.config.enabled ? 'monitored locally' : 'paused' }}</small><button type="button" class="usx-btn" :disabled="syncing" @click="syncConnection(connection)">Sync</button></article></section>
     <div class="wf-feeds__sources" aria-label="Feed sources">
-      <button
+      <button type="button"
         v-for="source in sources"
         :key="source.id"
         class="usx-btn wf-feeds__source"
@@ -94,7 +94,7 @@
       No feed items yet. Sync a source when you are ready.
     </div>
 
-    <article v-if="viewedRecord" class="feed-detail"><header><h3>{{ viewedRecord.data.title }}</h3><button class="usx-btn" @click="viewedRecord=null">Close details</button></header><p v-if="viewedRecord.data.sender">{{ viewedRecord.data.sender }}</p><p v-if="viewedRecord.data.start">{{ viewedRecord.data.start.dateTime || viewedRecord.data.start.date }}</p><p>{{ viewedRecord.data.body }}</p></article>
+    <article v-if="viewedRecord" class="feed-detail"><header><h3>{{ viewedRecord.data.title }}</h3><button type="button" class="usx-btn" @click="viewedRecord=null">Close details</button></header><p v-if="viewedRecord.data.sender">{{ viewedRecord.data.sender }}</p><p v-if="viewedRecord.data.start">{{ viewedRecord.data.start.dateTime || viewedRecord.data.start.date }}</p><p>{{ viewedRecord.data.body }}</p></article>
     <div class="wf-feed-list" :class="`wf-feed-list--${viewMode}`">
       <article v-for="item in activities" :key="item.id" class="wf-feed-row">
         <a v-if="feedLink(item)" class="usx-btn wf-feed-row__main" :href="feedLink(item)" target="_blank" rel="noopener noreferrer">
@@ -104,7 +104,7 @@
             <div class="wf-feed-card__meta">{{ item.source === "bookmarks" ? "Bookmarks" : "Ollama Library" }} · {{ formatDate(item.timestamp) }}</div>
           </div>
         </a>
-        <button v-else class="usx-btn wf-feed-row__main" :title="preview(item.content)" @click="openFeedRecord(item)">
+        <button type="button" v-else class="usx-btn wf-feed-row__main" :title="preview(item.content)" @click="openFeedRecord(item)">
           <span class="wf-feed-row__state" />
           <div class="wf-feed-row__copy">
             <h3>{{ item.title || item.type }}</h3>

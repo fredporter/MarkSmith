@@ -253,6 +253,47 @@ def test_story_categories_classified_and_grouped(monkeypatch):
     assert groups["vault"]["stepCount"] == 0  # collections is macOS
 
 
+def test_wordpress_setup_stays_on_everland(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    assert not any(s["id"] == "publishsmith-wordpress" for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api.platform, "node", lambda: "linux")
+    assert any(s["id"] == "publishsmith-wordpress" for s in api.outstanding())
+
+
+def test_agentdigital_setup_offers_ssh_approval(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    stories = {s["id"]: s for s in api.outstanding()}
+    step = stories["agentdigital-login-ssh"]["steps"][0]
+    assert step["label"] == "Approve wonderland login SSH on agentdigital"
+    assert step["action"] == "approve-wonderland-login-ssh"
+
+
+def test_approve_wonderland_login_ssh_writes_public_key(monkeypatch, tmp_path):
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    stored = {}
+
+    def fake_store(ns, client, value):
+        stored[(ns, client)] = value
+
+    monkeypatch.setattr(api, "_store_verified", fake_store)
+    result = api.approve_wonderland_login_ssh()
+    assert result["authorized"] is True
+    text = (tmp_path / ".ssh" / "authorized_keys").read_text()
+    assert api.WONDERLAND_LOGIN_PUBKEY.split()[1] in text
+    assert stored[("snackbar/marksmith/ssh/agentdigital-login-authorized",
+                   "marksmith")] == "DONE"
+    api.approve_wonderland_login_ssh()
+    again = (tmp_path / ".ssh" / "authorized_keys").read_text()
+    assert again.count(api.WONDERLAND_LOGIN_PUBKEY.split()[1]) == 1
+
+
 def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     # CI runners have no ~/.ssh keys. The story only asks to encrypt a key
     # that is actually present, so the fixture supplies empty key files.

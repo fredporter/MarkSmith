@@ -63,6 +63,9 @@ STORIES = [
         "id": "publishsmith-wordpress",
         "title": "PublishSmith — WordPress",
         "workspace": "wizard", "category": "user",
+        # WordPress is hosted on everland, the always-on Linux machine.
+        # Macs, including agentdigital, do not collect these credentials.
+        "hosts": ["Linux"],
         "requires": [
             ("snackbar/publishsmith/media-studio/user",
              "publishsmith", "WordPress username", "secret"),
@@ -664,17 +667,18 @@ STORIES = [
         "requires": [
             ("snackbar/marksmith/ssh/agentdigital-login-authorized",
              "marksmith",
-             "Authorize the wonderland login key on agentdigital",
+             "Approve wonderland login SSH on agentdigital",
              "secret",
              {"devices": ["agentdigital"],
-              "detail": "Login SSH from wonderland is refused because "
-              "agentdigital does not accept wonderland's public key. On "
-              "agentdigital, signed in as fredporter, append the public "
-              "key below to ~/.ssh/authorized_keys. The private key stays "
-              "on wonderland. Then open Setup on wonderland and tap Verify.",
+              "detail": "Login SSH from wonderland is refused until this "
+              "iMac accepts wonderland's public key. Tap Approve here. "
+              "The public key below is added to ~/.ssh/authorized_keys "
+              "for the signed-in account. The private key stays on "
+              "wonderland. Safe to redo: approving again leaves one copy "
+              "of the key.",
               "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpVBFyTT2ldrD705Apc2lg72APLOUjqrEY6c5Qr6Qrl fredbook@FredBookAir.local",
-              "choices": [{"value": "DONE",
-                           "label": "The wonderland public key is authorized"}]}),
+              "action": "approve-wonderland-login-ssh",
+              "actionLabel": "Approve wonderland login SSH"}),
             ("snackbar/marksmith/ssh/agentdigital-login-verified",
              "marksmith",
              "Verify login SSH from wonderland to agentdigital",
@@ -1765,6 +1769,36 @@ def generate_mcp_token() -> dict:
     return {"ok": True, "stored": "snackbar/marksmith/mcp/token"}
 
 
+WONDERLAND_LOGIN_PUBKEY = (
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpVBFyTT2ldrD705Apc2lg72APLOUjqrEY6c5Qr6Qrl "
+    "fredbook@FredBookAir.local"
+)
+
+
+def approve_wonderland_login_ssh() -> dict:
+    """On agentdigital, add wonderland's public login key. Never reads a private key."""
+    if _live_product_device() != "agentdigital":
+        raise RuntimeError("Approve wonderland login SSH on agentdigital.")
+    ssh_dir = Path.home() / ".ssh"
+    ssh_dir.mkdir(mode=0o700, exist_ok=True)
+    path = ssh_dir / "authorized_keys"
+    existing = path.read_text(encoding="utf-8") if path.is_file() else ""
+    key_blob = WONDERLAND_LOGIN_PUBKEY.split()[1]
+    if key_blob not in existing:
+        prefix = "" if not existing or existing.endswith("\n") else "\n"
+        path.write_text(existing + prefix + WONDERLAND_LOGIN_PUBKEY + "\n",
+                        encoding="utf-8")
+    os.chmod(ssh_dir, 0o700)
+    os.chmod(path, 0o600)
+    stored = path.read_text(encoding="utf-8")
+    if key_blob not in stored:
+        raise RuntimeError("authorized_keys did not keep the wonderland public key")
+    _store_verified("snackbar/marksmith/ssh/agentdigital-login-authorized",
+                    "marksmith", "DONE")
+    return {"ok": True, "authorized": True,
+            "detail": "agentdigital now accepts the wonderland login key."}
+
+
 def agentdigital_login_ssh() -> dict:
     """Prove wonderland can log in to agentdigital. No key material returned."""
     result = subprocess.run(
@@ -1793,6 +1827,7 @@ STORY_ACTIONS = {
     "encrypt-local-ssh-keys": encrypt_local_ssh_keys,
     "generate-mcp-token": generate_mcp_token,
     "agentdigital-login-ssh": agentdigital_login_ssh,
+    "approve-wonderland-login-ssh": approve_wonderland_login_ssh,
 }
 
 

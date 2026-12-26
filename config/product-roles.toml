@@ -1,0 +1,49 @@
+# Locked 2026-12-26. One MarkSmith repo, two install roles.
+# Skills stay in skills/<name>/SKILL.md. Each role loads shared + its list.
+# Canonical skill files are never forked.
+
+[roles.linux-server]
+name = "MarkSmith for Linux Server"
+platform = "linux"
+hosts = ["everland"]
+legacy_hosts = ["dell-mint"]
+summary = "First Linux Server release: simplified hub with Linux and Google skills."
+
+[roles.mac]
+name = "MarkSmith for Mac"
+platform = "macos"
+hosts = ["wonderland", "agentdigital"]
+legacy_hosts = ["macbook", "imac"]
+summary = "Apple product: snacks, Shortcuts, iCloud, and M4+ infrastructure."
+
+[skills]
+shared = [
+  "ecosystem",
+  "setup-story",
+  "owning-system-diagnosis",
+  "late-shift-rotation",
+  "schedule-blocks",
+  "marksmith-flows",
+]
+linux-server = [
+  "google-lane",
+  "betterbird",
+  "feedmachine-hub",
+  "linux-systemd-recovery",
+  "gridcore-page",
+]
+mac = [
+  "apple-snacks",
+  "popcorn-launchd-recovery",
+  "muse-code-everyday",
+  "usx-recipe",
+  "usx-typography-audit",
+  "ui-surface-markup-audit",
+  "udos-documentation-index",
+  "udos-document-organisation",
+  "knowledge-curation",
+  "uflow-handoff",
+  "repo-rename-sweep",
+  "retire-or-keep-audit",
+  "show-spend-sales-forecast",
+]

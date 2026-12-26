@@ -2,8 +2,9 @@
 
 Modules are configurable per home-network device. Catalogue entries carry
 platform tags (linux/macos) and capabilities: Linux-only modules (Google
-plugin, HomeNook heart) never appear for Macs, Apple snacks never appear
-for Linux. Device config sheets live in modules.toml under
+plugin, HomeNook, SonicScrewdriver, WordPress, Feedmachine) never appear
+for Macs. Apple snacks and Groovebox never appear for Linux. Product
+roles: docs/PRODUCT_ROLES.md. Device config sheets live in modules.toml under
 [device.<id>.modules], text-editable, layered over the global [modules]
 defaults. Safe disable only: toggles write config + audit, never delete
 code/data/secrets. MarkSmith core cannot be toggled off.
@@ -47,10 +48,10 @@ _CATALOGUE = {
     "snackmachine": (["linux", "macos"], ["snack-catalogue"]),
     "publishsmith": (["linux", "macos"], ["publishing"]),
     "ucode": (["linux", "macos"], ["grid-algebra"]),
-    "groovebox": (["linux", "macos"], ["music"]),
+    "groovebox": (["macos"], ["music"]),
     "homenook": (["linux"], ["home-server-heart", "steam", "beacon"]),
-    "sonicscrewdriver": (["linux", "macos"], ["distribution"]),
-    "wp-operations": (["linux", "macos"], ["wordpress-ops"]),
+    "sonicscrewdriver": (["linux"], ["distribution"]),
+    "wp-operations": (["linux"], ["wordpress-ops"]),
     "global-knowledge": (["linux", "macos"], ["knowledge-bank"]),
     "google-plugin": (["linux"], ["google-lane", "drive", "gmail"]),
     "cogsocial": (["linux"], ["social", "cogsend", "drafts-only"]),
@@ -419,8 +420,19 @@ async def handle_patch_module(request):
     return web.json_response({"ok": True, "module": module})
 
 
+async def handle_product_role(request):
+    from app.product_roles import snapshot
+    role = request.query.get("role")
+    try:
+        payload = snapshot(role) if role else snapshot()
+    except KeyError as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=404)
+    return web.json_response({"ok": True, **payload})
+
+
 def register_modules_routes(app):
     app.router.add_get("/api/modules", handle_list_modules)
     app.router.add_get("/api/modules/devices", handle_list_devices)
+    app.router.add_get("/api/product-role", handle_product_role)
     app.router.add_put("/api/modules/config", handle_put_config)
     app.router.add_patch("/api/modules/{module_id}", handle_patch_module)

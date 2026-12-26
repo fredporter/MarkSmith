@@ -17,7 +17,7 @@ Review background: HomeNook `docs/UCOREGOO-REVIEW.md`.
 - No credentials, no OAuth, no mailbox/calendar reads, no Drive writes in
   the MarkSmith backend surface.
 - Editor links are built locally; opening one uses Fred's browser session.
-- Secrets, if ever needed (Thunderbird app password, rclone config), live in
+- Secrets, if ever needed (Betterbird app password, rclone config), live in
   the Snackbar Secret Store — age store on Linux — referenced as
   `snackbar://<namespace>/<service>/<key>`, never in code, config sheets, or
   API responses.
@@ -39,7 +39,7 @@ lane per Fred's standing division of labour.
   (`/u/N`), clamped 0–9.
 - `POST /api/google/editor-links` — same, JSON body.
 - `GET /api/google/lane/status` — honest lane status: probes rclone
-  (remote count only, names never exposed), Thunderbird, Chrome/Firefox,
+  (remote count only, names never exposed), Betterbird, Chrome/Firefox,
   and the Documents/Shared/Public roots; returns per-capability
   state/reason/remedy plus the contract flags (`credentials: false`).
 
@@ -52,7 +52,7 @@ Tests: `backend/tests/test_api_google_lane.py`.
    Mirror-first, dry-run before any bisync. (Parallel lane.)
 2. **Docs web apps** — editor-links surface opens Docs/Sheets in a Chrome
    app window. (This lane: backend links; surface UI is Codex lane.)
-3. **Thunderbird** — Gmail IMAP + NNTP newsgroups feeding the Feedmachine
+3. **Betterbird** — Gmail IMAP + NNTP newsgroups feeding the Feedmachine
    parser; app password in the age store. Local-first mail cache; cloud
    Gmail remains label/fallback per Fred's standing rule. (Parallel lane.)
 4. **Gmail connector** — Agent Digital tagging/reporting unchanged; no
@@ -65,5 +65,5 @@ Tests: `backend/tests/test_api_google_lane.py`.
 - Google account lock = Dell cloud lane down: local canonical copies remain.
 - Privacy: `personal: true`, `Personal/`, `private/` never sync to Drive;
   checker gate before any sync run.
-- Thunderbird profile bloat and IMAP-vs-Gmail-labels divergence: watch,
+- Betterbird profile bloat and IMAP-vs-Gmail-labels divergence: watch,
   connector remains the tagging truth.

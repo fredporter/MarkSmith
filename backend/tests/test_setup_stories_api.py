@@ -263,6 +263,22 @@ def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):
     desk = stories["linux-desktop-apps"]
     assert desk["category"] == "system"
     assert len(desk["steps"]) == 4
+    mail = next(s for s in desk["steps"]
+                if s["namespace"].endswith("betterbird-accounts"))
+    assert "Betterbird" in mail["label"]
+
+
+def test_legacy_thunderbird_marker_clears_betterbird_step(fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    fake.data[("snackbar/linux-desktop/thunderbird-accounts", "homenook")] = "DONE"
+    stories = {s["id"]: s for s in api.outstanding()}
+    desk = stories.get("linux-desktop-apps")
+    namespaces = [s["namespace"] for s in (desk or {}).get("steps", [])]
+    assert "snackbar/linux-desktop/betterbird-accounts" not in namespaces
+    saved = api.save_story_secret(
+        "linux-desktop-apps",
+        "snackbar/linux-desktop/thunderbird-accounts", "DONE")
+    assert saved["stored"] == "snackbar/linux-desktop/betterbird-accounts"
 
 
 def test_usb_desktop_markers_done_only(fake):

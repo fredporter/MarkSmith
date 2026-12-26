@@ -1,6 +1,6 @@
-RECIPE "imac"
+RECIPE "agentdigital"
 VERSION 1
-DEVICE imac
+DEVICE agentdigital
 TIMEZONE host
 
 CONTAINER "Night"

@@ -31,8 +31,9 @@ def fake_code(tmp_path, monkeypatch):
 def test_lists_only_installed_repos_with_cards(fake_code):
     modules = {m["id"]: m for m in api.list_modules()}
     # Installed repos plus the platform virtual catalogue entries.
+    # WordPress stays on everland; Macs do not list wp-operations.
     expected = {"marksmith", "snackbar"}
-    if api.local_device() == "dell-mint":
+    if api.local_device() == "everland":
         expected |= {"wp-operations", "google-plugin", "cogsocial",
                      "usocial", "social-vault"}
     else:

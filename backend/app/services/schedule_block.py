@@ -2,9 +2,9 @@
 
 A device schedule is a ``.ucode`` text block, the same shape as a recipe chip:
 
-    RECIPE "macbook"
+    RECIPE "wonderland"
     VERSION 1
-    DEVICE macbook
+    DEVICE wonderland
     TIMEZONE host
 
     CONTAINER "Night"
@@ -27,7 +27,12 @@ from typing import Any
 
 from app.core.settings import settings
 
-KNOWN_DEVICES = ("macbook", "imac", "dell-mint")
+KNOWN_DEVICES = ("wonderland", "agentdigital", "everland")
+LEGACY_DEVICES = {
+    "macbook": "wonderland",
+    "imac": "agentdigital",
+    "dell-mint": "everland",
+}
 TIME_PATTERN = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 USE_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
 DEVICE_PATTERN = re.compile(r"^[a-z][a-z0-9-]{0,40}$")
@@ -77,23 +82,41 @@ def host_timezone() -> str:
     return "UTC"
 
 
-# Live tailnet / Space names. Product ids stay macbook, imac, dell-mint.
+# Live tailnet / Space names are also the product device ids.
+# macbook, imac, and dell-mint remain aliases.
 DEVICE_NAMES = {
-    "wonderland": "macbook",
-    "agentdigital": "imac",
-    "everland": "dell-mint",
+    "wonderland": "wonderland",
+    "agentdigital": "agentdigital",
+    "everland": "everland",
+    "macbook": "wonderland",
+    "imac": "agentdigital",
+    "dell-mint": "everland",
+    "dell": "everland",
+    "linux": "everland",
+    "forge": "everland",
+    "cmmint": "everland",
 }
 HUB_NAMES = frozenset({
-    "dell-mint", "cmmint", "dell", "everland", "forge", "linux",
+    "everland", "dell-mint", "cmmint", "dell", "forge", "linux",
 })
 MAC_NAMES = frozenset({
-    "macbook", "imac", "wonderland", "agentdigital",
+    "wonderland", "agentdigital", "macbook", "imac",
     "freddy-imac", "freds-imac", "freddyimac",
 })
 
 
+def canonical_device(device: str | None) -> str:
+    """Map a live name or a legacy product id onto the current product id."""
+    key = (device or "").strip().lower()
+    if key in LEGACY_DEVICES:
+        return LEGACY_DEVICES[key]
+    if key in DEVICE_NAMES:
+        return DEVICE_NAMES[key]
+    return key
+
+
 def device_id(hostname: str | None = None) -> str:
-    """Stable device id. everland is the Linux hub and keeps the dell-mint id."""
+    """Stable device id: wonderland, agentdigital, or everland."""
     if hostname is None:
         try:
             from app.api.modules_api import local_device
@@ -106,18 +129,18 @@ def device_id(hostname: str | None = None) -> str:
     if short in DEVICE_NAMES:
         return DEVICE_NAMES[short]
     if short in HUB_NAMES or "dell" in short or "cmmint" in short or short.startswith("mint"):
-        return "dell-mint"
+        return "everland"
     if short in MAC_NAMES or "imac" in short:
-        return "imac" if short != "macbook" and "macbook" not in short else "macbook"
+        return "agentdigital" if short not in {"macbook", "wonderland"} and "macbook" not in short else "wonderland"
     if "macbook" in short:
-        return "macbook"
+        return "wonderland"
     slug = re.sub(r"[^a-z0-9-]+", "-", short).strip("-")
     return slug or "host"
 
 
 def is_home_hub(device: str | None = None) -> bool:
     """everland is the optional always-on backbone. Macs stay independent without it."""
-    return (device or device_id()) == "dell-mint"
+    return canonical_device(device or device_id()) == "everland"
 
 
 def _peer_token(peer: dict) -> str:
@@ -136,7 +159,7 @@ def peer_allowed(local: str, peer: dict) -> bool:
         or "dell" in host
         or host == "everland"
     )
-    if local == "dell-mint":
+    if canonical_device(local) == "everland":
         return not hub
     return hub
 
@@ -146,7 +169,8 @@ def schedule_dir() -> Path:
 
 
 def schedule_path(device: str | None = None) -> Path:
-    return schedule_dir() / f"{device or device_id()}.ucode"
+    ident = canonical_device(device or device_id())
+    return schedule_dir() / f"{ident}.ucode"
 
 
 def resolve_timezone(value: str) -> str:
@@ -376,7 +400,8 @@ def render_schedule(payload: dict[str, Any]) -> str:
 
 
 def template_text(device: str) -> str:
-    path = TEMPLATE_DIR / f"{device}.ucode"
+    ident = canonical_device(device) or device
+    path = TEMPLATE_DIR / f"{ident}.ucode"
     if path.is_file():
         return path.read_text(encoding="utf-8")
     return render_schedule(
@@ -390,19 +415,59 @@ def template_text(device: str) -> str:
     )
 
 
+def _legacy_schedule_path(device: str) -> Path | None:
+    ident = canonical_device(device)
+    for legacy, current in LEGACY_DEVICES.items():
+        if current == ident:
+            path = schedule_dir() / f"{legacy}.ucode"
+            if path.is_file():
+                return path
+    return None
+
+
+def _rewrite_device_lines(text: str, device: str) -> str:
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("RECIPE "):
+            lines.append(f'RECIPE "{device}"')
+        elif line.startswith("DEVICE "):
+            lines.append(f"DEVICE {device}")
+        else:
+            lines.append(line)
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def ensure_schedule(device: str | None = None) -> Path:
-    """Create this device's runtime file from the repo template when it is absent."""
-    ident = device or device_id()
+    """Create this device's runtime file from the repo template when it is absent.
+
+    A leftover ``macbook.ucode`` / ``imac.ucode`` / ``dell-mint.ucode`` is copied
+    onto the current product id and the DEVICE line is rewritten. The old file
+    stays in place.
+    """
+    ident = canonical_device(device or device_id())
     path = schedule_path(ident)
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(template_text(ident), encoding="utf-8")
+        legacy = _legacy_schedule_path(ident)
+        if legacy is not None:
+            path.write_text(_rewrite_device_lines(legacy.read_text(encoding="utf-8"), ident),
+                            encoding="utf-8")
+        else:
+            path.write_text(template_text(ident), encoding="utf-8")
     return path
 
 
 def load_schedule(device: str | None = None, *, create: bool = False) -> dict[str, Any]:
-    ident = device or device_id()
+    ident = canonical_device(device or device_id())
     path = ensure_schedule(ident) if create else schedule_path(ident)
+    if not path.exists():
+        legacy = _legacy_schedule_path(ident)
+        if legacy is not None and not create:
+            text = _rewrite_device_lines(legacy.read_text(encoding="utf-8"), ident)
+            compiled = compile_schedule(text, expect_device=ident)
+            compiled["path"] = str(legacy)
+            compiled["present"] = True
+            return compiled
     if not path.exists():
         compiled = compile_schedule(template_text(ident), expect_device=ident)
         compiled["path"] = str(path)
@@ -416,7 +481,7 @@ def load_schedule(device: str | None = None, *, create: bool = False) -> dict[st
 
 
 def save_schedule(text: str, device: str | None = None) -> dict[str, Any]:
-    ident = device or device_id()
+    ident = canonical_device(device or device_id())
     compiled = compile_schedule(text, expect_device=ident)
     if not compiled["ok"]:
         return compiled

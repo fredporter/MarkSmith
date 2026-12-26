@@ -236,7 +236,9 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "cmmint-usb-restart-test": "system",
                 "linux-desktop-apps": "system",
                 "cmmint-installer": "system",
-                "imac-github-ssh": "system"}
+                "imac-github-ssh": "system",
+                "home-network-secrets": "system",
+                "agentdigital-login-ssh": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
     assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
@@ -249,6 +251,67 @@ def test_story_categories_classified_and_grouped(monkeypatch):
         sum(len(i["missingSteps"]) for i in items)
     assert groups["maintenance"]["stories"][0]["id"] == "photos-takeout"
     assert groups["vault"]["stepCount"] == 0  # collections is macOS
+
+
+def test_wordpress_setup_stays_on_everland(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    assert not any(s["id"] == "publishsmith-wordpress" for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api.platform, "node", lambda: "linux")
+    assert any(s["id"] == "publishsmith-wordpress" for s in api.outstanding())
+
+
+def test_agentdigital_setup_offers_ssh_approval(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    stories = {s["id"]: s for s in api.outstanding()}
+    step = stories["agentdigital-login-ssh"]["steps"][0]
+    assert step["label"] == "Approve wonderland login SSH on agentdigital"
+    assert step["action"] == "approve-wonderland-login-ssh"
+
+
+def test_approve_wonderland_login_ssh_writes_public_key(monkeypatch, tmp_path):
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    stored = {}
+
+    def fake_store(ns, client, value):
+        stored[(ns, client)] = value
+
+    monkeypatch.setattr(api, "_store_verified", fake_store)
+    result = api.approve_wonderland_login_ssh()
+    assert result["authorized"] is True
+    text = (tmp_path / ".ssh" / "authorized_keys").read_text()
+    assert api.WONDERLAND_LOGIN_PUBKEY.split()[1] in text
+    assert stored[("snackbar/marksmith/ssh/agentdigital-login-authorized",
+                   "marksmith")] == "DONE"
+    api.approve_wonderland_login_ssh()
+    again = (tmp_path / ".ssh" / "authorized_keys").read_text()
+    assert again.count(api.WONDERLAND_LOGIN_PUBKEY.split()[1]) == 1
+
+
+def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
+    # CI runners have no ~/.ssh keys. The story only asks to encrypt a key
+    # that is actually present, so the fixture supplies empty key files.
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    (ssh_dir / "id_ed25519").write_text("")
+    (ssh_dir / "github_ed25519").write_text("")
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    stories = {s["id"]: s for s in api.outstanding()}
+    labels = stories["home-network-secrets"]["missingSteps"]
+    assert any("wonderland login key" in label for label in labels)
+    assert any("bridge token" in label for label in labels)
+    assert not any("everland" in label or "agentdigital" in label for label in labels)
+    login = stories["agentdigital-login-ssh"]["missingSteps"]
+    assert login == ["Verify login SSH from wonderland to agentdigital"]
 
 
 def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):

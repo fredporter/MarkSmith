@@ -1,6 +1,6 @@
-RECIPE "CMMint"
+RECIPE "wonderland"
 VERSION 1
-DEVICE dell-mint
+DEVICE wonderland
 TIMEZONE host
 
 CONTAINER "Night"
@@ -26,6 +26,10 @@ STEP "Brain sync"
   USE brain_sync
   AT 04:15
 
+STEP "Clipboard maintenance"
+  USE clipboard_maintenance
+  AT 04:30
+
 STEP "Spool prune"
   USE spool_prune
   AT 04:35
@@ -38,7 +42,7 @@ STEP "Spool compact"
   USE spool_compact
   AT 04:45
 
-CONTAINER "Checks"
-STEP "Shadow window check"
-  USE script.shadow_window_check
-  AT 05:00
+CONTAINER "Evening"
+STEP "Vault discovery"
+  USE workflow.wf-sprint-checkpoint-4b4cb322-d9c08689
+  AT 20:00

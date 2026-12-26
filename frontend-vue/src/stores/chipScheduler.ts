@@ -256,7 +256,7 @@ export const useChipScheduler = defineStore("chipScheduler", () => {
 function renderSchedule(device: string, steps: ScheduleStep[], previous: string) {
   const title = previous.match(/^RECIPE\s+"([^"]+)"/m)?.[1] || device || "schedule";
   const timezone = previous.match(/^TIMEZONE\s+(\S+)/m)?.[1] || "host";
-  const lines = [`RECIPE "${title}"`, "VERSION 1", `DEVICE ${device || "macbook"}`, `TIMEZONE ${timezone}`, ""];
+  const lines = [`RECIPE "${title}"`, "VERSION 1", `DEVICE ${device || "wonderland"}`, `TIMEZONE ${timezone}`, ""];
   let container = "";
   for (const step of steps) {
     if (step.container !== container) {

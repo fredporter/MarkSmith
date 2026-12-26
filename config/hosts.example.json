@@ -1,12 +1,13 @@
 {
-  "//": "Peers Snackbar may read. Copy to $UDOS_HOME/config/hosts.json.",
+  "//": "Peers this host may read. Copy to $UDOS_HOME/config/hosts.json.",
   "//transport": "Read only when UCORE_FEDERATION_TRANSPORT is not 'loopback'.",
-  "//base_url": "Must be inside a private overlay: 100.64/10 (tailnet), 10/8, 172.16/12, 192.168/16 or fd00::/8.",
-  "//cronova": "Cronova stays host-local. Snackbar never reaches another host's console.",
+  "//base_url": "Live Tailscale Serve URL. MarkSmith answers /api/system/ops on :8443. Cronova stays on 127.0.0.1.",
+  "//macs": "wonderland and agentdigital list everland only. They do not list each other.",
+  "//hub": "everland lists wonderland and agentdigital.",
   "hosts": [
     {
       "host": "everland",
-      "base_url": "http://100.64.1.9:8484",
+      "base_url": "https://everland.tailc7bdeb.ts.net:8443",
       "role": "drone",
       "cronova": {
         "base_url": "http://127.0.0.1:8090"

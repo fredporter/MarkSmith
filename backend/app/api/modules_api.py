@@ -36,7 +36,8 @@ DEVICES = {
                 "capabilities": ["macos", "icloud", "apple-snacks"]},
 }
 _ALIASES = {"freddy-imac": "imac", "freds-imac": "imac", "dell": "dell-mint",
-            "linux": "dell-mint", "mac": "macbook"}
+            "linux": "dell-mint", "mac": "macbook", "wonderland": "macbook",
+            "agentdigital": "imac", "everland": "dell-mint", "forge": "dell-mint"}
 
 # Platform/capability catalogue overrides by module slug.
 _CATALOGUE = {
@@ -144,8 +145,10 @@ def local_device() -> str:
             pass
     if _platform.system() == "Linux":
         return "dell-mint"
-    host = socket.gethostname().lower()
-    return "imac" if "imac" in host else "macbook"
+    host = socket.gethostname().lower().split(".")[0]
+    if host in {"agentdigital", "imac"} or "imac" in host:
+        return "imac"
+    return "macbook"
 
 
 def _registry() -> list[dict]:

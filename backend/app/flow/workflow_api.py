@@ -636,14 +636,10 @@ async def handle_compile_recipe(request: web.Request) -> web.Response:
     recipe_text = str((body or {}).get("recipe_text") or "")
     if not recipe_text.strip():
         return web.json_response({"error": "recipe_text is required"}, status=400)
+    from app.services.chip_library import recipe_lookup
     from app.services.recipe_compiler import compile_recipe
-    from app.skills.registry import get_skill
 
-    def _lookup(skill_id: str):
-        skill = get_skill(skill_id)
-        return skill.meta if skill is not None else None
-
-    compiled = compile_recipe(recipe_text, skill_lookup=_lookup)
+    compiled = compile_recipe(recipe_text, skill_lookup=recipe_lookup)
     return web.json_response(compiled)
 
 
@@ -693,14 +689,10 @@ async def handle_create_workflow(request: web.Request) -> web.Response:
     manager = get_workflow_manager()
     recipe_text = str(body.get("recipe_text") or "")
     if recipe_text.strip():
+        from app.services.chip_library import recipe_lookup
         from app.services.recipe_compiler import compile_recipe
-        from app.skills.registry import get_skill
 
-        def _lookup(skill_id: str):
-            skill = get_skill(skill_id)
-            return skill.meta if skill is not None else None
-
-        compiled = compile_recipe(recipe_text, skill_lookup=_lookup)
+        compiled = compile_recipe(recipe_text, skill_lookup=recipe_lookup)
         if not compiled["ok"]:
             return web.json_response({"error": "Recipe did not compile", "diagnostics": compiled["diagnostics"]}, status=400)
         steps = [{"type": st["type"], "skill_id": st["skill_id"], "params": st["params"], "into": st.get("into")} for st in compiled["steps"]]
@@ -835,6 +827,10 @@ async def _execute_steps(
                     ),
                     "reason": "maintenance_scheduled_only",
                 }
+            elif str(skill_id).startswith(("snack.", "script.")):
+                from app.services.chip_library import run_chip
+
+                result = await run_chip(str(skill_id), params if isinstance(params, dict) else {})
             else:
                 step_context = replace(
                     context, metadata={**context.metadata, "workflow_id": workflow_id, "step_index": idx}

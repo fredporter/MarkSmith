@@ -502,32 +502,38 @@ STORIES = [
         # Step verifies live from the iMac; it never generates,
         # replaces or deletes keys — that needs Fred's approval.
         "id": "imac-github-ssh",
-        "title": "iMac — GitHub SSH key",
+        "title": "GitHub SSH keys — re-register all hosts",
         "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
-        "device": "freddyimac",  # hostname FreddyiMac.local
+        "device": ("freddyimac", "agentdigital"),
         "requires": [
             ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
-             "Re-register the iMac GitHub SSH key", "secret",
-             {"detail": "Root cause (SSH lane, 25 Dec): this iMac "
-              "key is no longer registered to fredporter on GitHub, "
-              "so git over SSH is refused. One GUI step on this "
-              "iMac, because Keychain writes refuse from SSH: copy "
-              "the command below into iMac Terminal and run it — "
-              "it refreshes the key with the passphrase straight "
-              "to the Secret Store and prints the public key. "
-              "Paste that public key at GitHub new SSH key, title "
-              "freddy-imac github. Then tap Verify here: it checks "
-              "GitHub SSH authentication from this iMac and clears "
-              "only on success. Only after verify succeeds, revoke "
-              "the old key at github.com/settings/keys. Never "
-              "paste a private key anywhere. Safe to redo.",
+             "Re-register the agentdigital GitHub SSH key", "secret",
+             {"detail": "The agentdigital public key stays on that "
+              "iMac. Register only the public key at GitHub, title "
+              "agentdigital github. Then tap Verify here: it checks "
+              "GitHub SSH from agentdigital and clears only on "
+              "success. Never paste a private key. Passphrases, "
+              "when a key has one, stay in the Secret Store as "
+              "snackbar://ssh/<device>/github-passphrase. Safe to redo.",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
-              "copyText": "cd ~/Code/Snackbar && python3 -m "
-                          "snackbar.ssh_keys refresh-github "
-                          "--host freddy-imac",
+              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEmGAX2ycgn0ui+crbX1DeAEoYDcBUM9JoxnvMqXSt8l fredporter@alextickets.com.au",
               "action": "imac-github-ssh",
-              "actionLabel": "Verify iMac GitHub SSH"}),
+              "actionLabel": "Verify agentdigital GitHub SSH"}),
+            ("snackbar/marksmith/github/dell-ssh-verified", "marksmith",
+             "Confirm everland GitHub SSH", "secret",
+             {"detail": "On everland, ssh -T git@github.com must "
+              "answer Hi fredporter. Type DONE only after that. "
+              "The private key stays on everland. Never paste it.",
+              "linkLabel": "Open GitHub SSH keys",
+              "link": "https://github.com/settings/keys"}),
+            ("snackbar/marksmith/github/macbook-ssh-verified", "marksmith",
+             "Confirm wonderland GitHub SSH", "secret",
+             {"detail": "On wonderland, ssh -T git@github.com must "
+              "answer Hi fredporter. Type DONE only after that. "
+              "The private key stays on wonderland. Never paste it.",
+              "linkLabel": "Open GitHub SSH keys",
+              "link": "https://github.com/settings/keys"}),
         ],
     },
     {
@@ -574,6 +580,8 @@ STEP_VALUES = {
     "snackbar/homenook/samba/wizard-password-set": {"DONE"},
     "snackbar/homenook/samba/share-verified": {"DONE"},
     "snackbar/homenook/samba/finder-connected": {"DONE"},
+    "snackbar/marksmith/github/dell-ssh-verified": {"DONE"},
+    "snackbar/marksmith/github/macbook-ssh-verified": {"DONE"},
     # Photos Takeout markers: DONE only.
     "snackbar/homenook/photos-takeout/export-created": {"DONE"},
     "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
@@ -897,10 +905,12 @@ def outstanding() -> list[dict]:
             continue
         # Device-specific stories (e.g. iMac SSH key) only nag on
         # that device, never on the MacBook badge.
-        if story.get("device") and not re.sub(
-                r"[^a-z0-9]", "", platform.node().lower()).startswith(
-                story["device"]):
-            continue
+        wanted = story.get("device")
+        if wanted:
+            prefixes = wanted if isinstance(wanted, tuple) else (wanted,)
+            node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
+            if not node.startswith(prefixes):
+                continue
         synced = _read_register()["markers"]
         steps = [
             {"label": label, "kind": kind, "namespace": ns,
@@ -1533,12 +1543,13 @@ def imac_github_ssh() -> dict:
     """
     probe = ("ssh -T -o BatchMode=yes -o ConnectTimeout=10 "
              "-o StrictHostKeyChecking=accept-new git@github.com")
-    if re.sub(r"[^a-z0-9]", "", platform.node().lower()).startswith("freddyimac"):
+    node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
+    if node.startswith(("freddyimac", "agentdigital")):
         cmd = ["sh", "-c", probe]
     else:
         cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
                "-o", "StrictHostKeyChecking=accept-new",
-               "fredporter@freddy-imac.tailc7bdeb.ts.net", probe]
+               "fredporter@agentdigital.tailc7bdeb.ts.net", probe]
     result = subprocess.run(cmd, capture_output=True, text=True,
                             timeout=45, check=False)
     output = (result.stdout + result.stderr).strip()
@@ -1549,11 +1560,11 @@ def imac_github_ssh() -> dict:
                 "detail": "iMac authenticated to GitHub over SSH."}
     last = output.splitlines()[-1] if output else \
         f"probe exited {result.returncode}"
-    if "freddy-imac" in last and "Permission denied" in last:
+    if "agentdigital" in last and "Permission denied" in last:
         raise RuntimeError(
-            "Could not reach the iMac from this Mac over SSH, so "
-            "the GitHub check could not run. Open Setup on the "
-            "iMac and tap Verify there.")
+            "Could not reach agentdigital from this Mac over SSH, so "
+            "the GitHub check could not run. Open Setup on "
+            "agentdigital and tap Verify there.")
     raise RuntimeError(
         "iMac GitHub SSH not verified yet: " + last
         + ". Check the key is registered at "

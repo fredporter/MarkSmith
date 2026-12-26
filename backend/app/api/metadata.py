@@ -322,7 +322,18 @@ async def _local_ops_payload() -> dict:
         "supervisor": supervisor,
         "receipts": receipts,
         "cutover": maintenance_shadow.cutover_ready(receipts, nights=7),
+        "schedule": _schedule_projection(),
     }
+
+
+def _schedule_projection() -> dict:
+    """This host's schedule summary. A read must not create the device file."""
+    try:
+        from app.services.schedule_block import schedule_summary
+
+        return schedule_summary()
+    except Exception as exc:  # noqa: BLE001 - ops stays available if the block is unreadable
+        return {"ok": False, "error": str(exc), "chips": []}
 
 
 def log_claims_failure(exc: Exception) -> None:

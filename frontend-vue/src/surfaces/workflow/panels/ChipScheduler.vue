@@ -3,7 +3,33 @@
     <header class="wf-section-intro">
       <h4 class="wf-section-title">Chip Scheduler</h4>
       <p class="wf-muted">Arrange chips from left to right. Build checks the sequence. Run starts it once.</p>
+      <p class="wf-muted">{{ plan.scheduleDevice ? plan.scheduleDevice + " keeps its own schedule." : "Each device keeps its own schedule." }} wonderland and agentdigital stay independent. everland, when it is on the home network, is the hub that can see their Cronova schedules.</p>
     </header>
+    <section v-if="plan.scheduleSteps.length" class="schedule-canvas" aria-label="Device schedule">
+      <article v-for="group in containers" :key="group.title" class="schedule-container">
+        <h5>{{ group.title }}</h5>
+        <ol class="schedule-chips">
+          <li v-for="step in group.steps" :key="step.use + step.at" class="chip">
+            <small>{{ step.kind }} · {{ step.at }}</small>
+            <strong>{{ step.title }}</strong>
+            <label>Time
+              <input class="usx-input" type="time" :value="step.at" :disabled="plan.running" @change="plan.setStepTime(step.index, ($event.target as HTMLInputElement).value)" />
+            </label>
+          </li>
+        </ol>
+      </article>
+      <div class="controls">
+        <button class="usx-btn" type="button" :disabled="plan.running" @click="plan.saveDeviceSchedule">Save schedule</button>
+      </div>
+      <label class="schedule-source">Schedule block
+        <textarea class="usx-input" rows="8" :value="plan.scheduleSource" :disabled="plan.running" @input="plan.scheduleSource = ($event.target as HTMLTextAreaElement).value"></textarea>
+      </label>
+      <p v-if="plan.scheduleNote" role="status">{{ plan.scheduleNote }}</p>
+      <section v-if="plan.peerSchedules.length" aria-label="everland schedule view">
+        <h5>Home network schedules</h5>
+        <p v-for="peer in plan.peerSchedules" :key="peer.host" class="wf-muted">{{ peer.host }} · {{ peer.device || "schedule unread" }} · {{ peer.chips.length }} chips</p>
+      </section>
+    </section>
     <div class="controls">
       <select v-model="choice" class="usx-input" aria-label="Saved chips" :disabled="plan.running">
         <option value="">Choose a saved chip</option>
@@ -53,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import { useChipScheduler } from "../../../stores/chipScheduler";
@@ -61,6 +87,16 @@ defineProps<{ files: { item_id: string; file_name: string }[]; busy: boolean }>(
 defineEmits<{ load: [id: string] }>();
 const plan = useChipScheduler();
 const choice = ref("");
+const containers = computed(() => {
+  const groups: Array<{ title: string; steps: Array<(typeof plan.scheduleSteps)[number] & { index: number }> }> = [];
+  plan.scheduleSteps.forEach((step, index) => {
+    const last = groups[groups.length - 1];
+    if (!last || last.title !== step.container) groups.push({ title: step.container, steps: [] });
+    groups[groups.length - 1].steps.push({ ...step, index });
+  });
+  return groups;
+});
+onMounted(() => { void plan.loadDeviceSchedule(); });
 const actions = [
   { label: "Move left", icon: "arrow_back", delta: -1 },
   { label: "Move right", icon: "arrow_forward", delta: 1 },
@@ -79,4 +115,9 @@ const actions = [
 .chip small { color: var(--usx-color-primary); font-variant-numeric: tabular-nums; }
 .chip label { display: block; }
 .chip summary { cursor: pointer; }
+.schedule-canvas, .schedule-container { display: grid; gap: var(--usx-spacing-sm); }
+.schedule-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--usx-grid-min-col-width)), 1fr)); gap: var(--usx-spacing-sm); padding: 0; margin: 0; list-style: none; }
+.schedule-container h5, .schedule-canvas h5 { margin: 0; }
+.schedule-source { display: grid; gap: var(--usx-spacing-xs); }
+.schedule-source textarea { width: 100%; min-height: 8rem; }
 </style>

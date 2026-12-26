@@ -5,7 +5,7 @@
   "//cronova": "Cronova stays host-local. Snackbar never reaches another host's console.",
   "hosts": [
     {
-      "host": "cmmint-drone",
+      "host": "everland",
       "base_url": "http://100.64.1.9:8484",
       "role": "drone",
       "cronova": {

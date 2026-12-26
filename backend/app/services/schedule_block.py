@@ -77,8 +77,23 @@ def host_timezone() -> str:
     return "UTC"
 
 
+# Live tailnet / Space names. Product ids stay macbook, imac, dell-mint.
+DEVICE_NAMES = {
+    "wonderland": "macbook",
+    "agentdigital": "imac",
+    "everland": "dell-mint",
+}
+HUB_NAMES = frozenset({
+    "dell-mint", "cmmint", "dell", "everland", "forge", "linux",
+})
+MAC_NAMES = frozenset({
+    "macbook", "imac", "wonderland", "agentdigital",
+    "freddy-imac", "freds-imac", "freddyimac",
+})
+
+
 def device_id(hostname: str | None = None) -> str:
-    """Stable device id. CMMint is the Linux hub and keeps the dell-mint id."""
+    """Stable device id. everland is the Linux hub and keeps the dell-mint id."""
     if hostname is None:
         try:
             from app.api.modules_api import local_device
@@ -87,26 +102,40 @@ def device_id(hostname: str | None = None) -> str:
         except Exception:
             hostname = socket.gethostname()
     name = (hostname or "").strip().lower()
-    if "dell" in name or "cmmint" in name or name.startswith("mint"):
+    short = name.split(".")[0]
+    if short in DEVICE_NAMES:
+        return DEVICE_NAMES[short]
+    if short in HUB_NAMES or "dell" in short or "cmmint" in short or short.startswith("mint"):
         return "dell-mint"
-    if "imac" in name:
-        return "imac"
-    if "macbook" in name:
+    if short in MAC_NAMES or "imac" in short:
+        return "imac" if short != "macbook" and "macbook" not in short else "macbook"
+    if "macbook" in short:
         return "macbook"
-    slug = re.sub(r"[^a-z0-9-]+", "-", name).strip("-")
+    slug = re.sub(r"[^a-z0-9-]+", "-", short).strip("-")
     return slug or "host"
 
 
 def is_home_hub(device: str | None = None) -> bool:
-    """CMMint is the optional always-on backbone. Macs stay independent without it."""
+    """everland is the optional always-on backbone. Macs stay independent without it."""
     return (device or device_id()) == "dell-mint"
 
 
-def peer_allowed(local: str, peer: dict) -> bool:
-    """MacBook and iMac talk to CMMint. They do not talk to each other."""
+def _peer_token(peer: dict) -> str:
     host = str(peer.get("host") or "").strip().lower()
+    return host.split(".")[0]
+
+
+def peer_allowed(local: str, peer: dict) -> bool:
+    """wonderland and agentdigital talk to everland. They do not talk to each other."""
+    host = _peer_token(peer)
     role = str(peer.get("role") or "").strip().lower()
-    hub = role == "drone" or "cmmint" in host or "dell" in host or host in {"dell-mint", "cmmint"}
+    hub = (
+        role == "drone"
+        or host in HUB_NAMES
+        or "cmmint" in host
+        or "dell" in host
+        or host == "everland"
+    )
     if local == "dell-mint":
         return not hub
     return hub

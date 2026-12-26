@@ -13,6 +13,8 @@ System > Space Setup (`/system?tab=space`); old workspace links
 | agentdigital | fitzroysttheatre | User |
 | everland | wizard | Developer Mode only |
 
+Live machine names match those Spaces: wonderland is the MacBook, agentdigital is the iMac, and everland is the Dell. `forge` is the legacy SSH name for the Dell.
+
 Stable ids keep data and secret namespaces
 (`snackbar/feedmachine/<id>/*`); only user-visible names changed.
 Aliases resolve both ways (`resolveSpace` frontend,

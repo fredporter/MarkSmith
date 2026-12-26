@@ -3,7 +3,7 @@
     <header class="wf-section-intro">
       <h4 class="wf-section-title">Chip Scheduler</h4>
       <p class="wf-muted">Arrange chips from left to right. Build checks the sequence. Run starts it once.</p>
-      <p class="wf-muted">{{ plan.scheduleDevice ? plan.scheduleDevice + " keeps its own schedule." : "Each device keeps its own schedule." }} MacBook and iMac stay independent. CMMint, when it is on the home network, is the hub that can see their Cronova schedules.</p>
+      <p class="wf-muted">{{ plan.scheduleDevice ? plan.scheduleDevice + " keeps its own schedule." : "Each device keeps its own schedule." }} wonderland and agentdigital stay independent. everland, when it is on the home network, is the hub that can see their Cronova schedules.</p>
     </header>
     <section v-if="plan.scheduleSteps.length" class="schedule-canvas" aria-label="Device schedule">
       <article v-for="group in containers" :key="group.title" class="schedule-container">
@@ -25,7 +25,7 @@
         <textarea class="usx-input" rows="8" :value="plan.scheduleSource" :disabled="plan.running" @input="plan.scheduleSource = ($event.target as HTMLTextAreaElement).value"></textarea>
       </label>
       <p v-if="plan.scheduleNote" role="status">{{ plan.scheduleNote }}</p>
-      <section v-if="plan.peerSchedules.length" aria-label="CMMint schedule view">
+      <section v-if="plan.peerSchedules.length" aria-label="everland schedule view">
         <h5>Home network schedules</h5>
         <p v-for="peer in plan.peerSchedules" :key="peer.host" class="wf-muted">{{ peer.host }} · {{ peer.device || "schedule unread" }} · {{ peer.chips.length }} chips</p>
       </section>

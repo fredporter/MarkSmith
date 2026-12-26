@@ -19,7 +19,8 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 - MarkSmith health: `http://127.0.0.1:8484`.
 - Space and Tailscale: `GET /api/system/space` and `GET /api/system/space/tailscale`.
 - Tailscale CLI on this Mac may be `/Applications/Tailscale.app/Contents/MacOS/Tailscale` when `tailscale` is not on `PATH`.
-- Trust the live tailnet names. A product id such as `dell-mint` is not proof that hostname resolves.
+- Trust the live tailnet names. Current device names are `wonderland`, `agentdigital`, and `everland`. `forge` is the legacy SSH name for the Dell. A product id such as `dell-mint` is not proof that hostname resolves.
+- Secrets stay in the Snackbar Secret Store. List names and presence only. SSH key passphrases, when needed, are `snackbar://ssh/<device>/id-passphrase`. The HTTP MCP token is `snackbar://marksmith/mcp/token`. A missing secret is a Setup Story step.
 
 ## Vaults
 
@@ -39,8 +40,10 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 
 ## Home network
 
-- CMMint is the optional always-on Linux backbone. The product device id is `dell-mint`.
-- Without CMMint there is no home network.
-- MarkSmith on the MacBook and MarkSmith on the iMac are independent. They do not read each other's schedules. A Mac may talk to CMMint. CMMint may read the Mac schedule summaries when a named federation transport is recorded.
+- `everland` is the Dell and the optional always-on Linux backbone. The product device id remains `dell-mint`. `forge` is the legacy name for that machine.
+- `wonderland` is the MacBook. The product device id remains `macbook`.
+- `agentdigital` is the iMac. The product device id remains `imac`.
+- Without everland there is no home network.
+- MarkSmith on wonderland and MarkSmith on agentdigital are independent. They do not read each other's schedules. A Mac may talk to everland. everland may read the Mac schedule summaries when a named federation transport is recorded.
 - Cronova stays host-local and loopback.
-- Spaces are `wonderland`, `agentdigital`, and `everland`. See `docs/SPACE.md`. A Space name and a Tailscale hostname can match; confirm that on the live tailnet before treating them as the same machine role.
+- Spaces use the same three names. See `docs/SPACE.md`. A Space name and a Tailscale hostname can match; confirm that on the live tailnet before treating them as the same machine role.

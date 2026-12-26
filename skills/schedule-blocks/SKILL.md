@@ -18,11 +18,13 @@ Use this when the task is a device schedule, a chip sequence, or Cronova wakeup 
 
 ## Home network
 
-- CMMint is the optional always-on Linux backbone. Its device id is `dell-mint`.
-- Without CMMint, MacBook and iMac MarkSmith installs stay independent.
-- MacBook and iMac do not fetch each other's schedules.
-- CMMint, when federation transport is named, reads Mac and iMac schedule summaries. A Mac may read CMMint.
+- `everland` is the Dell and the optional always-on Linux backbone. Its product device id is `dell-mint`. `forge` is the legacy name for that machine.
+- `wonderland` is the MacBook (`macbook`). `agentdigital` is the iMac (`imac`).
+- Without everland, wonderland and agentdigital MarkSmith installs stay independent.
+- wonderland and agentdigital do not fetch each other's schedules.
+- everland, when federation transport is named, reads the Mac schedule summaries. A Mac may read everland.
 - Do not open a Cronova console off loopback.
+- Read peer or SSH credentials from the Snackbar Secret Store by `snackbar://` name. Do not print values.
 
 ## Cutover
 

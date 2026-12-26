@@ -58,15 +58,26 @@ def test_device_id_recognises_the_three_home_machines():
     assert device_id("Freddys-iMac.local") == "imac"
     assert device_id("dell-mint") == "dell-mint"
     assert device_id("cmmint") == "dell-mint"
+    assert device_id("wonderland") == "macbook"
+    assert device_id("agentdigital") == "imac"
+    assert device_id("everland") == "dell-mint"
+    assert device_id("forge") == "dell-mint"
 
 
-def test_macs_talk_to_cmmint_and_not_to_each_other():
+def test_macs_talk_to_everland_and_not_to_each_other():
     from app.services.schedule_block import peer_allowed
 
     assert peer_allowed("macbook", {"host": "cmmint", "role": "drone"})
     assert peer_allowed("imac", {"host": "dell-mint", "role": "drone"})
+    assert peer_allowed("macbook", {"host": "everland", "role": "laptop"})
+    assert peer_allowed("imac", {"host": "everland.tailc7bdeb.ts.net", "role": "laptop"})
     assert not peer_allowed("macbook", {"host": "Freddys-iMac.local", "role": "laptop"})
+    assert not peer_allowed("macbook", {"host": "agentdigital", "role": "laptop"})
     assert not peer_allowed("imac", {"host": "MacBook.local", "role": "laptop"})
+    assert not peer_allowed("imac", {"host": "wonderland", "role": "laptop"})
     assert peer_allowed("dell-mint", {"host": "MacBook.local", "role": "laptop"})
+    assert peer_allowed("dell-mint", {"host": "wonderland", "role": "laptop"})
     assert peer_allowed("dell-mint", {"host": "Freddys-iMac.local", "role": "laptop"})
+    assert peer_allowed("dell-mint", {"host": "agentdigital", "role": "laptop"})
     assert not peer_allowed("dell-mint", {"host": "cmmint", "role": "drone"})
+    assert not peer_allowed("dell-mint", {"host": "everland", "role": "laptop"})

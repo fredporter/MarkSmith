@@ -28,10 +28,12 @@ The visual scheduler is Workflow → Blocks. Containers and chip times edit the 
 
 ## Home network
 
-CMMint is the optional always-on Linux backbone. The product device id for that machine remains `dell-mint`.
+The live machine names are `wonderland` (MacBook), `agentdigital` (iMac), and `everland` (Dell). `forge` is the legacy name for the Dell. Product schedule ids remain `macbook`, `imac`, and `dell-mint`.
 
-Without CMMint there is no home network. MarkSmith on the MacBook and MarkSmith on the iMac are independent installations. They do not read each other's schedules. iCloud and services local to each machine stay outside this contract.
+everland is the optional always-on Linux backbone. Without everland there is no home network. MarkSmith on wonderland and MarkSmith on agentdigital are independent installations. They do not read each other's schedules. iCloud and services local to each machine stay outside this contract.
 
-When CMMint is present and a named federation transport is recorded, CMMint can read the MacBook and iMac schedule summaries from their ops projection. A Mac reads CMMint. Cronova itself stays host-local and loopback.
+When everland is present and a named federation transport is recorded, everland can read the wonderland and agentdigital schedule summaries from their ops projection. A Mac reads everland. Cronova itself stays host-local and loopback.
+
+SSH and MCP credentials stay in the Snackbar Secret Store. Agents list names and presence only.
 
 Maintenance dispatch stays with the in-process scheduler until the shadow window is clean. Cronova can own the minute wakeup. It does not take maintenance ownership while owner-lagging verdicts remain.

@@ -338,8 +338,10 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
         "grok-shell snackbar/marksmith/agent-shells/grok-ready")
     bridge = next(s for s in stories["home-network-secrets"]["steps"]
                   if s["namespace"] == "snackbar/snackbar/bridge/token")
-    assert "never shows or copies" in bridge["detail"]
-    assert "copy the bridge token" not in bridge["detail"]
+    assert "agentdigital" in bridge["detail"]
+    assert "Keychain Access" in bridge["detail"]
+    assert "snackbar/snackbar/bridge/token" in bridge["detail"]
+    assert "never shows the value" in bridge["detail"]
     assert "setup_step.py" in bridge["command"]
     for story in stories.values():
         for step in story["steps"]:

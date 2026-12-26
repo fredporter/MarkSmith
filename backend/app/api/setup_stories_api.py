@@ -664,14 +664,15 @@ STORIES = [
             ("snackbar/snackbar/bridge/token", "snackbar",
              "Store the Snackbar bridge token on this device",
              "secret",
-             {"detail": "Secrets stay on the machine that holds them until "
-              "snackbar/snackbar/bridge/token is in this device's own "
-              "store. The Secret Store page lists names only and never "
-              "shows or copies a stored value, so another device cannot "
-              "hand this token over from that page. Paste the same bridge "
-              "token here on this device, or run the Terminal command and "
-              "type it at the hidden prompt. Use the same token on every "
-              "device. Do not paste it into chat. Safe to redo.",
+             {"detail": "This Mac does not have the bridge token yet. The "
+              "existing copy is on agentdigital, in that iMac login "
+              "Keychain: service snackbar/snackbar/bridge/token, account "
+              "snackbar. On agentdigital, open Keychain Access, search "
+              "that service name, open the item, tick Show password, and "
+              "copy the password. Then paste it into the field on this "
+              "Setup step. The Secret Store page lists names only and "
+              "never shows the value. Use the same token on every device. "
+              "Do not paste it into chat or Terminal history. Safe to redo.",
               "linkLabel": "", "link": ""}),
         ],
     },

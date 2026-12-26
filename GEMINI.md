@@ -36,13 +36,27 @@ Guide: `docs/AGENT-SHELLS.md`.
 - Canonical skills live in `skills/<name>/SKILL.md`. Shells that want
   `.agents/skills/`, `.claude/skills/` or `.grok/skills/` read the same
   files via the registry mapping — one source, never forked copies.
-- Check for a skill before improvising a workflow.
+- Read `skills/ecosystem/SKILL.md` before work that touches Tailscale,
+  MCP, vaults, or the home network.
+- Check for a skill before improvising a workflow. If none matches, say
+  so and use the owning doc or a live check. Do not invent hostnames,
+  paths, tokens, or peer roles.
 
 ## MCP
 - MarkSmith MCP gateway `marksmith`: stdio
   `node backend/app/mcp/udos_mcp/build/index.js`,
   env `UCORE_URL=http://127.0.0.1:8484`; HTTP tailnet-only with token
   `snackbar://marksmith/mcp/token`. Read-only tools by default.
+- Cursor reads `.cursor/mcp.json`. The local API must be running.
+
+## Home network
+- Tailscale is the private path between machines. Read live status from
+  `GET /api/system/space/tailscale` or the Tailscale CLI. On this Mac the
+  CLI may live inside `/Applications/Tailscale.app`.
+- Use the names the tailnet actually reports. Do not assume `dell-mint`,
+  `cmmint`, or `imac` resolve.
+- Vaults: `~/Documents/Vault`, `~/Documents/Shared`, and `~/Public`.
+  Global knowledge stays Wizard-owned.
 
 ## Schedules
 - Each device schedule is a uCode text block. See `docs/SCHEDULE_BLOCKS.md`

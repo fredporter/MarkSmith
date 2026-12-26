@@ -15,6 +15,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import tempfile
 import urllib.request
@@ -22,6 +23,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from aiohttp import web
+
+ROOT = Path(__file__).resolve().parents[3]
 
 # Story categories (Fred, 2026-12-24): System setup (host/install/
 # secrets/keys) stays separate from Vault, Maintenance (cleanup/
@@ -661,34 +664,68 @@ STORIES = [
         ],
     },
     {
-        "id": "agentdigital-login-ssh",
-        "title": "Login SSH — wonderland to agentdigital",
-        "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
+        "id": "home-ssh-mesh",
+        "title": "Home SSH — publish keys and let everland reconcile",
+        "workspace": "wizard", "category": "system",
         "requires": [
-            ("snackbar/marksmith/ssh/agentdigital-login-authorized",
+            ("snackbar/marksmith/ssh/home-authorized",
              "marksmith",
-             "Approve wonderland login SSH on agentdigital",
+             "Authorize home-network SSH on this device",
              "secret",
-             {"devices": ["agentdigital"],
-              "detail": "Login SSH from wonderland is refused until this "
-              "iMac accepts wonderland's public key. Tap Approve here. "
-              "The public key below is added to ~/.ssh/authorized_keys "
-              "for the signed-in account. The private key stays on "
-              "wonderland. Safe to redo: approving again leaves one copy "
-              "of the key.",
-              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpVBFyTT2ldrD705Apc2lg72APLOUjqrEY6c5Qr6Qrl fredbook@FredBookAir.local",
-              "action": "approve-wonderland-login-ssh",
-              "actionLabel": "Approve wonderland login SSH"}),
+             {"detail": "Tap Authorize. This device publishes its login "
+              "public key and writes the other home machines' published "
+              "keys into this account's authorized_keys. Private keys "
+              "never leave the machine that owns them. If a peer still "
+              "runs older MarkSmith, open Setup on that device after it "
+              "is updated. Safe to redo.",
+              "action": "authorize-home-ssh",
+              "actionLabel": "Authorize home-network SSH"}),
+            ("snackbar/marksmith/ssh/home-mesh-verified",
+             "marksmith",
+             "Reconcile home SSH from everland",
+             "secret",
+             {"devices": ["everland"],
+              "detail": "On everland, tap Reconcile. Linux reads each "
+              "published public key, asks wonderland and agentdigital "
+              "to authorize the mesh, then proves login SSH. The step "
+              "clears only when those logins succeed.",
+              "action": "reconcile-home-ssh",
+              "actionLabel": "Reconcile home SSH"}),
             ("snackbar/marksmith/ssh/agentdigital-login-verified",
              "marksmith",
-             "Verify login SSH from wonderland to agentdigital",
+             "Verify login SSH from this Mac to the other home machines",
+             "secret",
+             {"devices": ["wonderland", "agentdigital"],
+              "detail": "Tap Verify. This Mac logs in to the other home "
+              "machines with the live unix user from each published "
+              "identity. The step clears only when those logins succeed. "
+              "A public key is not a secret.",
+              "action": "verify-home-ssh",
+              "actionLabel": "Verify home SSH"}),
+        ],
+    },
+    {
+        # COD-2: Grok CLI is installed on wonderland, skills are mapped,
+        # and inspect sees AGENTS.md + marksmith MCP. The remaining hands
+        # step is grok login. agent-shells stays Linux-only so this Mac
+        # is not asked for Codex/Gemini/wizolt.
+        "id": "grok-shell",
+        "title": "Grok shell — sign in on this Mac",
+        "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
+        "requires": [
+            ("snackbar/marksmith/agent-shells/grok-ready", "marksmith",
+             "Sign in to Grok and verify inspect",
              "secret",
              {"devices": ["wonderland"],
-              "detail": "Tap Verify. wonderland runs ssh fredporter@agentdigital "
-              "and the step clears only when that login succeeds. A public "
-              "key is not a secret. The private key stays on wonderland.",
-              "action": "agentdigital-login-ssh",
-              "actionLabel": "Verify login SSH to agentdigital"}),
+              "detail": "Grok CLI is installed on wonderland. In Terminal "
+              "on this Mac run grok login, finish the browser sign-in, "
+              "then tap Verify. The check confirms Grok is authenticated "
+              "and that grok inspect from MarkSmith sees AGENTS.md, the "
+              "family skills, and the marksmith MCP server. Do not paste "
+              "an API key into chat. Safe to redo.",
+              "copyText": "grok login",
+              "action": "verify-grok-ready",
+              "actionLabel": "Verify Grok sign-in"}),
         ],
     },
 ]
@@ -716,6 +753,8 @@ STEP_VALUES = {
     "snackbar/marksmith/github/macbook-ssh-verified": {"DONE"},
     "snackbar/marksmith/ssh/agentdigital-login-authorized": {"DONE"},
     "snackbar/marksmith/ssh/agentdigital-login-verified": {"DONE"},
+    "snackbar/marksmith/ssh/home-authorized": {"DONE"},
+    "snackbar/marksmith/ssh/home-mesh-verified": {"DONE"},
     # Photos Takeout markers: DONE only.
     "snackbar/homenook/photos-takeout/export-created": {"DONE"},
     "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
@@ -801,6 +840,11 @@ SHARED_MARKER_STEPS = {
     if req[0] != "snackbar/marksmith/security/macbook-reaudit"
 }
 MARKER_PEER_HOSTS = ("macbook", "freddy-imac", "dell-mint")
+MARKER_PEER_TAILNET = {
+    "macbook": "wonderland",
+    "freddy-imac": "agentdigital",
+    "dell-mint": "everland",
+}
 
 
 def _live_product_device() -> str:
@@ -995,7 +1039,7 @@ def marker_peers() -> list[str]:
     if override:
         return [p.strip().rstrip("/") for p in override.split(",")
                 if p.strip()]
-    return [f"https://{host}.tailc7bdeb.ts.net:8443"
+    return [f"https://{MARKER_PEER_TAILNET.get(host, host)}.tailc7bdeb.ts.net:8443"
             for host in MARKER_PEER_HOSTS if host != _host_id()]
 
 
@@ -1088,6 +1132,15 @@ def outstanding() -> list[dict]:
             for meta in ("parkedUntil", "parkedNote"):
                 if story.get(meta):
                     entry[meta] = story[meta]
+            if story["id"] == "home-ssh-mesh":
+                try:
+                    from app.services.home_ssh import read_login_pubkey
+                    live_key = read_login_pubkey()
+                    for step in steps:
+                        if step.get("action") == "authorize-home-ssh":
+                            step["copyText"] = live_key
+                except Exception:
+                    pass
             out.append(entry
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})
@@ -1769,55 +1822,131 @@ def generate_mcp_token() -> dict:
     return {"ok": True, "stored": "snackbar/marksmith/mcp/token"}
 
 
-WONDERLAND_LOGIN_PUBKEY = (
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpVBFyTT2ldrD705Apc2lg72APLOUjqrEY6c5Qr6Qrl "
-    "fredbook@FredBookAir.local"
-)
+def authorize_home_ssh() -> dict:
+    """Fetch peer public keys over MarkSmith HTTPS and authorize them here."""
+    from app.services import home_ssh
+
+    result = home_ssh.local_authorize_from_peers()
+    if result.get("missing"):
+        raise RuntimeError(
+            "Authorized the keys that were published. Still waiting on: "
+            + "; ".join(f"{row['device']}: {row['error']}"
+                        for row in result["missing"]))
+    _store_verified("snackbar/marksmith/ssh/home-authorized",
+                    "marksmith", "DONE")
+    return {"ok": True, "authorized": True, **result,
+            "detail": "This device now accepts the published home login keys."}
 
 
 def approve_wonderland_login_ssh() -> dict:
-    """On agentdigital, add wonderland's public login key. Never reads a private key."""
-    if _live_product_device() != "agentdigital":
-        raise RuntimeError("Approve wonderland login SSH on agentdigital.")
-    ssh_dir = Path.home() / ".ssh"
-    ssh_dir.mkdir(mode=0o700, exist_ok=True)
-    path = ssh_dir / "authorized_keys"
-    existing = path.read_text(encoding="utf-8") if path.is_file() else ""
-    key_blob = WONDERLAND_LOGIN_PUBKEY.split()[1]
-    if key_blob not in existing:
-        prefix = "" if not existing or existing.endswith("\n") else "\n"
-        path.write_text(existing + prefix + WONDERLAND_LOGIN_PUBKEY + "\n",
-                        encoding="utf-8")
-    os.chmod(ssh_dir, 0o700)
-    os.chmod(path, 0o600)
-    stored = path.read_text(encoding="utf-8")
-    if key_blob not in stored:
-        raise RuntimeError("authorized_keys did not keep the wonderland public key")
-    _store_verified("snackbar/marksmith/ssh/agentdigital-login-authorized",
+    """Compatibility alias: authorize the live home mesh on this device."""
+    return authorize_home_ssh()
+
+
+def _grok_bin() -> str:
+    for candidate in (
+            shutil.which("grok"),
+            "/opt/homebrew/bin/grok",
+            str(Path.home() / ".local" / "bin" / "grok")):
+        if candidate and Path(candidate).exists():
+            return candidate
+    raise RuntimeError("Grok CLI is not installed on this Mac.")
+
+
+def verify_grok_ready() -> dict:
+    """Prove Grok is signed in and inspects the MarkSmith checkout."""
+    if _live_product_device() != "wonderland":
+        raise RuntimeError("Verify Grok sign-in on wonderland.")
+    grok = _grok_bin()
+    models = subprocess.run(
+        [grok, "models"], capture_output=True, text=True, timeout=30,
+        check=False)
+    models_out = (models.stdout + models.stderr)
+    if "not authenticated" in models_out.lower():
+        raise RuntimeError(
+            "Grok is not signed in yet. Run grok login in Terminal on "
+            "this Mac, finish the browser sign-in, then verify again.")
+    inspect = subprocess.run(
+        [grok, "inspect"], capture_output=True, text=True, timeout=30,
+        check=False, cwd=str(ROOT))
+    report = inspect.stdout + inspect.stderr
+    if inspect.returncode != 0:
+        raise RuntimeError("grok inspect failed on this Mac.")
+    missing = []
+    if "Project trusted: yes" not in report:
+        missing.append("project trust")
+    if "Skills (None)" in report or "Skills (" not in report:
+        missing.append("family skills")
+    if "marksmith" not in report:
+        missing.append("marksmith MCP")
+    if "AGENTS.md" not in report and "Agents.md" not in report:
+        missing.append("AGENTS.md")
+    if missing:
+        raise RuntimeError(
+            "Grok inspect is missing: " + ", ".join(missing) + ".")
+    _store_verified("snackbar/marksmith/agent-shells/grok-ready",
                     "marksmith", "DONE")
-    return {"ok": True, "authorized": True,
-            "detail": "agentdigital now accepts the wonderland login key."}
+    return {"ok": True, "verified": True,
+            "detail": "Grok is signed in and inspect sees MarkSmith."}
+
+
+def reconcile_home_ssh() -> dict:
+    from app.services import home_ssh
+
+    if home_ssh.live_device() != "everland":
+        try:
+            pushed = home_ssh.fetch_json(
+                home_ssh.peer_base("everland") + "/api/home-ssh/reconcile",
+                {})
+        except Exception as exc:
+            raise RuntimeError(
+                "everland could not reconcile home SSH yet: "
+                f"{exc}. Open Setup on everland after it is running "
+                "this MarkSmith build.") from exc
+        if not pushed.get("ok"):
+            raise RuntimeError(
+                "everland reconcile is incomplete: "
+                + "; ".join(pushed.get("errors") or ["login still refused"]))
+        _store_verified("snackbar/marksmith/ssh/home-mesh-verified",
+                        "marksmith", "DONE")
+        return pushed
+    result = home_ssh.reconcile()
+    if not result.get("ok"):
+        raise RuntimeError(
+            "Home SSH mesh is incomplete: "
+            + "; ".join(result.get("errors") or ["login still refused"]))
+    _store_verified("snackbar/marksmith/ssh/home-mesh-verified",
+                    "marksmith", "DONE")
+    return result
+
+
+def verify_home_ssh() -> dict:
+    from app.services import home_ssh
+
+    local = home_ssh.live_device()
+    proved = []
+    errors = []
+    for device in home_ssh.DEVICES:
+        if device == local:
+            continue
+        try:
+            ident = home_ssh.fetch_peer_identity(device)
+            home_ssh.ssh_whoami(str(ident["user"]), device)
+            proved.append(device)
+        except Exception as exc:
+            errors.append(str(exc))
+    if errors:
+        raise RuntimeError(
+            "Home SSH is still refused: " + "; ".join(errors))
+    _store_verified("snackbar/marksmith/ssh/agentdigital-login-verified",
+                    "marksmith", "DONE")
+    return {"ok": True, "verified": True, "peers": proved,
+            "detail": "Login SSH to the other home machines succeeded."}
 
 
 def agentdigital_login_ssh() -> dict:
-    """Prove wonderland can log in to agentdigital. No key material returned."""
-    result = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
-         "-o", "StrictHostKeyChecking=accept-new",
-         "fredporter@agentdigital", "whoami"],
-        capture_output=True, text=True, timeout=20, check=False)
-    output = (result.stdout + result.stderr).strip()
-    if result.returncode == 0 and output.splitlines()[-1:] == ["fredporter"]:
-        _store_verified("snackbar/marksmith/ssh/agentdigital-login-verified",
-                        "marksmith", "DONE")
-        return {"ok": True, "verified": True,
-                "detail": "wonderland logged in to agentdigital as fredporter."}
-    last = output.splitlines()[-1] if output else f"probe exited {result.returncode}"
-    raise RuntimeError(
-        "Login SSH from wonderland to agentdigital is still refused: "
-        + last
-        + ". On agentdigital, authorize the wonderland public key for "
-          "fredporter, then verify again.")
+    """Compatibility alias: verify the live home SSH mesh from this Mac."""
+    return verify_home_ssh()
 
 
 STORY_ACTIONS = {
@@ -1828,6 +1957,10 @@ STORY_ACTIONS = {
     "generate-mcp-token": generate_mcp_token,
     "agentdigital-login-ssh": agentdigital_login_ssh,
     "approve-wonderland-login-ssh": approve_wonderland_login_ssh,
+    "authorize-home-ssh": authorize_home_ssh,
+    "reconcile-home-ssh": reconcile_home_ssh,
+    "verify-home-ssh": verify_home_ssh,
+    "verify-grok-ready": verify_grok_ready,
 }
 
 

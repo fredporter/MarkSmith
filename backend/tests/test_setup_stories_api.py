@@ -238,7 +238,8 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "cmmint-installer": "system",
                 "imac-github-ssh": "system",
                 "home-network-secrets": "system",
-                "agentdigital-login-ssh": "system"}
+                "home-ssh-mesh": "system",
+                "grok-shell": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
     assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
@@ -268,9 +269,9 @@ def test_agentdigital_setup_offers_ssh_approval(monkeypatch):
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
     stories = {s["id"]: s for s in api.outstanding()}
-    step = stories["agentdigital-login-ssh"]["steps"][0]
-    assert step["label"] == "Approve wonderland login SSH on agentdigital"
-    assert step["action"] == "approve-wonderland-login-ssh"
+    step = stories["home-ssh-mesh"]["steps"][0]
+    assert step["label"] == "Authorize home-network SSH on this device"
+    assert step["action"] == "authorize-home-ssh"
 
 
 def test_approve_wonderland_login_ssh_writes_public_key(monkeypatch, tmp_path):
@@ -283,15 +284,26 @@ def test_approve_wonderland_login_ssh_writes_public_key(monkeypatch, tmp_path):
         stored[(ns, client)] = value
 
     monkeypatch.setattr(api, "_store_verified", fake_store)
+    peer_key = ("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+                "wonderland")
+
+    def fake_authorize(home=None):
+        from app.services.home_ssh import authorize_keys
+        written = authorize_keys([peer_key], home=tmp_path)
+        written["missing"] = []
+        return written
+
+    monkeypatch.setattr("app.services.home_ssh.local_authorize_from_peers",
+                        fake_authorize)
     result = api.approve_wonderland_login_ssh()
     assert result["authorized"] is True
     text = (tmp_path / ".ssh" / "authorized_keys").read_text()
-    assert api.WONDERLAND_LOGIN_PUBKEY.split()[1] in text
-    assert stored[("snackbar/marksmith/ssh/agentdigital-login-authorized",
+    assert peer_key.split()[1] in text
+    assert stored[("snackbar/marksmith/ssh/home-authorized",
                    "marksmith")] == "DONE"
     api.approve_wonderland_login_ssh()
     again = (tmp_path / ".ssh" / "authorized_keys").read_text()
-    assert again.count(api.WONDERLAND_LOGIN_PUBKEY.split()[1]) == 1
+    assert again.count(peer_key.split()[1]) == 1
 
 
 def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
@@ -310,8 +322,44 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     assert any("wonderland login key" in label for label in labels)
     assert any("bridge token" in label for label in labels)
     assert not any("everland" in label or "agentdigital" in label for label in labels)
-    login = stories["agentdigital-login-ssh"]["missingSteps"]
-    assert login == ["Verify login SSH from wonderland to agentdigital"]
+    login = stories["home-ssh-mesh"]["missingSteps"]
+    assert "Authorize home-network SSH on this device" in login
+    assert "Verify login SSH from this Mac to the other home machines" in login
+    assert "Reconcile home SSH from everland" not in login
+    grok = stories["grok-shell"]
+    assert grok["missingSteps"] == ["Sign in to Grok and verify inspect"]
+    assert grok["steps"][0]["action"] == "verify-grok-ready"
+    assert grok["steps"][0]["copyText"] == "grok login"
+
+
+def test_grok_setup_stays_off_linux_and_agentdigital(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api.platform, "node", lambda: "linux")
+    assert not any(s["id"] == "grok-shell" for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    assert not any(s["id"] == "grok-shell" for s in api.outstanding())
+
+
+def test_verify_grok_ready_refuses_unsigned_session(monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    monkeypatch.setattr(api, "_grok_bin", lambda: "/opt/homebrew/bin/grok")
+
+    def fake_run(cmd, **kwargs):
+        class Result:
+            returncode = 0
+            stdout = "You are not authenticated.\n"
+            stderr = ""
+        return Result()
+
+    monkeypatch.setattr(api.subprocess, "run", fake_run)
+    try:
+        api.verify_grok_ready()
+        raise AssertionError("unsigned Grok must not clear the setup step")
+    except RuntimeError as exc:
+        assert "grok login" in str(exc)
 
 
 def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):

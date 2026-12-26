@@ -47,3 +47,4 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 - MarkSmith on wonderland and MarkSmith on agentdigital are independent. They do not read each other's schedules. A Mac may talk to everland. everland may read the Mac schedule summaries when a named federation transport is recorded.
 - Cronova stays host-local and loopback.
 - Spaces use the same three names. See `docs/SPACE.md`. A Space name and a Tailscale hostname can match; confirm that on the live tailnet before treating them as the same machine role.
+- Login SSH across those three machines is `skills/home-ssh/SKILL.md`. everland coordinates; each device authorizes published public keys.

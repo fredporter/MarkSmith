@@ -7,6 +7,8 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 const requests = [];
 const fixtures = {
   "/api/health/full": { status: "ok" },
+  "/api/home-ssh/identity": { device: "wonderland", user: "fredbook", sshd: true },
+  "/api/home-ssh/status": { coordinator: "everland", peers: [] },
   "/api/developer/repos": { repos: ["uCore"], count: 1 },
   "/api/developer/repos/uCore/status": { repo: "uCore", clean: true },
   "/api/developer/repos/uCore/search?q=literal&limit=5": { matches: [], count: 0 },
@@ -71,6 +73,8 @@ test("advertises only the approved read-only surface", async () => {
     "flow.binders.list",
     "flow.task.context.get",
     "flow.tasks.list",
+    "home.ssh.identity",
+    "home.ssh.status",
     "knowledge.search",
     "snackbar.sync.get",
     "social.connections.list",
@@ -85,6 +89,8 @@ test("advertises only the approved read-only surface", async () => {
 test("calls each backing API with bounded encoded arguments", async () => {
   const calls = [
     ["system.health.get", {}],
+    ["home.ssh.identity", {}],
+    ["home.ssh.status", {}],
     ["developer.repositories.list", {}],
     ["developer.repository.status", { repository: "uCore" }],
     ["developer.repository.search", { repository: "uCore", query: "literal", limit: 5 }],

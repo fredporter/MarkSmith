@@ -27,6 +27,8 @@ def isolated_marker_register(monkeypatch, tmp_path):
     monkeypatch.setenv("MARKSMITH_SETUP_MARKERS",
                        str(tmp_path / "setup-markers.json"))
     monkeypatch.setattr(api, "push_marker", lambda record: None)
+    # Live ~/.ssh encryption state must not leak into unrelated stories.
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
 
 
 @pytest.fixture
@@ -330,6 +332,29 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     assert grok["missingSteps"] == ["Sign in to Grok and verify inspect"]
     assert grok["steps"][0]["action"] == "verify-grok-ready"
     assert grok["steps"][0]["copyText"] == "grok login"
+
+
+def test_encrypt_step_stays_until_live_key_is_encrypted(monkeypatch, tmp_path):
+    import subprocess
+
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    key = ssh_dir / "id_ed25519"
+    subprocess.run(
+        ["ssh-keygen", "-t", "ed25519", "-N", "", "-f", str(key), "-C", "throwaway"],
+        check=True, capture_output=True, text=True)
+    github = ssh_dir / "github_ed25519"
+    github.write_bytes(key.read_bytes())
+    github.chmod(0o600)
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    # Namespace presence alone must not hide a still-unencrypted key.
+    monkeypatch.setattr(api, "_present", lambda ns, client: True)
+    stories = {s["id"]: s for s in api.outstanding()}
+    labels = stories["home-network-secrets"]["missingSteps"]
+    assert any("wonderland login key" in label for label in labels)
+    assert any("wonderland GitHub key" in label for label in labels)
 
 
 def test_grok_setup_stays_off_linux_and_agentdigital(monkeypatch):

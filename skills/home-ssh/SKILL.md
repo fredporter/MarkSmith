@@ -34,4 +34,4 @@ Use this when login SSH between the home machines fails, a key was rotated, or a
 
 - Keep a Setup step only for the device that must tap: authorize on that host, encrypt that host's keys, paste a token only that user can supply, enable Remote Login if port 22 is closed, or install this MarkSmith build.
 - Linux may create everland's own MCP token and authorize keys on everland. It does not encrypt a Mac key, paste a bridge token, or write a Mac `authorized_keys`.
-- Clear a step only after live proof, never because a marker was typed.
+- Clear an encrypt step only after the live private key is encrypted. A stored passphrase namespace is not proof: a failed encrypt can leave `snackbar/ssh/<host>/<purpose>-passphrase` present while the key still unlocks empty. Retry reuses that stored passphrase. Do not delete the namespace and do not mint a second passphrase while the key is still the same unencrypted key.

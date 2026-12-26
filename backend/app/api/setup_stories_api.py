@@ -1,7 +1,10 @@
 """Outstanding Setup Steps, completed in-page; secrets in Snackbar.
 
 A step is outstanding while its required Snackbar Secret Store namespace
-is absent. Presence is metadata only; values are never returned. The
+is absent. Presence is metadata only; values are never returned. SSH
+encrypt steps stay outstanding while the live private key is still
+unencrypted, even if a previous failed encrypt already stored a
+passphrase. The
 Feedmachine/CogSend steps run natively here: migrate the existing
 encryption key from its legacy MarkSmith namespace into the canonical
 Feedmachine namespace (hash-verified, original kept, never rotated), and
@@ -578,12 +581,13 @@ STORIES = [
              "Encrypt the wonderland login key and store its passphrase",
              "secret",
              {"devices": ["wonderland"], "key": ".ssh/id_ed25519",
-              "detail": "The wonderland login key is still unencrypted, so "
-              "the Secret Store has no passphrase for it. Tap Encrypt: a "
-              "passphrase is generated here, written to "
-              "snackbar/ssh/macbook/id-passphrase, and the private key is "
-              "encrypted in place. The passphrase is never shown. Safe to "
-              "redo once the key is already encrypted.",
+              "detail": "The wonderland login key is still unencrypted. "
+              "Tap Encrypt: the passphrase is written to "
+              "snackbar/ssh/macbook/id-passphrase if it is missing, or the "
+              "existing passphrase is reused if a previous encrypt left "
+              "the key unlocked. The private key is then encrypted in "
+              "place. The passphrase is never shown. Safe to redo once "
+              "the key is already encrypted.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
             ("snackbar/ssh/macbook/github-passphrase", "ssh",
@@ -815,6 +819,38 @@ def _present(namespace: str, client: str) -> bool:
         return bool(_secrets().exists(namespace, client))
     except Exception:
         return False
+
+
+def _ssh_private_unencrypted(path: Path) -> bool:
+    """True when the live key is not proven encrypted.
+
+    Empty-passphrase unlock is unencrypted. An incorrect-passphrase
+    failure means the key is locked. Permission or read failures keep
+    the encrypt step outstanding instead of treating the key as done.
+    """
+    try:
+        result = subprocess.run(
+            ["ssh-keygen", "-y", "-P", "", "-f", str(path)],
+            capture_output=True, text=True, timeout=15)
+    except Exception:
+        return True
+    if result.returncode == 0:
+        return True
+    detail = f"{result.stdout}\n{result.stderr}".lower()
+    return "incorrect passphrase" not in detail
+
+
+def _local_ssh_key_for_step(key_rel: str) -> Path | None:
+    key_path = Path.home() / key_rel
+    if key_path.is_file():
+        return key_path
+    if key_rel.endswith(("id_ed25519", "id_rsa")):
+        ssh_dir = Path.home() / ".ssh"
+        for name in ("id_ed25519", "id_rsa"):
+            candidate = ssh_dir / name
+            if candidate.is_file():
+                return candidate
+    return None
 
 
 # --- Synced setup markers (Fred, 2026-12-25) -------------------------
@@ -1114,21 +1150,15 @@ def outstanding() -> list[dict]:
             if wanted and local_device not in wanted:
                 continue
             key_rel = meta.get("key")
-            if key_rel:
-                key_path = Path.home() / key_rel
-                if not key_path.is_file():
-                    # Login keys may be id_ed25519 or id_rsa on any host.
-                    if key_rel.endswith(("id_ed25519", "id_rsa")):
-                        ssh_dir = Path.home() / ".ssh"
-                        if not ((ssh_dir / "id_ed25519").is_file()
-                                or (ssh_dir / "id_rsa").is_file()):
-                            continue
-                    else:
-                        continue
+            key_path = _local_ssh_key_for_step(key_rel) if key_rel else None
+            if key_rel and key_path is None:
+                continue
             # Shared decision/rotation markers cleared on any host
             # clear here too; device-bound steps need local presence.
-            if ns not in synced and not _present(
-                    _marker(ns) if kind == "rotate-secret" else ns, client):
+            missing_secret = ns not in synced and not _present(
+                _marker(ns) if kind == "rotate-secret" else ns, client)
+            unencrypted = bool(key_path and _ssh_private_unencrypted(key_path))
+            if missing_secret or unencrypted:
                 steps.append({"label": label, "kind": kind, "namespace": ns,
                               **meta})
         if steps:

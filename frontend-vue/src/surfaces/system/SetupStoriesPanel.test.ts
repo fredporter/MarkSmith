@@ -191,6 +191,44 @@ it('collections story: disposable FST steps verify in-page, then enable', async 
   wrapper.unmount()
 })
 
+it('public-key copy is not labelled as a Terminal command', async () => {
+  const pubkey = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII+y2RI/ku+eGru3jeiObWueh8FHl0kq/LzwGf2jPkyv macbook'
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      outstanding: [{
+        id: 'imac-github-ssh',
+        title: 'GitHub SSH keys',
+        workspace: 'wizard',
+        category: 'system',
+        missingSteps: ['Re-register the agentdigital GitHub SSH key'],
+        steps: [{
+          label: 'Re-register the agentdigital GitHub SSH key',
+          kind: 'secret',
+          namespace: 'snackbar/marksmith/github/imac-ssh-verified',
+          copyText: pubkey,
+          action: 'imac-github-ssh',
+          actionLabel: 'Verify agentdigital GitHub SSH',
+        }],
+      }],
+      count: 1,
+      stepCount: 1,
+    }),
+  })))
+  const writeText = vi.fn(async () => undefined)
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.text()).toContain('This is a public key, not a Terminal command')
+  expect(wrapper.find('.setup-steps__copy-btn').attributes('title')).toBe('Copy public key')
+  await wrapper.find('.setup-steps__copy-btn').trigger('click')
+  await flushPromises()
+  expect(writeText).toHaveBeenCalledWith(pubkey)
+  expect(wrapper.text()).toContain('Public key copied')
+  expect(wrapper.text()).not.toContain('paste it in Terminal')
+  wrapper.unmount()
+})
+
 it('story mode: no category nav above panel, category in slide subtitle', async () => {
   const stories = [
     { id: 'exposed-keys-rotation', title: 'Exposed keys', workspace: 'wizard', category: 'system', missingSteps: ['Rotate key'], steps: [{ label: 'Rotate key', kind: 'secret', namespace: 'snackbar/x' }] },

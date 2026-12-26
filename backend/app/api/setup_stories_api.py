@@ -680,11 +680,12 @@ STORIES = [
              {"detail": "The Settings badge stays until this device tap "
               "is done. Tap Authorize. This device publishes its login "
               "public key and writes the other home machines' published "
-              "keys into this account's authorized_keys. Private keys "
-              "never leave the machine that owns them. everland cannot "
-              "do this tap for a Mac. If a peer still runs older "
-              "MarkSmith, open Setup on that device after it is updated. "
-              "Safe to redo.",
+              "keys into this account's authorized_keys. Do not paste a "
+              "public key into Terminal: zsh will try to run it as a "
+              "command. Private keys never leave the machine that owns "
+              "them. everland cannot do this tap for a Mac. If a peer "
+              "still runs older MarkSmith, open Setup on that device "
+              "after it is updated. Safe to redo.",
               "action": "authorize-home-ssh",
               "actionLabel": "Authorize home-network SSH"}),
             ("snackbar/marksmith/ssh/home-mesh-verified",
@@ -1181,15 +1182,6 @@ def outstanding() -> list[dict]:
             for meta in ("parkedUntil", "parkedNote"):
                 if story.get(meta):
                     entry[meta] = story[meta]
-            if story["id"] == "home-ssh-mesh":
-                try:
-                    from app.services.home_ssh import read_login_pubkey
-                    live_key = read_login_pubkey()
-                    for step in steps:
-                        if step.get("action") == "authorize-home-ssh":
-                            step["copyText"] = live_key
-                except Exception:
-                    pass
             out.append(entry
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})

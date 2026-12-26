@@ -274,6 +274,8 @@ def test_agentdigital_setup_offers_ssh_approval(monkeypatch):
     step = stories["home-ssh-mesh"]["steps"][0]
     assert step["label"] == "Authorize home-network SSH on this device"
     assert step["action"] == "authorize-home-ssh"
+    assert "copyText" not in step
+    assert "Do not paste a public key into Terminal" in step["detail"]
 
 
 def test_approve_wonderland_login_ssh_writes_public_key(monkeypatch, tmp_path):

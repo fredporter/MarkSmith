@@ -157,13 +157,16 @@
               <button
                 type="button"
                 class="usx-btn setup-steps__copy-btn"
-                :aria-label="`Copy command: ${step.copyText}`"
-                title="Copy command"
+                :aria-label="`${copyKind(step.copyText) === 'public-key' ? 'Copy public key' : 'Copy command'}: ${step.copyText}`"
+                :title="copyKind(step.copyText) === 'public-key' ? 'Copy public key' : 'Copy command'"
                 @click="copyText(step.copyText)"
               >
                 <UIcon name="content_copy" />
               </button>
             </div>
+            <p v-if="step.copyText && copyKind(step.copyText) === 'public-key'">
+              This is a public key, not a Terminal command. Paste it only where a settings page asks for it.
+            </p>
             <div v-if="step.choices?.length" class="setup-steps__actions">
               <button
                 v-for="choice in step.choices"
@@ -396,13 +399,23 @@ function enableCollections() {
   )
 }
 
+function copyKind(text: string): 'public-key' | 'command' {
+  return /^(ssh-(?:ed25519|rsa)|ecdsa-sha2-nistp256) /.test(text.trim())
+    ? 'public-key'
+    : 'command'
+}
+
 async function copyText(text: string) {
   error.value = ''
   try {
     await navigator.clipboard.writeText(text)
-    status.value = 'Command copied — paste it in Terminal on this iMac.'
+    status.value = copyKind(text) === 'public-key'
+      ? 'Public key copied — paste it only where a settings page asks for it, not in Terminal.'
+      : 'Command copied — paste it in Terminal on this device.'
   } catch {
-    error.value = 'Copy failed — select the command text and copy it manually.'
+    error.value = copyKind(text) === 'public-key'
+      ? 'Copy failed — select the public key text and copy it manually.'
+      : 'Copy failed — select the command text and copy it manually.'
   }
 }
 

@@ -24,6 +24,7 @@ shared = [
   "late-shift-rotation",
   "schedule-blocks",
   "marksmith-flows",
+  "home-ssh",
 ]
 linux-server = [
   "google-lane",

@@ -46,6 +46,18 @@ export function createServer(): McpServer {
   );
 
   server.registerTool(
+    "home.ssh.identity",
+    { description: "Read this device's home SSH identity: unix user, public login key, and whether port 22 answers. Never a private key.", inputSchema: z.object({}) },
+    async () => read("/api/home-ssh/identity"),
+  );
+
+  server.registerTool(
+    "home.ssh.status",
+    { description: "Read home-network SSH mesh status for wonderland, agentdigital, and everland.", inputSchema: z.object({}) },
+    async () => read("/api/home-ssh/status"),
+  );
+
+  server.registerTool(
     "developer.repositories.list",
     {
       description: "List repositories visible to the uCore Developer surface.",

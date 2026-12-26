@@ -42,7 +42,8 @@ They do not own those services.
 ## Shared kernel
 
 Vault and binder, Snackbar secrets, MCP, Tailscale federation, Setup
-stories, schedule blocks, and home-network diagnosis.
+stories, schedule blocks, home-network diagnosis, and login SSH
+(`home-ssh`). everland coordinates; each device authorizes its own keys.
 
 ## Module gates
 
@@ -56,5 +57,4 @@ stories, schedule blocks, and home-network diagnosis.
 ## Out of this lock
 
 IRC / mIRC as an agent bus stays an exploration. HomeNook remains the
-Linux living-room product name. PRs that rename home-network device ids
-or add Linux SSH coordination stay on their own branches.
+Linux living-room product name.

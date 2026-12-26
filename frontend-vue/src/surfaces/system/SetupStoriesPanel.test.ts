@@ -191,6 +191,118 @@ it('collections story: disposable FST steps verify in-page, then enable', async 
   wrapper.unmount()
 })
 
+it('outstanding step shows its local Terminal command beside the action button', async () => {
+  const command = 'python3 "$HOME/Code/MarkSmith/scripts/setup_step.py" home-ssh-mesh snackbar/marksmith/ssh/home-authorized'
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      outstanding: [{
+        id: 'home-ssh-mesh',
+        title: 'Home SSH',
+        workspace: 'wizard',
+        category: 'system',
+        missingSteps: ['Authorize home-network SSH on this device'],
+        steps: [{
+          label: 'Authorize home-network SSH on this device',
+          kind: 'secret',
+          namespace: 'snackbar/marksmith/ssh/home-authorized',
+          action: 'authorize-home-ssh',
+          actionLabel: 'Authorize home-network SSH',
+          command,
+        }],
+      }],
+      count: 1,
+      stepCount: 1,
+    }),
+  })))
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.text()).toContain('Authorize home-network SSH')
+  expect(wrapper.text()).toContain(command)
+  expect(wrapper.text()).toContain('never print the value')
+  expect(wrapper.find('input[type="password"]').exists()).toBe(false)
+  wrapper.unmount()
+})
+
+it('DONE marker steps offer Mark done instead of a password field', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (String(url).endsWith('/secret')) {
+      expect(JSON.parse((init as any).body)).toEqual({
+        namespace: 'snackbar/marksmith/github/macbook-ssh-verified',
+        value: 'DONE',
+      })
+      return { ok: true, json: async () => ({ ok: true }) }
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        outstanding: [{
+          id: 'imac-github-ssh',
+          title: 'GitHub SSH',
+          workspace: 'wizard',
+          category: 'system',
+          missingSteps: ['Confirm wonderland GitHub SSH'],
+          steps: [{
+            label: 'Confirm wonderland GitHub SSH',
+            kind: 'secret',
+            namespace: 'snackbar/marksmith/github/macbook-ssh-verified',
+            doneOnly: true,
+            actionLabel: 'Mark done',
+            command: 'python3 "$HOME/Code/MarkSmith/scripts/setup_step.py" imac-github-ssh snackbar/marksmith/github/macbook-ssh-verified',
+          }],
+        }],
+        count: 1,
+        stepCount: 1,
+      }),
+    }
+  }))
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.find('input[type="password"]').exists()).toBe(false)
+  const done = wrapper.findAll('button').find(b => b.text().includes('Mark done'))!
+  await done.trigger('click')
+  await flushPromises()
+  wrapper.unmount()
+})
+
+it('public-key copy is not labelled as a Terminal command', async () => {
+  const pubkey = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII+y2RI/ku+eGru3jeiObWueh8FHl0kq/LzwGf2jPkyv macbook'
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      outstanding: [{
+        id: 'imac-github-ssh',
+        title: 'GitHub SSH keys',
+        workspace: 'wizard',
+        category: 'system',
+        missingSteps: ['Re-register the agentdigital GitHub SSH key'],
+        steps: [{
+          label: 'Re-register the agentdigital GitHub SSH key',
+          kind: 'secret',
+          namespace: 'snackbar/marksmith/github/imac-ssh-verified',
+          copyText: pubkey,
+          action: 'imac-github-ssh',
+          actionLabel: 'Verify agentdigital GitHub SSH',
+        }],
+      }],
+      count: 1,
+      stepCount: 1,
+    }),
+  })))
+  const writeText = vi.fn(async () => undefined)
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.text()).toContain('This is a public key, not a Terminal command')
+  expect(wrapper.find('.setup-steps__copy-btn').attributes('title')).toBe('Copy public key')
+  await wrapper.find('.setup-steps__copy-btn').trigger('click')
+  await flushPromises()
+  expect(writeText).toHaveBeenCalledWith(pubkey)
+  expect(wrapper.text()).toContain('Public key copied')
+  expect(wrapper.text()).not.toContain('paste it in Terminal')
+  wrapper.unmount()
+})
+
 it('story mode: no category nav above panel, category in slide subtitle', async () => {
   const stories = [
     { id: 'exposed-keys-rotation', title: 'Exposed keys', workspace: 'wizard', category: 'system', missingSteps: ['Rotate key'], steps: [{ label: 'Rotate key', kind: 'secret', namespace: 'snackbar/x' }] },

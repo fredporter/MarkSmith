@@ -9,8 +9,9 @@ date: 2026-12-26
 # USX Prose Surface — new reading page rule
 
 This is the written rule a new reading page follows. Skills point here.
-Live hub, published, and hosted surfaces are aligned in a later pass.
-This document does not restyle those surfaces.
+Hub reader chrome, display settings, and Presentation View follow this
+rule. Published and hosted surfaces outside the hub stay later work.
+This document does not restyle those hosted surfaces.
 
 Related:
 

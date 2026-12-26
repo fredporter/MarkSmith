@@ -1,4 +1,5 @@
 <template>
+  <div class="usx-prose-frame">
   <DocumentRenderer
     ref="renderer"
     :content="content"
@@ -27,6 +28,7 @@
       </details>
     </template>
   </DocumentRenderer>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -50,28 +52,6 @@ function scrollTo(id: string) {
 </script>
 
 <style scoped>
-.reading-article {
-  width: 100%;
-  max-inline-size: var(--usx-prose-width);
-  margin-inline: auto;
-  text-align: left;
-}
-.reading-prose {
-  max-inline-size: none;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.reading-prose :deep(h1),
-.reading-prose :deep(h2),
-.reading-prose :deep(h3) {
-  scroll-margin-top: var(--usx-spacing-lg);
-}
-.reading-prose :deep(pre) {
-  overflow-x: auto;
-}
-.reading-prose :deep(img) {
-  max-width: 100%;
-}
 .reading-contents {
   font-family: var(--usx-font-family-sans);
   margin-bottom: var(--usx-spacing-lg);

@@ -32,6 +32,15 @@
         <UIcon name="format_list_bulleted" />
       </button>
       <button
+        v-if="canEdit"
+        class="usx-btn"
+        aria-label="Open in Editor"
+        title="Open in Editor"
+        @click="emit('edit')"
+      >
+        <UIcon name="edit_note" />
+      </button>
+      <button
         ref="fullscreenButton"
         class="usx-btn"
         :aria-label="fullscreen ? 'Exit full screen' : 'Full screen'"
@@ -40,10 +49,23 @@
       >
         <UIcon :name="fullscreen ? 'fullscreen_exit' : 'fullscreen'" />
       </button>
-      <button class="usx-btn doc-sidepanel__close" title="Close" @click="emit('close')">
+      <button class="usx-btn doc-sidepanel__close" aria-label="Close" title="Close" @click="emit('close')">
         <UIcon name="close" />
       </button>
     </div>
+
+    <nav v-if="fullscreen && queue.length" class="doc-sidepanel__library" aria-label="Library">
+      <button
+        v-for="(item, index) in queue"
+        :key="`${item.source || ''}:${item.path}`"
+        type="button"
+        class="usx-btn"
+        :aria-current="index === position ? 'page' : undefined"
+        @click="emit('navigate', index - position)"
+      >
+        {{ item.title || item.name }}
+      </button>
+    </nav>
 
     <nav class="reading-location" aria-label="Reading location">
       <span>{{ sourceLabel }} / {{ doc.path }}</span>
@@ -147,6 +169,7 @@ const props = withDefaults(
     sourceLabel?: string;
     loading?: boolean;
     allowFolderNavigation?: boolean;
+    canEdit?: boolean;
   }>(),
   {
     queue: () => [],
@@ -154,6 +177,7 @@ const props = withDefaults(
     sourceLabel: "",
     loading: false,
     allowFolderNavigation: true,
+    canEdit: false,
   },
 );
 
@@ -162,6 +186,7 @@ const emit = defineEmits<{
   (event: "navigate", offset: number): void;
   (event: "openItem", item: ReaderListingItem): void;
   (event: "openRelative", href: string): void;
+  (event: "edit"): void;
 }>();
 
 const drawer = ref<HTMLElement | null>(null);
@@ -212,7 +237,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
 <style scoped>
 .doc-sidepanel {
   position: fixed;
-  top: 0;
+  top: var(--usx-topbar-height);
   right: 0;
   bottom: 0;
   width: min(480px, 100vw);
@@ -229,6 +254,47 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
   width: 100%;
   max-width: none;
   border: 0;
+}
+
+.doc-sidepanel--fullscreen .doc-sidepanel__library {
+  display: grid;
+  align-content: start;
+  gap: var(--usx-spacing-xs);
+  padding: var(--usx-spacing-sm);
+  border-bottom: var(--usx-border-width) solid var(--usx-color-border);
+  max-block-size: 30vh;
+  overflow: auto;
+}
+
+.doc-sidepanel__library .usx-btn {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: var(--usx-control-height-sm);
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  text-align: start;
+  white-space: normal;
+}
+
+@media (min-width: 48rem) {
+  .doc-sidepanel--fullscreen {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .doc-sidepanel--fullscreen .doc-sidepanel__bar,
+  .doc-sidepanel--fullscreen .reading-location {
+    grid-column: 1 / -1;
+  }
+  .doc-sidepanel--fullscreen .doc-sidepanel__library {
+    grid-row: 3;
+    max-block-size: none;
+    border-bottom: 0;
+    border-right: var(--usx-border-width) solid var(--usx-color-border);
+  }
+  .doc-sidepanel--fullscreen .doc-sidepanel__body {
+    grid-row: 3;
+  }
 }
 
 .doc-sidepanel__bar {
@@ -249,10 +315,10 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
+  flex: 0 0 var(--usx-control-height);
+  width: var(--usx-control-height);
+  height: var(--usx-control-height);
+  min-height: var(--usx-control-height);
   margin: 0;
   padding: 0;
   border: 0;
@@ -316,8 +382,8 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  min-height: 32px;
+  height: var(--usx-control-height-sm);
+  min-height: var(--usx-control-height-sm);
   padding: 0 6px;
   margin: 0;
   border: 0;

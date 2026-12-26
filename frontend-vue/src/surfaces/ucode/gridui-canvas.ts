@@ -268,7 +268,14 @@ export class GridUICanvasElement extends HTMLElement {
           // keeps the cell ratio exact even below native bitmap size.
           const maxScaleW = availW / (this._cols * renderer.glyphW);
           const maxScaleH = availH / (this._rows * renderer.glyphH);
-          scale = Math.max(0.25, Math.floor(Math.min(maxScaleW, maxScaleH) * DOT_PX) / DOT_PX);
+          const fitted = Math.min(maxScaleW, maxScaleH);
+          const stepped = Math.floor(fitted * DOT_PX) / DOT_PX;
+          // Whole lattice dots keep the 12×20 cell ratio. If that step would
+          // collapse a short panel to the floor, keep the fitted scale instead.
+          scale = Math.max(
+            0.25,
+            stepped > 0 && stepped >= fitted * 0.7 ? stepped : fitted,
+          );
         } else {
           const maxScaleW = Math.floor(availW / (this._cols * renderer.glyphW));
           const maxScaleH = Math.floor(availH / (this._rows * renderer.glyphH));

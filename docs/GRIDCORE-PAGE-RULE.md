@@ -9,8 +9,8 @@ date: 2026-12-26
 # Gridcore page rule — Mode 1 and Mode 7
 
 This is the written rule a new Gridcore page follows. Skills point here.
-The live `/ucode` hub is aligned in a later pass. This document does not
-restyle that hub.
+The live `/ucode` hub now uses two traditional pages on wide outputs,
+collapses at 4:3, and keeps toolbars above and below the panels.
 
 Related:
 
@@ -92,8 +92,8 @@ Full display rule: [USX-DISPLAY-RULE.md](USX-DISPLAY-RULE.md).
 
 ## Recorded live disagreement
 
-Until a later alignment pass, written contracts still disagree with this
-rule in places: a 74×25 architecture default, a four-page grid, fitted
-20px cells, floating controls, and extra hub tabs. A new page follows
-**this** rule. Those disagreements stay recorded so implementers can
-see the gap. Restyling the live hub is a later pass.
+Written contracts can still disagree with this rule in places: a 74×25
+architecture default, fitted 20px cells, and extra hub tabs. The live
+hub no longer uses a four-page grid or floating teletext controls. A new
+page follows **this** rule. Native 8×8 / 12×20 cells and shared graphics
+across Mode 1 and Mode 7 stay later work.

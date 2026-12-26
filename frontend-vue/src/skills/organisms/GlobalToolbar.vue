@@ -193,7 +193,11 @@ function overflowAction(action: () => void) {
   overflowOpen.value = false;
   action();
 }
-const isDark = computed(() => settings.themeMode === "dark");
+const isDark = computed(() => {
+  if (settings.themeMode === "dark") return true;
+  if (settings.themeMode === "light") return false;
+  return globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+});
 const sidebarDisabled = computed(() => false);
 const sidebarTitle = computed(() => "Finder");
 

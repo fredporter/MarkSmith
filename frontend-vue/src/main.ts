@@ -38,6 +38,7 @@ import "@udos/usx-tokens/home-nest/display-profiles.css"; // Display profiles; i
 import "./styles/themes/theme-packs.css"; // theme: USX only; Terminally is verbiage only
 import "./styles/gridcore.css"; // GridCore internal variable contract
 import "./styles/usx-extensions.css"; // uCore-specific extensions: toolbar, multi-column, dev toggle
+import "./styles/usx-reader-chrome.css"; // Named reader bars at 48px; Bedstead face for Prose code
 import "./styles/usx-chat-bubble.css"; // Chat bubble overlay component
 import "./styles/usx-workflow-zen.css"; // canonical Workflow journey styling
 import "./styles/flowbite-skin.css"; // optional flowbite-inspired skin via data-ui-skin

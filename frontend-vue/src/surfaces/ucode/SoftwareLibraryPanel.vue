@@ -120,8 +120,10 @@
       :position="readingIndex"
       source-label="uCode Software Library"
       :allow-folder-navigation="false"
+      :can-edit="!!readingDocument.path.toLowerCase().endsWith('.md')"
       @close="closeLibraryReader"
       @navigate="navigateLibraryReader"
+      @edit="openLibraryInEditor"
     />
   </div>
 </template>
@@ -135,8 +137,10 @@
  * hosts the tab performs the handoff, because terminal state belongs there.
  */
 import { computed, nextTick, ref } from "vue";
+import { useRouter } from "vue-router";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import DocumentReaderDrawer from "../../skills/molecules/DocumentReaderDrawer.vue";
+import { useWorkflowStore } from "../../stores/workflow";
 import { UCORE_API } from "../../api/base";
 import {
   filterSoftwareTitles,
@@ -151,6 +155,8 @@ import {
 } from "./libraryReading";
 
 const emit = defineEmits<{ (event: "launch", payload: { titleId: string; title: string }): void }>();
+const router = useRouter();
+const workflow = useWorkflowStore();
 
 const softwareTitles = ref<SoftwareTitle[]>([]);
 const selectedSoftwareTitleId = ref<string | null>(null);
@@ -228,6 +234,16 @@ function closeLibraryReader(): void {
   readingQueue.value = [];
   readingIndex.value = 0;
   void nextTick(() => readingOpener?.focus());
+}
+
+async function openLibraryInEditor(): Promise<void> {
+  const doc = readingDocument.value;
+  if (!doc) return;
+  const filename = doc.path.split("/").pop() || "Untitled.md";
+  const path = `virtual/copy/${doc.source || "library"}/${doc.path}`;
+  workflow.selectFile({ id: path, path, filename, extension: "md", binder: "", content: doc.content, readOnly: false });
+  workflow.setEditorMode("code");
+  await router.push({ path: "/workflow", query: { tab: "editor" } });
 }
 
 async function loadSoftwareTitleDetail(titleId: string): Promise<void> {

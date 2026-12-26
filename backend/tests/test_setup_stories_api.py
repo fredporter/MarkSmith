@@ -29,6 +29,9 @@ def isolated_marker_register(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "push_marker", lambda record: None)
     # Live ~/.ssh encryption state must not leak into unrelated stories.
     monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    # Badge reads must not depend on a live GitHub or Tailscale probe.
+    monkeypatch.setattr(api, "_github_ssh_ok", lambda: True)
+    monkeypatch.setattr(api, "_tailscale_ssh_on", lambda: False)
 
 
 @pytest.fixture
@@ -253,8 +256,9 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "cmmint-usb-restart-test": "system",
                 "linux-desktop-apps": "system",
                 "cmmint-installer": "system",
-                "imac-github-ssh": "system",
-                "home-network-secrets": "system",
+                    "imac-github-ssh": "system",
+                    "tailscale-ssh": "system",
+                    "home-network-secrets": "system",
                 "home-ssh-mesh": "system",
                 "grok-shell": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
@@ -456,6 +460,9 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     assert grok["steps"][0]["copyText"] == "grok login"
     assert grok["steps"][0]["command"].endswith(
         "grok-shell snackbar/marksmith/agent-shells/grok-ready")
+    token = next(s for s in stories["home-network-secrets"]["steps"]
+                 if s["namespace"] == "snackbar/marksmith/github/token")
+    assert token["action"] == "store-github-token"
     bridge = next(s for s in stories["home-network-secrets"]["steps"]
                   if s["namespace"] == "snackbar/snackbar/bridge/token")
     assert "agentdigital" in bridge["detail"]
@@ -736,23 +743,26 @@ def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
                    for s in api.outstanding())
     monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
+    monkeypatch.setattr(api, "_github_ssh_ok", lambda: False)
     story = next(s for s in api.outstanding()
                  if s["id"] == "imac-github-ssh")
     step = story["steps"][0]
     assert step["link"] == "https://github.com/settings/ssh/new"
-    assert step["action"] == "imac-github-ssh"
-    assert step["copyText"].startswith("ssh-ed25519 ")
+    assert step["action"] == "verify-github-ssh"
     assert "Never paste a private key" in step["detail"]
     assert "agentdigital github" in step["detail"]
     monkeypatch.setattr(api.platform, "node", lambda: "agentdigital")
-    assert any(s["id"] == "imac-github-ssh" for s in api.outstanding())
-    monkeypatch.setattr(api.subprocess, "run", lambda *a, **k: types.SimpleNamespace(
-        returncode=1, stdout="", stderr="Hi fredporter! You've successfully authenticated, but GitHub does not provide shell access."))
-    assert api.imac_github_ssh()["verified"]
-    fake.store("snackbar/marksmith/github/dell-ssh-verified", "marksmith", "DONE")
-    fake.store("snackbar/marksmith/github/macbook-ssh-verified", "marksmith", "DONE")
+    monkeypatch.setattr(api, "_github_ssh_ok", lambda: False)
+    story = next(s for s in api.outstanding() if s["id"] == "imac-github-ssh")
+    assert story["missingSteps"] == ["Re-register the agentdigital GitHub SSH key"]
+    monkeypatch.setattr(api, "_github_ssh_ok", lambda: True)
+    assert api.verify_github_ssh()["verified"]
     assert not any(s["id"] == "imac-github-ssh"
                    for s in api.outstanding())
+    # A stored DONE marker does not hide a live GitHub SSH failure.
+    fake.store("snackbar/marksmith/github/imac-ssh-verified", "marksmith", "DONE")
+    monkeypatch.setattr(api, "_github_ssh_ok", lambda: False)
+    assert any(s["id"] == "imac-github-ssh" for s in api.outstanding())
 
 
 # --- Synced setup markers: decisions/rotations clear estate-wide ---
@@ -822,6 +832,14 @@ def test_linux_server_badge_matches_current_hub_work(monkeypatch):
     assert "photos-takeout" in items
     assert "home-network-secrets" in items
     assert "home-ssh-mesh" in items
+    assert "tailscale-ssh" in items
+    token = next(s for s in items["home-network-secrets"]["steps"]
+                 if s["namespace"] == "snackbar/marksmith/github/token")
+    assert token["action"] == "store-github-token"
+    assert token["secretFallback"] is True
+    monkeypatch.setattr(api, "_github_ssh_ok", lambda: False)
+    github = next(s for s in api.outstanding() if s["id"] == "imac-github-ssh")
+    assert github["missingSteps"] == ["Confirm everland GitHub SSH"]
     namespaces = [step["namespace"] for story in items.values()
                   for step in story["steps"]]
     assert "snackbar/marksmith/security/macbook-reaudit" not in namespaces
@@ -879,6 +897,31 @@ def test_sync_markers_offline_peer_queues(fake, monkeypatch):
     assert not result["peers"]["https://dell-mint.example:8443"]["ok"]
     assert any(m["namespace"] == "snackbar/marksmith/github/token"
                for m in result["markers"])
+
+
+def test_github_token_card_follows_this_device_secret_store(fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    api.merge_markers([{
+        "namespace": "snackbar/marksmith/github/token",
+        "value": "rotated", "host": "macbook",
+        "ts": "2026-12-25T04:00:00+00:00", "evidence": "in-page",
+    }])
+    labels = next(s for s in api.outstanding()
+                  if s["id"] == "home-network-secrets")["missingSteps"]
+    assert "Store the GitHub token in this device's Secret Store" in labels
+    fake.store("snackbar/marksmith/github/token", "marksmith", "ghp_local_only")
+    labels = next(s for s in api.outstanding()
+                  if s["id"] == "home-network-secrets")["missingSteps"]
+    assert "Store the GitHub token in this device's Secret Store" not in labels
+
+
+def test_store_github_token_uses_local_gh_and_hides_value(fake, monkeypatch):
+    monkeypatch.setattr(api, "_local_github_token", lambda: "ghp_hidden_value")
+    result = api.store_github_token()
+    assert result["ok"] and result["stored"] == "snackbar/marksmith/github/token"
+    assert "ghp_hidden_value" not in str(result)
+    assert fake.data[("snackbar/marksmith/github/token", "marksmith")] == "ghp_hidden_value"
 
 
 def test_clearing_shared_step_records_marker_without_secret(fake):

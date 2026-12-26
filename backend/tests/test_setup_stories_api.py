@@ -236,7 +236,9 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "cmmint-usb-restart-test": "system",
                 "linux-desktop-apps": "system",
                 "cmmint-installer": "system",
-                "imac-github-ssh": "system"}
+                "imac-github-ssh": "system",
+                "home-network-secrets": "system",
+                "agentdigital-login-ssh": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
     assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
@@ -249,6 +251,19 @@ def test_story_categories_classified_and_grouped(monkeypatch):
         sum(len(i["missingSteps"]) for i in items)
     assert groups["maintenance"]["stories"][0]["id"] == "photos-takeout"
     assert groups["vault"]["stepCount"] == 0  # collections is macOS
+
+
+def test_home_network_secret_steps_stay_on_this_device(monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    stories = {s["id"]: s for s in api.outstanding()}
+    labels = stories["home-network-secrets"]["missingSteps"]
+    assert any("wonderland login key" in label for label in labels)
+    assert any("bridge token" in label for label in labels)
+    assert not any("everland" in label or "agentdigital" in label for label in labels)
+    login = stories["agentdigital-login-ssh"]["missingSteps"]
+    assert login == ["Verify login SSH from wonderland to agentdigital"]
 
 
 def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):

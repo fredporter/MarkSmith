@@ -16,8 +16,8 @@ def test_status_honest_on_ineligible(monkeypatch):
     assert status["models"] == [] and "M4+" in status["reason"]
 
 def test_module_gate_m4_capability():
-    assert "apple-m4-plus" in modules.DEVICES["imac"]["capabilities"]
-    assert "apple-m4-plus" not in modules.DEVICES["macbook"]["capabilities"]
-    assert "ollama-addon" in {m["id"] for m in modules.list_modules("imac")}
-    assert "ollama-addon" not in {m["id"] for m in modules.list_modules("macbook")}
-    assert "ollama-addon" not in {m["id"] for m in modules.list_modules("dell-mint")}
+    assert "apple-m4-plus" in modules.DEVICES["agentdigital"]["capabilities"]
+    assert "apple-m4-plus" not in modules.DEVICES["wonderland"]["capabilities"]
+    assert "ollama-addon" in {m["id"] for m in modules.list_modules("agentdigital")}
+    assert "ollama-addon" not in {m["id"] for m in modules.list_modules("wonderland")}
+    assert "ollama-addon" not in {m["id"] for m in modules.list_modules("everland")}

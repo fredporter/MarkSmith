@@ -40,9 +40,9 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 
 ## Home network
 
-- `everland` is Linux and the optional always-on backbone. The product device id remains `dell-mint`. `forge` and Dell are legacy names for that machine.
-- `wonderland` is the MacBook. The product device id remains `macbook`.
-- `agentdigital` is the iMac. The product device id remains `imac`.
+- `everland` is Linux and the optional always-on backbone. The product device id is `everland`. `dell-mint`, `forge`, and Dell are legacy names for that machine.
+- `wonderland` is the MacBook. The product device id is `wonderland`. `macbook` is the legacy product id.
+- `agentdigital` is the iMac. The product device id is `agentdigital`. `imac` is the legacy product id.
 - Without everland there is no home network.
 - MarkSmith on wonderland and MarkSmith on agentdigital are independent. They do not read each other's schedules. A Mac may talk to everland. everland may read the Mac schedule summaries when a named federation transport is recorded.
 - Cronova stays host-local and loopback.

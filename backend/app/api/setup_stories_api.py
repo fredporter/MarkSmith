@@ -559,6 +559,134 @@ STORIES = [
               "linkLabel": "", "link": ""}),
         ],
     },
+    {
+        # Missing Secret Store namespaces. Values are entered or generated
+        # on this host only. Passphrases are generated in-process when the
+        # local keys are still unencrypted. The bridge token is the same
+        # value on every device; agentdigital already holds it.
+        "id": "home-network-secrets",
+        "title": "Home network secrets — store them on this device",
+        "workspace": "wizard", "category": "system",
+        "requires": [
+            ("snackbar/ssh/macbook/id-passphrase", "ssh",
+             "Encrypt the wonderland login key and store its passphrase",
+             "secret",
+             {"devices": ["wonderland"], "key": ".ssh/id_ed25519",
+              "detail": "The wonderland login key is still unencrypted, so "
+              "the Secret Store has no passphrase for it. Tap Encrypt: a "
+              "passphrase is generated here, written to "
+              "snackbar/ssh/macbook/id-passphrase, and the private key is "
+              "encrypted in place. The passphrase is never shown. Safe to "
+              "redo once the key is already encrypted.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/macbook/github-passphrase", "ssh",
+             "Encrypt the wonderland GitHub key and store its passphrase",
+             "secret",
+             {"devices": ["wonderland"], "key": ".ssh/github_ed25519",
+              "detail": "The wonderland GitHub key is still unencrypted. "
+              "Tap Encrypt on this step or the login-key step: both local "
+              "keys are encrypted together, and each passphrase stays in "
+              "the Secret Store. Never paste a private key.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/freddy-imac/id-passphrase", "ssh",
+             "Encrypt the agentdigital login key and store its passphrase",
+             "secret",
+             {"devices": ["agentdigital"], "key": ".ssh/id_ed25519",
+              "detail": "On agentdigital, tap Encrypt. The passphrase is "
+              "generated on this iMac and stored as "
+              "snackbar/ssh/freddy-imac/id-passphrase. It is never shown.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/freddy-imac/github-passphrase", "ssh",
+             "Encrypt the agentdigital GitHub key and store its passphrase",
+             "secret",
+             {"devices": ["agentdigital"], "key": ".ssh/github_ed25519",
+              "detail": "On agentdigital, tap Encrypt so the GitHub key "
+              "passphrase is stored as "
+              "snackbar/ssh/freddy-imac/github-passphrase.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/dell-mint/id-passphrase", "ssh",
+             "Encrypt the everland login key and store its passphrase",
+             "secret",
+             {"devices": ["everland"], "key": ".ssh/id_rsa",
+              "detail": "On everland, tap Encrypt. The login-key passphrase "
+              "is stored as snackbar/ssh/dell-mint/id-passphrase and is "
+              "never shown.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/dell-mint/github-passphrase", "ssh",
+             "Encrypt the everland GitHub key and store its passphrase",
+             "secret",
+             {"devices": ["everland"], "key": ".ssh/github_ed25519",
+              "detail": "On everland, tap Encrypt so the GitHub key "
+              "passphrase is stored as "
+              "snackbar/ssh/dell-mint/github-passphrase.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/marksmith/mcp/token", "marksmith",
+             "Create this device's MCP token in the Secret Store",
+             "secret",
+             {"detail": "HTTP MCP on this device needs its own token at "
+              "snackbar/marksmith/mcp/token. Tap Create: the token is "
+              "generated here and stored. It is never shown. Restart the "
+              "MCP HTTP listener afterwards so it reads the new token. "
+              "Safe to redo: a new token replaces the old one.",
+              "action": "generate-mcp-token",
+              "actionLabel": "Create MCP token"}),
+            ("snackbar/marksmith/github/token", "marksmith",
+             "Store the GitHub token in this device's Secret Store",
+             "secret",
+             {"detail": "This device has no snackbar/marksmith/github/token. "
+              "Create or copy the token on GitHub, then paste it here. It "
+              "stays in this device's Secret Store. Do not paste it into "
+              "chat. Safe to redo: saving again overwrites cleanly.",
+              "linkLabel": "Open GitHub token settings",
+              "link": "https://github.com/settings/tokens"}),
+            ("snackbar/snackbar/bridge/token", "snackbar",
+             "Store the Snackbar bridge token on this device",
+             "secret",
+             {"detail": "Secrets stay on the machine that holds them until "
+              "snackbar/snackbar/bridge/token is in this device's own "
+              "store. agentdigital already has the token. On that iMac, "
+              "open the Secret Store and copy the bridge token, then paste "
+              "it here on this device. Use the same token on every device. "
+              "Do not paste it into chat. Safe to redo.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
+    {
+        "id": "agentdigital-login-ssh",
+        "title": "Login SSH — wonderland to agentdigital",
+        "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
+        "requires": [
+            ("snackbar/marksmith/ssh/agentdigital-login-authorized",
+             "marksmith",
+             "Authorize the wonderland login key on agentdigital",
+             "secret",
+             {"devices": ["agentdigital"],
+              "detail": "Login SSH from wonderland is refused because "
+              "agentdigital does not accept wonderland's public key. On "
+              "agentdigital, signed in as fredporter, append the public "
+              "key below to ~/.ssh/authorized_keys. The private key stays "
+              "on wonderland. Then open Setup on wonderland and tap Verify.",
+              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpVBFyTT2ldrD705Apc2lg72APLOUjqrEY6c5Qr6Qrl fredbook@FredBookAir.local",
+              "choices": [{"value": "DONE",
+                           "label": "The wonderland public key is authorized"}]}),
+            ("snackbar/marksmith/ssh/agentdigital-login-verified",
+             "marksmith",
+             "Verify login SSH from wonderland to agentdigital",
+             "secret",
+             {"devices": ["wonderland"],
+              "detail": "Tap Verify. wonderland runs ssh fredporter@agentdigital "
+              "and the step clears only when that login succeeds. A public "
+              "key is not a secret. The private key stays on wonderland.",
+              "action": "agentdigital-login-ssh",
+              "actionLabel": "Verify login SSH to agentdigital"}),
+        ],
+    },
 ]
 
 
@@ -582,6 +710,8 @@ STEP_VALUES = {
     "snackbar/homenook/samba/finder-connected": {"DONE"},
     "snackbar/marksmith/github/dell-ssh-verified": {"DONE"},
     "snackbar/marksmith/github/macbook-ssh-verified": {"DONE"},
+    "snackbar/marksmith/ssh/agentdigital-login-authorized": {"DONE"},
+    "snackbar/marksmith/ssh/agentdigital-login-verified": {"DONE"},
     # Photos Takeout markers: DONE only.
     "snackbar/homenook/photos-takeout/export-created": {"DONE"},
     "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
@@ -667,6 +797,16 @@ SHARED_MARKER_STEPS = {
     if req[0] != "snackbar/marksmith/security/macbook-reaudit"
 }
 MARKER_PEER_HOSTS = ("macbook", "freddy-imac", "dell-mint")
+
+
+def _live_product_device() -> str:
+    """wonderland, agentdigital, or everland for this process."""
+    if platform.system() == "Linux":
+        return "everland"
+    node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
+    if node.startswith(("freddyimac", "agentdigital")) or "imac" in node:
+        return "agentdigital"
+    return "wonderland"
 
 
 def _host_id() -> str:
@@ -912,17 +1052,32 @@ def outstanding() -> list[dict]:
             if not node.startswith(prefixes):
                 continue
         synced = _read_register()["markers"]
-        steps = [
-            {"label": label, "kind": kind, "namespace": ns,
-             **(req[4] if len(req) > 4 else {})}
-            for req in story["requires"]
-            for ns, client, label, kind in [req[:4]]
+        local_device = _live_product_device()
+        steps = []
+        for req in story["requires"]:
+            ns, client, label, kind = req[:4]
+            meta = req[4] if len(req) > 4 else {}
+            wanted = meta.get("devices")
+            if wanted and local_device not in wanted:
+                continue
+            key_rel = meta.get("key")
+            if key_rel:
+                key_path = Path.home() / key_rel
+                if not key_path.is_file():
+                    # Login keys may be id_ed25519 or id_rsa on any host.
+                    if key_rel.endswith(("id_ed25519", "id_rsa")):
+                        ssh_dir = Path.home() / ".ssh"
+                        if not ((ssh_dir / "id_ed25519").is_file()
+                                or (ssh_dir / "id_rsa").is_file()):
+                            continue
+                    else:
+                        continue
             # Shared decision/rotation markers cleared on any host
             # clear here too; device-bound steps need local presence.
-            if ns not in synced
-            and not _present(_marker(ns) if kind == "rotate-secret" else ns,
-                             client)
-        ]
+            if ns not in synced and not _present(
+                    _marker(ns) if kind == "rotate-secret" else ns, client):
+                steps.append({"label": label, "kind": kind, "namespace": ns,
+                              **meta})
         if steps:
             entry = {k: story[k] for k in ("id", "title", "workspace",
                                            "category")}
@@ -1571,10 +1726,73 @@ def imac_github_ssh() -> dict:
           "https://github.com/settings/keys, then verify again.")
 
 
+def encrypt_local_ssh_keys() -> dict:
+    """Encrypt this host's unencrypted SSH keys; passphrases go to the store."""
+    from snackbar import ssh_keys
+
+    device = _live_product_device()
+    host = {"wonderland": "macbook", "agentdigital": "freddy-imac",
+            "everland": "dell-mint"}[device]
+    home = Path.home()
+    jobs = []
+    login = home / ".ssh" / "id_ed25519"
+    if not login.is_file():
+        login = home / ".ssh" / "id_rsa"
+    if login.is_file():
+        jobs.append(("id", login))
+    github = home / ".ssh" / "github_ed25519"
+    if github.is_file():
+        jobs.append(("github", github))
+    if not jobs:
+        raise RuntimeError("No local SSH private key found to encrypt")
+    results = []
+    for purpose, key in jobs:
+        results.append(ssh_keys.encrypt_existing(home, host, purpose, key))
+    return {"ok": True, "encrypted": [
+        {"purpose": purpose, "fingerprint": row.get("fingerprint"),
+         "already_encrypted": bool(row.get("already_encrypted")),
+         "namespace": row.get("namespace")}
+        for (purpose, _key), row in zip(jobs, results)
+    ]}
+
+
+def generate_mcp_token() -> dict:
+    """Create a local MCP token and store it. The value is never returned."""
+    import secrets as pysecrets
+
+    token = pysecrets.token_urlsafe(32)
+    _store_verified("snackbar/marksmith/mcp/token", "marksmith", token)
+    return {"ok": True, "stored": "snackbar/marksmith/mcp/token"}
+
+
+def agentdigital_login_ssh() -> dict:
+    """Prove wonderland can log in to agentdigital. No key material returned."""
+    result = subprocess.run(
+        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+         "-o", "StrictHostKeyChecking=accept-new",
+         "fredporter@agentdigital", "whoami"],
+        capture_output=True, text=True, timeout=20, check=False)
+    output = (result.stdout + result.stderr).strip()
+    if result.returncode == 0 and output.splitlines()[-1:] == ["fredporter"]:
+        _store_verified("snackbar/marksmith/ssh/agentdigital-login-verified",
+                        "marksmith", "DONE")
+        return {"ok": True, "verified": True,
+                "detail": "wonderland logged in to agentdigital as fredporter."}
+    last = output.splitlines()[-1] if output else f"probe exited {result.returncode}"
+    raise RuntimeError(
+        "Login SSH from wonderland to agentdigital is still refused: "
+        + last
+        + ". On agentdigital, authorize the wonderland public key for "
+          "fredporter, then verify again.")
+
+
 STORY_ACTIONS = {
     "macbook-reaudit": macbook_reaudit,
     "feedmachine-migrate-to-dell": feedmachine_migrate_to_dell,
     "imac-github-ssh": imac_github_ssh,
+    "encrypt-local-ssh-keys": encrypt_local_ssh_keys,
+    "generate-mcp-token": generate_mcp_token,
+    "agentdigital-login-ssh": agentdigital_login_ssh,
 }
 
 

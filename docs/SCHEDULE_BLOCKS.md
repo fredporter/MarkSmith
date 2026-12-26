@@ -3,9 +3,9 @@
 Each MarkSmith installation keeps its own schedule as a uCode text block, the same shape as the Workflow Block Builder.
 
 ```text
-RECIPE "macbook"
+RECIPE "wonderland"
 VERSION 1
-DEVICE macbook
+DEVICE wonderland
 TIMEZONE host
 
 CONTAINER "Night"
@@ -28,11 +28,11 @@ The visual scheduler is Workflow → Blocks. Containers and chip times edit the 
 
 ## Home network
 
-The live machine names are `wonderland` (MacBook), `agentdigital` (iMac), and `everland` (Linux). `forge` and Dell are legacy names for Linux. Product schedule ids remain `macbook`, `imac`, and `dell-mint`.
+The live machine names are `wonderland` (MacBook), `agentdigital` (iMac), and `everland` (Linux). Those names are the product schedule ids. `macbook`, `imac`, and `dell-mint` remain aliases. `forge` and Dell are legacy names for Linux.
 
 everland is the optional always-on Linux backbone. Without everland there is no home network. MarkSmith on wonderland and MarkSmith on agentdigital are independent installations. They do not read each other's schedules. iCloud and services local to each machine stay outside this contract.
 
-When everland is present and a named federation transport is recorded, everland can read the wonderland and agentdigital schedule summaries from their ops projection. A Mac reads everland. Cronova itself stays host-local and loopback.
+When everland is present and a named federation transport is recorded, everland can read the wonderland and agentdigital schedule summaries from their ops projection. A Mac reads everland. `$UDOS_HOME/config/hosts.json` names those peers. Live MarkSmith answers on `https://<tailnet-name>:8443`. Cronova itself stays host-local and loopback. The local console can stay on loopback while federation reads use the tailnet.
 
 SSH and MCP credentials stay in the Snackbar Secret Store. Agents list names and presence only.
 

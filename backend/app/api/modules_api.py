@@ -23,21 +23,25 @@ from pathlib import Path
 from aiohttp import web
 
 DEVICES = {
-    "dell-mint": {"name": "Dell-Mint", "platform": "linux",
-                  "role": "always-on Linux server / vault publisher",
-                  "capabilities": ["linux", "docker", "steam", "beacon",
-                                   "vault-publisher", "google-lane"]},
-    "imac": {"name": "iMac", "platform": "macos",
-             "role": "always-on Apple host",
-             "capabilities": ["macos", "apple-intelligence", "icloud",
-                              "apple-snacks", "ollama", "apple-m4-plus"]},
-    "macbook": {"name": "MacBook", "platform": "macos",
-                "role": "workstation",
-                "capabilities": ["macos", "icloud", "apple-snacks"]},
+    "everland": {"name": "everland", "platform": "linux",
+                 "role": "always-on Linux server / vault publisher",
+                 "capabilities": ["linux", "docker", "steam", "beacon",
+                                  "vault-publisher", "google-lane"]},
+    "agentdigital": {"name": "agentdigital", "platform": "macos",
+                     "role": "always-on Apple host",
+                     "capabilities": ["macos", "apple-intelligence", "icloud",
+                                      "apple-snacks", "ollama", "apple-m4-plus"]},
+    "wonderland": {"name": "wonderland", "platform": "macos",
+                   "role": "workstation",
+                   "capabilities": ["macos", "icloud", "apple-snacks"]},
 }
-_ALIASES = {"freddy-imac": "imac", "freds-imac": "imac", "dell": "dell-mint",
-            "linux": "dell-mint", "mac": "macbook", "wonderland": "macbook",
-            "agentdigital": "imac", "everland": "dell-mint", "forge": "dell-mint"}
+_ALIASES = {"freddy-imac": "agentdigital", "freds-imac": "agentdigital",
+            "dell": "everland", "linux": "everland", "mac": "wonderland",
+            "macbook": "wonderland", "imac": "agentdigital",
+            "dell-mint": "everland", "forge": "everland",
+            "cmmint": "everland"}
+_LEGACY_DEVICE_SECTIONS = {"wonderland": "macbook", "agentdigital": "imac",
+                           "everland": "dell-mint"}
 
 # Platform/capability catalogue overrides by module slug.
 _CATALOGUE = {
@@ -144,11 +148,11 @@ def local_device() -> str:
         except KeyError:
             pass
     if _platform.system() == "Linux":
-        return "dell-mint"
+        return "everland"
     host = socket.gethostname().lower().split(".")[0]
-    if host in {"agentdigital", "imac"} or "imac" in host:
-        return "imac"
-    return "macbook"
+    if host in {"agentdigital", "imac", "freddyimac"} or "imac" in host:
+        return "agentdigital"
+    return "wonderland"
 
 
 def _registry() -> list[dict]:
@@ -190,8 +194,12 @@ def read_enabled(device: str | None = None) -> dict[str, bool]:
     data = _read_config()
     out = _bool_map(data.get("modules"))
     if device:
-        dev = ((data.get("device") or {}).get(normalise_device(device)) or {})
-        out.update(_bool_map(dev.get("modules")))
+        ident = normalise_device(device)
+        sections = data.get("device") or {}
+        legacy = _LEGACY_DEVICE_SECTIONS.get(ident)
+        if legacy:
+            out.update(_bool_map((sections.get(legacy) or {}).get("modules")))
+        out.update(_bool_map((sections.get(ident) or {}).get("modules")))
     return out
 
 
@@ -217,8 +225,16 @@ def _write_config(global_map: dict, device_maps: dict) -> Path:
 
 def _device_maps() -> dict[str, dict[str, bool]]:
     data = _read_config()
-    return {dev: _bool_map(((data.get("device") or {}).get(dev) or {}).get("modules"))
-            for dev in DEVICES}
+    sections = data.get("device") or {}
+    maps = {}
+    for dev in DEVICES:
+        merged = {}
+        legacy = _LEGACY_DEVICE_SECTIONS.get(dev)
+        if legacy:
+            merged.update(_bool_map((sections.get(legacy) or {}).get("modules")))
+        merged.update(_bool_map((sections.get(dev) or {}).get("modules")))
+        maps[dev] = merged
+    return maps
 
 
 def _audit(module_id: str, enabled: bool, device: str) -> None:
@@ -281,7 +297,7 @@ def list_modules(device: str | None = None) -> list[dict]:
         if not (path / ".git").exists() and (_code_root() / f"{name}-current" / ".git").exists():
             path = _code_root() / f"{name}-current"
         installed_local = (path / ".git").exists()
-        is_local = dev_id == local_device()
+        is_local = dev_id == normalise_device(local_device())
         # Virtual catalogue entries show for their platform even without
         # a repo checkout, but honestly: declared, not installed/enabled.
         virtual = module_id in _VIRTUAL

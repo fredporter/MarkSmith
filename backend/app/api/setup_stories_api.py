@@ -687,13 +687,13 @@ STORIES = [
              "secret",
              {"detail": "The Settings badge stays until this device tap "
               "is done. Tap Authorize. This device publishes its login "
-              "public key and writes the other home machines' published "
-              "keys into this account's authorized_keys. Do not paste a "
-              "public key into Terminal: zsh will try to run it as a "
-              "command. Private keys never leave the machine that owns "
-              "them. everland cannot do this tap for a Mac. If a peer "
-              "still runs older MarkSmith, open Setup on that device "
-              "after it is updated. Safe to redo.",
+              "public key and writes the other Mac's published key into "
+              "this account's authorized_keys. Do not paste a public key "
+              "into Terminal: zsh will try to run it as a command. Private "
+              "keys never leave the machine that owns them. everland "
+              "cannot do this tap for a Mac. If everland still runs older "
+              "MarkSmith, that wait belongs to Setup on everland. Safe to "
+              "redo.",
               "action": "authorize-home-ssh",
               "actionLabel": "Authorize home-network SSH"}),
             ("snackbar/marksmith/ssh/home-mesh-verified",
@@ -712,13 +712,15 @@ STORIES = [
               "actionLabel": "Reconcile home SSH"}),
             ("snackbar/marksmith/ssh/agentdigital-login-verified",
              "marksmith",
-             "Verify login SSH from this Mac to the other home machines",
+             "Verify login SSH from this Mac to the other Mac",
              "secret",
              {"devices": ["wonderland", "agentdigital"],
-              "detail": "Tap Verify. This Mac logs in to the other home "
-              "machines with the live unix user from each published "
-              "identity. The step clears only when those logins succeed. "
-              "A public key is not a secret.",
+              "detail": "Tap Verify. This Mac logs in to the other Mac "
+              "with the live unix user from that published identity. "
+              "The step clears only when that login succeeds. everland "
+              "login is proved from Setup on everland after that machine "
+              "is running this MarkSmith build. A public key is not a "
+              "secret.",
               "action": "verify-home-ssh",
               "actionLabel": "Verify home SSH"}),
         ],
@@ -1915,15 +1917,23 @@ def authorize_home_ssh() -> dict:
     from app.services import home_ssh
 
     result = home_ssh.local_authorize_from_peers()
-    if result.get("missing"):
+    required = set(home_ssh.required_login_peers())
+    missing_required = [row for row in result.get("missing") or []
+                        if row.get("device") in required]
+    if missing_required:
         raise RuntimeError(
-            "Authorized the keys that were published. Still waiting on: "
+            "Could not authorize the other Mac yet: "
             + "; ".join(f"{row['device']}: {row['error']}"
-                        for row in result["missing"]))
+                        for row in missing_required))
     _store_verified("snackbar/marksmith/ssh/home-authorized",
                     "marksmith", "DONE")
-    return {"ok": True, "authorized": True, **result,
-            "detail": "This device now accepts the published home login keys."}
+    waiting = [row for row in result.get("missing") or []
+               if row.get("device") not in required]
+    detail = "This device now accepts the published home login keys."
+    if waiting:
+        detail += " Still waiting on: " + "; ".join(
+            f"{row['device']}: {row['error']}" for row in waiting)
+    return {"ok": True, "authorized": True, **result, "detail": detail}
 
 
 def approve_wonderland_login_ssh() -> dict:
@@ -2011,12 +2021,9 @@ def reconcile_home_ssh() -> dict:
 def verify_home_ssh() -> dict:
     from app.services import home_ssh
 
-    local = home_ssh.live_device()
     proved = []
     errors = []
-    for device in home_ssh.DEVICES:
-        if device == local:
-            continue
+    for device in home_ssh.required_login_peers():
         try:
             ident = home_ssh.fetch_peer_identity(device)
             home_ssh.ssh_whoami(str(ident["user"]), device)
@@ -2029,7 +2036,7 @@ def verify_home_ssh() -> dict:
     _store_verified("snackbar/marksmith/ssh/agentdigital-login-verified",
                     "marksmith", "DONE")
     return {"ok": True, "verified": True, "peers": proved,
-            "detail": "Login SSH to the other home machines succeeded."}
+            "detail": "Login SSH to the other Mac succeeded."}
 
 
 def agentdigital_login_ssh() -> dict:

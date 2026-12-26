@@ -53,6 +53,12 @@ def test_status_reports_secret_presence_without_values(monkeypatch):
     assert "token_value" not in str(report)
 
 
+def test_mac_setup_requires_the_other_mac_not_everland():
+    assert home_ssh.required_login_peers("wonderland") == ("agentdigital",)
+    assert home_ssh.required_login_peers("agentdigital") == ("wonderland",)
+    assert home_ssh.required_login_peers("everland") == ("wonderland", "agentdigital")
+
+
 def test_identity_reads_local_public_key(tmp_path, monkeypatch):
     ssh = tmp_path / ".ssh"
     ssh.mkdir()

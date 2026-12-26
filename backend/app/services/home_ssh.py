@@ -18,10 +18,20 @@ import urllib.request
 from pathlib import Path
 
 DEVICES = ("wonderland", "agentdigital", "everland")
+# Mac Setup proves the other Mac. everland join is Linux Setup/reconcile.
+MAC_LOGIN_PEERS = {
+    "wonderland": ("agentdigital",),
+    "agentdigital": ("wonderland",),
+    "everland": ("wonderland", "agentdigital"),
+}
 SERVE_PORT = 8443
 PUBKEY_RE = re.compile(
     r"^(ssh-(?:ed25519|rsa)|ecdsa-sha2-nistp256) [A-Za-z0-9+/=]+(?: .*)?$"
 )
+
+
+def required_login_peers(device: str | None = None) -> tuple[str, ...]:
+    return MAC_LOGIN_PEERS[device or live_device()]
 
 
 def live_device() -> str:

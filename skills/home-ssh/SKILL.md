@@ -26,6 +26,7 @@ Use this when login SSH between the home machines fails, a key was rotated, or a
 
 - On the machine in front of you, Setup → Authorize home-network SSH. That host fetches peer public keys and writes them to this account's `authorized_keys`. The Settings badge stays until that tap is done. A login public key is not a Terminal command. Pasting `ssh-ed25519 …` into zsh reports `command not found`.
 - If a peer still runs older MarkSmith, `/api/home-ssh/identity` is missing. Open Setup on that device after it is running this build. Do not paste a private key.
+- Mac Authorize and Verify prove the other Mac. An everland identity 404 or refused port 22 stays on everland Setup. It does not keep the MacBook or iMac badge outstanding.
 - After the Macs can publish, run reconcile on everland: `POST /api/home-ssh/reconcile`. If this session is not on everland, ask everland MarkSmith to reconcile.
 - Usernames come from each host's identity. Do not assume `fredporter` on every machine.
 - A replaced login key invalidates any Setup copy that hardcoded the old public key. Always read the live identity.

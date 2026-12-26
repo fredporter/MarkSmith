@@ -94,13 +94,19 @@ def run_step(story_id: str, step_key: str, choice: str | None = None) -> int:
     action = str(step.get("action") or "")
 
     if action:
-        result = request_json(
-            "POST",
-            f"/api/setup-stories/{story_id}/action",
-            {"action": action},
-        )
-        _safe_print(result, "Done and verified.")
-        return 0
+        try:
+            result = request_json(
+                "POST",
+                f"/api/setup-stories/{story_id}/action",
+                {"action": action},
+            )
+            _safe_print(result, "Done and verified.")
+            return 0
+        except RuntimeError:
+            if not step.get("secretFallback"):
+                raise
+            # Local Secret Store could not supply the value. Ask here,
+            # hidden, and write it straight into Snackbar.
 
     if kind == "migrate-encryption-key":
         result = request_json(

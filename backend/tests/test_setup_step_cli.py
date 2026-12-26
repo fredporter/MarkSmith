@@ -84,6 +84,37 @@ def test_cli_refuses_piped_secret(monkeypatch):
         cli.run_step("home-network-secrets", "snackbar/marksmith/github/token")
 
 
+def test_cli_github_token_falls_back_to_hidden_prompt(monkeypatch, capsys):
+    posted = {}
+
+    def fake_request(method, path, payload=None, timeout=180):
+        if method == "GET":
+            return {"outstanding": [{
+                "id": "home-network-secrets",
+                "steps": [{
+                    "label": "Store the GitHub token in this device's Secret Store",
+                    "kind": "secret",
+                    "namespace": "snackbar/marksmith/github/token",
+                    "action": "store-github-token",
+                    "secretFallback": True,
+                }],
+            }]}
+        if path.endswith("/action"):
+            raise RuntimeError("Paste the token into this Setup step.")
+        posted.update(payload or {})
+        return {"ok": True, "stored": "snackbar/marksmith/github/token"}
+
+    monkeypatch.setattr(cli, "request_json", fake_request)
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt: "hidden-github-token")
+    assert cli.run_step(
+        "home-network-secrets", "snackbar/marksmith/github/token") == 0
+    captured = capsys.readouterr()
+    assert posted["value"] == "hidden-github-token"
+    assert "hidden-github-token" not in captured.out
+    assert "hidden-github-token" not in captured.err
+
+
 def test_cli_already_complete(monkeypatch, capsys):
     monkeypatch.setattr(
         cli, "request_json",

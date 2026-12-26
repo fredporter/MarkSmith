@@ -197,7 +197,7 @@
             >
               <UIcon name="check_circle" />{{ busy ? 'Saving…' : (step.actionLabel || 'Mark done') }}
             </button>
-            <template v-if="!step.choices?.length && !step.action && !step.doneOnly">
+            <template v-if="!step.choices?.length && (!step.action || step.secretFallback) && !step.doneOnly">
               <label class="setup-steps__field">
                 <span>{{ step.label }}</span>
                 <input

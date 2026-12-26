@@ -524,38 +524,64 @@ STORIES = [
         # Step verifies live from the iMac; it never generates,
         # replaces or deletes keys — that needs Fred's approval.
         "id": "imac-github-ssh",
-        "title": "GitHub SSH keys — re-register all hosts",
-        "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
-        "device": ("freddyimac", "agentdigital"),
+        "title": "GitHub SSH — prove login on this device",
+        "workspace": "wizard", "category": "system",
         "requires": [
             ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
              "Re-register the agentdigital GitHub SSH key", "secret",
-             {"detail": "The agentdigital public key stays on that "
-              "iMac. Register only the public key at GitHub, title "
-              "agentdigital github. Then tap Verify here: it checks "
-              "GitHub SSH from agentdigital and clears only on "
-              "success. Never paste a private key. Passphrases, "
-              "when a key has one, stay in the Secret Store as "
-              "snackbar://ssh/<device>/github-passphrase. Safe to redo.",
+             {"devices": ["agentdigital"],
+              "proof": "github-ssh",
+              "detail": "This iMac still cannot log in to GitHub over "
+              "SSH. Register only this device's public key at GitHub, "
+              "title agentdigital github. Then tap Verify. The card "
+              "stays until GitHub accepts that login. Never paste a "
+              "private key. The passphrase, when the key has one, stays "
+              "in the Secret Store as "
+              "snackbar://ssh/freddy-imac/github-passphrase. Safe to redo.",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
-              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEmGAX2ycgn0ui+crbX1DeAEoYDcBUM9JoxnvMqXSt8l fredporter@alextickets.com.au",
-              "action": "imac-github-ssh",
-              "actionLabel": "Verify agentdigital GitHub SSH"}),
+              "action": "verify-github-ssh",
+              "actionLabel": "Verify GitHub SSH"}),
             ("snackbar/marksmith/github/dell-ssh-verified", "marksmith",
              "Confirm everland GitHub SSH", "secret",
-             {"detail": "On everland, ssh -T git@github.com must "
-              "answer Hi fredporter. Type DONE only after that. "
-              "The private key stays on everland. Never paste it.",
+             {"devices": ["everland"],
+              "proof": "github-ssh",
+              "detail": "On everland, GitHub SSH must answer Hi "
+              "fredporter. Tap Verify on this machine. The private "
+              "key stays on everland. Never paste it.",
               "linkLabel": "Open GitHub SSH keys",
-              "link": "https://github.com/settings/keys"}),
+              "link": "https://github.com/settings/keys",
+              "action": "verify-github-ssh",
+              "actionLabel": "Verify GitHub SSH"}),
             ("snackbar/marksmith/github/macbook-ssh-verified", "marksmith",
              "Confirm wonderland GitHub SSH", "secret",
-             {"detail": "On wonderland, ssh -T git@github.com must "
-              "answer Hi fredporter. Type DONE only after that. "
-              "The private key stays on wonderland. Never paste it.",
+             {"devices": ["wonderland"],
+              "proof": "github-ssh",
+              "detail": "On wonderland, GitHub SSH must answer Hi "
+              "fredporter. Tap Verify on this machine. The private "
+              "key stays on wonderland. Never paste it.",
               "linkLabel": "Open GitHub SSH keys",
-              "link": "https://github.com/settings/keys"}),
+              "link": "https://github.com/settings/keys",
+              "action": "verify-github-ssh",
+              "actionLabel": "Verify GitHub SSH"}),
+        ],
+    },
+    {
+        "id": "tailscale-ssh",
+        "title": "Tailscale SSH — let the home Macs reach this Linux host",
+        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "requires": [
+            ("snackbar/marksmith/ssh/tailscale-ssh", "marksmith",
+             "Turn on Tailscale SSH on this Linux host", "secret",
+             {"devices": ["everland"],
+              "proof": "tailscale-ssh",
+              "detail": "everland is on the tailnet, but Tailscale SSH "
+              "is off, so the Macs cannot open a login session. On "
+              "this Linux host run the copied command, approve sudo "
+              "if asked, then tap Verify. Safe to redo.",
+              "copyText": "sudo tailscale set --ssh",
+              "action": "verify-tailscale-ssh",
+              "actionLabel": "Verify Tailscale SSH"}),
         ],
     },
     {
@@ -663,12 +689,18 @@ STORIES = [
             ("snackbar/marksmith/github/token", "marksmith",
              "Store the GitHub token in this device's Secret Store",
              "secret",
-             {"detail": "This device has no snackbar/marksmith/github/token. "
-              "Create or copy the token on GitHub, then paste it here. It "
-              "stays in this device's Secret Store. Do not paste it into "
-              "chat. Safe to redo: saving again overwrites cleanly.",
+             {"detail": "This device's Secret Store has no "
+              "snackbar/marksmith/github/token. A rotation marker from "
+              "another machine does not fill this store. Tap Use Secret "
+              "Store: if this host already has a gh login, the token is "
+              "copied into Snackbar and never shown. If that login is "
+              "missing, paste the token into the field here. Do not "
+              "paste it into chat. Safe to redo.",
               "linkLabel": "Open GitHub token settings",
-              "link": "https://github.com/settings/tokens"}),
+              "link": "https://github.com/settings/tokens",
+              "action": "store-github-token",
+              "actionLabel": "Use Secret Store",
+              "secretFallback": True}),
             ("snackbar/snackbar/bridge/token", "snackbar",
              "Store the Snackbar bridge token on this device",
              "secret",
@@ -785,6 +817,7 @@ STEP_VALUES = {
     "snackbar/marksmith/ssh/agentdigital-login-verified": {"DONE"},
     "snackbar/marksmith/ssh/home-authorized": {"DONE"},
     "snackbar/marksmith/ssh/home-mesh-verified": {"DONE"},
+    "snackbar/marksmith/ssh/tailscale-ssh": {"DONE"},
     # Photos Takeout markers: DONE only.
     "snackbar/homenook/photos-takeout/export-created": {"DONE"},
     "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
@@ -1171,6 +1204,18 @@ def setup_step_command(story_id: str, step: dict) -> str:
     return f"{SETUP_STEP_CLI} {story_id} {key}".strip()
 
 
+def _local_github_pubkey() -> str:
+    """This host's GitHub public key, or empty. Never a private key."""
+    path = Path.home() / ".ssh" / "github_ed25519.pub"
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    if text.startswith(("ssh-ed25519 ", "ssh-rsa ", "ecdsa-sha2-nistp256 ")):
+        return text
+    return ""
+
+
 def decorate_setup_step(story_id: str, step: dict) -> dict:
     """Attach the local command and a one-tap path when the step has none."""
     out = dict(step)
@@ -1185,6 +1230,10 @@ def decorate_setup_step(story_id: str, step: dict) -> dict:
                 {"value": value, "label": value}
                 for value in sorted(allowed)
             ]
+    if out.get("proof") == "github-ssh" and not out.get("copyText"):
+        pubkey = _local_github_pubkey()
+        if pubkey:
+            out["copyText"] = pubkey
     out["command"] = setup_step_command(story_id, out)
     return out
 
@@ -1228,12 +1277,27 @@ def outstanding() -> list[dict]:
             # Shared decision/rotation markers cleared on any host
             # clear here too; device-bound steps need local presence.
             # A legacy Thunderbird DONE marker still clears Betterbird.
-            missing_secret = ns not in synced \
-                    and _LEGACY_STEP_NAMESPACES.get(ns) not in synced \
-                    and not _present(
-                    _marker(ns) if kind == "rotate-secret" else ns, client)
+            # Home-network secrets stay outstanding until THIS device's
+            # Secret Store holds the value. A peer rotation marker is
+            # not a local secret.
+            if story["id"] == "home-network-secrets":
+                missing_secret = not _present(ns, client)
+            else:
+                missing_secret = ns not in synced \
+                        and _LEGACY_STEP_NAMESPACES.get(ns) not in synced \
+                        and not _present(
+                        _marker(ns) if kind == "rotate-secret" else ns, client)
             unencrypted = bool(key_path and _ssh_private_unencrypted(key_path))
-            if missing_secret or unencrypted:
+            proof = meta.get("proof")
+            live_unproven = (
+                (proof == "github-ssh" and not _github_ssh_ok())
+                or (proof == "tailscale-ssh" and not _tailscale_ssh_on())
+            )
+            if proof:
+                outstanding_step = live_unproven
+            else:
+                outstanding_step = missing_secret or unencrypted
+            if outstanding_step:
                 steps.append(decorate_setup_step(
                     story["id"],
                     {"label": label, "kind": kind, "namespace": ns, **meta}))
@@ -1856,40 +1920,111 @@ def feedmachine_migrate_to_dell() -> dict:
                       + " | ".join(tail)}
 
 
-def imac_github_ssh() -> dict:
-    """Ask the iMac to authenticate to GitHub over SSH; clear on success.
+def _github_ssh_output() -> str:
+    """GitHub SSH verdict from this host. Never returns key material."""
+    try:
+        result = subprocess.run(
+            ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
+             "-o", "StrictHostKeyChecking=accept-new", "git@github.com"],
+            capture_output=True, text=True, timeout=15, check=False)
+    except Exception as exc:
+        return str(exc)
+    return ((result.stdout or "") + (result.stderr or "")).strip()
 
-    Never generates, replaces or deletes keys, and no key material
-    is read or returned — only GitHub's auth verdict.
-    """
-    probe = ("ssh -T -o BatchMode=yes -o ConnectTimeout=10 "
-             "-o StrictHostKeyChecking=accept-new git@github.com")
-    node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
-    if node.startswith(("freddyimac", "agentdigital")):
-        cmd = ["sh", "-c", probe]
-    else:
-        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
-               "-o", "StrictHostKeyChecking=accept-new",
-               "fredporter@agentdigital.tailc7bdeb.ts.net", probe]
-    result = subprocess.run(cmd, capture_output=True, text=True,
-                            timeout=45, check=False)
-    output = (result.stdout + result.stderr).strip()
-    if "successfully authenticated" in output:
-        _store_verified("snackbar/marksmith/github/imac-ssh-verified",
-                        "marksmith", "DONE")
-        return {"ok": True, "verified": True,
-                "detail": "iMac authenticated to GitHub over SSH."}
-    last = output.splitlines()[-1] if output else \
-        f"probe exited {result.returncode}"
-    if "agentdigital" in last and "Permission denied" in last:
+
+def _github_ssh_ok() -> bool:
+    return "successfully authenticated" in _github_ssh_output()
+
+
+def _tailscale_bin() -> str:
+    found = shutil.which("tailscale")
+    if found:
+        return found
+    mac = Path("/Applications/Tailscale.app/Contents/MacOS/Tailscale")
+    return str(mac) if mac.is_file() else ""
+
+
+def _tailscale_ssh_on() -> bool:
+    """True only when this host is advertising Tailscale SSH as a server."""
+    binary = _tailscale_bin()
+    if not binary:
+        return False
+    try:
+        result = subprocess.run(
+            [binary, "debug", "prefs"],
+            capture_output=True, text=True, timeout=8, check=False)
+        prefs = json.loads(result.stdout or "{}")
+    except Exception:
+        return False
+    return bool(prefs.get("RunSSH"))
+
+
+def verify_github_ssh() -> dict:
+    """Prove GitHub SSH on this device. Never reads a private key."""
+    output = _github_ssh_output()
+    if "successfully authenticated" not in output:
+        last = output.splitlines()[-1] if output else "no GitHub reply"
         raise RuntimeError(
-            "Could not reach agentdigital from this Mac over SSH, so "
-            "the GitHub check could not run. Open Setup on "
-            "agentdigital and tap Verify there.")
-    raise RuntimeError(
-        "iMac GitHub SSH not verified yet: " + last
-        + ". Check the key is registered at "
-          "https://github.com/settings/keys, then verify again.")
+            "GitHub SSH is not verified on this device yet: " + last
+            + ". Register this device's public key at "
+              "https://github.com/settings/keys, then verify again.")
+    namespace = {
+        "wonderland": "snackbar/marksmith/github/macbook-ssh-verified",
+        "agentdigital": "snackbar/marksmith/github/imac-ssh-verified",
+        "everland": "snackbar/marksmith/github/dell-ssh-verified",
+    }[_live_product_device()]
+    _store_verified(namespace, "marksmith", "DONE")
+    return {"ok": True, "verified": True,
+            "detail": "This device authenticated to GitHub over SSH."}
+
+
+def imac_github_ssh() -> dict:
+    """Compatibility alias: prove GitHub SSH on this device."""
+    return verify_github_ssh()
+
+
+def verify_tailscale_ssh() -> dict:
+    """Clear the Tailscale SSH card only when this host advertises it."""
+    if not _tailscale_ssh_on():
+        raise RuntimeError(
+            "Tailscale SSH is still off on this host. Run "
+            "sudo tailscale set --ssh here, then verify again.")
+    _store_verified("snackbar/marksmith/ssh/tailscale-ssh",
+                    "marksmith", "DONE")
+    return {"ok": True, "verified": True,
+            "detail": "Tailscale SSH is on for this host."}
+
+
+def _local_github_token() -> str:
+    """Read a GitHub token from this host's gh login. Never print it."""
+    gh = shutil.which("gh")
+    if not gh:
+        return ""
+    try:
+        result = subprocess.run(
+            [gh, "auth", "token"],
+            capture_output=True, text=True, timeout=10, check=False)
+    except Exception:
+        return ""
+    if result.returncode != 0:
+        return ""
+    return (result.stdout or "").strip()
+
+
+def store_github_token() -> dict:
+    """Put a GitHub token into this device's Secret Store. Never return it."""
+    namespace = "snackbar/marksmith/github/token"
+    if _present(namespace, "marksmith"):
+        return {"ok": True, "stored": namespace,
+                "detail": "This device's Secret Store already has the GitHub token."}
+    token = _local_github_token()
+    if not token:
+        raise RuntimeError(
+            "This device's Secret Store has no GitHub token, and gh is "
+            "not logged in here. Paste the token into this Setup step.")
+    _store_verified(namespace, "marksmith", token)
+    return {"ok": True, "stored": namespace,
+            "detail": "GitHub token stored in this device's Secret Store."}
 
 
 def encrypt_local_ssh_keys() -> dict:
@@ -2067,6 +2202,9 @@ STORY_ACTIONS = {
     "macbook-reaudit": macbook_reaudit,
     "feedmachine-migrate-to-dell": feedmachine_migrate_to_dell,
     "imac-github-ssh": imac_github_ssh,
+    "verify-github-ssh": verify_github_ssh,
+    "verify-tailscale-ssh": verify_tailscale_ssh,
+    "store-github-token": store_github_token,
     "encrypt-local-ssh-keys": encrypt_local_ssh_keys,
     "generate-mcp-token": generate_mcp_token,
     "agentdigital-login-ssh": agentdigital_login_ssh,

@@ -14,7 +14,6 @@
         <button type="button" class="usx-btn filepicker-sidebar__action-btn" title="Refresh document index" aria-label="Refresh document index" :disabled="loading" @click="buildIndex">
           <UIcon name="refresh" aria-hidden="true" />
         </button>
-        <button type="button" class="usx-btn filepicker-sidebar__add-workspace" @click="pickerOpen = true">Add workspace</button>
       </div>
     <form v-if="moveSelection" class="filepicker-sidebar__move" @submit.prevent="moveAcrossVaults">
       <strong :title="moveSelection.name">{{ moveSelection.name }}</strong>
@@ -269,11 +268,6 @@
 
     </div>
     </template>
-    <WorkspacePickerModal
-      v-if="pickerOpen"
-      @close="pickerOpen = false"
-      @added="onWorkspaceAdded"
-    />
   </div>
 </template>
 
@@ -282,7 +276,8 @@
  * @component FilepickerSidebar
  * @description Vault-style sidebar — always locked to the local User Vault,
  * with user-added workspaces (existing vaults/folders) shown as their own rows
- * below. Shows markdown files only. New File / New Binder / Add Workspace actions.
+ * below. Shows markdown files only. New File / New Binder actions.
+ * Adding a workspace lives in System > Space Setup.
  * @category molecules
  * @props {boolean} open - Sidebar visibility
  * @props {boolean} compact - Compact mode
@@ -298,7 +293,6 @@ import BinderBrowser from "./BinderBrowser.vue";
 import UIcon from "../atoms/UIcon.vue";
 import UButton from "../atoms/UButton.vue";
 import USpinner from "../atoms/USpinner.vue";
-import WorkspacePickerModal from "./WorkspacePickerModal.vue";
 import { UCORE_BASE } from "../../api/base";
 import { ucoreApi } from "../../api/client";
 import { getEditorSurface } from "../../composables/useEditorSurface";
@@ -348,7 +342,6 @@ function toggleSection(source: string) {
   expandedSections.value = sections;
 }
 const vaultContentId = useId();
-const pickerOpen = ref(false);
 const addedWorkspaces = ref<AddedWorkspace[]>([]);
 const MARKDOWN_OPEN_MODE_KEY = "ucore.filepicker.markdown-open-mode";
 const markdownOpenMode = ref<"auto" | "prose" | "code">("auto");
@@ -506,11 +499,6 @@ async function fetchWorkspaces() {
   } catch {
     addedWorkspaces.value = [];
   }
-}
-
-function onWorkspaceAdded() {
-  mirrorMessage.value = "Workspace added.";
-  void fetchWorkspaces().then(() => fetchFiles());
 }
 
 // ─── Build index ────────────────────────────────────────────────────
@@ -1227,8 +1215,6 @@ function getFileIcon(ext: string, filename?: string): string {
   transition: all 120ms ease;
 }
 
-.filepicker-sidebar__add-workspace { min-height: var(--usx-control-size-md); margin: 0 0 0 auto; padding: 0 var(--usx-spacing-sm); border: 0; background: transparent; box-shadow: none; color: var(--usx-color-primary); font-size: var(--usx-font-size-sm); font-weight: var(--usx-font-weight-medium); }
-.filepicker-sidebar__add-workspace:hover { background: var(--usx-color-surface-hover); }
 .filepicker-sidebar__action-btn:hover {
   background-color: var(--usx-color-surface-hover);
   color: var(--usx-color-on-surface);

@@ -92,8 +92,8 @@ dialog.task-reader[open] {
   z-index: 1;
   block-size: 100%;
   max-block-size: 100%;
-  padding: var(--usx-spacing-md);
-  gap: var(--usx-spacing-sm);
+  padding: clamp(1rem, 3vw, 3rem);
+  gap: var(--usx-spacing-md);
   overflow: auto;
   grid-template-rows: max-content max-content minmax(calc(4 * var(--usx-control-size-md)), 1fr);
   align-items: stretch;
@@ -124,6 +124,12 @@ dialog.task-reader.usx-side-sheet--wide[open] {
 .task-reader h3 { min-width: 0; font-size: var(--usx-font-size-lg); }
 .task-reader p { color: var(--usx-color-on-surface-muted); }
 .task-reader__actions { display: flex; gap: var(--usx-spacing-xs); }
+.task-reader__actions .usx-btn:focus { outline: none; box-shadow: none; }
+.task-reader__actions .usx-btn:focus-visible {
+  outline: var(--usx-border-width-thick) solid var(--usx-color-primary);
+  outline-offset: calc(-1 * var(--usx-border-width-thick));
+  box-shadow: none;
+}
 .task-reader__body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .task-reader__body--editing {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(4 * var(--usx-control-size-md))), 1fr));

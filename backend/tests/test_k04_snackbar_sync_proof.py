@@ -292,7 +292,7 @@ class FakeNativeApps:
 def pilot(tmp_path, monkeypatch):
     """Apple connection: one Reminders list (both) + one Contacts group (pull-only)."""
     monkeypatch.setattr(
-        "app.services.connections.engine.platform.system", lambda: "Darwin"
+        "snackbar.connections.engine.platform.system", lambda: "Darwin"
     )
     native = FakeNativeApps()
     store = CollectionStore(tmp_path / "k04.sqlite3")
@@ -522,7 +522,7 @@ def test_pull_only_contacts_never_pushes_local_edits(pilot):
 def test_tasks_projection_uses_existing_uflow_markdown(tmp_path, monkeypatch):
     monkeypatch.setenv("UFLOW_TASKS_DIR", str(tmp_path / "flow"))
     monkeypatch.setattr(
-        "app.services.connections.engine.platform.system", lambda: "Darwin"
+        "snackbar.connections.engine.platform.system", lambda: "Darwin"
     )
     native = FakeNativeApps()
     store = CollectionStore(tmp_path / "k04.sqlite3")
@@ -568,7 +568,7 @@ def notes_pilot(tmp_path, monkeypatch):
     """Apple connection scoped to one Notes folder (both) + the pilot Contacts group."""
     monkeypatch.setenv("UFLOW_TASKS_DIR", str(tmp_path / "flow"))
     monkeypatch.setattr(
-        "app.services.connections.engine.platform.system", lambda: "Darwin"
+        "snackbar.connections.engine.platform.system", lambda: "Darwin"
     )
     native = FakeNativeApps()
     store = CollectionStore(tmp_path / "k05-notes.sqlite3")

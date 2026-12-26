@@ -19,7 +19,7 @@ class ClipboardAPITest(AioHTTPTestCase):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         import app.api.snacks as snacks_api
-        import app.clipboard.clipboard_buffer as cb
+        import snackbar.clipboard.clipboard_buffer as cb
 
         self._temp_dir = TemporaryDirectory(prefix="ucore-clipboard-tests-")
         self.tmp = Path(self._temp_dir.name)
@@ -47,7 +47,7 @@ class ClipboardAPITest(AioHTTPTestCase):
 
     async def asyncTearDown(self):
         import app.api.snacks as snacks_api
-        import app.clipboard.clipboard_buffer as cb
+        import snackbar.clipboard.clipboard_buffer as cb
 
         cb.copy_text_to_clipboard = self._orig_copy
         cb.read_clipboard_text = self._orig_read

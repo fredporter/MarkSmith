@@ -29,7 +29,7 @@ def world(tmp_path, monkeypatch):
 
     monkeypatch.setattr("app.services.feed_store.profile_feed_path", lambda profile: pod)
     monkeypatch.setattr("app.flow.task_store.default_tasker_dir", lambda: tasker)
-    monkeypatch.setattr("app.services.connections.store.CollectionStore", lambda: store)
+    monkeypatch.setattr("snackbar.connections.store.CollectionStore", lambda: store)
     monkeypatch.setattr(taxonomy.settings, "udos_home", home)
 
     def add_activity(title, metadata, source="mail"):

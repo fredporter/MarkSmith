@@ -35,10 +35,10 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page, theme);
     await page.goto('/system?tab=modules');
-    await expect(page.getByRole('heading', { name: 'Modules', exact: true }))
+    await expect(page.getByRole('heading', { name: 'Module Config', exact: true }))
       .toBeVisible({ timeout: 20000 });
-    await expect(page.locator('.surface-tab-nav__label', { hasText: 'Modules' }).first())
-      .toHaveText('Modules');
+    await expect(page.locator('.surface-tab-nav__label', { hasText: 'Module Config' }).first())
+      .toHaveText('Module Config');
     await expect(page.locator('.modules__card')).toHaveCount(3);
     await expect(page.getByText('cannot be turned off')).toBeVisible();
     await expect(page.getByLabel('Enable MarkSmith module')).toBeDisabled();

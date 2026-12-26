@@ -2,7 +2,7 @@
   <main class="social-setup" aria-label="uSocial Setup Story">
     <header class="social-setup__top">
       <RouterLink class="usx-btn" to="/?tab=social"><UIcon name="close" /> Leave setup</RouterLink>
-      <span>{{ selected?.name || "Choose a workspace" }}</span>
+      <span>{{ selected ? spaceDisplayName(selected.name) : "Choose a Space" }}</span>
     </header>
 
     <p v-if="error" class="social-setup__error" role="alert">{{ error }}</p>
@@ -18,27 +18,27 @@
     >
       <template #step-0>
         <div class="social-setup__question">
-          <h3>Choose the publishing workspace</h3>
+          <h3>Choose the publishing Space</h3>
           <label>
-            Workspace
+            Space
             <select v-model="selectedName">
               <option v-for="workspace in workspaces" :key="workspace.name" :value="workspace.name">
-                {{ workspace.name }}
+                {{ spaceDisplayName(workspace.name) }}
               </option>
             </select>
           </label>
           <dl class="social-setup__facts" v-if="selected">
             <dt>Cloudflare Worker</dt><dd>{{ selected.worker }}</dd>
             <dt>Account</dt><dd>{{ selected.account_id }}</dd>
-            <dt>Workspace URL</dt><dd>{{ selected.url || "Still required" }}</dd>
+            <dt>Space URL</dt><dd>{{ selected.url || "Still required" }}</dd>
           </dl>
-          <p v-if="!workspaces.length">No workspaces yet. Create one in System → uSocial first.</p>
+          <p v-if="!workspaces.length">No Spaces yet. Create one in System → Space first.</p>
         </div>
       </template>
 
       <template #step-1>
         <div v-if="setupKind === 'workspace'" class="social-setup__question">
-          <h3>Give this workspace a content identity</h3>
+          <h3>Give this Space a content identity</h3>
           <p>These defaults become the JSON Feed metadata for CogSend, uHome and content engines.</p>
           <form class="social-setup__form" @submit.prevent="saveFeed">
             <label>Feed title<input v-model.trim="form.feedTitle" maxlength="120" required :disabled="busy" /></label>
@@ -69,7 +69,7 @@
               <small v-if="selected?.has_api_key">A key is already stored. Saving here replaces it.</small>
             </label>
             <label>
-              Workspace vault
+              Space vault
               <input v-model.trim="form.vaultPath" required :disabled="busy" />
               <small>Choose a path beneath your Vault or Shared documents.</small>
             </label>
@@ -78,17 +78,17 @@
           <ul class="social-setup__checks" v-if="readiness">
             <li><UIcon :name="readiness.apiKey ? 'check_circle' : 'error_outline'" /> CogSend personal API key</li>
             <li><UIcon :name="readiness.vault ? 'check_circle' : 'error_outline'" /> Social vault path</li>
-            <li><UIcon :name="readiness.url ? 'check_circle' : 'error_outline'" /> CogSend workspace URL</li>
+            <li><UIcon :name="readiness.url ? 'check_circle' : 'error_outline'" /> CogSend Space URL</li>
           </ul>
         </div>
       </template>
 
       <template #step-2>
         <div v-if="setupKind === 'workspace'" class="social-setup__question">
-          <h3>Connect Cloudflare and save the workspace secret</h3>
+          <h3>Connect Cloudflare and save the Space secret</h3>
           <p>Secrets stay in uCore's encrypted store. The encryption key is required to claim a new CogSend instance.</p>
           <form class="social-setup__form" @submit.prevent="saveConnection">
-            <label>Workspace URL<input v-model.trim="form.url" type="url" placeholder="https://usocial.example.workers.dev" :disabled="busy" /></label>
+            <label>Space URL<input v-model.trim="form.url" type="url" placeholder="https://usocial.example.workers.dev" :disabled="busy" /></label>
             <label>Wrangler profile (optional)<input v-model.trim="form.profile" maxlength="64" :disabled="busy" /></label>
             <button type="submit" class="usx-btn usx-btn--primary" :disabled="busy"><UIcon name="save" /> Save connection</button>
           </form>
@@ -107,8 +107,8 @@
             </div>
           </form>
           <ul class="social-setup__checks" v-if="readiness">
-            <li><UIcon :name="readiness.encryptionKey ? 'check_circle' : 'error_outline'" /> Workspace encryption key</li>
-            <li><UIcon :name="readiness.url ? 'check_circle' : 'error_outline'" /> Cloudflare workspace URL</li>
+            <li><UIcon :name="readiness.encryptionKey ? 'check_circle' : 'error_outline'" /> Space encryption key</li>
+            <li><UIcon :name="readiness.url ? 'check_circle' : 'error_outline'" /> Cloudflare Space URL</li>
           </ul>
         </div>
         <div v-else class="social-setup__question">
@@ -133,7 +133,7 @@
           <h3>{{ setupKind === "media" ? "Verify the media library" : "Restart uCore and verify" }}</h3>
           <ol v-if="setupKind === 'workspace'" class="social-setup__restart">
             <li>Quit and reopen the uCore app, or restart its local launch service.</li>
-            <li>Open the Social Dashboard and confirm the selected workspace appears.</li>
+            <li>Open the Social Dashboard and confirm the selected Space appears.</li>
             <li>Check the Cloudflare media library and create one draft feed item.</li>
             <li>Return here if a requirement still shows as incomplete.</li>
           </ol>
@@ -154,7 +154,7 @@
         <div class="social-setup__footer-actions">
           <button v-if="step === 0" class="usx-btn"
             type="button" :disabled="busy" @click="refresh">
-            <UIcon name="refresh" /> Refresh workspaces
+            <UIcon name="refresh" /> Refresh Spaces
           </button>
           <button v-else-if="step === 1 && setupKind === 'workspace'" class="usx-btn usx-btn--primary"
             type="button" :disabled="busy" @click="saveFeed">
@@ -196,6 +196,7 @@ import {
 } from "../../api/social";
 import StoryWizard from "../../skills/organisms/StoryWizard.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
+import { spaceDisplayName } from "../feedmachine/sections";
 
 const route = useRoute();
 const router = useRouter();
@@ -224,12 +225,12 @@ const form = reactive({
   vaultPath: "",
 });
 const steps = computed(() => setupKind.value === "media" ? [
-  { title: "Choose the media workspace", subtitle: "Use the same identity as the selected CogSend instance." },
+  { title: "Choose the media Space", subtitle: "Use the same identity as the selected CogSend instance." },
   { title: "Connect CogSend and the vault", subtitle: "Read Cloudflare media while keeping local documents visible." },
   { title: "Index and sync media", subtitle: "Hash local payloads and upload only unsynced objects." },
   { title: "Verify the media library", subtitle: "Confirm Card and List views show both sources." },
 ] : [
-  { title: "Choose the workspace", subtitle: "Start with one publishing identity and Cloudflare target." },
+  { title: "Choose the Space", subtitle: "Start with one publishing identity and Cloudflare target." },
   { title: "Describe the publication feed", subtitle: "Make every post useful to people and content engines." },
   { title: "Connect Cloudflare credentials", subtitle: "Save the secrets required to operate this workspace." },
   { title: "Restart and verify", subtitle: "Load the committed backend and frontend together." },

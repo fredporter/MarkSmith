@@ -58,7 +58,8 @@ def test_build_host_supplies_marksmith_paths_and_callbacks(fake_feedmachine):
     assert len(kwargs['write_denied_exceptions']) == 1
 
 
-def test_register_routes_delegates_to_feedmachine(fake_feedmachine):
+def test_register_routes_delegates_to_feedmachine(fake_feedmachine, monkeypatch):
+    monkeypatch.setattr(adapter, "is_feedmachine_host", lambda: True)
     app = object()
     adapter.register_feedmachine_routes(app)
     registered_app, host = fake_feedmachine['register']

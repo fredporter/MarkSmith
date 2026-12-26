@@ -20,6 +20,8 @@ Panel: Sonic surface → Agent shells · Stories: Setup → System.
 `docs/agent-shells/UNIVERSAL.md` generates `AGENTS.md`, `GEMINI.md`,
 `CLAUDE.md` (identical body). Canonical skills `skills/<name>/SKILL.md`;
 shell skill dirs map in the registry, never forked copies.
+Agents read `skills/ecosystem/SKILL.md` before inventing Tailscale, MCP,
+vault, or home-network steps.
 
 ## MCP per shell
 Gateway `marksmith` stdio `node backend/app/mcp/udos_mcp/build/index.js`,

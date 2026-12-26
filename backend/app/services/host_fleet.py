@@ -155,6 +155,7 @@ def row_from_ops(
             "clean": bool(receipts.get("clean")),
             "disagreements_total": int(receipts.get("disagreements_total") or 0),
         },
+        "schedule": payload.get("schedule") if isinstance(payload.get("schedule"), dict) else {},
     }
 
 
@@ -261,6 +262,11 @@ async def snapshot(
     choice = (transport or installation.federation_transport()).strip().lower()
     federated = choice in installation.FEDERATION_REMOTE_CHOICES
     declared = (peers if peers is not None else load_peers()) if federated else []
+    if federated and peers is None:
+        from app.services.schedule_block import device_id, peer_allowed
+
+        local_device = device_id()
+        declared = [peer for peer in declared if peer_allowed(local_device, peer)]
     rows = [local]
     for peer in declared:
         rows.append(await _peer_row(peer, now=moment, fetcher=fetcher, timeout=timeout))

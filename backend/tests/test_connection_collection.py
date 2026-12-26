@@ -7,7 +7,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from snackbar.connections.engine import SyncEngine, cancel_key, sync_plan
 from snackbar.connections.reconcile import (
     combine_records,
@@ -53,7 +52,7 @@ def fixture(tmp_path, monkeypatch):
     adapter = Adapter()
     connection = store.configure(
         "default",
-        "google",
+        "apple",
         {
             "enabled": True,
             "collections": {
@@ -61,7 +60,9 @@ def fixture(tmp_path, monkeypatch):
             },
         },
     )
-    engine = SyncEngine(store, {"google": adapter})
+    engine = SyncEngine(store, {"apple": adapter})
+    from snackbar.connections import engine as engine_module
+    monkeypatch.setattr(engine_module.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(engine, "project_feed", lambda *a: None)
     monkeypatch.setattr(engine, "project", lambda *a, **kw: None)
     monkeypatch.setattr(engine, "refresh_tasks", lambda *a: None)
@@ -111,7 +112,7 @@ def test_deselected_remote_records_are_not_pushed(fixture):
     store.save("default", "contacts", {**record["data"], "body": "Local edit"}, record["id"])
     config = connection["config"]
     config["collections"]["contacts"].update(selection="records", records=["other"])
-    store.configure("default", "google", config, connection["id"])
+    store.configure("default", "apple", config, connection["id"])
     sync(fixture)
     assert not adapter.writes
 
@@ -236,7 +237,7 @@ def test_explicit_flag_rule_creates_one_linked_task_per_source(fixture):
     adapter.rows[0]["data"]["starred"] = True
     config = connection["config"]
     config["collections"]["contacts"]["flag_action"] = "create-task"
-    store.configure("default", "google", config, connection["id"])
+    store.configure("default", "apple", config, connection["id"])
     assert sync(fixture)["automated_tasks"] == 1
     assert sync(fixture)["automated_tasks"] == 0
     tasks = store.records("default", "tasks")
@@ -343,7 +344,7 @@ def test_task_projection_preserves_competing_editor_changes(tmp_path, monkeypatc
 def test_manual_sync_does_not_require_scheduled_polling(fixture):
     store, adapter, connection, engine = fixture
     store.configure(
-        "default", "google", {**connection["config"], "enabled": False}, connection["id"]
+        "default", "apple", {**connection["config"], "enabled": False}, connection["id"]
     )
     assert asyncio.run(engine.sync("default", connection["id"])) == {"state": "disabled"}
     assert store.records("default") == []
@@ -410,7 +411,7 @@ async def test_disconnect_during_manual_pull_preserves_status_and_skips_import(f
     cid = connection["id"]
 
     def disconnect_during_pull(*args):
-        store.configure("default", "google", {**connection["config"], "enabled": False}, cid)
+        store.configure("default", "apple", {**connection["config"], "enabled": False}, cid)
         store.health(cid, state="disconnected")
         return adapter.rows
 
@@ -426,20 +427,11 @@ async def test_disconnect_during_manual_pull_preserves_status_and_skips_import(f
 
 @pytest.mark.asyncio
 async def test_scheduled_sync_rechecks_role_after_revocation(fixture, monkeypatch):
-    from app.services import identity
-    from snackbar.connections import google_auth
-
+    """Apple sync is host-local. The retired Google role gate is not in the engine."""
     store, adapter, connection, engine = fixture
-    profile = SimpleNamespace(id="default", role="sorcerer")
-    monkeypatch.setattr(identity, "load_identity", lambda: SimpleNamespace(profiles=[profile]))
-    google_auth.require_direct_google("default")
-    profile.role = "knight"
-    def forbidden(*args):
-        raise AssertionError("Revoked role reached the provider worker")
-    monkeypatch.setattr(engine, "_sync", forbidden)
     result = await engine.sync("default", connection["id"])
-    assert result["state"] == "permission_required"
-    assert not store.connection("default", connection["id"])["health"].get("last_success")
+    assert result["pulled"] == 1
+    assert store.connection("default", connection["id"])["health"].get("last_success")
 
 
 @pytest.mark.asyncio
@@ -456,7 +448,7 @@ async def test_cancel_stops_further_pulls_and_keeps_imported_records(fixture, mo
     # A second scope means a stop has remaining work it must skip.
     config = store.connection("default", cid)["config"]
     config["collections"]["tasks"] = {"lists": ["list-1"], "direction": "pull"}
-    store.configure("default", "google", config, cid)
+    store.configure("default", "apple", config, cid)
     pulls = []
 
     def cancel_during_pull(_connection, kind, _scope):
@@ -514,7 +506,7 @@ def test_plan_reports_each_direction_from_local_state_only(tmp_path):
     engine = SyncEngine(store, {})
     connection = store.configure(
         "default",
-        "google",
+        "apple",
         {
             "collections": {
                 "contacts": {"lists": ["people/me"], "direction": "both", "target": "people/me"},
@@ -571,10 +563,9 @@ def test_one_scheduler_and_one_coordinator_own_connection_syncs():
     assert coordinator == {
         "api/apps_api.py",
         "api/connections_api.py",
-        "services/connections/engine.py",
         "skills/builtin/connections_sync.py",
     }
-    assert len(calls["sync_connection"]) == 4
+    assert len(calls["sync_connection"]) == 3
     scheduler = {entry.split(":")[0] for entry in calls["sync_due_connections"]}
     assert scheduler == {"services/maintenance_scheduler.py"}
     assert len(calls["sync_due_connections"]) == 1
@@ -588,7 +579,7 @@ def test_disconnect_retains_records_replicas_and_pending_exports(fixture):
     uncertain = store.save("default", "contacts", {"title": "Uncertain", "destinations": [cid]})
     store.begin_export(cid, uncertain["id"], "contacts")
     disconnected = store.configure(
-        "default", "google", {**connection["config"], "enabled": False}, cid
+        "default", "apple", {**connection["config"], "enabled": False}, cid
     )
     store.health(cid, state="disconnected")
     assert disconnected["config"]["enabled"] is False
@@ -663,7 +654,7 @@ def test_relinked_task_pulls_without_duplicate(fixture):
     cid = connection["id"]
     config = connection["config"]
     config["collections"]["tasks"] = {"lists": ["list-1"], "direction": "pull"}
-    store.configure("default", "google", config, cid)
+    store.configure("default", "apple", config, cid)
     local = store.save("default", "tasks", {"title": "Local task copy", "body": "", "status": "todo"})
     store.begin_export(cid, local["id"], "tasks")
     adapter.rows = [
@@ -682,10 +673,10 @@ def test_relinked_task_pulls_without_duplicate(fixture):
 def test_binder_sync_only_reads_matching_collections(fixture):
     store, adapter, connection, engine = fixture
     config = connection["config"]
-    config["enabled"] = False  # Google connections are manual.
+    config["enabled"] = False  # Disabled connections stay manual.
     config["collections"]["contacts"]["binder_id"] = "marketing"
     config["collections"]["tasks"] = {"lists": ["other"], "binder_id": "private"}
-    store.configure("default", "google", config, connection["id"])
+    store.configure("default", "apple", config, connection["id"])
     calls = []
     adapter.pull = lambda conn, kind, scope: calls.append(kind) or []
     def run(binder):

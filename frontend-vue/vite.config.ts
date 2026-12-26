@@ -159,6 +159,9 @@ export default defineConfig({
       "macbook.tailc7bdeb.ts.net",
       "freddy-imac.tailc7bdeb.ts.net",
       "dell-mint.tailc7bdeb.ts.net",
+      "wonderland.tailc7bdeb.ts.net",
+      "agentdigital.tailc7bdeb.ts.net",
+      "everland.tailc7bdeb.ts.net",
       ...(process.env.VITE_ALLOWED_HOSTS
         ? process.env.VITE_ALLOWED_HOSTS.split(",").map((h) => h.trim()).filter(Boolean)
         : []),

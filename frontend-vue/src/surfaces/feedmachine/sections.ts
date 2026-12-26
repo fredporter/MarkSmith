@@ -5,11 +5,12 @@
  * older surfaces keep landing in the right place: interests arrive from
  * Settings and tab=social from the retired uiHub dashboard tab.
  *
- * Workspace settings are NOT a Feedmachine section any more (Fred,
- * 2026-12-25, entry 55): they render in place under System > Workspace,
+ * Space settings are NOT a Feedmachine section any more (Fred,
+ * 2026-12-25, entry 55): they render in place under System > Space,
  * and the old Feedmachine workspace links redirect there — one settings
- * surface, never a duplicate. `isWorkspaceSettingsLink` names those
- * legacy links for the router guard.
+ * surface, never a duplicate. `isSpaceSettingsLink` names those
+ * legacy links for the router guard. Workspace became Space the same
+ * day, with Space names wonderland / agentdigital / everland.
  */
 export type FeedmachineSection =
   | "feeds"
@@ -40,24 +41,29 @@ const SECTION_ALIASES: Record<string, FeedmachineSection> = {
 };
 
 /** Legacy Feedmachine workspace-settings links; the router sends these
- * to /system?tab=workspace, where the settings now live. */
-const WORKSPACE_SETTINGS_ALIASES = new Set([
+ * to /system?tab=space, where the settings now live. */
+const SPACE_SETTINGS_ALIASES = new Set([
   "workspaces",
   "workspace",
   "workspace-settings",
   "social-connect",
+  "space",
+  "space-settings",
 ]);
 
-export function isWorkspaceSettingsLink(
+export function isSpaceSettingsLink(
   section: unknown,
   tab?: unknown,
 ): boolean {
   return [section, tab].some(
     (value) =>
       typeof value === "string" &&
-      WORKSPACE_SETTINGS_ALIASES.has(value.trim().toLowerCase()),
+      SPACE_SETTINGS_ALIASES.has(value.trim().toLowerCase()),
   );
 }
+
+/** @deprecated Renamed with Workspace -> Space; kept for old imports. */
+export const isWorkspaceSettingsLink = isSpaceSettingsLink;
 
 export function resolveFeedmachineSection(
   section: unknown,
@@ -72,25 +78,47 @@ export function resolveFeedmachineSection(
   return "feeds";
 }
 
-/** Feedmachine workspaces: two User workspaces, wizard is Developer Mode.
- * Settings render under System > Workspace; wizard only in Developer Mode. */
-export const FEEDMACHINE_WORKSPACES = [
+/** Spaces (Fred, 2026-12-25): wonderland = fredporter,
+ * agentdigital = fitzroysttheatre, everland = wizard. `id` is the
+ * stable internal id (data + secret namespaces keep it); `name` is
+ * the user-visible Space name. everland shows only in Developer Mode.
+ * Settings render under System > Space. */
+export const SPACES = [
   {
-    name: "fredporter",
+    id: "fredporter",
+    name: "wonderland",
     mode: "User",
-    note: "Personal social workspace, owned by Feedmachine.",
+    note: "Personal social Space, owned by Feedmachine.",
   },
   {
-    name: "fitzroysttheatre",
+    id: "fitzroysttheatre",
+    name: "agentdigital",
     mode: "User",
-    note: "Fitzroy Street Theatre social workspace, owned by Feedmachine.",
+    note: "Fitzroy Street Theatre social Space, owned by Feedmachine.",
   },
   {
-    name: "wizard",
+    id: "wizard",
+    name: "everland",
     mode: "Developer Mode",
-    note: "Advanced and dev workspace; user and workspace secrets stay in separate lists.",
+    note: "Advanced and dev Space; user and Space secrets stay in separate lists.",
   },
 ] as const;
+
+export type SpaceId = (typeof SPACES)[number]["id"];
+
+/** Resolve a Space by stable id or display name (legacy aliases too). */
+export function resolveSpace(value: string | null | undefined) {
+  if (!value) return undefined;
+  const wanted = value.trim().toLowerCase();
+  return SPACES.find((space) => space.id === wanted || space.name === wanted);
+}
+
+export function spaceDisplayName(value: string | null | undefined): string {
+  return resolveSpace(value)?.name ?? value ?? "";
+}
+
+/** @deprecated Renamed with Workspace -> Space; kept for old imports. */
+export const FEEDMACHINE_WORKSPACES = SPACES;
 
 /** Social carousels keep their authored order, capped at twelve slides. */
 export const CAROUSEL_MAX_SLIDES = 12;

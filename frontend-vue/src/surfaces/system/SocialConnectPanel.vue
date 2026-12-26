@@ -1,28 +1,28 @@
 <template>
   <section class="social-connect" aria-labelledby="social-title">
     <header>
-      <h2 id="social-title">uSocial workspace settings</h2>
+      <h2 id="social-title">uSocial Space settings</h2>
       <p>Manage Cloudflare, CogSend, the local social vault and publication-feed defaults.</p>
     </header>
 
     <div class="social-field">
-      <label for="social-workspace">Workspace</label>
+      <label for="social-workspace">Space</label>
       <div class="social-actions">
         <div class="social-picker">
           <select id="social-workspace" v-model="selectedName" :disabled="busy || loading">
-            <option v-if="!legacyUrl && !visibleWorkspaces.length" value="">No workspaces yet</option>
-            <option v-if="legacyUrl && !visibleWorkspaces.some((workspace) => workspace.name === 'fredporter')" value="">fredporter</option>
+            <option v-if="!legacyUrl && !visibleWorkspaces.length" value="">No Spaces yet</option>
+            <option v-if="legacyUrl && !visibleWorkspaces.some((workspace) => workspace.name === 'fredporter')" value="">wonderland</option>
             <option v-for="workspace in visibleWorkspaces" :key="workspace.name" :value="workspace.name">
-              {{ workspace.name }}
+              {{ spaceDisplayName(workspace.name) }}
             </option>
           </select>
           <UIcon class="social-picker-chevron" name="expand_more" aria-hidden="true" />
         </div>
         <a v-if="openUrl" class="usx-btn usx-btn--primary" :href="openUrl" target="_blank" rel="noopener noreferrer">
-          <UIcon name="open_in_new" /> Open workspace
+          <UIcon name="open_in_new" /> Open Space
         </a>
         <button v-if="creatableWorkspaces.length" class="usx-btn" type="button" :disabled="busy || loading" @click="showCreate = !showCreate">
-          <UIcon :name="showCreate ? 'close' : 'add'" /> {{ showCreate ? "Close setup" : "Add workspace" }}
+          <UIcon :name="showCreate ? 'close' : 'add'" /> {{ showCreate ? "Close setup" : "Add Space" }}
         </button>
         <button class="usx-btn" type="button" :disabled="busy || loading" @click="refresh()">
           <UIcon name="refresh" /> Refresh
@@ -30,21 +30,21 @@
       </div>
     </div>
 
-    <p v-if="loading" role="status">Loading workspaces…</p>
+    <p v-if="loading" role="status">Loading Spaces…</p>
     <p v-if="error" role="alert" class="social-error">{{ error }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>
 
     <form v-if="showCreate && creatableWorkspaces.length" class="social-panel" @submit.prevent="create">
-      <h3>Add a workspace</h3>
+      <h3>Add a Space</h3>
       <label class="social-field">
-        Workspace
+        Space
         <span class="social-picker">
           <select v-model="newName" required :disabled="busy">
-            <option v-for="name in creatableWorkspaces" :key="name" :value="name">{{ name }}</option>
+            <option v-for="name in creatableWorkspaces" :key="name" :value="name">{{ spaceDisplayName(name) }}</option>
           </select>
           <UIcon class="social-picker-chevron" name="expand_more" aria-hidden="true" />
         </span>
-        <small>Feedmachine has three workspaces: fredporter and fitzroysttheatre (User){{ developerMode ? ", wizard (Developer Mode)" : "" }}.</small>
+        <small>Feedmachine has three Spaces: wonderland and agentdigital (User){{ developerMode ? ", everland (Developer Mode)" : "" }}.</small>
       </label>
       <label class="social-field">
         Cloudflare Account ID
@@ -63,8 +63,8 @@
         <article class="social-panel social-setup-card">
           <UIcon name="campaign" aria-hidden="true" />
           <div>
-            <h3>Workspace Setup</h3>
-            <p>Connect the Cloudflare worker, publication feed defaults and workspace credentials.</p>
+            <h3>Space Setup</h3>
+            <p>Connect the Cloudflare worker, publication feed defaults and Space credentials.</p>
           </div>
           <RouterLink class="usx-btn usx-btn--primary"
             :to="`/social/setup?story=workspace&workspace=${encodeURIComponent(selected.name)}`">
@@ -94,7 +94,7 @@
         },
       })">
         <h3>Publication feed</h3>
-        <p>These defaults are emitted with each workspace feed for CogSend, uHome and content engines.</p>
+        <p>These defaults are emitted with each Space feed for CogSend, uHome and content engines.</p>
         <label class="social-field">Feed title<input v-model.trim="feedTitle" maxlength="120" required :disabled="busy" /></label>
         <label class="social-field">Meta description<textarea v-model.trim="feedDescription" maxlength="500" rows="3" :disabled="busy" /></label>
         <div class="social-grid">
@@ -114,7 +114,7 @@
       </form>
 
       <details id="social-connection" class="social-panel social-advanced">
-        <summary>Cloudflare workspace connection</summary>
+        <summary>Cloudflare Space connection</summary>
         <form @submit.prevent="run('settings', { url, profile })">
         <h3>Cloudflare connection</h3>
         <dl class="social-details">
@@ -127,7 +127,7 @@
             pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{0,63}" :disabled="busy" />
         </label>
         <label class="social-field">
-          Workspace URL
+          Space URL
           <input v-model.trim="url" type="url" placeholder="https://usocialfeed-studio.example.workers.dev" :disabled="busy" />
         </label>
         <div class="social-actions">
@@ -142,7 +142,7 @@
         <summary>Cloudflare deployment</summary>
         <section aria-labelledby="social-deploy">
         <h3 id="social-deploy">Deployment</h3>
-        <p>Sign in to Wrangler and enable R2 in the target account. Deploy the Worker, apply the database migrations, then push the workspace secrets.</p>
+        <p>Sign in to Wrangler and enable R2 in the target account. Deploy the Worker, apply the database migrations, then push the Space secrets.</p>
         <div class="social-actions">
           <button class="usx-btn" type="button" :disabled="busy" @click="run('validate')">
             <UIcon name="check_circle" /> Validate configuration
@@ -158,10 +158,10 @@
       </details>
 
       <details class="social-panel social-advanced">
-        <summary>Workspace encryption secret</summary>
+        <summary>Space encryption secret</summary>
         <section aria-labelledby="social-secrets">
-        <h3 id="social-secrets">Workspace secrets</h3>
-        <p v-if="selected.has_key">The workspace encryption key is saved in uCore. Push it before opening a new instance to claim it.</p>
+        <h3 id="social-secrets">Space secrets</h3>
+        <p v-if="selected.has_key">The Space encryption key is saved in uCore. Push it before opening a new instance to claim it.</p>
         <form v-else class="social-key-form" @submit.prevent="saveKey">
           <label class="social-field">
             Encryption key
@@ -181,25 +181,25 @@
         </form>
         <div class="social-actions" v-if="selected.has_key">
           <button class="usx-btn" type="button" :disabled="busy" @click="run('push-secrets')">
-            <UIcon name="key" /> Push workspace secrets
+            <UIcon name="key" /> Push Space secrets
           </button>
         </div>
         </section>
       </details>
 
       <details class="social-panel social-advanced">
-        <summary>Remove workspace</summary>
+        <summary>Remove Space</summary>
         <section aria-labelledby="social-remove">
-          <h3 id="social-remove">Remove this workspace</h3>
-          <p>Deletes the local workspace record and its stored secrets. The social vault and the deployed Cloudflare resources are kept.</p>
+          <h3 id="social-remove">Remove this Space</h3>
+          <p>Deletes the local Space record and its stored secrets. The social vault and the deployed Cloudflare resources are kept.</p>
           <form class="social-key-form" @submit.prevent="removeWorkspace">
             <label class="social-field">
-              Type <code>{{ selected.name }}</code> to confirm
-              <input v-model.trim="removeConfirm" autocomplete="off" :placeholder="selected.name" :disabled="busy" />
+              Type <code>{{ spaceDisplayName(selected.name) }}</code> to confirm
+              <input v-model.trim="removeConfirm" autocomplete="off" :placeholder="spaceDisplayName(selected.name)" :disabled="busy" />
             </label>
             <div class="social-actions">
-              <button type="submit" class="usx-btn usx-btn--danger" :disabled="busy || removeConfirm !== selected.name">
-                <UIcon name="delete" /> Remove workspace
+              <button type="submit" class="usx-btn usx-btn--danger" :disabled="busy || !removeConfirmed">
+                <UIcon name="delete" /> Remove Space
               </button>
             </div>
           </form>
@@ -208,7 +208,7 @@
 
       <section id="social-local" class="social-panel" aria-labelledby="social-local">
         <h3 id="social-local">CogSend API and local vault</h3>
-        <p>The API key lets uCore read this workspace's CogSend media library. Local binaries stay outside Git; only Markdown and JSON indexes are tracked.</p>
+        <p>The API key lets uCore read this Space's CogSend media library. Local binaries stay outside Git; only Markdown and JSON indexes are tracked.</p>
         <form class="social-key-form" @submit.prevent="saveApiKey">
           <label class="social-field">
             CogSend personal API key
@@ -222,7 +222,7 @@
         </form>
         <form class="social-key-form" @submit.prevent="run('vault-settings', { vault: vaultPath })">
           <label class="social-field">
-            Workspace vault
+            Space vault
             <input v-model.trim="vaultPath" required :disabled="busy" />
             <small>Choose a path beneath your Vault or Shared documents.</small>
           </label>
@@ -241,15 +241,16 @@ import { UCORE_BASE } from "../../api/base";
 import { fetchUiHubCards } from "../../api/uiHubCards";
 import type { SocialFeedSettings } from "../../api/social";
 import UIcon from "../../skills/atoms/UIcon.vue";
-import { FEEDMACHINE_WORKSPACES } from "../feedmachine/sections";
+import { SPACES, spaceDisplayName } from "../feedmachine/sections";
 
 /**
- * Workspace settings controls (entry 55): rendered in place under
- * System > Workspace via WorkspaceSettingsPanel. Only the three
- * Feedmachine workspaces exist here — fredporter and fitzroysttheatre
- * (User), wizard only when Developer Mode is on, so user and developer
- * workspace settings stay mutually hidden. Secret values are never
- * shown; user and workspace secrets stay in separate lists.
+ * Space settings controls (entry 55): rendered in place under
+ * System > Space via SpaceSettingsPanel. Only the three Spaces exist
+ * here — wonderland (fredporter) and agentdigital (fitzroysttheatre)
+ * are User, everland (wizard) only when Developer Mode is on, so user
+ * and developer Space settings stay mutually hidden. Stable ids keep
+ * data and secret namespaces; display names are the Space names.
+ * Secret values are never shown; user and Space secrets stay separate.
  */
 const props = withDefaults(defineProps<{ developerMode?: boolean }>(), {
   developerMode: false,
@@ -274,14 +275,14 @@ const workspaces = ref<SocialWorkspace[]>([]);
 const legacyUrl = ref("");
 const selectedName = ref(localStorage.getItem(selectionKey) ?? "");
 const visibleWorkspaces = computed(() =>
-  FEEDMACHINE_WORKSPACES
-    .filter((workspace) => workspace.mode !== "Developer Mode" || props.developerMode)
-    .flatMap((workspace) => workspaces.value.filter((row) => row.name === workspace.name)),
+  SPACES
+    .filter((space) => space.mode !== "Developer Mode" || props.developerMode)
+    .flatMap((space) => workspaces.value.filter((row) => row.name === space.id)),
 );
 const creatableWorkspaces = computed(() =>
-  FEEDMACHINE_WORKSPACES
-    .filter((workspace) => workspace.mode !== "Developer Mode" || props.developerMode)
-    .map((workspace) => workspace.name)
+  SPACES
+    .filter((space) => space.mode !== "Developer Mode" || props.developerMode)
+    .map((space) => space.id)
     .filter((name) => !workspaces.value.some((row) => row.name === name)),
 );
 const selected = computed(() => visibleWorkspaces.value.find((workspace) => workspace.name === selectedName.value));
@@ -370,7 +371,7 @@ async function refresh() {
     if (!selected.value) selectedName.value = legacyUrl.value ? "" : visibleWorkspaces.value[0]?.name ?? "";
     if (!legacyUrl.value && !visibleWorkspaces.value.length) showCreate.value = true;
   } catch (failure) {
-    error.value = failure instanceof Error ? failure.message : "Could not load Socials workspaces.";
+    error.value = failure instanceof Error ? failure.message : "Could not load Socials Spaces.";
   } finally {
     loading.value = false;
   }
@@ -386,21 +387,21 @@ async function execute(message: string, work: () => Promise<void>, success: stri
     notice.value = success;
   } catch (failure) {
     notice.value = "";
-    error.value = failure instanceof Error ? failure.message : "The workspace operation failed.";
+    error.value = failure instanceof Error ? failure.message : "The Space operation failed.";
   } finally {
     busy.value = false;
   }
 }
 
 async function create() {
-  await execute("Creating workspace…", async () => {
+  await execute("Creating Space…", async () => {
     const workspace = await request<SocialWorkspace>("", { name: newName.value, account_id: accountId.value });
     workspaces.value = [...workspaces.value, workspace].sort((a, b) => a.name.localeCompare(b.name));
     selectedName.value = workspace.name;
     showCreate.value = false;
     newName.value = "";
     accountId.value = "";
-  }, "Workspace created.");
+  }, "Space created.");
 }
 
 const messages = {
@@ -409,10 +410,10 @@ const messages = {
   deploy: ["Deploying to Cloudflare…", "Deployment completed. Apply database migrations and push secrets for a new instance."],
   migrate: ["Applying database migrations…", "Database migrations completed."],
   "save-key": ["Saving encryption key…", "Encryption key saved."],
-  "push-secrets": ["Pushing workspace secrets…", "Workspace secrets pushed."],
+  "push-secrets": ["Pushing Space secrets…", "Space secrets pushed."],
   "save-api-key": ["Saving CogSend API key…", "CogSend API key saved."],
   "feed-settings": ["Saving feed defaults…", "Publication feed defaults saved."],
-  "vault-settings": ["Saving vault path…", "Workspace vault saved."],
+  "vault-settings": ["Saving vault path…", "Space vault saved."],
 } as const;
 
 async function run(action: keyof typeof messages, body: Record<string, unknown> = {}) {
@@ -446,15 +447,20 @@ function saveApiKey() {
   });
 }
 
+const removeConfirmed = computed(() => {
+  const name = selected.value?.name;
+  return Boolean(name) && [name, spaceDisplayName(name)].includes(removeConfirm.value);
+});
+
 async function removeWorkspace() {
   const name = selected.value?.name;
-  if (!name || removeConfirm.value !== name) return;
-  await execute("Removing workspace…", async () => {
+  if (!name || !removeConfirmed.value) return;
+  await execute("Removing Space…", async () => {
     await request<{ removed: string }>(`/${name}/remove`, { confirm: name });
     workspaces.value = workspaces.value.filter((row) => row.name !== name);
     selectedName.value = visibleWorkspaces.value[0]?.name ?? "";
     removeConfirm.value = "";
-  }, "Workspace removed. Its vault and Cloudflare resources were kept.");
+  }, "Space removed. Its vault and Cloudflare resources were kept.");
 }
 
 onMounted(refresh);

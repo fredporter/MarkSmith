@@ -46,6 +46,18 @@ export function createServer(): McpServer {
   );
 
   server.registerTool(
+    "home.ssh.identity",
+    { description: "Read this device's home SSH identity: unix user, public login key, and whether port 22 answers. Never a private key.", inputSchema: z.object({}) },
+    async () => read("/api/home-ssh/identity"),
+  );
+
+  server.registerTool(
+    "home.ssh.status",
+    { description: "Read home-network SSH mesh status for wonderland, agentdigital, and everland.", inputSchema: z.object({}) },
+    async () => read("/api/home-ssh/status"),
+  );
+
+  server.registerTool(
     "developer.repositories.list",
     {
       description: "List repositories visible to the uCore Developer surface.",
@@ -147,9 +159,47 @@ export function createServer(): McpServer {
   );
 
   server.registerTool(
+    "flow.task.context.get",
+    {
+      description: "Read bounded workflow context for one uFlow task.",
+      inputSchema: z.object({ task_id: z.string().min(1).max(200) }),
+    },
+    async ({ task_id }) =>
+      read(`/api/workflow/tasks/${encodeURIComponent(task_id)}/context`),
+  );
+
+  server.registerTool(
+    "flow.binders.list",
+    {
+      description: "List available binder metadata without changing binder contents.",
+      inputSchema: z.object({}),
+    },
+    async () => read("/api/binder/list"),
+  );
+
+  server.registerTool(
+    "flow.binder.get",
+    {
+      description: "Read one binder and its contents by binder id.",
+      inputSchema: z.object({ binder_id: z.string().min(1).max(200) }),
+    },
+    async ({ binder_id }) =>
+      read(`/api/binder/${encodeURIComponent(binder_id)}`),
+  );
+
+  server.registerTool(
+    "agent.instructions.get",
+    {
+      description: "Read the active agent instruction files, including AGENTS.md.",
+      inputSchema: z.object({}),
+    },
+    async () => read("/api/agent-shells/instructions"),
+  );
+
+  server.registerTool(
     "knowledge.search",
     {
-      description: "Search indexed Markdown through the canonical uKnowledge route.",
+      description: "Search indexed knowledge and memory Markdown through the canonical uKnowledge route.",
       inputSchema: z.object({
         query: z.string().min(1).max(500),
         workspaceId: z.string().max(100).optional(),

@@ -28,7 +28,7 @@ END = "<!-- capabilities:end -->"
 
 def render_block() -> str:
     """The exact block the document must carry."""
-    from app.services.connections.capabilities import render_matrix
+    from snackbar.connections.capabilities import render_matrix
 
     return f"{BEGIN}\n\n{render_matrix()}\n\n{END}"
 

@@ -51,7 +51,7 @@
  * and dispatch. Existing panels are reused as-is — FeedsPanel
  * (workflow), InterestsSettingsPanel (system), SocialDashboardPanel
  * (dashboard) — so no logic is duplicated and their APIs stay
- * Feedmachine-owned. Workspace settings moved to System > Workspace
+ * Feedmachine-owned. Space settings moved to System > Space
  * (entry 55); the router redirects the old links there.
  */
 import { computed, ref } from "vue";

@@ -310,108 +310,13 @@ def test_every_unattended_write_job_holds_a_standing_grant():
         # $UDOS_HOME/docs-mirror so the product serves docs it owns rather than reading
         # a working tree; it writes only inside UDOS_HOME and never touches canon.
         "docs_mirror_sync",
-        "engineering_reconcile",
     }
 
 
-@pytest.mark.asyncio
-async def test_engineering_recovery_runs_as_a_daily_granted_job(tmp_path, monkeypatch):
-    from app.core.settings import settings
+def test_retired_engineering_reconcile_is_not_scheduled():
     from app.services import maintenance_scheduler as mod
-    from app.skills.builtin.engineering_reconcile import EngineeringReconcile
 
-    script = tmp_path / "uEngineering" / "engineering.py"
-    script.parent.mkdir()
-    script.write_text(
-        'import json, sys\n'
-        'assert sys.argv[1:] == ["reconcile"]\n'
-        'print(json.dumps({"recovered": [{"card": "a"}], "skipped": []}))\n'
-    )
-    monkeypatch.setattr(settings, "udos_root", tmp_path)
-    monkeypatch.setattr(settings, "udos_home", tmp_path / "state")
-    job = next(item for item in mod.DEFAULT_JOBS if item.skill_id == "engineering_reconcile")
-    scheduler = mod.MaintenanceScheduler(state_path=tmp_path / "maintenance.json", jobs=(job,))
-
-    async def run(skill_id, *, execution_authorized, **kwargs):
-        assert skill_id == "engineering_reconcile"
-        assert execution_authorized
-        return await EngineeringReconcile().run()
-
-    monkeypatch.setattr(mod, "run_skill_by_id", run)
-    result = await scheduler.run_due(datetime(2026, 6, 21, 4, 50))
-    assert result[0]["result"]["recovered"] == [{"card": "a"}]
-    assert await scheduler.run_due(datetime(2026, 6, 21, 5, 0)) == []
-
-
-@pytest.mark.asyncio
-async def test_engineering_recovery_missing_install_is_a_shape_consistent_skip(tmp_path, monkeypatch):
-    """A host without uEngineering skips honestly: lists, counts, installed flag.
-
-    The previous shape (`"skipped": "uEngineering is not installed"`) put a
-    bare string where every consumer expects a list of items.
-    """
-    from app.core.settings import settings
-    from app.skills.builtin.engineering_reconcile import EngineeringReconcile
-
-    monkeypatch.setattr(settings, "udos_root", tmp_path)
-    result = await EngineeringReconcile().run()
-    assert result["success"] is True
-    assert result["installed"] is False
-    assert result["recovered"] == []
-    assert result["recovered_count"] == 0
-    assert result["skipped_count"] == 1
-    assert result["skipped"][0]["reason"] == "uEngineering is not installed"
-    assert result["skipped"][0]["script"].endswith("uEngineering/engineering.py")
-
-
-@pytest.mark.asyncio
-async def test_engineering_recovery_rejects_malformed_reports(tmp_path, monkeypatch):
-    """Malformed JSON, a wrong shape and scalar items are all failures."""
-    from app.core.settings import settings
-    from app.skills.builtin.engineering_reconcile import EngineeringReconcile
-
-    script = tmp_path / "uEngineering" / "engineering.py"
-    script.parent.mkdir()
-    monkeypatch.setattr(settings, "udos_root", tmp_path)
-
-    script.write_text('print("not json")\n')
-    result = await EngineeringReconcile().run()
-    assert result["success"] is False
-    assert "Invalid Engineering recovery report" in result["error"]
-
-    script.write_text(
-        'import json\nprint(json.dumps({"recovered": "a", "skipped": []}))\n'
-    )
-    result = await EngineeringReconcile().run()
-    assert result == {"success": False, "error": "Invalid Engineering recovery report shape"}
-
-    script.write_text(
-        'import json\nprint(json.dumps({"recovered": [], "skipped": ["lease busy"]}))\n'
-    )
-    result = await EngineeringReconcile().run()
-    assert result == {"success": False, "error": "Invalid Engineering recovery report shape"}
-
-
-@pytest.mark.asyncio
-async def test_engineering_recovery_reports_a_failed_command(tmp_path, monkeypatch):
-    from app.core.settings import settings
-    from app.skills.builtin.engineering_reconcile import EngineeringReconcile
-
-    script = tmp_path / "uEngineering" / "engineering.py"
-    script.parent.mkdir()
-    script.write_text('import sys\nprint("lease busy", file=sys.stderr)\nsys.exit(1)\n')
-    monkeypatch.setattr(settings, "udos_root", tmp_path)
-    result = await EngineeringReconcile().run()
-    assert result == {"success": False, "error": "lease busy"}
-
-
-@pytest.mark.asyncio
-async def test_engineering_recovery_requires_execution_authorization():
-    from app.skills.registry import run_skill_by_id
-
-    result = await run_skill_by_id("engineering_reconcile")
-    assert result["requires_confirmation"] is True
-    assert result["success"] is False
+    assert all(job.skill_id != "engineering_reconcile" for job in mod.DEFAULT_JOBS)
 
 
 @pytest.mark.asyncio
@@ -512,8 +417,9 @@ async def test_routine_route_requires_admin_and_confirmation(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_cycle_runs_timed_admission_and_retention(tmp_path, monkeypatch):
-    import app.services.maintenance_scheduler as mod
     from snackbar.connections import engine
+
+    import app.services.maintenance_scheduler as mod
 
     called: list[str] = []
 
@@ -541,8 +447,9 @@ async def test_cycle_runs_timed_admission_and_retention(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_start_reconciles_timed_claims(tmp_path, monkeypatch):
-    import app.services.maintenance_scheduler as mod
     from snackbar.connections import engine
+
+    import app.services.maintenance_scheduler as mod
 
     called: list[str] = []
 

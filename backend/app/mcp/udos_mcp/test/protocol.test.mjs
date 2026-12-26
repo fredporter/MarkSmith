@@ -7,6 +7,8 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 const requests = [];
 const fixtures = {
   "/api/health/full": { status: "ok" },
+  "/api/home-ssh/identity": { device: "wonderland", user: "fredbook", sshd: true },
+  "/api/home-ssh/status": { coordinator: "everland", peers: [] },
   "/api/developer/repos": { repos: ["uCore"], count: 1 },
   "/api/developer/repos/uCore/status": { repo: "uCore", clean: true },
   "/api/developer/repos/uCore/search?q=literal&limit=5": { matches: [], count: 0 },
@@ -15,6 +17,10 @@ const fixtures = {
   "/api/developer/repos/uCore/actions": { actions: [{ id: "test" }] },
   "/api/developer/command-runs?repository=uCore": { runs: [], count: 0 },
   "/api/workflow/tasks?scope=all": { tasks: [], count: 0, scope: "all" },
+  "/api/workflow/tasks/task-1/context": { task: { id: "task-1" }, context: [] },
+  "/api/binder/list": { binders: [], count: 0 },
+  "/api/binder/demo": { binder: { id: "demo", entries: [] } },
+  "/api/agent-shells/instructions": { files: { "AGENTS.md": "# Agent instructions" } },
   "/api/knowledge/search?q=mcp&limit=5": { results: [], count: 0 },
   "/api/gridsmith/tools": { tools: ["grid.create"] },
   "/api/snackbar/sync": { counts: { conflicts: 0, pending_exports: 0 } },
@@ -54,6 +60,7 @@ after(async () => {
 test("advertises only the approved read-only surface", async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(({ name }) => name).sort(), [
+    "agent.instructions.get",
     "code.grid.tools.list",
     "developer.actions.list",
     "developer.command-runs.list",
@@ -62,7 +69,12 @@ test("advertises only the approved read-only surface", async () => {
     "developer.repositories.list",
     "developer.repository.search",
     "developer.repository.status",
+    "flow.binder.get",
+    "flow.binders.list",
+    "flow.task.context.get",
     "flow.tasks.list",
+    "home.ssh.identity",
+    "home.ssh.status",
     "knowledge.search",
     "snackbar.sync.get",
     "social.connections.list",
@@ -77,6 +89,8 @@ test("advertises only the approved read-only surface", async () => {
 test("calls each backing API with bounded encoded arguments", async () => {
   const calls = [
     ["system.health.get", {}],
+    ["home.ssh.identity", {}],
+    ["home.ssh.status", {}],
     ["developer.repositories.list", {}],
     ["developer.repository.status", { repository: "uCore" }],
     ["developer.repository.search", { repository: "uCore", query: "literal", limit: 5 }],
@@ -85,6 +99,10 @@ test("calls each backing API with bounded encoded arguments", async () => {
     ["developer.commands.list", { repository: "uCore" }],
     ["developer.command-runs.list", { repository: "uCore" }],
     ["flow.tasks.list", { scope: "all" }],
+    ["flow.task.context.get", { task_id: "task-1" }],
+    ["flow.binders.list", {}],
+    ["flow.binder.get", { binder_id: "demo" }],
+    ["agent.instructions.get", {}],
     ["knowledge.search", { query: "mcp", limit: 5 }],
     ["code.grid.tools.list", {}],
     ["snackbar.sync.get", {}],

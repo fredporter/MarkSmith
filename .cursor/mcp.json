@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "marksmith": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/backend/app/mcp/udos_mcp/build/index.js"],
+      "env": {
+        "UCORE_URL": "http://127.0.0.1:8484"
+      }
+    }
+  }
+}

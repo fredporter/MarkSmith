@@ -1,11 +1,26 @@
 from __future__ import annotations
 
-from snackbar.clipboard.clipboard_buffer import (
-    DEFAULT_MAX_DAYS,
-    DEFAULT_MAX_ITEMS,
-    capture_current_clipboard,
-    cleanup_history,
-)
+try:
+    from snackbar.clipboard.clipboard_buffer import (
+        DEFAULT_MAX_DAYS,
+        DEFAULT_MAX_ITEMS,
+        capture_current_clipboard,
+        cleanup_history,
+    )
+except ImportError:
+    import os
+
+    # Same defaults the Snackbar clipboard buffer reads, so the skill stays
+    # registered when that package is not installed on this host.
+    DEFAULT_MAX_ITEMS = int(os.getenv("UCORE_CLIPBOARD_MAX_ITEMS", "500"))
+    DEFAULT_MAX_DAYS = int(os.getenv("UCORE_CLIPBOARD_MAX_DAYS", "30"))
+
+    def capture_current_clipboard(*_args, **_kwargs):
+        raise RuntimeError("Snackbar clipboard is unavailable")
+
+    def cleanup_history(*_args, **_kwargs):
+        raise RuntimeError("Snackbar clipboard is unavailable")
+
 from app.core.logging import log
 from app.skills.base import BaseSkill, SkillMeta, SkillParam
 

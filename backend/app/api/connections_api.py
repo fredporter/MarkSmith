@@ -9,11 +9,23 @@ import uuid
 
 from aiohttp import web
 
-from snackbar.connections.engine import SyncEngine, cancel_key, sync_plan
-from snackbar.connections.providers import provider_capabilities
-from snackbar.connections.reconcile import duplicate_candidates, selected
-from snackbar.connections.store import CollectionStore
 from app.services.identity import get_full_identity
+
+# Profile checks stay importable when the private Snackbar package is absent.
+# When it is present, bind the same module attributes the connection tests patch.
+try:
+    from snackbar.connections.engine import SyncEngine, cancel_key, sync_plan
+    from snackbar.connections.providers import provider_capabilities
+    from snackbar.connections.reconcile import duplicate_candidates, selected
+    from snackbar.connections.store import CollectionStore
+except ImportError:
+    SyncEngine = cancel_key = sync_plan = None
+    provider_capabilities = duplicate_candidates = selected = CollectionStore = None
+
+
+def _require_snackbar() -> None:
+    if CollectionStore is None:
+        raise web.HTTPServiceUnavailable(text="Snackbar is not installed")
 
 
 def profile(request, *, identity=None):
@@ -33,6 +45,7 @@ def profile(request, *, identity=None):
 
 async def state(request):
     owner = profile(request)
+    _require_snackbar()
     store = CollectionStore()
     records = store.records(owner)
     from app.identity.story_store import IdentityStoryStore
@@ -84,6 +97,7 @@ async def setup(request):
     from app.identity.story_store import IdentityStoryStore
     from app.services.identity import update_profile
 
+    _require_snackbar()
     store = CollectionStore()
     previous = store.setup(owner)
     name = str(body.get("display_name", previous.get("display_name", ""))).strip()[:100]
@@ -246,6 +260,7 @@ async def binder_links(request):
     from app.services.binder_links import linked_records, sheet_links
 
     owner = profile(request)
+    _require_snackbar()
     binder = request.match_info["binder"]
     try:
         docs = get_binder_documents_dir(binder)
@@ -264,6 +279,7 @@ async def binder_links(request):
 
 async def configure(request):
     owner, body = profile(request), await request.json()
+    _require_snackbar()
     try:
         if body.get("provider") == "google":
             raise ValueError("Google connections are retired; Muse connectors own cloud Google access")
@@ -286,6 +302,7 @@ async def configure(request):
 
 async def action(request):
     owner, body = profile(request), await request.json() if request.body_exists else {}
+    _require_snackbar()
     store = CollectionStore()
     connection = store.connection(owner, request.match_info["connection"])
     if not connection:
@@ -491,7 +508,9 @@ async def contacts_index_rebuild(request):
 
 
 async def records(request):
-    owner, store = profile(request), CollectionStore()
+    owner = profile(request)
+    _require_snackbar()
+    store = CollectionStore()
     if request.method == "GET":
         account = request.query.get("account")
         provider = request.query.get("provider")

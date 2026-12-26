@@ -6,7 +6,6 @@ this catalogue entry and workflow steps referencing connections_sync; records st
 """
 
 from app.services.identity import get_full_identity
-from snackbar.snackbar_sync import sync_connection
 from app.skills.base import BaseSkill, SkillMeta, SkillParam
 
 
@@ -34,6 +33,10 @@ class ConnectionsSync(BaseSkill):
         identity = get_full_identity()
         if not identity.get("authenticated") or not identity.get("active_profile_id"):
             return {"success": False, "error": "Choose a user profile"}
+        try:
+            from snackbar.snackbar_sync import sync_connection
+        except ImportError:
+            return {"success": False, "error": "Snackbar is not installed"}
         result = await sync_connection(
             identity["active_profile_id"], connection_id, mission_id=mission_id
         )

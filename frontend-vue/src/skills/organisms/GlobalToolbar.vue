@@ -67,7 +67,15 @@
 
     <!-- Right: explicit global mode + display controls -->
     <div class="global-toolbar__right">
-      <button v-if="settings.advancedView" type="button" class="usx-btn global-toolbar__collapse" aria-label="Developer Mode ON, turn off" title="Developer Mode ON — turn off (re-enable in User Settings)" @click="settings.setAdvancedView(false)"aria-pressed="true"><span>Developer</span><span aria-hidden="true">ON</span></button>
+      <UsxToggle
+        v-if="settings.advancedView"
+        class="global-toolbar__collapse"
+        :model-value="true"
+        on-label="DEV"
+        aria-label="Developer Mode ON, turn off"
+        title="Developer Mode ON — turn off (re-enable in User Settings)"
+        @update:model-value="settings.setAdvancedView(false)"
+      />
       <button
         class="global-toolbar__icon-only global-toolbar__sync-btn global-toolbar__collapse"
         title="Sync active (Dashboard)"
@@ -160,6 +168,7 @@ import { useShellStore } from "../../stores/shell";
 import { useSettingsStore } from "../../stores/settings";
 import UIcon from "../atoms/UIcon.vue";
 import UBadge from "../atoms/UBadge.vue";
+import UsxToggle from "../molecules/UsxToggle.vue";
 import { useSetupStoriesStore } from "../../stores/setupStories";
 
 interface Props {

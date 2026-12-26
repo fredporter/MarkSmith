@@ -69,7 +69,7 @@
 
           <template v-else-if="step.kind === 'cogsend-api-key'">
             <p>
-              In CogSend ({{ step.workspace }} workspace) open
+              In CogSend ({{ spaceDisplayName(step.workspace) }} Space) open
               <strong>Settings → API &amp; MCP</strong> and generate a
               <strong>Read + write</strong> personal key. Paste the key
               shown once, starting <code>cog_</code>, here — it goes
@@ -222,6 +222,7 @@ import StoryWizard from '../../skills/organisms/StoryWizard.vue'
 import { useSetupStoriesStore, type SetupCategory, type SetupStep } from '../../stores/setupStories'
 import { useSettingsStore } from '../../stores/settings'
 import { UCORE_BASE } from '../../api/base'
+import { spaceDisplayName } from '../feedmachine/sections'
 
 const store = useSetupStoriesStore()
 const settings = useSettingsStore()

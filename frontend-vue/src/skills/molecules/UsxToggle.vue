@@ -10,12 +10,12 @@
     @click="emit('update:modelValue', !modelValue)"
   >
     <span class="usx-toggle__track" aria-hidden="true"><span class="usx-toggle__thumb" /></span>
-    <span class="usx-toggle__label">{{ modelValue ? 'ON' : 'OFF' }}</span>
+    <span class="usx-toggle__label">{{ modelValue ? onLabel : offLabel }}</span>
   </button>
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{ modelValue: boolean; disabled?: boolean; ariaLabel?: string }>(), { disabled: false, ariaLabel: undefined });
+withDefaults(defineProps<{ modelValue: boolean; disabled?: boolean; ariaLabel?: string; onLabel?: string; offLabel?: string }>(), { disabled: false, ariaLabel: undefined, onLabel: "ON", offLabel: "OFF" });
 const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
 </script>
 

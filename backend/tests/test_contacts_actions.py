@@ -16,7 +16,7 @@ from snackbar.connections.store import CollectionStore
 @pytest.fixture
 def store(tmp_path, monkeypatch):
     result = CollectionStore(tmp_path / "connections.sqlite3")
-    monkeypatch.setattr("app.services.connections.store.CollectionStore", lambda: result)
+    monkeypatch.setattr("snackbar.connections.store.CollectionStore", lambda: result)
     monkeypatch.setattr(actions.settings, "udos_home", tmp_path)
     monkeypatch.setattr(
         api, "get_full_identity", lambda: {"authenticated": True, "active_profile_id": "alice"}

@@ -39,7 +39,7 @@ def test_catalogue_v2_carries_the_reviewed_roll_up():
     scheduler_bound = {
         "backup.py", "vault_sync.py", "tasker_sync.py", "docs_mirror_sync.py",
         "brain_sync.py", "clipboard_maintenance.py", "skill_nuggets_and_spool.py",
-        "flow_dedupe.py", "spool_compact.py", "engineering_reconcile.py",
+        "flow_dedupe.py", "spool_compact.py",
     }
 
     for entry in entries:
@@ -63,5 +63,5 @@ def test_catalogue_v2_carries_the_reviewed_roll_up():
     assert listed["backup"]["optional"] is False
     assert listed["spool_prune"]["optional"] is True
     # Host-tool dependencies travel with the manifest (D6), not in requires.
-    assert listed["ollama_health"]["requires"]["host_tools"] == ["ollama"]
+    assert listed["ollama_models"]["requires"]["host_tools"] == ["ollama"]
     assert listed["ask_vault"]["requires"]["capabilities"] == ["knowledge.search"]

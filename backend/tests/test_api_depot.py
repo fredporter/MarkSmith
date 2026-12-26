@@ -52,4 +52,4 @@ class DepotItemsTest(AioHTTPTestCase):
         assert resp.status == 200
         data = await resp.json()
         assert "items" in data and "device" in data
-        assert data["device_id"] in ("dell-mint", "imac", "macbook")
+        assert data["device_id"] in ("everland", "agentdigital", "wonderland")

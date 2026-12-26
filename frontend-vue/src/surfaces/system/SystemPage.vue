@@ -452,7 +452,7 @@ const fallbackModel = computed<FallbackModel>(() => {
           ],
       suggestions: isWordPress
         ? [
-            { label: "Home WordPress (tailnet)", to: "https://dell-mint.tailc7bdeb.ts.net:8486/" },
+            { label: "Home WordPress (tailnet)", to: "https://everland.tailc7bdeb.ts.net:8486/" },
             { label: "Modules on this device", to: "/system?tab=modules" },
             { label: "Mission Control", to: "/" },
           ]

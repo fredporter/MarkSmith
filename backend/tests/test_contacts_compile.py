@@ -265,7 +265,7 @@ def _seed_store(tmp_path, monkeypatch):
             },
         },
     )
-    monkeypatch.setattr("app.services.connections.store.CollectionStore", lambda: store)
+    monkeypatch.setattr("snackbar.connections.store.CollectionStore", lambda: store)
     monkeypatch.setattr("app.services.contacts_compile._store", lambda: store)
     return store, connection
 

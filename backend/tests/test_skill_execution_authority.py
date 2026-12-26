@@ -37,11 +37,11 @@ def _request(body: dict | None = None):
     return make_mocked_request("POST", "/api/skills/demo/run", payload=payload)
 
 
-def _identity(role: str, authenticated: bool = True) -> dict:
+def _identity(role: str, authenticated: bool = True, name: str | None = None) -> dict:
     return {
         "authenticated": authenticated,
         "active_profile_id": role or "default",
-        "active_profile": {"id": role, "role": role},
+        "active_profile": {"id": role, "role": role, "name": name or role},
     }
 
 
@@ -79,7 +79,9 @@ async def test_guest_cannot_authorise_mutating_skill(monkeypatch):
 async def test_developer_runs_mutating_skill_with_server_context(monkeypatch):
     """An authorised profile runs with developer scope derived by the server."""
     _patch_skill(monkeypatch, _LaneSkill("everyday", category="mutating", confirm=True))
-    monkeypatch.setattr(identity, "get_full_identity", lambda: _identity("developer"))
+    monkeypatch.setattr(
+        identity, "get_full_identity", lambda: _identity("wizard", name="Wizard")
+    )
 
     seen = {}
 
@@ -97,8 +99,9 @@ async def test_developer_runs_mutating_skill_with_server_context(monkeypatch):
     assert seen["skill_id"] == "demo"
     assert seen["context"].scope == "developer"
     assert seen["context"].metadata == {
-        "profile": "developer",
-        "role": "developer",
+        "profile": "wizard",
+        "role": "wizard",
+        "name": "Wizard",
         "surface": "skill-run",
     }
     assert seen["authorized"] is True

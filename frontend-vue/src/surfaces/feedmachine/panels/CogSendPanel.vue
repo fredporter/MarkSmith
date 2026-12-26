@@ -59,7 +59,7 @@
             <span>{{ connection.platform || "channel" }}<template v-if="connection.status"> · {{ connection.status }}</template></span>
           </li>
         </ul>
-        <p v-else>No channels listed. Save a CogSend API key in Workspace settings.</p>
+        <p v-else>No channels listed. Save a CogSend API key in Space settings.</p>
       </article>
 
       <article class="cogsend__card">

@@ -235,15 +235,14 @@ onMounted(loadCourses);
   cursor: pointer;
   min-height: var(--usx-touch-min);
   align-items: flex-start;
-  transition:
-    border-color var(--usx-transition-fast),
-    transform var(--usx-transition-fast);
+  box-shadow: none;
+  transition: border-color var(--usx-transition-fast);
 }
 
 .learning-card:hover,
 .learning-card:focus-visible {
   border-color: var(--usx-color-primary);
-  transform: translateY(calc(var(--usx-spacing-2) * -1));
+  box-shadow: none;
 }
 
 .learning-card__icon {
@@ -315,5 +314,5 @@ onMounted(loadCourses);
 
 <style scoped>
 .learning-card, .learning-card__body, .learning-hero { text-align: left; font-family: var(--usx-font-family-sans); }
-.learning-card[aria-current="page"] { border-color: var(--usx-color-primary); background: var(--usx-color-surface-hover); }
+.learning-card[aria-current="page"] { border-color: var(--usx-color-primary); background: var(--usx-color-surface-hover); box-shadow: none; }
 </style>

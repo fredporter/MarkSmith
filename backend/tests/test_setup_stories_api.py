@@ -76,6 +76,26 @@ def test_generic_secret_allowlisted(fake):
     assert result["ok"]
 
 
+def test_direct_gemini_setup_story_stores_key_in_snackbar_and_clears(fake):
+    namespace = "snackbar/marksmith/env/gemini-api-key"
+    story = next(item for item in api.outstanding()
+                 if item["id"] == "marksmith-direct-gemini")
+    step = story["steps"][0]
+    assert step["label"] == "Add a direct Gemini API key for Copilot"
+    assert step["kind"] == "secret"
+    assert step["namespace"] == namespace
+    assert "Google AI Studio" in step["detail"]
+    assert step["link"] == "https://aistudio.google.com/app/apikey"
+
+    result = api.save_story_secret(
+        "marksmith-direct-gemini", namespace, "fixture-gemini-key")
+    assert result["ok"]
+    assert "fixture-gemini-key" not in str(result)
+    assert fake.data[(namespace, "marksmith")] == "fixture-gemini-key"
+    assert not any(item["id"] == "marksmith-direct-gemini"
+                   for item in api.outstanding())
+
+
 def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
     # PublishSmith secrets present, CogSend key absent: no Dell pointer.
     # Collections story is macOS-only; pin platform so this also passes
@@ -209,12 +229,17 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "feedmachine-fredporter": "user",
                 "publishsmith-wordpress": "user",
                 "exposed-keys-rotation": "system",
+                "marksmith-direct-gemini": "system",
+                "agent-shells": "system",
                 "homenook-samba-kodak": "system",
                 "photos-takeout": "maintenance",
                 "cmmint-usb-restart-test": "system",
                 "linux-desktop-apps": "system",
                 "cmmint-installer": "system",
-                "imac-github-ssh": "system"}
+                "imac-github-ssh": "system",
+                "home-network-secrets": "system",
+                "home-ssh-mesh": "system",
+                "grok-shell": "system"}
     assert {s["id"]: s["category"] for s in api.STORIES} == expected
     assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
@@ -227,6 +252,114 @@ def test_story_categories_classified_and_grouped(monkeypatch):
         sum(len(i["missingSteps"]) for i in items)
     assert groups["maintenance"]["stories"][0]["id"] == "photos-takeout"
     assert groups["vault"]["stepCount"] == 0  # collections is macOS
+
+
+def test_wordpress_setup_stays_on_everland(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    assert not any(s["id"] == "publishsmith-wordpress" for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api.platform, "node", lambda: "linux")
+    assert any(s["id"] == "publishsmith-wordpress" for s in api.outstanding())
+
+
+def test_agentdigital_setup_offers_ssh_approval(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    stories = {s["id"]: s for s in api.outstanding()}
+    step = stories["home-ssh-mesh"]["steps"][0]
+    assert step["label"] == "Authorize home-network SSH on this device"
+    assert step["action"] == "authorize-home-ssh"
+
+
+def test_approve_wonderland_login_ssh_writes_public_key(monkeypatch, tmp_path):
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    stored = {}
+
+    def fake_store(ns, client, value):
+        stored[(ns, client)] = value
+
+    monkeypatch.setattr(api, "_store_verified", fake_store)
+    peer_key = ("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA "
+                "wonderland")
+
+    def fake_authorize(home=None):
+        from app.services.home_ssh import authorize_keys
+        written = authorize_keys([peer_key], home=tmp_path)
+        written["missing"] = []
+        return written
+
+    monkeypatch.setattr("app.services.home_ssh.local_authorize_from_peers",
+                        fake_authorize)
+    result = api.approve_wonderland_login_ssh()
+    assert result["authorized"] is True
+    text = (tmp_path / ".ssh" / "authorized_keys").read_text()
+    assert peer_key.split()[1] in text
+    assert stored[("snackbar/marksmith/ssh/home-authorized",
+                   "marksmith")] == "DONE"
+    api.approve_wonderland_login_ssh()
+    again = (tmp_path / ".ssh" / "authorized_keys").read_text()
+    assert again.count(peer_key.split()[1]) == 1
+
+
+def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
+    # CI runners have no ~/.ssh keys. The story only asks to encrypt a key
+    # that is actually present, so the fixture supplies empty key files.
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    (ssh_dir / "id_ed25519").write_text("")
+    (ssh_dir / "github_ed25519").write_text("")
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    stories = {s["id"]: s for s in api.outstanding()}
+    labels = stories["home-network-secrets"]["missingSteps"]
+    assert any("wonderland login key" in label for label in labels)
+    assert any("bridge token" in label for label in labels)
+    assert not any("everland" in label or "agentdigital" in label for label in labels)
+    login = stories["home-ssh-mesh"]["missingSteps"]
+    assert "Authorize home-network SSH on this device" in login
+    assert "Verify login SSH from this Mac to the other home machines" in login
+    assert "Reconcile home SSH from everland" not in login
+    grok = stories["grok-shell"]
+    assert grok["missingSteps"] == ["Sign in to Grok and verify inspect"]
+    assert grok["steps"][0]["action"] == "verify-grok-ready"
+    assert grok["steps"][0]["copyText"] == "grok login"
+
+
+def test_grok_setup_stays_off_linux_and_agentdigital(monkeypatch):
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api.platform, "node", lambda: "linux")
+    assert not any(s["id"] == "grok-shell" for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
+    assert not any(s["id"] == "grok-shell" for s in api.outstanding())
+
+
+def test_verify_grok_ready_refuses_unsigned_session(monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    monkeypatch.setattr(api, "_grok_bin", lambda: "/opt/homebrew/bin/grok")
+
+    def fake_run(cmd, **kwargs):
+        class Result:
+            returncode = 0
+            stdout = "You are not authenticated.\n"
+            stderr = ""
+        return Result()
+
+    monkeypatch.setattr(api.subprocess, "run", fake_run)
+    try:
+        api.verify_grok_ready()
+        raise AssertionError("unsigned Grok must not clear the setup step")
+    except RuntimeError as exc:
+        assert "grok login" in str(exc)
 
 
 def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):
@@ -428,18 +561,18 @@ def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
     step = story["steps"][0]
     assert step["link"] == "https://github.com/settings/ssh/new"
     assert step["action"] == "imac-github-ssh"
-    assert step["copyText"].startswith("ssh-ed25519 AAAA")
-    assert "agentdigital github" in step["detail"]
+    assert step["copyText"].startswith("ssh-ed25519 ")
     assert "Never paste a private key" in step["detail"]
-    assert len(story["steps"]) == 3
-    assert "everland github" in story["steps"][1]["detail"]
-    assert "wonderland github" in story["steps"][2]["detail"]
+    assert "agentdigital github" in step["detail"]
+    monkeypatch.setattr(api.platform, "node", lambda: "agentdigital")
+    assert any(s["id"] == "imac-github-ssh" for s in api.outstanding())
     monkeypatch.setattr(api.subprocess, "run", lambda *a, **k: types.SimpleNamespace(
         returncode=1, stdout="", stderr="Hi fredporter! You've successfully authenticated, but GitHub does not provide shell access."))
     assert api.imac_github_ssh()["verified"]
-    story = next(s for s in api.outstanding()
-                 if s["id"] == "imac-github-ssh")
-    assert len(story["steps"]) == 2
+    fake.store("snackbar/marksmith/github/dell-ssh-verified", "marksmith", "DONE")
+    fake.store("snackbar/marksmith/github/macbook-ssh-verified", "marksmith", "DONE")
+    assert not any(s["id"] == "imac-github-ssh"
+                   for s in api.outstanding())
 
 
 # --- Synced setup markers: decisions/rotations clear estate-wide ---

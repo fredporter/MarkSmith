@@ -78,6 +78,70 @@
           </div>
           <p v-if="preferences.syncError" role="status">{{ preferences.syncError }} · Settings are kept on this device.</p>
         </section>
+        <template v-if="showAdvancedSettings">
+          <section class="system-panel settings-card" aria-labelledby="device-settings-heading">
+            <h2 id="device-settings-heading" class="surface__panel-title">Device</h2>
+            <p v-if="installVariablesError" class="system-muted-copy" role="status">{{ installVariablesError }}</p>
+            <button v-if="installVariablesError" type="button" class="usx-btn" :disabled="loadingInstallVariables" @click="fetchVariables">
+              <UIcon name="refresh" /> Retry device details
+            </button>
+            <div class="system-settings-form">
+              <div v-if="installVariables.hostname" class="settings-row"><span>Hostname</span><output>{{ installVariables.hostname }}</output></div>
+              <div v-if="installVariables.platform" class="settings-row"><span>Platform</span><output>{{ installVariables.platform }}</output></div>
+              <div class="settings-row"><span>Timezone</span><output>{{ deviceTimezone }}</output></div>
+            </div>
+            <button type="button" class="usx-btn" @click="activeTab = 'identity'"><UIcon name="person" />Profiles</button>
+
+          </section>
+          <section class="system-panel settings-card" aria-labelledby="vault-paths-heading">
+            <div class="settings-heading">
+              <h2 id="vault-paths-heading" class="surface__panel-title">Vault Paths</h2>
+              <button type="button" class="usx-btn settings-icon-button" aria-label="Reload vault paths"
+                title="Reload vault paths" :disabled="loadingVaultPaths || savingVaultPaths" @click="fetchVaultPaths">
+                <UIcon name="refresh" aria-hidden="true" />
+              </button>
+            </div>
+            <p class="system-muted-copy">Configure the personal, shared, and public content roots. Changes are applied when uCore restarts.</p>
+            <p v-if="vaultPathsError" class="profile-error" role="alert">{{ vaultPathsError }}</p>
+            <div class="system-settings-form">
+              <label class="settings-row settings-row--stacked"><span>Personal vault</span><input v-model="vaultPaths.user" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
+              <label class="settings-row settings-row--stacked"><span>Shared vault root</span><input v-model="vaultPaths.shared" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
+              <label class="settings-row settings-row--stacked"><span>Public vault root</span><input v-model="vaultPaths.public" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
+            </div>
+            <p v-if="vaultEnvironmentOverrides.length" class="system-muted-copy">Environment override{{ vaultEnvironmentOverrides.length === 1 ? '' : 's' }} active: {{ vaultEnvironmentOverrides.join(', ') }}. Those values take precedence after restart.</p>
+            <p v-if="vaultPathsSaved" class="system-muted-copy" role="status">{{ vaultPathsSaved }}</p>
+          <div class="profile-card-actions">
+              <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="resetVaultPaths"><UIcon name="restart_alt" /> Reset form</button>
+              <button type="button" class="usx-btn usx-btn--primary" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
+            </div>
+          </section>
+        </template>
+      </div>
+      <div v-if="currentTab === 'setup'" class="system-tab-shell system-tab-shell--setup">
+        <SetupStoriesPanel />
+      </div>
+
+      <div v-if="currentTab === 'skills'" class="system-panel system-tab-shell">
+        <SkillsSettingsPanel />
+        <SnackbarSnacksPanel />
+        <details class="system-skill-tools"><summary>Skill tools</summary><WorkflowSkillsPanel /></details>
+      </div>
+      <div v-if="currentTab === 'modules'" class="system-panel system-tab-shell">
+        <ModulesPanel />
+      </div>
+      <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
+        <OllamaSettingsPanel />
+      </div>
+      <div v-if="currentTab === 'space'" class="system-panel system-tab-shell">
+        <h2 class="surface__panel-title">Space Settings</h2>
+        <!-- Entry 55: Feedmachine Space settings render in place
+             here; Feedmachine's old workspace links redirect to this tab. -->
+        <SpaceSettingsPanel />
+      </div>
+      <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
+        <!-- Entry 56: capability/provider readiness is Developer-lane
+             content; it lives here, behind the Developer tab gate
+             (Developer Mode + canManageSystem), not on Device. -->
         <section class="system-readiness system-panel settings-card" aria-labelledby="readiness-heading">
           <div class="system-readiness-head">
             <h2 id="readiness-heading" class="surface__panel-title">Capability Readiness</h2>
@@ -158,69 +222,6 @@
             <p v-if="openRouterRepairError" role="alert">{{ openRouterRepairError }}</p>
           </form>
         </section>
-        <template v-if="showAdvancedSettings">
-          <section class="system-panel settings-card" aria-labelledby="device-settings-heading">
-            <h2 id="device-settings-heading" class="surface__panel-title">Device</h2>
-            <p v-if="installVariablesError" class="system-muted-copy" role="status">{{ installVariablesError }}</p>
-            <button v-if="installVariablesError" type="button" class="usx-btn" :disabled="loadingInstallVariables" @click="fetchVariables">
-              <UIcon name="refresh" /> Retry device details
-            </button>
-            <div class="system-settings-form">
-              <div v-if="installVariables.hostname" class="settings-row"><span>Hostname</span><output>{{ installVariables.hostname }}</output></div>
-              <div v-if="installVariables.platform" class="settings-row"><span>Platform</span><output>{{ installVariables.platform }}</output></div>
-              <div class="settings-row"><span>Timezone</span><output>{{ deviceTimezone }}</output></div>
-            </div>
-            <button type="button" class="usx-btn" @click="activeTab = 'identity'"><UIcon name="person" />Profiles</button>
-
-          </section>
-          <section class="system-panel settings-card" aria-labelledby="vault-paths-heading">
-            <div class="settings-heading">
-              <h2 id="vault-paths-heading" class="surface__panel-title">Vault Paths</h2>
-              <button type="button" class="usx-btn settings-icon-button" aria-label="Reload vault paths"
-                title="Reload vault paths" :disabled="loadingVaultPaths || savingVaultPaths" @click="fetchVaultPaths">
-                <UIcon name="refresh" aria-hidden="true" />
-              </button>
-            </div>
-            <p class="system-muted-copy">Configure the personal, shared, and public content roots. Changes are applied when uCore restarts.</p>
-            <p v-if="vaultPathsError" class="profile-error" role="alert">{{ vaultPathsError }}</p>
-            <div class="system-settings-form">
-              <label class="settings-row settings-row--stacked"><span>Personal vault</span><input v-model="vaultPaths.user" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
-              <label class="settings-row settings-row--stacked"><span>Shared vault root</span><input v-model="vaultPaths.shared" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
-              <label class="settings-row settings-row--stacked"><span>Public vault root</span><input v-model="vaultPaths.public" :disabled="loadingVaultPaths || savingVaultPaths" autocomplete="off" /></label>
-            </div>
-            <p v-if="vaultEnvironmentOverrides.length" class="system-muted-copy">Environment override{{ vaultEnvironmentOverrides.length === 1 ? '' : 's' }} active: {{ vaultEnvironmentOverrides.join(', ') }}. Those values take precedence after restart.</p>
-            <p v-if="vaultPathsSaved" class="system-muted-copy" role="status">{{ vaultPathsSaved }}</p>
-          <div class="profile-card-actions">
-              <button type="button" class="usx-btn" :disabled="loadingVaultPaths || savingVaultPaths" @click="resetVaultPaths"><UIcon name="restart_alt" /> Reset form</button>
-              <button type="button" class="usx-btn usx-btn--primary" :disabled="loadingVaultPaths || savingVaultPaths" @click="saveVaultPaths"><UIcon name="save" /> {{ savingVaultPaths ? 'Saving…' : 'Save vault paths' }}</button>
-            </div>
-          </section>
-        </template>
-      </div>
-      <div v-if="currentTab === 'setup'" class="system-tab-shell system-tab-shell--setup">
-        <SetupStoriesPanel />
-      </div>
-
-      <div v-if="currentTab === 'skills'" class="system-panel system-tab-shell">
-        <SkillsSettingsPanel />
-        <SnackbarSnacksPanel />
-        <details class="system-skill-tools"><summary>Skill tools</summary><WorkflowSkillsPanel /></details>
-      </div>
-      <div v-if="currentTab === 'modules'" class="system-panel system-tab-shell">
-        <ModulesPanel />
-      </div>
-      <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
-        <OllamaSettingsPanel />
-      </div>
-      <div v-if="currentTab === 'depot'" class="system-panel system-tab-shell">
-        <DepotPanel />
-      </div>
-      <div v-if="currentTab === 'workspace'" class="system-panel system-tab-shell">
-        <h2 class="surface__panel-title">Workspace Settings</h2>
-        <p class="system-muted-copy">Workspaces are owned by Feedmachine: fredporter and fitzroysttheatre (User), wizard (Developer Mode). User and workspace secrets stay in separate lists.</p>
-        <RouterLink class="usx-btn" to="/feeds?section=workspace-settings">Open Feedmachine workspace settings</RouterLink>
-      </div>
-      <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
         <AgentShellsPanel />
         <AdvancedToolsPanel />
         <DevSkillsPanel />
@@ -419,13 +420,14 @@ import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 
 // Reconciled 2026-12-17: System owns only User/Device settings + Wizard tools.
 // Interests/Feeds -> Feedmachine (/feeds), Skills -> SnackMachine catalogue,
-// Pages -> Server > System Pages, Workspace settings -> Feedmachine.
+// Pages -> Server > System Pages. Space settings render in place in
+// the Space tab (entry 55, 2026-12-25; Workspace became Space the same
+// day); Feedmachine links redirect here.
 export const SYSTEM_TABS: TabDef[] = [
-  { id: "identity", label: "User", icon: "person" },
-  { id: "preferences", label: "Device", icon: "devices" },
-  { id: "workspace", label: "Workspace", icon: "workspaces" },
-  { id: "modules", label: "Modules", icon: "extension" },
-  { id: "depot", label: "Depot", icon: "inventory_2" },
+  { id: "identity", label: "User Settings", icon: "person" },
+  { id: "preferences", label: "Device Settings", icon: "devices" },
+  { id: "space", label: "Space Setup", icon: "workspaces" },
+  { id: "modules", label: "Module Config", icon: "extension" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];
 </script>
@@ -437,7 +439,6 @@ import SetupStoriesPanel from "./SetupStoriesPanel.vue";
 import ModulesPanel from "./ModulesPanel.vue";
 import OllamaSettingsPanel from "./OllamaSettingsPanel.vue";
 import { fetchOllamaStatus } from "../../api/ollama";
-import DepotPanel from "./DepotPanel.vue";
 import UsxToggle from "../../skills/molecules/UsxToggle.vue";
 import { useSetupStoriesStore } from "../../stores/setupStories";
 import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
@@ -459,7 +460,7 @@ import {
   type CapabilityPreflightResult,
 } from "../../api/preflight";
 import ConnectionSettingsPanel from "./ConnectionSettingsPanel.vue";
-import SocialConnectPanel from "./SocialConnectPanel.vue";
+import SpaceSettingsPanel from "../feedmachine/panels/SpaceSettingsPanel.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import USelectChevron from "../../skills/atoms/USelectChevron.vue";
 import UBadge from "../../skills/atoms/UBadge.vue";
@@ -486,8 +487,8 @@ onMounted(() => setupStories.refresh());
 const ollamaEligible = ref(false);
 onMounted(async () => { ollamaEligible.value = (await fetchOllamaStatus())?.eligible ?? false; });
 const visibleSystemTabs = computed(() => [
-  // Setup tab exists only while setup steps need completion.
-  ...(setupStories.hasOutstanding
+  // Keep setup deep links valid while the initial step count loads.
+  ...(setupStories.hasOutstanding || !setupStories.loaded
     ? [{ id: 'setup', label: 'Setup', icon: 'checklist', badge: setupStories.totalSteps }]
     : []),
   ...SYSTEM_TABS.flatMap((tab) => {
@@ -501,6 +502,12 @@ const visibleSystemTabs = computed(() => [
 
 const LEGACY_SYSTEM_TABS: Record<string, string> = {
   "user-settings": "identity",
+  // Workspace became Space (2026-12-25); old links keep landing here.
+  "workspace": "space",
+  "workspace-settings": "space",
+  "social-connect": "space",
+  // Depot lives under Modules cards now (device-specific section).
+  "depot": "modules",
 };
 const currentTab = computed(() => {
   const routeTab = String(route.query.tab || "");
@@ -853,7 +860,7 @@ async function loadOpenRouterModels(signal: AbortSignal) {
 }
 
 watch([currentTab, () => identityStore.activeProfileId], ([tab], _previous, onCleanup) => {
-  if (tab !== "preferences") return;
+  if (tab !== "advanced") return;
   const request = new AbortController();
   onCleanup(() => request.abort());
   void loadOpenRouterModels(request.signal);
@@ -1157,24 +1164,6 @@ watch(() => identityStore.authenticated, authenticated => {
   );
   margin-inline: auto;
   box-sizing: border-box;
-}
-/* Bounded height chain: shell main is overflow-hidden when a
-   surface provides .surface__content, so content must be the
-   one scroller or tall tabs (Setup) clip with no scroll. */
-.surface {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.surface--tab-nav-vertical {
-  flex-direction: row;
-}
-.surface__content {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
 }
 .system-tab-shell {
   min-width: 0;

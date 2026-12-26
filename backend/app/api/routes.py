@@ -78,7 +78,6 @@ def register_routes(app: web.Application) -> None:
         handle_run_skill,
         handle_skill_usage,
     )
-    from .snacks import register_snack_routes
     from .surfaces import register_surface_routes
     from .tools import handle_list_tools, handle_tool_status
     from .user_workflow import (
@@ -114,6 +113,9 @@ def register_routes(app: web.Application) -> None:
     app.router.add_get("/api/cost/models", handle_cost_models)
     app.router.add_post("/api/cost/estimate", handle_cost_estimate)
     app.router.add_get("/api/cost/stats", handle_cost_stats)
+    app.router.add_get("/api/budget/status", handle_budget_status_new)
+    app.router.add_post("/api/budget/can-spend", handle_budget_can_spend)
+    app.router.add_get("/api/budget/report", handle_budget_report)
 
     # Secret Store
     app.router.add_get("/api/secrets", handle_list_secrets)
@@ -138,6 +140,9 @@ def register_routes(app: web.Application) -> None:
     # Agent shells — Universal registry/status/MCP configs
     from .agent_shells_api import register_agent_shells_routes
     register_agent_shells_routes(app)
+
+    from .home_ssh_api import register_home_ssh_routes
+    register_home_ssh_routes(app)
 
     # Central config
     app.router.add_get("/api/config", handle_get_config)
@@ -353,7 +358,12 @@ def register_routes(app: web.Application) -> None:
     app.router.add_patch("/api/binder/score", handle_binder_score)
 
     register_surface_routes(app)
-    register_snack_routes(app)
+    try:
+        from .snacks import register_snack_routes
+
+        register_snack_routes(app)
+    except ImportError as e:
+        log.warning("Snack routes unavailable without Snackbar: %s", e)
 
     # ── Snackbar Launchers & Activity ──────────────────────────────
     try:
@@ -532,6 +542,9 @@ def register_routes(app: web.Application) -> None:
         from .observation_api import register_observation_routes
 
         register_observation_routes(app)
+        from .schedule_block_api import register_schedule_block_routes
+
+        register_schedule_block_routes(app)
         log.debug("Host PIM routes registered")
     except ImportError as e:
         log.debug("Host PIM routes not available: %s", e)
@@ -544,6 +557,15 @@ def register_routes(app: web.Application) -> None:
         log.debug("Google lane routes registered")
     except ImportError as e:
         log.debug("Google lane routes not available: %s", e)
+
+    # Space roster + Tailscale/CogSocial config tabs (System > Space)
+    try:
+        from .space_api import register_space_routes
+
+        register_space_routes(app)
+        log.debug("Space routes registered")
+    except ImportError as e:
+        log.debug("Space routes not available: %s", e)
 
     # Depot items (installed via Depot on this device + status)
     try:

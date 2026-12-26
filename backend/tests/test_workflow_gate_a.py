@@ -608,13 +608,17 @@ async def test_role_downgrade_mid_run_revokes_remaining_steps(tmp_path, monkeypa
     from app.skills import registry as skill_registry
 
     manager, state = _setup_api(tmp_path, monkeypatch, [_AUDITED, dict(_AUDITED)])
-    role_state = {"role": "developer"}
+    role_state = {"role": "wizard", "name": "Wizard"}
     monkeypatch.setattr(
         _identity, "get_full_identity",
         lambda: {
             "authenticated": True,
             "active_profile_id": state["owner"],
-            "active_profile": {"id": state["owner"], "role": role_state["role"]},
+            "active_profile": {
+                "id": state["owner"],
+                "role": role_state["role"],
+                "name": role_state["name"],
+            },
         },
     )
     calls = []
@@ -632,7 +636,8 @@ async def test_role_downgrade_mid_run_revokes_remaining_steps(tmp_path, monkeypa
     response = await _api.handle_run_workflow(_run_request("downgrade-1"))
     run_id = _json.loads(response.text)["run_id"]
     await entered.wait()
-    role_state["role"] = "user"  # same profile, lesser scope - still a revocation
+    role_state["role"] = "knight"  # same profile, lesser scope - still a revocation
+    role_state["name"] = "Knight"
     proceed.set()
     await _drain(run_id)
 

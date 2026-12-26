@@ -57,11 +57,11 @@ it('seeds an older untouched blank draft once',async()=>{
 it('applies the shared reading font on finish and resumes it',async()=>{
  const {wrapper,fetchMock}=setup({display_name:'Alice',city:'Perth',country:'Australia',reading_font:'sans'},catalog,6);
  await flushPromises();
- expect(wrapper.text()).toContain('sans reading font');
+ expect(wrapper.text()).toContain('inter reading font');
  const finish=wrapper.findAll('button').find(button=>button.text().includes('Start my workspace'))!;
  await finish.trigger('click');await flushPromises();
- expect(prefsStore.setReadingFont).toHaveBeenCalledWith('sans');
+ expect(prefsStore.setReadingFont).toHaveBeenCalledWith('inter');
  const posted=fetchMock.mock.calls.map((call:any)=>call[1]?.body).filter(Boolean).map((body:string)=>JSON.parse(body)).find((body:any)=>body.completed===true);
- expect(posted.answers.reading_font).toBe('sans');
+ expect(posted.answers.reading_font).toBe('inter');
  wrapper.unmount();
 });

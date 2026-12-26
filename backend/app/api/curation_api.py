@@ -40,8 +40,9 @@ def _require_authenticated(request: web.Request) -> None:
     :mod:`app.services.human_roles` (K09, shipped ``a46e5``): wizard,
     sorcerer and knight -- including the ``sorceror`` alias and legacy
     WordPress strings -- resolve to a human role and pass; the ``guest``
-    residue, unknown strings and device-profile strings (``crypt``,
-    ``drone``, ``tomb``, ...) resolve with needs-attention and are refused.
+    residue, the read-only ``ghost`` role, unknown strings and
+    device-profile strings (``crypt``, ``drone``, ``tomb``, ...) resolve
+    with needs-attention and are refused.
     Header/display state is never consulted, so no spoofing or
     ``advancedView`` toggle can elevate a caller. Wizard/canon authority
     is deliberately NOT required for the dry-run review legs; it gates
@@ -57,7 +58,7 @@ def _require_authenticated(request: web.Request) -> None:
     if (not identity.get("authenticated")
             or not str(identity.get("active_profile_id") or "").strip()
             or not role
-            or role == "guest"
+            or role in {"guest", "ghost"}
             or needs_attention):
         raise web.HTTPForbidden(text=FORBIDDEN)
 

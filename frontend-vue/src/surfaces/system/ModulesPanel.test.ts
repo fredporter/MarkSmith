@@ -25,7 +25,7 @@ it('card per installed repo, core toggle disabled, optional toggles off/on', asy
   vi.stubGlobal('fetch', fetchMock)
   const wrapper = mount(ModulesPanel)
   await flushPromises()
-  expect(wrapper.text()).toContain('Modules')
+  expect(wrapper.text()).toContain('Module Config')
   // First load asks the backend for this device, never a hardcoded host.
   expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain('/api/modules')
   expect(fetchMock.mock.calls.map(([url]) => String(url)).join(' ')).not.toContain('dell-mint')

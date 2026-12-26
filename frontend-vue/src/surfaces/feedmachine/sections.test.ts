@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   CAROUSEL_MAX_SLIDES,
   FEEDMACHINE_TABS,
-  FEEDMACHINE_WORKSPACES,
-  isWorkspaceSettingsLink,
+  SPACES,
+  isSpaceSettingsLink,
   orderedCarouselSlides,
   resolveFeedmachineSection,
+  resolveSpace,
+  spaceDisplayName,
 } from "./sections";
 
 describe("resolveFeedmachineSection", () => {
@@ -24,14 +26,14 @@ describe("resolveFeedmachineSection", () => {
   });
 
   it("names the legacy workspace-settings links for the redirect (entry 55)", () => {
-    for (const alias of ["workspaces", "workspace", "workspace-settings", "social-connect"]) {
-      expect(isWorkspaceSettingsLink(alias)).toBe(true);
-      expect(isWorkspaceSettingsLink(undefined, alias)).toBe(true);
+    for (const alias of ["workspaces", "workspace", "workspace-settings", "social-connect", "space", "space-settings"]) {
+      expect(isSpaceSettingsLink(alias)).toBe(true);
+      expect(isSpaceSettingsLink(undefined, alias)).toBe(true);
       // No longer a Feedmachine section: the router redirects instead.
       expect(resolveFeedmachineSection(alias)).toBe("feeds");
     }
-    expect(isWorkspaceSettingsLink("social")).toBe(false);
-    expect(isWorkspaceSettingsLink(undefined)).toBe(false);
+    expect(isSpaceSettingsLink("social")).toBe(false);
+    expect(isSpaceSettingsLink(undefined)).toBe(false);
     expect(FEEDMACHINE_TABS.map((tab) => tab.id)).not.toContain("workspaces");
   });
 
@@ -40,14 +42,17 @@ describe("resolveFeedmachineSection", () => {
   });
 });
 
-describe("Feedmachine workspaces and carousel", () => {
-  it("lists the three Feedmachine-owned workspaces", () => {
-    expect(FEEDMACHINE_WORKSPACES.map((workspace) => workspace.name)).toEqual([
-      "fredporter",
-      "fitzroysttheatre",
-      "wizard",
+describe("Spaces and carousel", () => {
+  it("lists the three Spaces with Fred's confirmed names", () => {
+    expect(SPACES.map((space) => [space.id, space.name])).toEqual([
+      ["fredporter", "wonderland"],
+      ["fitzroysttheatre", "agentdigital"],
+      ["wizard", "everland"],
     ]);
-    expect(FEEDMACHINE_WORKSPACES[2].mode).toBe("Developer Mode");
+    expect(SPACES[2].mode).toBe("Developer Mode");
+    expect(resolveSpace("wonderland")?.id).toBe("fredporter");
+    expect(resolveSpace("agentdigital")?.id).toBe("fitzroysttheatre");
+    expect(spaceDisplayName("wizard")).toBe("everland");
   });
 
   it("keeps carousel order and caps at twelve slides", () => {

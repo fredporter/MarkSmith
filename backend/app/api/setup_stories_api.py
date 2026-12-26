@@ -15,6 +15,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import tempfile
 import urllib.request
@@ -22,6 +23,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from aiohttp import web
+
+ROOT = Path(__file__).resolve().parents[3]
 
 # Story categories (Fred, 2026-12-24): System setup (host/install/
 # secrets/keys) stays separate from Vault, Maintenance (cleanup/
@@ -35,7 +38,7 @@ CATEGORY_LABELS = {"system": "System", "vault": "Vault",
 STORIES = [
     {
         "id": "feedmachine-fitzroysttheatre",
-        "title": "Feedmachine / CogSend — Fitzroy St Theatre",
+        "title": "Feedmachine / CogSend — agentdigital Space",
         "workspace": "fitzroysttheatre", "category": "user", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fitzroysttheatre/app-encryption-key",
@@ -48,7 +51,7 @@ STORIES = [
     },
     {
         "id": "feedmachine-fredporter",
-        "title": "Feedmachine / CogSend — Fred Porter",
+        "title": "Feedmachine / CogSend — wonderland Space",
         "workspace": "fredporter", "category": "user", "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fredporter/app-encryption-key",
@@ -63,6 +66,9 @@ STORIES = [
         "id": "publishsmith-wordpress",
         "title": "PublishSmith — WordPress",
         "workspace": "wizard", "category": "user",
+        # WordPress is hosted on everland, the always-on Linux machine.
+        # Macs, including agentdigital, do not collect these credentials.
+        "hosts": ["Linux"],
         "requires": [
             ("snackbar/publishsmith/media-studio/user",
              "publishsmith", "WordPress username", "secret"),
@@ -201,6 +207,22 @@ STORIES = [
               "linkLabel": "", "link": "",
               "action": "macbook-reaudit",
               "actionLabel": "Run MacBook secret re-audit"}),
+        ],
+    },
+    {
+        "id": "marksmith-direct-gemini",
+        "title": "Copilot models — Direct Gemini",
+        "workspace": "wizard", "category": "system",
+        "requires": [
+            ("snackbar/marksmith/env/gemini-api-key", "marksmith",
+             "Add a direct Gemini API key for Copilot",
+             "secret",
+             {"detail": "Create an API key in Google AI Studio and enter "
+              "it below. It will be stored in the Snackbar Secret Store "
+              "for direct Gemini models; Gemini through OpenRouter "
+              "continues to work without this key.",
+              "linkLabel": "Open Google AI Studio",
+              "link": "https://aistudio.google.com/app/apikey"}),
         ],
     },
     {
@@ -480,64 +502,44 @@ STORIES = [
         ],
     },
     {
-        # 25 Dec: Fred deleted all SSH keys from GitHub. Local keys
-        # on all three hosts are intact and correctly configured;
-        # recovery is re-registering the EXISTING public keys.
-        # Never generates/replaces/deletes keys.
+        # Markup commit lane 2026-12-25: iMac GitHub SSH key refused
+        # (Permission denied (publickey)) though it authenticated
+        # 24 Dec; iMac synced via HTTPS fetch, remote unchanged.
+        # Step verifies live from the iMac; it never generates,
+        # replaces or deletes keys — that needs Fred's approval.
         "id": "imac-github-ssh",
         "title": "GitHub SSH keys — re-register all hosts",
         "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
-        "device": "freddyimac",  # hostname FreddyiMac.local
+        "device": ("freddyimac", "agentdigital"),
         "requires": [
             ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
-             "Re-register the agentdigital (iMac) GitHub SSH key", "secret",
-             {"detail": "All GitHub SSH keys were deleted 25 Dec; "
-              "this iMac keypair is intact (~/.ssh/id_ed25519, "
-              "config correct) — only the GitHub registration is "
-              "gone. No new key needed. Open the GitHub new SSH "
-              "key page, Title exactly: agentdigital github. Paste "
-              "the public key below (copy button) as the Key, "
-              "click Add SSH key. Then tap Verify here — it checks "
-              "GitHub SSH from this iMac and clears only on "
-              "success (Hi fredporter). Never paste a private key "
-              "anywhere; public keys are safe. Safe to redo.",
+             "Re-register the agentdigital GitHub SSH key", "secret",
+             {"detail": "The agentdigital public key stays on that "
+              "iMac. Register only the public key at GitHub, title "
+              "agentdigital github. Then tap Verify here: it checks "
+              "GitHub SSH from agentdigital and clears only on "
+              "success. Never paste a private key. Passphrases, "
+              "when a key has one, stay in the Secret Store as "
+              "snackbar://ssh/<device>/github-passphrase. Safe to redo.",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
-              "copyText": "ssh-ed25519 "
-                          "AAAAC3NzaC1lZDI1NTE5AAAAIEmGAX2ycgn0ui+crbX1DeAEoYDcBUM9JoxnvMqXSt8l "
-                          "fredporter@alextickets.com.au",
+              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEmGAX2ycgn0ui+crbX1DeAEoYDcBUM9JoxnvMqXSt8l fredporter@alextickets.com.au",
               "action": "imac-github-ssh",
               "actionLabel": "Verify agentdigital GitHub SSH"}),
             ("snackbar/marksmith/github/dell-ssh-verified", "marksmith",
-             "Re-register the everland (Dell) GitHub SSH key", "secret",
-             {"detail": "Same recovery for everland (Dell-Mint): keypair "
-              "intact (~/.ssh/github_ed25519), registration "
-              "deleted. At GitHub new SSH key, Title exactly: "
-              "everland github. Paste the public key below, Add "
-              "SSH key. Then on everland (Dell) run: ssh -T git@github.com "
-              "— success reads Hi fredporter. Type DONE here "
-              "only after that. Never paste a private key. "
-              "Safe to redo.",
-              "linkLabel": "Open GitHub new SSH key",
-              "link": "https://github.com/settings/ssh/new",
-              "copyText": "ssh-ed25519 "
-                          "AAAAC3NzaC1lZDI1NTE5AAAAIBV1mW6mM8Va7wQrkelxEJqccZksFCuaKBVRULpcV+P2 "
-                          "fredporter@linux"}),
+             "Confirm everland GitHub SSH", "secret",
+             {"detail": "On everland, ssh -T git@github.com must "
+              "answer Hi fredporter. Type DONE only after that. "
+              "The private key stays on everland. Never paste it.",
+              "linkLabel": "Open GitHub SSH keys",
+              "link": "https://github.com/settings/keys"}),
             ("snackbar/marksmith/github/macbook-ssh-verified", "marksmith",
-             "Re-register the wonderland (MacBook) GitHub SSH key", "secret",
-             {"detail": "Same recovery for wonderland (MacBook): keypair "
-              "intact (~/.ssh/github_ed25519), registration "
-              "deleted. At GitHub new SSH key, Title exactly: "
-              "wonderland github. Paste the public key below, Add "
-              "SSH key. Then on wonderland (MacBook) run: ssh -T "
-              "git@github.com — success reads Hi fredporter. "
-              "Type DONE here only after that. Never paste a "
-              "private key. Safe to redo.",
-              "linkLabel": "Open GitHub new SSH key",
-              "link": "https://github.com/settings/ssh/new",
-              "copyText": "ssh-ed25519 "
-                          "AAAAC3NzaC1lZDI1NTE5AAAAIHBbZ3/R86llsCc72ixRMoiU8IBbVMCZkasJRfaTE/gy "
-                          "github-wpmudev"}),
+             "Confirm wonderland GitHub SSH", "secret",
+             {"detail": "On wonderland, ssh -T git@github.com must "
+              "answer Hi fredporter. Type DONE only after that. "
+              "The private key stays on wonderland. Never paste it.",
+              "linkLabel": "Open GitHub SSH keys",
+              "link": "https://github.com/settings/keys"}),
         ],
     },
     {
@@ -563,6 +565,174 @@ STORIES = [
               "linkLabel": "", "link": ""}),
         ],
     },
+    {
+        # Missing Secret Store namespaces. Values are entered or generated
+        # on this host only. Passphrases are generated in-process when the
+        # local keys are still unencrypted. The bridge token is the same
+        # value on every device; agentdigital already holds it.
+        "id": "home-network-secrets",
+        "title": "Home network secrets — store them on this device",
+        "workspace": "wizard", "category": "system",
+        "requires": [
+            ("snackbar/ssh/macbook/id-passphrase", "ssh",
+             "Encrypt the wonderland login key and store its passphrase",
+             "secret",
+             {"devices": ["wonderland"], "key": ".ssh/id_ed25519",
+              "detail": "The wonderland login key is still unencrypted, so "
+              "the Secret Store has no passphrase for it. Tap Encrypt: a "
+              "passphrase is generated here, written to "
+              "snackbar/ssh/macbook/id-passphrase, and the private key is "
+              "encrypted in place. The passphrase is never shown. Safe to "
+              "redo once the key is already encrypted.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/macbook/github-passphrase", "ssh",
+             "Encrypt the wonderland GitHub key and store its passphrase",
+             "secret",
+             {"devices": ["wonderland"], "key": ".ssh/github_ed25519",
+              "detail": "The wonderland GitHub key is still unencrypted. "
+              "Tap Encrypt on this step or the login-key step: both local "
+              "keys are encrypted together, and each passphrase stays in "
+              "the Secret Store. Never paste a private key.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/freddy-imac/id-passphrase", "ssh",
+             "Encrypt the agentdigital login key and store its passphrase",
+             "secret",
+             {"devices": ["agentdigital"], "key": ".ssh/id_ed25519",
+              "detail": "On agentdigital, tap Encrypt. The passphrase is "
+              "generated on this iMac and stored as "
+              "snackbar/ssh/freddy-imac/id-passphrase. It is never shown.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/freddy-imac/github-passphrase", "ssh",
+             "Encrypt the agentdigital GitHub key and store its passphrase",
+             "secret",
+             {"devices": ["agentdigital"], "key": ".ssh/github_ed25519",
+              "detail": "On agentdigital, tap Encrypt so the GitHub key "
+              "passphrase is stored as "
+              "snackbar/ssh/freddy-imac/github-passphrase.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/dell-mint/id-passphrase", "ssh",
+             "Encrypt the everland login key and store its passphrase",
+             "secret",
+             {"devices": ["everland"], "key": ".ssh/id_rsa",
+              "detail": "On everland, tap Encrypt. The login-key passphrase "
+              "is stored as snackbar/ssh/dell-mint/id-passphrase and is "
+              "never shown.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/ssh/dell-mint/github-passphrase", "ssh",
+             "Encrypt the everland GitHub key and store its passphrase",
+             "secret",
+             {"devices": ["everland"], "key": ".ssh/github_ed25519",
+              "detail": "On everland, tap Encrypt so the GitHub key "
+              "passphrase is stored as "
+              "snackbar/ssh/dell-mint/github-passphrase.",
+              "action": "encrypt-local-ssh-keys",
+              "actionLabel": "Encrypt local SSH keys"}),
+            ("snackbar/marksmith/mcp/token", "marksmith",
+             "Create this device's MCP token in the Secret Store",
+             "secret",
+             {"detail": "HTTP MCP on this device needs its own token at "
+              "snackbar/marksmith/mcp/token. Tap Create: the token is "
+              "generated here and stored. It is never shown. Restart the "
+              "MCP HTTP listener afterwards so it reads the new token. "
+              "Safe to redo: a new token replaces the old one.",
+              "action": "generate-mcp-token",
+              "actionLabel": "Create MCP token"}),
+            ("snackbar/marksmith/github/token", "marksmith",
+             "Store the GitHub token in this device's Secret Store",
+             "secret",
+             {"detail": "This device has no snackbar/marksmith/github/token. "
+              "Create or copy the token on GitHub, then paste it here. It "
+              "stays in this device's Secret Store. Do not paste it into "
+              "chat. Safe to redo: saving again overwrites cleanly.",
+              "linkLabel": "Open GitHub token settings",
+              "link": "https://github.com/settings/tokens"}),
+            ("snackbar/snackbar/bridge/token", "snackbar",
+             "Store the Snackbar bridge token on this device",
+             "secret",
+             {"detail": "Secrets stay on the machine that holds them until "
+              "snackbar/snackbar/bridge/token is in this device's own "
+              "store. agentdigital already has the token. On that iMac, "
+              "open the Secret Store and copy the bridge token, then paste "
+              "it here on this device. Use the same token on every device. "
+              "Do not paste it into chat. Safe to redo.",
+              "linkLabel": "", "link": ""}),
+        ],
+    },
+    {
+        "id": "home-ssh-mesh",
+        "title": "Home SSH — publish keys and let everland reconcile",
+        "workspace": "wizard", "category": "system",
+        "requires": [
+            ("snackbar/marksmith/ssh/home-authorized",
+             "marksmith",
+             "Authorize home-network SSH on this device",
+             "secret",
+             {"detail": "The Settings badge stays until this device tap "
+              "is done. Tap Authorize. This device publishes its login "
+              "public key and writes the other home machines' published "
+              "keys into this account's authorized_keys. Private keys "
+              "never leave the machine that owns them. everland cannot "
+              "do this tap for a Mac. If a peer still runs older "
+              "MarkSmith, open Setup on that device after it is updated. "
+              "Safe to redo.",
+              "action": "authorize-home-ssh",
+              "actionLabel": "Authorize home-network SSH"}),
+            ("snackbar/marksmith/ssh/home-mesh-verified",
+             "marksmith",
+             "Reconcile home SSH from everland",
+             "secret",
+             {"devices": ["everland"],
+              "detail": "everland reconciles on its own when this step "
+              "is tapped, and Linux may run the same reconcile without "
+              "a Mac. It reads each published public key, authorizes "
+              "those keys on everland, creates the everland MCP token "
+              "if that token is missing, then proves login SSH. It does "
+              "not write authorized_keys on wonderland or agentdigital. "
+              "The step clears only when those logins succeed.",
+              "action": "reconcile-home-ssh",
+              "actionLabel": "Reconcile home SSH"}),
+            ("snackbar/marksmith/ssh/agentdigital-login-verified",
+             "marksmith",
+             "Verify login SSH from this Mac to the other home machines",
+             "secret",
+             {"devices": ["wonderland", "agentdigital"],
+              "detail": "Tap Verify. This Mac logs in to the other home "
+              "machines with the live unix user from each published "
+              "identity. The step clears only when those logins succeed. "
+              "A public key is not a secret.",
+              "action": "verify-home-ssh",
+              "actionLabel": "Verify home SSH"}),
+        ],
+    },
+    {
+        # COD-2: Grok CLI is installed on wonderland, skills are mapped,
+        # and inspect sees AGENTS.md + marksmith MCP. The remaining hands
+        # step is grok login. agent-shells stays Linux-only so this Mac
+        # is not asked for Codex/Gemini/wizolt.
+        "id": "grok-shell",
+        "title": "Grok shell — sign in on this Mac",
+        "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
+        "requires": [
+            ("snackbar/marksmith/agent-shells/grok-ready", "marksmith",
+             "Sign in to Grok and verify inspect",
+             "secret",
+             {"devices": ["wonderland"],
+              "detail": "Grok CLI is installed on wonderland. In Terminal "
+              "on this Mac run grok login, finish the browser sign-in, "
+              "then tap Verify. The check confirms Grok is authenticated "
+              "and that grok inspect from MarkSmith sees AGENTS.md, the "
+              "family skills, and the marksmith MCP server. Do not paste "
+              "an API key into chat. Safe to redo.",
+              "copyText": "grok login",
+              "action": "verify-grok-ready",
+              "actionLabel": "Verify Grok sign-in"}),
+        ],
+    },
 ]
 
 
@@ -584,6 +754,12 @@ STEP_VALUES = {
     "snackbar/homenook/samba/wizard-password-set": {"DONE"},
     "snackbar/homenook/samba/share-verified": {"DONE"},
     "snackbar/homenook/samba/finder-connected": {"DONE"},
+    "snackbar/marksmith/github/dell-ssh-verified": {"DONE"},
+    "snackbar/marksmith/github/macbook-ssh-verified": {"DONE"},
+    "snackbar/marksmith/ssh/agentdigital-login-authorized": {"DONE"},
+    "snackbar/marksmith/ssh/agentdigital-login-verified": {"DONE"},
+    "snackbar/marksmith/ssh/home-authorized": {"DONE"},
+    "snackbar/marksmith/ssh/home-mesh-verified": {"DONE"},
     # Photos Takeout markers: DONE only.
     "snackbar/homenook/photos-takeout/export-created": {"DONE"},
     "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
@@ -607,9 +783,6 @@ STEP_VALUES = {
     "snackbar/cmmint/installer/hero-panels": {"DONE"},
     "snackbar/cmmint/installer/first-run": {"DONE"},
     "snackbar/cmmint/installer/proof": {"DONE"},
-    # GitHub SSH re-registration markers: DONE only.
-    "snackbar/marksmith/github/dell-ssh-verified": {"DONE"},
-    "snackbar/marksmith/github/macbook-ssh-verified": {"DONE"},
 }
 
 
@@ -672,6 +845,21 @@ SHARED_MARKER_STEPS = {
     if req[0] != "snackbar/marksmith/security/macbook-reaudit"
 }
 MARKER_PEER_HOSTS = ("macbook", "freddy-imac", "dell-mint")
+MARKER_PEER_TAILNET = {
+    "macbook": "wonderland",
+    "freddy-imac": "agentdigital",
+    "dell-mint": "everland",
+}
+
+
+def _live_product_device() -> str:
+    """wonderland, agentdigital, or everland for this process."""
+    if platform.system() == "Linux":
+        return "everland"
+    node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
+    if node.startswith(("freddyimac", "agentdigital")) or "imac" in node:
+        return "agentdigital"
+    return "wonderland"
 
 
 def _host_id() -> str:
@@ -856,7 +1044,7 @@ def marker_peers() -> list[str]:
     if override:
         return [p.strip().rstrip("/") for p in override.split(",")
                 if p.strip()]
-    return [f"https://{host}.tailc7bdeb.ts.net:8443"
+    return [f"https://{MARKER_PEER_TAILNET.get(host, host)}.tailc7bdeb.ts.net:8443"
             for host in MARKER_PEER_HOSTS if host != _host_id()]
 
 
@@ -910,28 +1098,54 @@ def outstanding() -> list[dict]:
             continue
         # Device-specific stories (e.g. iMac SSH key) only nag on
         # that device, never on the MacBook badge.
-        if story.get("device") and not re.sub(
-                r"[^a-z0-9]", "", platform.node().lower()).startswith(
-                story["device"]):
-            continue
+        wanted = story.get("device")
+        if wanted:
+            prefixes = wanted if isinstance(wanted, tuple) else (wanted,)
+            node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
+            if not node.startswith(prefixes):
+                continue
         synced = _read_register()["markers"]
-        steps = [
-            {"label": label, "kind": kind, "namespace": ns,
-             **(req[4] if len(req) > 4 else {})}
-            for req in story["requires"]
-            for ns, client, label, kind in [req[:4]]
+        local_device = _live_product_device()
+        steps = []
+        for req in story["requires"]:
+            ns, client, label, kind = req[:4]
+            meta = req[4] if len(req) > 4 else {}
+            wanted = meta.get("devices")
+            if wanted and local_device not in wanted:
+                continue
+            key_rel = meta.get("key")
+            if key_rel:
+                key_path = Path.home() / key_rel
+                if not key_path.is_file():
+                    # Login keys may be id_ed25519 or id_rsa on any host.
+                    if key_rel.endswith(("id_ed25519", "id_rsa")):
+                        ssh_dir = Path.home() / ".ssh"
+                        if not ((ssh_dir / "id_ed25519").is_file()
+                                or (ssh_dir / "id_rsa").is_file()):
+                            continue
+                    else:
+                        continue
             # Shared decision/rotation markers cleared on any host
             # clear here too; device-bound steps need local presence.
-            if ns not in synced
-            and not _present(_marker(ns) if kind == "rotate-secret" else ns,
-                             client)
-        ]
+            if ns not in synced and not _present(
+                    _marker(ns) if kind == "rotate-secret" else ns, client):
+                steps.append({"label": label, "kind": kind, "namespace": ns,
+                              **meta})
         if steps:
             entry = {k: story[k] for k in ("id", "title", "workspace",
                                            "category")}
             for meta in ("parkedUntil", "parkedNote"):
                 if story.get(meta):
                     entry[meta] = story[meta]
+            if story["id"] == "home-ssh-mesh":
+                try:
+                    from app.services.home_ssh import read_login_pubkey
+                    live_key = read_login_pubkey()
+                    for step in steps:
+                        if step.get("action") == "authorize-home-ssh":
+                            step["copyText"] = live_key
+                except Exception:
+                    pass
             out.append(entry
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})
@@ -1546,12 +1760,13 @@ def imac_github_ssh() -> dict:
     """
     probe = ("ssh -T -o BatchMode=yes -o ConnectTimeout=10 "
              "-o StrictHostKeyChecking=accept-new git@github.com")
-    if re.sub(r"[^a-z0-9]", "", platform.node().lower()).startswith("freddyimac"):
+    node = re.sub(r"[^a-z0-9]", "", platform.node().lower())
+    if node.startswith(("freddyimac", "agentdigital")):
         cmd = ["sh", "-c", probe]
     else:
         cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
                "-o", "StrictHostKeyChecking=accept-new",
-               "fredporter@freddy-imac.tailc7bdeb.ts.net", probe]
+               "fredporter@agentdigital.tailc7bdeb.ts.net", probe]
     result = subprocess.run(cmd, capture_output=True, text=True,
                             timeout=45, check=False)
     output = (result.stdout + result.stderr).strip()
@@ -1562,21 +1777,195 @@ def imac_github_ssh() -> dict:
                 "detail": "iMac authenticated to GitHub over SSH."}
     last = output.splitlines()[-1] if output else \
         f"probe exited {result.returncode}"
-    if "freddy-imac" in last and "Permission denied" in last:
+    if "agentdigital" in last and "Permission denied" in last:
         raise RuntimeError(
-            "Could not reach the iMac from this Mac over SSH, so "
-            "the GitHub check could not run. Open Setup on the "
-            "iMac and tap Verify there.")
+            "Could not reach agentdigital from this Mac over SSH, so "
+            "the GitHub check could not run. Open Setup on "
+            "agentdigital and tap Verify there.")
     raise RuntimeError(
         "iMac GitHub SSH not verified yet: " + last
         + ". Check the key is registered at "
           "https://github.com/settings/keys, then verify again.")
 
 
+def encrypt_local_ssh_keys() -> dict:
+    """Encrypt this host's unencrypted SSH keys; passphrases go to the store."""
+    from snackbar import ssh_keys
+
+    device = _live_product_device()
+    host = {"wonderland": "macbook", "agentdigital": "freddy-imac",
+            "everland": "dell-mint"}[device]
+    home = Path.home()
+    jobs = []
+    login = home / ".ssh" / "id_ed25519"
+    if not login.is_file():
+        login = home / ".ssh" / "id_rsa"
+    if login.is_file():
+        jobs.append(("id", login))
+    github = home / ".ssh" / "github_ed25519"
+    if github.is_file():
+        jobs.append(("github", github))
+    if not jobs:
+        raise RuntimeError("No local SSH private key found to encrypt")
+    results = []
+    for purpose, key in jobs:
+        results.append(ssh_keys.encrypt_existing(home, host, purpose, key))
+    return {"ok": True, "encrypted": [
+        {"purpose": purpose, "fingerprint": row.get("fingerprint"),
+         "already_encrypted": bool(row.get("already_encrypted")),
+         "namespace": row.get("namespace")}
+        for (purpose, _key), row in zip(jobs, results)
+    ]}
+
+
+def generate_mcp_token() -> dict:
+    """Create a local MCP token and store it. The value is never returned."""
+    import secrets as pysecrets
+
+    token = pysecrets.token_urlsafe(32)
+    _store_verified("snackbar/marksmith/mcp/token", "marksmith", token)
+    return {"ok": True, "stored": "snackbar/marksmith/mcp/token"}
+
+
+def authorize_home_ssh() -> dict:
+    """Fetch peer public keys over MarkSmith HTTPS and authorize them here."""
+    from app.services import home_ssh
+
+    result = home_ssh.local_authorize_from_peers()
+    if result.get("missing"):
+        raise RuntimeError(
+            "Authorized the keys that were published. Still waiting on: "
+            + "; ".join(f"{row['device']}: {row['error']}"
+                        for row in result["missing"]))
+    _store_verified("snackbar/marksmith/ssh/home-authorized",
+                    "marksmith", "DONE")
+    return {"ok": True, "authorized": True, **result,
+            "detail": "This device now accepts the published home login keys."}
+
+
+def approve_wonderland_login_ssh() -> dict:
+    """Compatibility alias: authorize the live home mesh on this device."""
+    return authorize_home_ssh()
+
+
+def _grok_bin() -> str:
+    for candidate in (
+            shutil.which("grok"),
+            "/opt/homebrew/bin/grok",
+            str(Path.home() / ".local" / "bin" / "grok")):
+        if candidate and Path(candidate).exists():
+            return candidate
+    raise RuntimeError("Grok CLI is not installed on this Mac.")
+
+
+def verify_grok_ready() -> dict:
+    """Prove Grok is signed in and inspects the MarkSmith checkout."""
+    if _live_product_device() != "wonderland":
+        raise RuntimeError("Verify Grok sign-in on wonderland.")
+    grok = _grok_bin()
+    models = subprocess.run(
+        [grok, "models"], capture_output=True, text=True, timeout=30,
+        check=False)
+    models_out = (models.stdout + models.stderr)
+    if "not authenticated" in models_out.lower():
+        raise RuntimeError(
+            "Grok is not signed in yet. Run grok login in Terminal on "
+            "this Mac, finish the browser sign-in, then verify again.")
+    inspect = subprocess.run(
+        [grok, "inspect"], capture_output=True, text=True, timeout=30,
+        check=False, cwd=str(ROOT))
+    report = inspect.stdout + inspect.stderr
+    if inspect.returncode != 0:
+        raise RuntimeError("grok inspect failed on this Mac.")
+    missing = []
+    if "Project trusted: yes" not in report:
+        missing.append("project trust")
+    if "Skills (None)" in report or "Skills (" not in report:
+        missing.append("family skills")
+    if "marksmith" not in report:
+        missing.append("marksmith MCP")
+    if "AGENTS.md" not in report and "Agents.md" not in report:
+        missing.append("AGENTS.md")
+    if missing:
+        raise RuntimeError(
+            "Grok inspect is missing: " + ", ".join(missing) + ".")
+    _store_verified("snackbar/marksmith/agent-shells/grok-ready",
+                    "marksmith", "DONE")
+    return {"ok": True, "verified": True,
+            "detail": "Grok is signed in and inspect sees MarkSmith."}
+
+
+def reconcile_home_ssh() -> dict:
+    from app.services import home_ssh
+
+    if home_ssh.live_device() != "everland":
+        try:
+            pushed = home_ssh.fetch_json(
+                home_ssh.peer_base("everland") + "/api/home-ssh/reconcile",
+                {})
+        except Exception as exc:
+            raise RuntimeError(
+                "everland could not reconcile home SSH yet: "
+                f"{exc}. Open Setup on everland after it is running "
+                "this MarkSmith build.") from exc
+        if not pushed.get("ok"):
+            raise RuntimeError(
+                "everland reconcile is incomplete: "
+                + "; ".join(pushed.get("errors") or ["login still refused"]))
+        _store_verified("snackbar/marksmith/ssh/home-mesh-verified",
+                        "marksmith", "DONE")
+        return pushed
+    result = home_ssh.reconcile()
+    if not result.get("ok"):
+        raise RuntimeError(
+            "Home SSH mesh is incomplete: "
+            + "; ".join(result.get("errors") or ["login still refused"]))
+    _store_verified("snackbar/marksmith/ssh/home-mesh-verified",
+                    "marksmith", "DONE")
+    return result
+
+
+def verify_home_ssh() -> dict:
+    from app.services import home_ssh
+
+    local = home_ssh.live_device()
+    proved = []
+    errors = []
+    for device in home_ssh.DEVICES:
+        if device == local:
+            continue
+        try:
+            ident = home_ssh.fetch_peer_identity(device)
+            home_ssh.ssh_whoami(str(ident["user"]), device)
+            proved.append(device)
+        except Exception as exc:
+            errors.append(str(exc))
+    if errors:
+        raise RuntimeError(
+            "Home SSH is still refused: " + "; ".join(errors))
+    _store_verified("snackbar/marksmith/ssh/agentdigital-login-verified",
+                    "marksmith", "DONE")
+    return {"ok": True, "verified": True, "peers": proved,
+            "detail": "Login SSH to the other home machines succeeded."}
+
+
+def agentdigital_login_ssh() -> dict:
+    """Compatibility alias: verify the live home SSH mesh from this Mac."""
+    return verify_home_ssh()
+
+
 STORY_ACTIONS = {
     "macbook-reaudit": macbook_reaudit,
     "feedmachine-migrate-to-dell": feedmachine_migrate_to_dell,
     "imac-github-ssh": imac_github_ssh,
+    "encrypt-local-ssh-keys": encrypt_local_ssh_keys,
+    "generate-mcp-token": generate_mcp_token,
+    "agentdigital-login-ssh": agentdigital_login_ssh,
+    "approve-wonderland-login-ssh": approve_wonderland_login_ssh,
+    "authorize-home-ssh": authorize_home_ssh,
+    "reconcile-home-ssh": reconcile_home_ssh,
+    "verify-home-ssh": verify_home_ssh,
+    "verify-grok-ready": verify_grok_ready,
 }
 
 

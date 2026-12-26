@@ -1,0 +1,24 @@
+{
+  "id": "terminal-ansi-copy",
+  "recipe": "terminal-ansi",
+  "paradigm": "gridcore",
+  "title": "Terminal",
+  "description": "Copyable Mode 1 terminal: Press Start 2P, square text cell, shared graphics objects.",
+  "version": 1,
+  "cols": 42,
+  "rows": 27,
+  "statusBar": "MODE 1 TERMINAL",
+  "splitPanes": [
+    {
+      "title": "Command",
+      "width": "100%",
+      "lines": [
+        "MarkSmith Mode 1",
+        "Face: Press Start 2P",
+        "Text cell: 8x8",
+        "",
+        "$ "
+      ]
+    }
+  ]
+}

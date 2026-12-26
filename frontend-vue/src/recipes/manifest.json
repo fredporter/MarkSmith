@@ -3,14 +3,14 @@
   "recipes": [
     {"id": "task-list", "title": "Task List", "family": "prose", "status": "complete", "component": "recipes/components/TaskListRecipeView.vue", "preview": null, "notes": "Rendered inside the Workflow Tasks panel; no standalone route."},
     {"id": "authoring-workbench", "title": "Authoring Workbench", "family": "prose", "status": "complete", "component": "recipes/components/AuthoringRecipeView.vue", "preview": null, "notes": "Rendered inside the Workflow surface; no standalone route."},
-    {"id": "prose-document", "title": "Prose Document", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
+    {"id": "prose-document", "title": "Prose Document", "family": "prose", "status": "copyable", "component": null, "preview": null, "notes": "No gallery renderer. Copy recipes/copy/prose-document.md. Live owner: DocumentRenderer / DocumentArticle."},
     {"id": "card-matrix", "title": "Card Matrix", "family": "prose", "status": "complete", "component": "recipes/components/CardMatrixRecipeView.vue", "preview": null, "notes": "Rendered on the Dashboard; no standalone route."},
-    {"id": "settings-form", "title": "Settings Form", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
+    {"id": "settings-form", "title": "Settings Form", "family": "prose", "status": "copyable", "component": null, "preview": null, "notes": "No gallery renderer. Copy recipes/copy/settings-form.md. Live owner: System preferences."},
     {"id": "system-page", "title": "System Page", "family": "prose", "status": "complete", "component": "recipes/components/SystemPageRecipeView.vue", "preview": null, "notes": "Rendered in the System page panel; no standalone route."},
-    {"id": "story-form", "title": "Story Form", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
-    {"id": "alerts-suite", "title": "Alerts & Notifications", "family": "prose", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer."},
+    {"id": "story-form", "title": "Story Form", "family": "prose", "status": "copyable", "component": null, "preview": null, "notes": "No gallery renderer. Copy recipes/copy/story-form.md. Live owner: Setup StoryWizard; Presentation View spec."},
+    {"id": "alerts-suite", "title": "Alerts & Notifications", "family": "prose", "status": "copyable", "component": null, "preview": null, "notes": "No gallery renderer. Copy recipes/copy/alerts-suite.md. Live owner: Queue curtain and shared toasts."},
     {"id": "assistant-ui", "title": "Assistant UI", "family": "prose", "status": "complete", "component": "recipes/components/AssistantRecipeView.vue", "preview": "/recipes/assistant-ui", "notes": "Standalone route."},
-    {"id": "teletext-mode7", "title": "Teletext", "family": "gridcore", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer in uCore."},
-    {"id": "terminal-ansi", "title": "Terminal", "family": "gridcore", "status": "scaffold", "component": null, "preview": null, "notes": "Declared in recipes.ts; no renderer in uCore."}
+    {"id": "teletext-mode7", "title": "Teletext", "family": "gridcore", "status": "copyable", "component": null, "preview": null, "notes": "No gallery renderer. Copy recipes/copy/teletext-mode7.md. Live owner: /ucode?tab=teletext."},
+    {"id": "terminal-ansi", "title": "Terminal", "family": "gridcore", "status": "copyable", "component": null, "preview": null, "notes": "No gallery renderer. Copy recipes/copy/terminal-ansi.md. Live owner: /ucode?tab=terminal."}
   ]
 }

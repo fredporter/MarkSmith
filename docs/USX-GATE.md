@@ -1,3 +1,3 @@
 # USX Audit Gate
 Rule: USX Recipe as designed — recipe components only, no inline styling, no made-up per-surface styles, semantic tokens only.
-Gate script skills/usx-recipe/scripts/audit_gate.py; strict on changed files in PRs, report-only full tree for legacy debt. Wizard USX Lint/Layout agents run it scheduled. Markup notes must be accounted applied/queued/needs-call, verified on rendered surface.
+Gate script skills/usx-recipe/scripts/audit_gate.py; strict on changed files in PRs, report-only full tree for legacy debt. New-page skill check: `python3 skills/usx-recipe/scripts/check_page_skills.py`. Rules a new page follows: [USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md), [USX-DISPLAY-RULE.md](USX-DISPLAY-RULE.md), [USX-CLICK-FLOW.md](USX-CLICK-FLOW.md), [GRIDCORE-PAGE-RULE.md](GRIDCORE-PAGE-RULE.md). Wizard USX Lint/Layout agents run the gate scheduled. Markup notes must be accounted applied/queued/needs-call, verified on rendered surface.

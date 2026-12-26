@@ -1,0 +1,48 @@
+{
+  "id": "settings-form-copy",
+  "recipe": "settings-form",
+  "paradigm": "usx",
+  "title": "Settings Form",
+  "description": "Copyable settings page with scheme, faces, and font/icon plus-minus.",
+  "version": 1,
+  "sections": [
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "fields": [
+        {
+          "id": "scheme",
+          "label": "Colour scheme",
+          "type": "select",
+          "value": "system",
+          "options": ["light", "dark", "system"]
+        },
+        {
+          "id": "reading-font",
+          "label": "Reading font",
+          "type": "select",
+          "value": "merriweather",
+          "options": ["inter", "merriweather", "jetbrains-mono"]
+        },
+        {
+          "id": "font-size",
+          "label": "Font size",
+          "type": "slider",
+          "value": 16,
+          "min": 12,
+          "max": 24,
+          "helpText": "Plus and minus sit on the standardised default."
+        },
+        {
+          "id": "icon-size",
+          "label": "Icon size",
+          "type": "slider",
+          "value": 24,
+          "min": 16,
+          "max": 40,
+          "helpText": "User display settings keep icon size plus and minus."
+        }
+      ]
+    }
+  ]
+}

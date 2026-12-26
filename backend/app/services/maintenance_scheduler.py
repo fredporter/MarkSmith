@@ -242,6 +242,7 @@ class MaintenanceScheduler:
     ) -> None:
         self.state_path = state_path or (settings.data_dir / "maintenance_state.json")
         self.jobs = jobs
+        self._follow_schedule_block = jobs is DEFAULT_JOBS
         self.interval_seconds = max(15, int(interval_seconds))
         self._state = self._load_state()
         self._task: asyncio.Task | None = None
@@ -406,6 +407,7 @@ class MaintenanceScheduler:
         """One maintenance cycle: scheduled jobs, connections, due runs, retention."""
         ran: list[dict] = []
         try:
+            self._apply_schedule_block()
             ran = await self.run_due()
         except Exception as exc:
             log.warning("Scheduled jobs failed: %s", exc)
@@ -443,8 +445,35 @@ class MaintenanceScheduler:
         except Exception as exc:
             log.warning("Archive-sync cadence failed: %s", exc)
         await admit_timed_occurrences()
+        try:
+            from app.services.schedule_chips import admit_due_chips
+
+            await admit_due_chips()
+        except Exception as exc:
+            log.warning("Schedule chip admission failed: %s", exc)
         await self._prune_gate_b_state()
         return ran
+
+    def _apply_schedule_block(self) -> None:
+        """Maintenance times come from this device's schedule text block when it compiles."""
+        if not self._follow_schedule_block:
+            return
+        try:
+            from dataclasses import replace
+
+            from app.services.schedule_block import maintenance_times
+
+            times = maintenance_times()
+        except Exception as exc:
+            log.warning("Schedule block times unread: %s", exc)
+            return
+        if not times:
+            return
+        updated = []
+        for job in DEFAULT_JOBS:
+            at = times.get(job.skill_id)
+            updated.append(replace(job, time_hhmm=at) if at else job)
+        self.jobs = tuple(updated)
 
     async def _prune_gate_b_state(self) -> None:
         today = datetime.now(UTC).date().isoformat()

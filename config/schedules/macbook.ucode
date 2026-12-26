@@ -1,0 +1,48 @@
+RECIPE "macbook"
+VERSION 1
+DEVICE macbook
+TIMEZONE host
+
+CONTAINER "Night"
+STEP "Backup"
+  USE backup
+  AT 03:00
+  WITH type = "full"
+
+STEP "Vault sync"
+  USE vault_sync
+  AT 04:00
+  WITH summary_only = true
+
+STEP "Tasker sync"
+  USE tasker_sync
+  AT 04:05
+
+STEP "Docs mirror sync"
+  USE docs_mirror_sync
+  AT 04:10
+
+STEP "Brain sync"
+  USE brain_sync
+  AT 04:15
+
+STEP "Clipboard maintenance"
+  USE clipboard_maintenance
+  AT 04:30
+
+STEP "Spool prune"
+  USE spool_prune
+  AT 04:35
+
+STEP "Flow dedupe"
+  USE flow_dedupe
+  AT 04:40
+
+STEP "Spool compact"
+  USE spool_compact
+  AT 04:45
+
+CONTAINER "Evening"
+STEP "Vault discovery"
+  USE workflow.wf-sprint-checkpoint-4b4cb322-d9c08689
+  AT 20:00

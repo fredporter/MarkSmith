@@ -84,8 +84,11 @@ async def handle_schedule_tick(request: web.Request) -> web.Response:
 
     cronova_run = normalise_correlation_id(request.headers.get("X-UCore-Run"))
     results = await admit_timed_occurrences(cronova_run=cronova_run)
+    from app.services.schedule_chips import admit_due_chips
+
+    chips = await admit_due_chips()
     return web.json_response(
-        {"count": len(results), "results": results, "cronova_run": cronova_run}
+        {"count": len(results), "results": results, "chips": chips, "cronova_run": cronova_run}
     )
 
 

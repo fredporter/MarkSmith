@@ -44,6 +44,13 @@ Guide: `docs/AGENT-SHELLS.md`.
   env `UCORE_URL=http://127.0.0.1:8484`; HTTP tailnet-only with token
   `snackbar://marksmith/mcp/token`. Read-only tools by default.
 
+## Schedules
+- Each device schedule is a uCode text block. See `docs/SCHEDULE_BLOCKS.md`
+  and `skills/schedule-blocks/SKILL.md`.
+- MacBook and iMac MarkSmith installs are independent. CMMint is the
+  optional always-on hub. Without CMMint there is no home network.
+  Macs do not read each other's Cronova schedules.
+
 ## Verify
 - Live proof before claiming done: health endpoint, tests, screenshot
   for UI. Own errors plainly. Check the system that owns the state.

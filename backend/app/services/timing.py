@@ -613,7 +613,7 @@ def load_schedules(path: Path | None = None) -> list[Schedule]:
     """Load reviewed schedules; a missing file means none are configured."""
     target = path or schedules_path()
     if not target.exists():
-        return []
+        return _with_device_block([]) if path is None else []
     try:
         payload = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -644,7 +644,37 @@ def load_schedules(path: Path | None = None) -> list[Schedule]:
                 enabled=bool(entry.get("enabled", True)),
             )
         )
+    if path is None:
+        return _with_device_block(schedules)
     return schedules
+
+
+def _with_device_block(schedules: list[Schedule]) -> list[Schedule]:
+    """Device text blocks own workflow times when they name the same workflow."""
+    try:
+        from app.services.schedule_block import workflow_steps
+    except Exception:
+        return schedules
+    block_rows = workflow_steps()
+    if not block_rows:
+        return schedules
+    owned = {row["workflow_id"] for row in block_rows}
+    kept = [schedule for schedule in schedules if schedule.workflow_id not in owned]
+    for row in block_rows:
+        kept.append(
+            Schedule(
+                schedule_id=row["schedule_id"],
+                workflow_id=row["workflow_id"],
+                owner=row["owner"],
+                kind=row["kind"],
+                revision=row["revision"],
+                timezone=row["timezone"],
+                local_time=row["local_time"],
+                delay_seconds=row["delay_seconds"],
+                enabled=row["enabled"],
+            )
+        )
+    return kept
 
 
 def plan_calendar_window(

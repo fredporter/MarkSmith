@@ -539,6 +539,9 @@ def register_routes(app: web.Application) -> None:
         from .observation_api import register_observation_routes
 
         register_observation_routes(app)
+        from .schedule_block_api import register_schedule_block_routes
+
+        register_schedule_block_routes(app)
         log.debug("Host PIM routes registered")
     except ImportError as e:
         log.debug("Host PIM routes not available: %s", e)

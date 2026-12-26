@@ -199,7 +199,8 @@ STORIES = [
               ]}),
             ("snackbar/marksmith/security/macbook-reaudit", "marksmith",
              "Confirm MacBook secret re-audit", "secret",
-             {"detail": "The MacBook was offline for the 2026-12-24 "
+             {"devices": ["wonderland"],
+              "detail": "The MacBook was offline for the 2026-12-24 "
               "Secret Auditor and held the historic .udos secrets "
               "material. Run the re-audit from here: it scans this "
               "MacBook metadata-only (file names, permissions, "
@@ -217,6 +218,7 @@ STORIES = [
         "id": "marksmith-direct-gemini",
         "title": "Copilot models — Direct Gemini",
         "workspace": "wizard", "category": "system",
+        "hosts": ["Darwin"],
         "requires": [
             ("snackbar/marksmith/env/gemini-api-key", "marksmith",
              "Add a direct Gemini API key for Copilot",
@@ -237,11 +239,12 @@ STORIES = [
         # markers only (presence), never the password.
         "id": "homenook-samba-kodak",
         "title": "HomeNook — KODAK Share (Samba)",
-        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "workspace": "wizard", "category": "system",
         "requires": [
             ("snackbar/homenook/samba/wizard-password-set", "homenook",
              "Set the Samba password for wizard on dell-mint", "secret",
-             {"detail": "In Terminal on dell-mint (GUI session) run: "
+             {"devices": ["everland"],
+              "detail": "In Terminal on dell-mint (GUI session) run: "
               "sudo smbpasswd -a wizard — type a new Samba password "
               "twice; typing is hidden and nothing is echoed. It can "
               "differ from the login password. Redoing this is safe: "
@@ -251,7 +254,8 @@ STORIES = [
               "linkLabel": "", "link": ""}),
             ("snackbar/homenook/samba/share-verified", "homenook",
              "Verify the authenticated Share listing", "secret",
-             {"detail": "In Terminal on dell-mint run: smbclient "
+             {"devices": ["everland"],
+              "detail": "In Terminal on dell-mint run: smbclient "
               "//localhost/Share -U wizard -c 'ls' — enter the Samba "
               "password when asked. Success is a directory listing, "
               "not NT_STATUS_ACCESS_DENIED (guest access stays "
@@ -261,7 +265,8 @@ STORIES = [
               "linkLabel": "", "link": ""}),
             ("snackbar/homenook/samba/finder-connected", "homenook",
              "Connect Share in Finder on the Mac", "secret",
-             {"detail": "On the Mac, Finder > Go > Connect to Server, "
+             {"devices": ["wonderland", "agentdigital"],
+              "detail": "On the Mac, Finder > Go > Connect to Server, "
               "enter smb://dell-mint/Share, name wizard, and the "
               "Samba password. Success is the Share folder opening; "
               "drop a test file in and delete it to prove write "
@@ -317,6 +322,7 @@ STORIES = [
         "id": "cmmint-usb-restart-test",
         "title": "CmMint — USB restart test",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "later": True,
         "requires": [
             ("snackbar/cmmint/usb-test/reliable-stick", "cmmint",
              "Plug in a reliable blank USB stick", "secret",
@@ -431,6 +437,7 @@ STORIES = [
         "id": "cmmint-installer",
         "title": "CmMint — installer hero (Try → Install → first run)",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "later": True,
         "requires": [
             ("snackbar/cmmint/installer/boot-hero", "cmmint",
              "Boot the GridCore hero menu", "secret",
@@ -555,6 +562,7 @@ STORIES = [
         "id": "agent-shells",
         "title": "Agent shells — Universal (Codex/Gemini/Grok/wizolt)",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "later": True,
         "requires": [
             ("snackbar/marksmith/agent-shells/codex-ready", "marksmith",
              "Codex shell ready", "secret",
@@ -685,9 +693,10 @@ STORIES = [
              "marksmith",
              "Authorize home-network SSH on this device",
              "secret",
-             {"detail": "The Settings badge stays until this device tap "
+             {"devices": ["wonderland", "agentdigital", "everland"],
+              "detail": "The Settings badge stays until this device tap "
               "is done. Tap Authorize. This device publishes its login "
-              "public key and writes the other Mac's published key into "
+              "public key and writes the published peer keys into "
               "this account's authorized_keys. Do not paste a public key "
               "into Terminal: zsh will try to run it as a command. Private "
               "keys never leave the machine that owns them. everland "
@@ -1180,9 +1189,19 @@ def decorate_setup_step(story_id: str, step: dict) -> dict:
     return out
 
 
+def _story_parked(story: dict) -> bool:
+    until = str(story.get("parkedUntil") or "").strip()
+    if not until:
+        return False
+    today = datetime.now(UTC).date().isoformat()
+    return today < until
+
+
 def outstanding() -> list[dict]:
     out = []
     for story in STORIES:
+        if story.get("later") or _story_parked(story):
+            continue
         if story.get("hosts") and platform.system() not in story["hosts"]:
             continue
         # Device-specific stories (e.g. iMac SSH key) only nag on

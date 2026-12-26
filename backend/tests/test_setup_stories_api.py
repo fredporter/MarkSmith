@@ -78,7 +78,9 @@ def test_generic_secret_allowlisted(fake):
     assert result["ok"]
 
 
-def test_direct_gemini_setup_story_stores_key_in_snackbar_and_clears(fake):
+def test_direct_gemini_setup_story_stores_key_in_snackbar_and_clears(
+        fake, monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     namespace = "snackbar/marksmith/env/gemini-api-key"
     story = next(item for item in api.outstanding()
                  if item["id"] == "marksmith-direct-gemini")
@@ -160,13 +162,16 @@ def test_verified_collections_steps_drop_out(monkeypatch, tmp_path):
 
 
 def test_exposed_keys_story_outstanding_until_rotated(fake, monkeypatch):
+    monkeypatch.setattr(api, "_story_parked", lambda story: False)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     # Old copy already in canonical namespace does not clear rotation.
     fake.data[("snackbar/marksmith/env/openrouter-api-key", "marksmith")] = "old"
     story = next(s for s in api.outstanding()
                  if s["id"] == "exposed-keys-rotation")
-    assert len(story["steps"]) == 7
+    assert len(story["steps"]) == 6  # MacBook re-audit stays on wonderland
     assert all("detail" in step for step in story["steps"])
+    assert not any(s["namespace"].endswith("macbook-reaudit")
+                   for s in story["steps"])
     pat = next(s for s in story["steps"]
                if s["namespace"] == "snackbar/marksmith/github/token")
     for phrase in ("fine-grained", "selected family repositories",
@@ -181,7 +186,7 @@ def test_exposed_keys_story_outstanding_until_rotated(fake, monkeypatch):
                       "marksmith")] == "new-key"
     story = next(s for s in api.outstanding()
                  if s["id"] == "exposed-keys-rotation")
-    assert len(story["steps"]) == 6
+    assert len(story["steps"]) == 5
     assert not any("OpenRouter" in s["label"] for s in story["steps"])
 
 
@@ -205,12 +210,19 @@ def test_samba_kodak_story_markers_only(fake, monkeypatch):
                  if s["id"] == "homenook-samba-kodak")
     assert [s["namespace"] for s in story["steps"]] == [
         "snackbar/homenook/samba/wizard-password-set",
-        "snackbar/homenook/samba/share-verified",
-        "snackbar/homenook/samba/finder-connected"]
+        "snackbar/homenook/samba/share-verified"]
     assert all("smbpasswd" in s["detail"] or "smbclient" in s["detail"]
-               or "smb://dell-mint/Share" in s["detail"]
                for s in story["steps"])
+    # Finder is a Mac step, never a Linux Server badge item.
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
+    mac = next(s for s in api.outstanding()
+               if s["id"] == "homenook-samba-kodak")
+    assert [s["namespace"] for s in mac["steps"]] == [
+        "snackbar/homenook/samba/finder-connected"]
+    assert "smb://dell-mint/Share" in mac["steps"][0]["detail"]
     # The Samba password itself is never an accepted entry: DONE only.
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     with pytest.raises(ValueError):
         api.save_story_secret("homenook-samba-kodak",
                               "snackbar/homenook/samba/wizard-password-set",
@@ -220,6 +232,9 @@ def test_samba_kodak_story_markers_only(fake, monkeypatch):
                "snackbar/homenook/samba/finder-connected"):
         assert api.save_story_secret("homenook-samba-kodak", ns, "DONE")["ok"]
         assert fake.data[(ns, "homenook")] == "DONE"
+    assert not any(s["id"] == "homenook-samba-kodak"
+                   for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     assert not any(s["id"] == "homenook-samba-kodak"
                    for s in api.outstanding())
 
@@ -276,7 +291,7 @@ def test_agentdigital_setup_offers_ssh_approval(monkeypatch):
     assert step["action"] == "authorize-home-ssh"
     assert "copyText" not in step
     assert "Do not paste a public key into Terminal" in step["detail"]
-    assert "other Mac's published key" in step["detail"]
+    assert "published peer keys" in step["detail"]
     verify = [s for s in stories["home-ssh-mesh"]["steps"]
               if s.get("action") == "verify-home-ssh"]
     assert verify and verify[0]["label"] == (
@@ -510,12 +525,14 @@ def test_verify_grok_ready_refuses_unsigned_session(monkeypatch):
 def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    catalog = {s["id"]: s for s in api.STORIES}
+    usb = catalog["cmmint-usb-restart-test"]
+    assert usb["category"] == "system" and usb.get("later") is True
+    assert len(usb["requires"]) == 5
+    assert "150101v01" in usb["requires"][0][4]["detail"]
+    assert "F12" in usb["requires"][2][4]["detail"]
     stories = {s["id"]: s for s in api.outstanding()}
-    usb = stories["cmmint-usb-restart-test"]
-    assert usb["category"] == "system"
-    assert len(usb["steps"]) == 5
-    assert "150101v01" in usb["steps"][0]["detail"]
-    assert "F12" in usb["steps"][2]["detail"]
+    assert "cmmint-usb-restart-test" not in stories
     desk = stories["linux-desktop-apps"]
     assert desk["category"] == "system"
     assert len(desk["steps"]) == 4
@@ -551,15 +568,16 @@ def test_usb_desktop_markers_done_only(fake):
 def test_cmmint_installer_story_try_install_first_run(monkeypatch, fake):
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
-    story = {s["id"]: s for s in api.outstanding()}["cmmint-installer"]
-    assert story["category"] == "system"
-    assert len(story["steps"]) == 7
-    labels = [s["label"] for s in story["steps"]]
+    story = {s["id"]: s for s in api.STORIES}["cmmint-installer"]
+    assert story["category"] == "system" and story.get("later") is True
+    assert len(story["requires"]) == 7
+    labels = [req[2] for req in story["requires"]]
     assert labels[0].startswith("Boot the GridCore")
     assert "Try the desktop" in labels[1]
     assert "Install on the target" in labels[3]
     assert "First run" in labels[5]
-    assert "apply-installer-hero.sh" in story["steps"][5]["detail"]
+    assert "apply-installer-hero.sh" in story["requires"][5][4]["detail"]
+    assert "cmmint-installer" not in {s["id"] for s in api.outstanding()}
     # Theme pack is a choice (any case, stored canonical);
     # everything else DONE only.
     with pytest.raises(ValueError):
@@ -579,6 +597,7 @@ def test_cmmint_installer_story_try_install_first_run(monkeypatch, fake):
 def test_wpmudev_step_is_decision_not_rotation(fake, monkeypatch):
     # Traced 2026-12-25: flagged pair does not match GitHub formats,
     # nothing consumes it — Fred clears by DELETED or NONE-FOUND.
+    monkeypatch.setattr(api, "_story_parked", lambda story: False)
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
     story = next(s for s in api.outstanding()
@@ -754,6 +773,7 @@ def test_shared_markers_are_exposed_keys_minus_device_steps():
 
 
 def test_merge_markers_applies_and_clears_outstanding(fake, monkeypatch):
+    monkeypatch.setattr(api, "_story_parked", lambda story: False)
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
@@ -784,6 +804,28 @@ def test_merge_markers_applies_and_clears_outstanding(fake, monkeypatch):
     assert not any("OpenRouter" in label for label in labels)
     assert not any("ecosystem" in label for label in labels)
     assert story["parkedUntil"] == "2026-12-28"  # parked behaviour kept
+
+
+def test_linux_server_badge_matches_current_hub_work(monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    items = {s["id"]: s for s in api.outstanding()}
+    assert "exposed-keys-rotation" not in items  # parked until 2026-12-28
+    assert "marksmith-direct-gemini" not in items
+    assert "agent-shells" not in items
+    assert "cmmint-usb-restart-test" not in items
+    assert "cmmint-installer" not in items
+    assert "macbook-reaudit" not in str(items)
+    samba = items["homenook-samba-kodak"]["missingSteps"]
+    assert not any("Finder" in label for label in samba)
+    assert "publishsmith-wordpress" in items
+    assert "photos-takeout" in items
+    assert "home-network-secrets" in items
+    assert "home-ssh-mesh" in items
+    namespaces = [step["namespace"] for story in items.values()
+                  for step in story["steps"]]
+    assert "snackbar/marksmith/security/macbook-reaudit" not in namespaces
+    assert "snackbar/homenook/samba/finder-connected" not in namespaces
 
 
 def test_marker_conflict_latest_wins_with_history(fake):

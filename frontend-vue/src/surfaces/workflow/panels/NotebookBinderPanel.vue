@@ -1021,7 +1021,7 @@ function copyBinderTask(task: any) {
 }
 
 function openBinderTask(task: any) {
-  wf.openTask(task);
+  wf.readTask(task);
 }
 
 async function dropIntoGroup(event: DragEvent, group: string) {

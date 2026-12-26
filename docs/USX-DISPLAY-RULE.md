@@ -8,8 +8,9 @@ date: 2026-12-26
 
 # USX display rule
 
-This is the display rule for new pages. Skills point here. Live settings
-controls are aligned in a later pass.
+This is the display rule for new pages. Skills point here. Hub Device
+Settings and Setup now carry font and icon plus/minus, and Prose code
+can use JetBrains Mono, Press Start 2P, or Bedstead.
 
 Related:
 
@@ -51,7 +52,7 @@ face. The teletext face name is Bedstead.
 
 ## Copy targets for settings chrome
 
-Device Settings already offer Light / Dark / System, interface font,
-reading font, and text size. A later pass adds font plus/minus, icon
-plus/minus, and the Gridcore code faces. A new page reads the shared
-preference; it does not invent a local font or size control.
+Device Settings offer Light / Dark / System, interface font, reading
+font, text size plus/minus, icon size plus/minus, and the Prose code
+face. A new page reads the shared preference; it does not invent a
+local font or size control.

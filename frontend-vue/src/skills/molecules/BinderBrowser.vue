@@ -188,8 +188,7 @@ function createTaskForBinder(binderId: string) {
 }
 
 function openTask(task: any) {
-  wf.openTask(task);
-  router.push({ path: "/workflow", query: { tab: "editor", task: task.id } });
+  wf.readTask(task);
 }
 
 onMounted(() => {

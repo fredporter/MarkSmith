@@ -141,9 +141,11 @@ for (const [width, theme] of layouts) {
     await expect(page.getByLabel('Current mission')).toContainText('Spring garden', { timeout: 20000 });
     await expect(page.getByRole('button', { name: /^Plan planting/ })).toBeVisible();
     await page.getByRole('button', { name: /^Plan planting/ }).click();
-    await expect(page).toHaveURL(/tab=editor/);
-    await expect(page.getByRole('heading', { name: 'Plan planting', exact: true })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Editor' })).toBeVisible();
+    const reader = page.getByRole('dialog', { name: 'Task Prose Reader' });
+    await expect(reader.getByRole('heading', { name: 'Plan planting', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/tab=binder/);
+    await reader.getByLabel('Edit task').click();
+    await expect(reader.getByRole('textbox', { name: 'Task text' })).toBeVisible();
     await noOverflow(page);
   });
 }

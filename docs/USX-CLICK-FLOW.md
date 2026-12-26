@@ -9,8 +9,9 @@ date: 2026-12-26
 # USX click-flow rule
 
 This is the shared path a new collection or reading page follows.
-Skills point here. Live Workflow, Knowledge, tutorial, Documentation,
-and teletext readers are aligned in a later pass.
+Skills point here. Hub Workflow, Knowledge, tutorial, Documentation,
+and teletext readers follow this path for catalogue, then document,
+then edit.
 
 Related:
 

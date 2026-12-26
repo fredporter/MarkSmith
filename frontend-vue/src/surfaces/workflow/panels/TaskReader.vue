@@ -100,8 +100,10 @@ dialog.task-reader[open] {
 }
 dialog.task-reader.usx-side-sheet--wide[open] {
   grid-template-rows: max-content max-content max-content minmax(calc(4 * var(--usx-control-size-md)), 1fr);
-  inline-size: min(72vw, calc(100% - 16rem));
-  max-inline-size: min(72vw, calc(100% - 16rem));
+  /* Keep a usable edit sheet. Reserve the catalogue only when the remaining
+     width can still hold the editor and preview side by side. */
+  inline-size: min(100%, max(28rem, calc(100% - 16rem)));
+  max-inline-size: min(100%, max(28rem, calc(100% - 16rem)));
 }
 .task-reader .markdown-format-bar { margin: 0; min-height: var(--usx-control-size-sm); }
 .task-reader__body textarea.usx-input:focus {

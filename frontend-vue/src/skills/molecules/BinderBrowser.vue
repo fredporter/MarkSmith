@@ -189,8 +189,6 @@ function createTaskForBinder(binderId: string) {
 
 function openTask(task: any) {
   wf.readTask(task);
-  if (wf.activeTab === "editor") wf.setTab("tasks");
-  void router.push({ path: "/workflow", query: { tab: wf.activeTab === "kanban" ? "kanban" : "tasks", task: task.id } });
 }
 
 onMounted(() => {

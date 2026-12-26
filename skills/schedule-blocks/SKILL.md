@@ -18,7 +18,7 @@ Use this when the task is a device schedule, a chip sequence, or Cronova wakeup 
 
 ## Home network
 
-- `everland` is the Dell and the optional always-on Linux backbone. Its product device id is `dell-mint`. `forge` is the legacy name for that machine.
+- `everland` is Linux and the optional always-on backbone. Its product device id is `dell-mint`. `forge` and Dell are legacy names for that machine.
 - `wonderland` is the MacBook (`macbook`). `agentdigital` is the iMac (`imac`).
 - Without everland, wonderland and agentdigital MarkSmith installs stay independent.
 - wonderland and agentdigital do not fetch each other's schedules.

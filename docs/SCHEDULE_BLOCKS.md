@@ -28,7 +28,7 @@ The visual scheduler is Workflow → Blocks. Containers and chip times edit the 
 
 ## Home network
 
-The live machine names are `wonderland` (MacBook), `agentdigital` (iMac), and `everland` (Dell). `forge` is the legacy name for the Dell. Product schedule ids remain `macbook`, `imac`, and `dell-mint`.
+The live machine names are `wonderland` (MacBook), `agentdigital` (iMac), and `everland` (Linux). `forge` and Dell are legacy names for Linux. Product schedule ids remain `macbook`, `imac`, and `dell-mint`.
 
 everland is the optional always-on Linux backbone. Without everland there is no home network. MarkSmith on wonderland and MarkSmith on agentdigital are independent installations. They do not read each other's schedules. iCloud and services local to each machine stay outside this contract.
 

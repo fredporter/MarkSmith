@@ -19,7 +19,7 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 - MarkSmith health: `http://127.0.0.1:8484`.
 - Space and Tailscale: `GET /api/system/space` and `GET /api/system/space/tailscale`.
 - Tailscale CLI on this Mac may be `/Applications/Tailscale.app/Contents/MacOS/Tailscale` when `tailscale` is not on `PATH`.
-- Trust the live tailnet names. Current device names are `wonderland`, `agentdigital`, and `everland`. `forge` is the legacy SSH name for the Dell. A product id such as `dell-mint` is not proof that hostname resolves.
+- Trust the live tailnet names. Current device names are `wonderland`, `agentdigital`, and `everland`. `forge` and Dell are legacy names for Linux. A product id such as `dell-mint` is not proof that hostname resolves.
 - Secrets stay in the Snackbar Secret Store. List names and presence only. SSH key passphrases, when needed, are `snackbar://ssh/<device>/id-passphrase`. The HTTP MCP token is `snackbar://marksmith/mcp/token`. A missing secret is a Setup Story step.
 
 ## Vaults
@@ -40,7 +40,7 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 
 ## Home network
 
-- `everland` is the Dell and the optional always-on Linux backbone. The product device id remains `dell-mint`. `forge` is the legacy name for that machine.
+- `everland` is Linux and the optional always-on backbone. The product device id remains `dell-mint`. `forge` and Dell are legacy names for that machine.
 - `wonderland` is the MacBook. The product device id remains `macbook`.
 - `agentdigital` is the iMac. The product device id remains `imac`.
 - Without everland there is no home network.

@@ -216,14 +216,14 @@ def test_samba_kodak_story_markers_only(fake, monkeypatch):
         "snackbar/homenook/samba/share-verified"]
     assert all("smbpasswd" in s["detail"] or "smbclient" in s["detail"]
                for s in story["steps"])
-    # Finder is a Mac step, never a Linux Server badge item.
+    # The Share is hosted on everland. Macs do not get a Finder card.
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
-    mac = next(s for s in api.outstanding()
-               if s["id"] == "homenook-samba-kodak")
-    assert [s["namespace"] for s in mac["steps"]] == [
-        "snackbar/homenook/samba/finder-connected"]
-    assert "smb://dell-mint/Share" in mac["steps"][0]["detail"]
+    assert not any(s["id"] == "homenook-samba-kodak"
+                   for s in api.outstanding())
+    monkeypatch.setattr(api.platform, "node", lambda: "agentdigital.local")
+    assert not any(s["id"] == "homenook-samba-kodak"
+                   for s in api.outstanding())
     # The Samba password itself is never an accepted entry: DONE only.
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     with pytest.raises(ValueError):
@@ -231,13 +231,9 @@ def test_samba_kodak_story_markers_only(fake, monkeypatch):
                               "snackbar/homenook/samba/wizard-password-set",
                               "hunter2")
     for ns in ("snackbar/homenook/samba/wizard-password-set",
-               "snackbar/homenook/samba/share-verified",
-               "snackbar/homenook/samba/finder-connected"):
+               "snackbar/homenook/samba/share-verified"):
         assert api.save_story_secret("homenook-samba-kodak", ns, "DONE")["ok"]
         assert fake.data[(ns, "homenook")] == "DONE"
-    assert not any(s["id"] == "homenook-samba-kodak"
-                   for s in api.outstanding())
-    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     assert not any(s["id"] == "homenook-samba-kodak"
                    for s in api.outstanding())
 

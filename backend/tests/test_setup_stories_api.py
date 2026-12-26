@@ -253,7 +253,14 @@ def test_story_categories_classified_and_grouped(monkeypatch):
     assert groups["vault"]["stepCount"] == 0  # collections is macOS
 
 
-def test_home_network_secret_steps_stay_on_this_device(monkeypatch):
+def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
+    # CI runners have no ~/.ssh keys. The story only asks to encrypt a key
+    # that is actually present, so the fixture supplies empty key files.
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    (ssh_dir / "id_ed25519").write_text("")
+    (ssh_dir / "github_ed25519").write_text("")
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api.platform, "node", lambda: "MacBook.local")
     monkeypatch.setattr(api, "_present", lambda ns, client: False)

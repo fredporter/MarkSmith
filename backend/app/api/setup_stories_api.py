@@ -255,22 +255,12 @@ STORIES = [
             ("snackbar/homenook/samba/share-verified", "homenook",
              "Verify the authenticated Share listing", "secret",
              {"devices": ["everland"],
-              "detail": "In Terminal on dell-mint run: smbclient "
+              "detail": "The KODAK Share lives on everland, not on "
+              "the Macs. In Terminal on everland run: smbclient "
               "//localhost/Share -U wizard -c 'ls' — enter the Samba "
               "password when asked. Success is a directory listing, "
               "not NT_STATUS_ACCESS_DENIED (guest access stays "
-              "denied). From the iMac the same check is: smbclient "
-              "//dell-mint/Share -U wizard -c 'ls'. Then type DONE "
-              "here.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/homenook/samba/finder-connected", "homenook",
-             "Connect Share in Finder on the Mac", "secret",
-             {"devices": ["wonderland", "agentdigital"],
-              "detail": "On the Mac, Finder > Go > Connect to Server, "
-              "enter smb://dell-mint/Share, name wizard, and the "
-              "Samba password. Success is the Share folder opening; "
-              "drop a test file in and delete it to prove write "
-              "access. Then type DONE here.",
+              "denied). Then type DONE here.",
               "linkLabel": "", "link": ""}),
         ],
     },

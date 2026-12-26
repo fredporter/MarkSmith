@@ -31,7 +31,7 @@ connection collection. Continuous browser integration would be a separately qual
 
 ## Mail and calendar accounts
 
-Evolution and Thunderbird keep managing their own accounts. MarkSmith does not become the mail
+Evolution and Betterbird keep managing their own accounts. MarkSmith does not become the mail
 store, and it does not import a client's account database. A live Linux adapter
 (CardDAV/CalDAV/IMAP or app-database access) is deferred after AV-03 (`55528`) and
 AV-04 (`a7e78`) on a real Linux host; the `.vcf`/`.ics` file import below is the
@@ -40,7 +40,7 @@ on any host yet.
 
 ## Contacts and calendar file import
 
-1. In Evolution, Thunderbird, GNOME Contacts or GNOME Calendar, export the items you want
+1. In Evolution, Betterbird, GNOME Contacts or GNOME Calendar, export the items you want
    to share: contacts as a `.vcf` (vCard) file, events/tasks as an `.ics` (iCalendar) file.
 2. Open **Snackbar → Contacts & calendar file import**, choose the file, and import.
 3. Imported contacts, events and tasks land in this profile's collection (Vault/Feeds),

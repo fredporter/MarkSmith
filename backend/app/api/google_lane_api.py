@@ -175,7 +175,7 @@ def lane_status() -> dict:
     home = Path.home()
     rclone = shutil.which("rclone")
     remotes = _rclone_remote_count()
-    thunderbird = shutil.which("thunderbird")
+    betterbird = shutil.which("betterbird")
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     firefox = shutil.which("firefox")
     documents = home / "Documents"
@@ -210,12 +210,12 @@ def lane_status() -> dict:
             "install Chrome or Firefox from Depot pins",
         ),
         _capability(
-            "thunderbird",
-            bool(thunderbird),
-            "Thunderbird installed for Gmail IMAP + NNTP"
-            if thunderbird
-            else "Thunderbird not installed",
-            "install Thunderbird from the Mint repo, profile via setup story",
+            "betterbird",
+            bool(betterbird),
+            "Betterbird installed for Gmail IMAP + NNTP"
+            if betterbird
+            else "Betterbird not installed",
+            "install Betterbird, then record accounts in the Linux desktop setup story",
         ),
         _capability(
             "gmail-connector",
@@ -243,7 +243,7 @@ def lane_status() -> dict:
         "tools": {
             "rclone": bool(rclone),
             "rclone_remotes": remotes,
-            "thunderbird": bool(thunderbird),
+            "betterbird": bool(betterbird),
             "chrome": bool(chrome),
             "firefox": bool(firefox),
         },

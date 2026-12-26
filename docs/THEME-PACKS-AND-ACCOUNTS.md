@@ -61,5 +61,7 @@ Colour scheme is Light, Dark or System (default System, follows
 prefers-color-scheme live; legacy `auto` migrates to `system`).
 Interface font defaults Inter, reading font Merriweather, code/terminal
 JetBrains Mono; both selectors offer exactly those three, applied via
-USX font tokens only. Legacy font ids migrate: system/sans→inter,
-serif→merriweather, mono→jetbrains-mono.
+USX font tokens only. Prose code may also use Press Start 2P or
+Bedstead. Display rule: [USX-DISPLAY-RULE.md](USX-DISPLAY-RULE.md).
+Legacy font ids migrate: system/sans→inter, serif→merriweather,
+mono→jetbrains-mono.

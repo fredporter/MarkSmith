@@ -75,12 +75,17 @@ Exactly three fonts, applied via USX font tokens only:
 |---|---|---|
 | Interface | Inter | Inter / Merriweather / JetBrains Mono |
 | Reading | Merriweather | Inter / Merriweather / JetBrains Mono |
-| Code / terminal | JetBrains Mono | (fixed role font) |
+| Code / terminal | JetBrains Mono | JetBrains Mono; Prose code may also use Press Start 2P or Bedstead |
+
+Gridcore faces are Press Start 2P (terminal) and Bedstead (teletext).
+Display rule: [USX-DISPLAY-RULE.md](USX-DISPLAY-RULE.md). Font size
+across viewports is standardised; user settings keep font and icon
+plus/minus.
 
 Legacy font ids migrate: system/sans → inter, serif → merriweather,
-mono → jetbrains-mono. A fourth font, a literal `font-family`, or a
-literal font size on a surface is gate debt (see benchmarks: the
-literal-font-size rule is the second-largest debt class).
+mono → jetbrains-mono. A literal `font-family` or a literal font size
+on a surface is gate debt (see benchmarks: the literal-font-size rule
+is the second-largest debt class).
 
 ## 5. Colour scheme: Light / Dark / System
 
@@ -116,10 +121,12 @@ literal-font-size rule is the second-largest debt class).
 One canonical USX skill set, in MarkSmith `skills/`:
 
 - `usx-recipe` — the recipe and the audit gate
-  (`skills/usx-recipe/scripts/audit_gate.py`).
-- `usx-typography-audit` — typography/token audit.
+  (`skills/usx-recipe/scripts/audit_gate.py`). New reading pages:
+  [USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md).
+- `usx-typography-audit` — typography/token audit and the display rule.
 - `ui-surface-markup-audit` — markup-note accounting and rendered-surface
-  verification.
+  verification, including the click-flow path.
+- `gridcore-page` — Mode 1 / Mode 7 host page rule.
 
 Mirrors: installed copies under `~/.config/muse/skills/` on each host
 (Sonic `sonic host apply` installs, `sonic host check` proves presence +

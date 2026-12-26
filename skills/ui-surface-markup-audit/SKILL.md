@@ -7,7 +7,7 @@ description: Audit and fix a UI surface against its design recipe in batches, ve
 
 ## Audit against one standard
 
-- Read the project design recipe and layout rules before touching a surface. For MarkSmith surfaces that standard is the USX Recipe with GridCore layout rules, and it outranks habits from other surfaces.
+- Read the project design recipe and layout rules before touching a surface. For MarkSmith surfaces that standard is the USX Recipe with GridCore layout rules, and it outranks habits from other surfaces. New reading pages also follow `docs/USX-PROSE-SURFACE.md`, `docs/USX-DISPLAY-RULE.md`, `docs/USX-CLICK-FLOW.md`, and `docs/UCORE-PROSE-PRESENTATION-STORY-FORM.md`. New Gridcore pages follow `docs/GRIDCORE-PAGE-RULE.md`.
 
 - Audit the whole surface against that standard first, then fix in batches. Patching one markup note at a time drifts, because each note gets solved locally and the surface stops holding together.
 
@@ -31,7 +31,7 @@ description: Audit and fix a UI surface against its design recipe in batches, ve
 
 - Treat a merged pull request, a green build, a health check and a 200 response as evidence about code, not about what the user sees. None of them proves a change renders.
 
-- Open or screenshot the actual surface at the address the user is looking at, after restarting whatever serves it. Check each checklist item there, including the click path the user described, not just the landing view.
+- Open or screenshot the actual surface at the address the user is looking at, after restarting whatever serves it. Check each checklist item there, including the click path the user described, not just the landing view. The shared click-flow is catalogue, then document, then edit, with collapsible panels moving left to right. Named readers are the side-reader after a card, and the fullscreen reader with a left sidebar. Presentation View advance is Enter, Space, arrow, or tap, with progress such as `3 / 12`. A Mode 7 library page is the Gridcore reader for the same markdown.
 
 - Sweep every tab or sibling surface the item names and list the ones you checked. A dashboard pass does not close an item that also lives on other tabs, where the old pattern often persists.
 

@@ -17,6 +17,11 @@ addendum of the same evening. Tokens live in `@udos/usx-tokens`
 [USX-BENCHMARKS.md](USX-BENCHMARKS.md), produced by
 `frontend-vue/scripts/usx-layout-benchmark.mjs`.
 
+New reading pages also follow [USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md):
+laptop / desktop / smart TV; wide sizes typically **9:16** with about 2
+pages × 3 columns; at **4:3** one page with 1 to 3 columns by width.
+This file remains the live 1–4 column shell until a later alignment pass.
+
 Two rules govern everything below:
 
 1. **Column structure, not content size.** Page widths and layouts come

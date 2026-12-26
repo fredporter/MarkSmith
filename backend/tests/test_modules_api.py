@@ -31,9 +31,11 @@ def fake_code(tmp_path, monkeypatch):
 def test_lists_only_installed_repos_with_cards(fake_code):
     modules = {m["id"]: m for m in api.list_modules()}
     # Installed repos plus the platform virtual catalogue entries.
-    expected = {"marksmith", "snackbar", "wp-operations"}
+    # WordPress stays on everland; Macs do not list wp-operations.
+    expected = {"marksmith", "snackbar"}
     if api.local_device() == "everland":
-        expected |= {"google-plugin", "cogsocial", "usocial", "social-vault"}
+        expected |= {"wp-operations", "google-plugin", "cogsocial",
+                     "usocial", "social-vault"}
     else:
         expected |= {"apple-snacks"}
     assert set(modules) == expected
@@ -45,14 +47,14 @@ def test_lists_only_installed_repos_with_cards(fake_code):
 
 
 def test_toggle_round_trip_writes_toml_and_audit(fake_code):
-    off = api.set_module_enabled("wp-operations", False)
+    off = api.set_module_enabled("snackbar", False)
     assert not off["enabled"] and off["status"] == "disabled"
-    assert not api.is_module_enabled("wp-operations")
-    assert "wp-operations = false" in api.config_path().read_text()
-    on = api.set_module_enabled("wp-operations", True)
+    assert not api.is_module_enabled("snackbar")
+    assert "snackbar = false" in api.config_path().read_text()
+    on = api.set_module_enabled("snackbar", True)
     assert on["enabled"] and on["status"] == "installed"
     audit = api.config_path().with_name("modules-audit.jsonl").read_text()
-    assert audit.count("wp-operations") == 2
+    assert audit.count("snackbar") == 2
 
 
 def test_config_path_vault_root_is_platform_correct(monkeypatch):

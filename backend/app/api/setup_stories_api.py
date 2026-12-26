@@ -382,12 +382,13 @@ STORIES = [
               "present, verified 2026-12-25). Type DONE to record "
               "it; redoing is safe.",
               "linkLabel": "", "link": ""}),
-            ("snackbar/linux-desktop/thunderbird-accounts", "homenook",
-             "Thunderbird accounts live on Linux", "secret",
-             {"detail": "Thunderbird 153.9.0esr is installed and "
-              "the default mail handler, with 3 accounts in the "
-              "profile (verified 2026-12-25). Type DONE to record "
-              "it; redoing is safe.",
+            ("snackbar/linux-desktop/betterbird-accounts", "homenook",
+             "Betterbird accounts live on Linux", "secret",
+             {"detail": "Betterbird is the Linux mail and newsreader. "
+              "Install it, make it the default mail handler, and "
+              "confirm the Gmail and news accounts. Type DONE to "
+              "record it; redoing is safe. An older Thunderbird "
+              "DONE marker still clears this step.",
               "linkLabel": "", "link": ""}),
             ("snackbar/linux-desktop/browser-default", "homenook",
              "Confirm the browser split for daily ops", "secret",
@@ -405,7 +406,7 @@ STORIES = [
              "Decide the office and media gaps", "secret",
              {"detail": "Installed standard set: Nemo files, "
               "GNOME Terminal, Xed editor, Celluloid media, "
-              "Obsidian, Steam, Thunderbird, Chrome + Firefox. "
+              "Obsidian, Steam, Betterbird, Chrome + Firefox. "
               "Missing: LibreOffice, VLC, GIMP, VS Code — all "
               "available from apt (LibreOffice 24.2.7, VLC 3.0.20, "
               "GIMP 2.10.36). Tell Agent Digital which to install "
@@ -728,6 +729,7 @@ STEP_VALUES = {
     "snackbar/cmmint/usb-test/try-inspect": {"DONE"},
     "snackbar/cmmint/usb-test/return-report": {"DONE"},
     "snackbar/linux-desktop/steam-connected": {"DONE"},
+    "snackbar/linux-desktop/betterbird-accounts": {"DONE"},
     "snackbar/linux-desktop/thunderbird-accounts": {"DONE"},
     "snackbar/linux-desktop/browser-default": {"DONE"},
     "snackbar/linux-desktop/office-media": {"DONE"},
@@ -765,10 +767,19 @@ def _secrets():
     return secrets
 
 
+_LEGACY_STEP_NAMESPACES = {
+    "snackbar/linux-desktop/betterbird-accounts":
+        "snackbar/linux-desktop/thunderbird-accounts",
+}
+
+
 def _present(namespace: str, client: str) -> bool:
     """Metadata only via Snackbar broker: age store on Linux, Keychain on macOS."""
     try:
-        return bool(_secrets().exists(namespace, client))
+        if _secrets().exists(namespace, client):
+            return True
+        legacy = _LEGACY_STEP_NAMESPACES.get(namespace)
+        return bool(legacy and _secrets().exists(legacy, client))
     except Exception:
         return False
 
@@ -1078,7 +1089,10 @@ def outstanding() -> list[dict]:
                         continue
             # Shared decision/rotation markers cleared on any host
             # clear here too; device-bound steps need local presence.
-            if ns not in synced and not _present(
+            # A legacy Thunderbird DONE marker still clears Betterbird.
+            if ns not in synced \
+                    and _LEGACY_STEP_NAMESPACES.get(ns) not in synced \
+                    and not _present(
                     _marker(ns) if kind == "rotate-secret" else ns, client):
                 steps.append({"label": label, "kind": kind, "namespace": ns,
                               **meta})
@@ -1337,7 +1351,10 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
             continue
         for req in story["requires"]:
             ns, client, _label, kind = req[:4]
-            if ns == namespace and kind in ("secret", "rotate-secret"):
+            legacy = _LEGACY_STEP_NAMESPACES.get(ns)
+            if (ns == namespace or legacy == namespace) and kind in (
+                    "secret", "rotate-secret"):
+                namespace = ns
                 allowed = STEP_VALUES.get(ns)
                 if allowed:
                     # Decision entries are not secrets: accept any

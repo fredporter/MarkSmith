@@ -55,8 +55,8 @@ def import_eml(owner: str, content: bytes):
     try:
         activity = feed.ingest_activity_sync(
             source="mail", type="mail", title=subject, content=text[:100_000],
-            external_id="thunderbird:" + digest,
-            metadata={"profile": owner, "vault_path": path, "source_app": "thunderbird"},
+            external_id="betterbird:" + digest,
+            metadata={"profile": owner, "vault_path": path, "source_app": "betterbird"},
         )
     finally:
         feed.close()

@@ -4,9 +4,9 @@ Modules (System > Modules) are configurable per home-network device.
 
 | Device | Platform | Shows | Never shows |
 |---|---|---|---|
-| dell-mint | linux | google-plugin, homenook, cross-platform | apple-snacks, ollama-addon |
-| imac | macos | apple-snacks, ollama-addon, cross-platform | google-plugin, homenook |
-| macbook | macos | apple-snacks, cross-platform | google-plugin, homenook, ollama-addon |
+| dell-mint | linux | google-plugin, homenook, sonicscrewdriver, wp-operations, feedmachine, cross-platform | apple-snacks, ollama-addon, groovebox |
+| imac | macos | apple-snacks, ollama-addon, groovebox, cross-platform | google-plugin, homenook, sonicscrewdriver, wp-operations, feedmachine |
+| macbook | macos | apple-snacks, groovebox, cross-platform | google-plugin, homenook, sonicscrewdriver, wp-operations, feedmachine, ollama-addon |
 
 Config sheet: `~/Documents/Vault/Snackbar/modules.toml`, global `[modules]`
 defaults layered with per-device `[device.<id>.modules]` overrides.
@@ -17,6 +17,9 @@ API: `GET /api/modules?device=dell-mint|imac|macbook`,
 Catalogue entries carry `platforms` + `capabilities`; device list aligns
 with HomeNook heart `/network` registry (dell-mint/imac/macbook).
 Safe disable only; MarkSmith core cannot be turned off.
+
+Product roles: MarkSmith for Linux Server on dell-mint / everland, and
+MarkSmith for Mac on the Macs. See `docs/PRODUCT_ROLES.md`.
 
 Feedmachine canonical host is dell-mint (2026-12-24): catalogue
 platforms `["linux"]`, enabled on dell-mint, not offered on

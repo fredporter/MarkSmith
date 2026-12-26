@@ -12,6 +12,7 @@ references in archived/historical docs are provenance, not current paths.
 | [guides/QUICKSTART.md](guides/QUICKSTART.md) | First 5 minutes: Sonic 0.1.0 install → Setup Story → health proof |
 | [ONE-VENV.md](ONE-VENV.md) | One canonical venv per device (`MarkSmith/backend/.venv`, Python 3.12) |
 | [MODULES.md](MODULES.md) | Settings → Modules toggles |
+| [PRODUCT_ROLES.md](PRODUCT_ROLES.md) | MarkSmith for Linux Server and MarkSmith for Mac |
 | [GOALS-MISSIONS-LIBRARY.md](GOALS-MISSIONS-LIBRARY.md) | Goals = missions = binders, same UID |
 | [MUSE-SYNC.md](MUSE-SYNC.md) | Muse ↔ MarkSmith sync map (sync, never duplicate) |
 | [THEME-PACKS-AND-ACCOUNTS.md](THEME-PACKS-AND-ACCOUNTS.md) | USX only theme; Terminally verbiage variants only |
@@ -42,6 +43,11 @@ Secret Store only.
 | [SURFACE_OWNERSHIP.md](SURFACE_OWNERSHIP.md) | Canonical route and tab ownership |
 | [COMPONENT_ARCHITECTURE_GUIDE.md](COMPONENT_ARCHITECTURE_GUIDE.md) | Frontend/backend architecture and USX design system |
 | [USX-LAYOUT.md](USX-LAYOUT.md) / [USX-GATE.md](USX-GATE.md) | USX layout rules and audit gate |
+| [USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md) | New reading page: columns, 9:16 / 4:3, Presentation View |
+| [USX-DISPLAY-RULE.md](USX-DISPLAY-RULE.md) | Standardised type, plus/minus, faces, light/dark |
+| [USX-CLICK-FLOW.md](USX-CLICK-FLOW.md) | Catalogue, document, edit; named readers |
+| [GRIDCORE-PAGE-RULE.md](GRIDCORE-PAGE-RULE.md) | Mode 1 / Mode 7 page rule |
+| [UCORE-PROSE-PRESENTATION-STORY-FORM.md](UCORE-PROSE-PRESENTATION-STORY-FORM.md) | Presentation View and Story Form spec |
 | [ECOSYSTEM_STORAGE_ARCHITECTURE.md](ECOSYSTEM_STORAGE_ARCHITECTURE.md) | Canonical storage, credentials and drift controls |
 | [UDOS_HOME_MIGRATION.md](UDOS_HOME_MIGRATION.md) | Runtime/vault boundary and safe migration |
 

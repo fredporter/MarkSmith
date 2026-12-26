@@ -55,7 +55,7 @@ class GoogleLaneAPITest(AioHTTPTestCase):
         assert data["lane"] == "google"
         assert data["credentials"] is False
         names = {c["name"] for c in data["capabilities"]}
-        assert {"editor-links", "drive-sync", "docs-web-apps", "thunderbird"} <= names
+        assert {"editor-links", "drive-sync", "docs-web-apps", "betterbird"} <= names
         for cap in data["capabilities"]:
             assert cap["state"] in ("ready", "unavailable")
             if cap["state"] == "unavailable":

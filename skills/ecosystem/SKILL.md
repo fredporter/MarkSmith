@@ -9,7 +9,7 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 
 ## Skills first
 
-- Canonical skills are `skills/<name>/SKILL.md`. List that directory and read the matching skill.
+- Canonical skills are `skills/<name>/SKILL.md`. Load the list for this product role from `config/product-roles.toml`. Linux hosts run MarkSmith for Linux Server. Macs run MarkSmith for Mac.
 - Shell skill folders are mappings of the same files. Do not fork a second copy.
 - If a skill covers the task, follow it. If none does, say so and use the owning doc or live API.
 - Do not invent hostnames, vault paths, tokens, or peer roles.

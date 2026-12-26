@@ -64,9 +64,15 @@ How to read the table:
   `n × --usx-layout-col-min (280px) + (n−1) × --usx-page-gap (24px) +
   2 × --usx-page-padding-inline (24px)`. Below the minimum the column
   count steps down (4→3→2→1) and items stack in source order. Tracks
-  never squeeze below `--usx-layout-col-min`, and the frame itself
-  never forces horizontal scroll (`min-width: 0`, tracks capped at
-  `min(100%, …)`).
+  never squeeze below `--usx-layout-col-min` on 1–4 column shells and
+  on the 4:3 collapse, and the frame itself never forces horizontal
+  scroll (`min-width: 0`, tracks capped at `min(100%, …)`).
+- **Wide 6-col tracks share the frame.** `docs/USX-PROSE-SURFACE.md`
+  maps laptop, desktop, and smart TV to 6 columns when the viewport is
+  wider than 4:3. A 1440px laptop width is one of those wide sizes.
+  Six 280px tracks need 1848px, so on a wide 6-col page the tracks
+  share the available frame and may sit below 280px. The 280px floor
+  still applies to 1–4 column shells and to the 4:3 collapse.
 - **Sparse aligns with dense.** Empty tracks collapse and the cards
   present stretch to the frame. One card on a 2-col page is frame-wide,
   not content-wide. Empty space is honest; a narrow orphan page is a

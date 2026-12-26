@@ -21,9 +21,31 @@
   width: 100%;
 }
 
+@media (aspect-ratio > 4/3) {
+  .matrix-grid:not(.matrix-grid--list) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 @media (max-aspect-ratio: 4/3) {
   .matrix-grid:not(.matrix-grid--list) {
     --usx-page-cols: 3;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--usx-layout-col-min),
+            calc(
+              (100% - (var(--usx-page-cols) - 1) * var(--usx-page-gap)) /
+                var(--usx-page-cols)
+            )
+          )
+        ),
+        1fr
+      )
+    );
   }
 }
 @media (max-width: 936px) {

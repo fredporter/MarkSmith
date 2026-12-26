@@ -12,6 +12,7 @@ references in archived/historical docs are provenance, not current paths.
 | [guides/QUICKSTART.md](guides/QUICKSTART.md) | First 5 minutes: Sonic 0.1.0 install → Setup Story → health proof |
 | [ONE-VENV.md](ONE-VENV.md) | One canonical venv per device (`MarkSmith/backend/.venv`, Python 3.12) |
 | [MODULES.md](MODULES.md) | Settings → Modules toggles |
+| [PRODUCT_ROLES.md](PRODUCT_ROLES.md) | MarkSmith for Linux Server and MarkSmith for Mac |
 | [GOALS-MISSIONS-LIBRARY.md](GOALS-MISSIONS-LIBRARY.md) | Goals = missions = binders, same UID |
 | [MUSE-SYNC.md](MUSE-SYNC.md) | Muse ↔ MarkSmith sync map (sync, never duplicate) |
 | [THEME-PACKS-AND-ACCOUNTS.md](THEME-PACKS-AND-ACCOUNTS.md) | USX only theme; Terminally verbiage variants only |

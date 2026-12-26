@@ -10,17 +10,20 @@ here (or of the owning repo named below), never a second source of truth.
 |---|---|
 | knowledge-curation, muse-code-everyday, udos-documentation-index, udos-document-organisation, uflow-handoff, usx-recipe, usx-typography-audit, gridcore-page | MarkSmith `skills/` (this directory) |
 | late-shift-rotation, marksmith-flows, owning-system-diagnosis, popcorn-launchd-recovery, repo-rename-sweep, retire-or-keep-audit, setup-story, show-spend-sales-forecast, ui-surface-markup-audit | MarkSmith `skills/` (this directory) — canonical since 2026-12-24; the Agent Digital copies under `~/workspace/custom-skills/` (snake_case dirs) are mirrors. Edit here, then sync the mirror. |
+| google-lane, betterbird, feedmachine-hub, linux-systemd-recovery | MarkSmith for Linux Server |
+| apple-snacks | MarkSmith for Mac |
 | gridcore-recipe, teletext-graphics, teletext-page | uCode `skills/` (page content). Host page rule: MarkSmith `gridcore-page`. |
 | wordpress-php, wp-operations | wp-operations `skills/` |
 
 ## Install
 
 SonicScrewdriver owns installation: `sonic host apply` validates, installs
-(user scope) and enables the skills from their owning repos into
-`~/.config/muse/skills/` on each host, and `sonic host check` proves each
-one present + activation `on`. Installed copies are mirrors; never edit them
-in place — edit the canonical repo, commit, pull, re-apply. New-page
-check: `python3 skills/usx-recipe/scripts/check_page_skills.py`.
+(user scope) and enables the skills for this host's product role from
+`config/product-roles.toml` into `~/.config/muse/skills/`, and
+`sonic host check` proves each one present + activation `on`. Installed
+copies are mirrors; never edit them in place — edit the canonical repo,
+commit, pull, re-apply. New-page check:
+`python3 skills/usx-recipe/scripts/check_page_skills.py`.
 
 Skill directory names are kebab-case and each `SKILL.md` carries `name` +
 `description` frontmatter (Muse Code `muse skills validate` must pass).

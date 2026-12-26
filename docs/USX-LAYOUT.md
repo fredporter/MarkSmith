@@ -21,7 +21,8 @@ New reading pages also follow [USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md):
 laptop / desktop / smart TV; wide sizes typically **9:16** with about 2
 pages × 3 columns; at **4:3** one page with 1 to 3 columns by width.
 The live hub shell now opens `usx-page--6col` on outputs wider than 4:3.
-The collapsed frame stays 1280px.
+The collapsed frame stays 1280px as a maximum and still fits a
+narrower 4:3 viewport, so its 1–3 columns stay fully visible.
 
 Two rules govern everything below:
 
@@ -53,11 +54,13 @@ Shell aliases `--usx-shell-{n}col-min/max` point at the same tokens
 
 How to read the table:
 
-- **Max follows the written page rule.** At 4:3 and taller the frame is
-  the existing 1280px shell (`--usx-max-width`). Wider than 4:3 the
-  frame opens to the 6-column width so two pages of three columns can
-  sit side by side. Classes still differ in the column tracks inside
-  the frame, so a sparse page and a dense page align their outer edges.
+- **Max follows the written page rule.** At 4:3 and taller the frame
+  maximum is the existing 1280px shell (`--usx-max-width`). The live
+  frame still shrinks to the viewport, so a 1024px 4:3 view shows its
+  columns in full. Wider than 4:3 the frame opens to the 6-column
+  width so two pages of three columns can sit side by side. Classes
+  still differ in the column tracks inside the frame, so a sparse page
+  and a dense page align their outer edges.
   A page that wants a narrower reading measure constrains its prose
   (`--usx-prose-width`) inside the frame; it does not narrow the frame.
 - **Min is the narrowest frame that fits that many minimum columns**:

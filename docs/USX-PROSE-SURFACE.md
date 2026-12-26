@@ -119,9 +119,10 @@ The display rule keeps one standardised font size. This pass does not
 invent a second type or icon scale per laptop / desktop / smart TV.
 
 The hub shell now uses `usx-page--6col` on outputs wider than 4:3, and
-collapses to the 1280px frame with 1 to 3 columns at 4:3. A 1440px
-laptop width is wider than 4:3, so it keeps 6 columns; the tracks share
-that frame. The pre-existing Column spec in
+collapses to the 1280px frame with 1 to 3 columns at 4:3. That collapsed
+frame still fits the viewport, so a 1024px 4:3 view shows its columns
+in full. A 1440px laptop width is wider than 4:3, so it keeps 6 columns;
+the tracks share that frame. The pre-existing Column spec in
 [GRID_ALGEBRA_COLUMN_SPECS.md](GRID_ALGEBRA_COLUMN_SPECS.md) still lists
 1–4 columns by viewport width, including 3 columns at 1440–1920px. A
 new page follows **this** rule.

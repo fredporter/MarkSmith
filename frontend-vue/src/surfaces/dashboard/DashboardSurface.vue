@@ -457,10 +457,12 @@ function navigate(route: string) {
 <style scoped>
 .dashboard-surface {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--usx-page-gap);
-  max-width: var(--usx-page-max-width);
+  max-width: min(100%, var(--usx-page-max-width));
   margin: 0 auto;
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
 }
 

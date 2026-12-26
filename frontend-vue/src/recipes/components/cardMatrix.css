@@ -19,6 +19,8 @@
   );
   gap: var(--usx-page-gap);
   width: 100%;
+  min-width: 0;
+  max-width: min(100%, var(--usx-page-max-width));
 }
 
 @media (aspect-ratio > 4/3) {

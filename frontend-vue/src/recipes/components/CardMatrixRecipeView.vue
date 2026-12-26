@@ -127,6 +127,8 @@ watch([view, pins], () => {
   flex-direction: column;
   gap: var(--usx-spacing-md);
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 

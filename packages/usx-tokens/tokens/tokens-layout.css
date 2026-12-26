@@ -11,7 +11,9 @@
 
 :root {
   /* ===== PAGE FRAME (shared by every shell class) ===== */
-  /* Collapsed / 4:3 frame stays the existing 1280px shell.
+  /* Collapsed / 4:3 frame stays the existing 1280px shell as a
+     maximum. The live frame still fits the viewport, so a 1024px
+     4:3 view shows its 1–3 columns in full.
      Wide outputs (wider than 4:3) open the 6-column frame so two
      pages of three columns can sit side by side.
      Classes still differ in column tracks; the frame width follows

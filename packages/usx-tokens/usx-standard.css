@@ -228,7 +228,7 @@ main.usx-main--wide,
   align-items: start;
   width: 100%;
   min-width: 0;
-  max-width: var(--usx-page-max-width);
+  max-width: min(100%, var(--usx-page-max-width));
   margin-inline: auto;
   padding: var(--usx-page-padding-block) var(--usx-page-padding-inline);
   box-sizing: border-box;
@@ -236,23 +236,23 @@ main.usx-main--wide,
 
 .usx-page--1col {
   --usx-page-cols: 1;
-  max-width: var(--usx-page-1col-max-width);
+  max-width: min(100%, var(--usx-page-1col-max-width));
 }
 .usx-page--2col {
   --usx-page-cols: 2;
-  max-width: var(--usx-page-2col-max-width);
+  max-width: min(100%, var(--usx-page-2col-max-width));
 }
 .usx-page--3col {
   --usx-page-cols: 3;
-  max-width: var(--usx-page-3col-max-width);
+  max-width: min(100%, var(--usx-page-3col-max-width));
 }
 .usx-page--4col {
   --usx-page-cols: 4;
-  max-width: var(--usx-page-4col-max-width);
+  max-width: min(100%, var(--usx-page-4col-max-width));
 }
 .usx-page--6col {
   --usx-page-cols: 6;
-  max-width: var(--usx-page-6col-max-width);
+  max-width: min(100%, var(--usx-page-6col-max-width));
 }
 
 /* Wide laptop / desktop / smart TV: six tracks share the frame.

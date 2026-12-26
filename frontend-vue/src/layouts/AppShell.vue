@@ -438,7 +438,7 @@ async function handleNewFile(binderId: string) {
      the shared .usx-page frame width; surfaces keep their own inner
      padding, so no double padding. */
   width: 100%;
-  max-width: var(--usx-page-max-width);
+  max-width: min(100%, var(--usx-page-max-width));
   margin-inline: auto;
   overflow-y: auto;
   overflow-x: hidden;

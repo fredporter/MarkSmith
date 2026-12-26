@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
+import { createMemoryHistory, createRouter } from "vue-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SoftwareLibraryPanel from "./SoftwareLibraryPanel.vue";
 
@@ -61,7 +63,10 @@ beforeEach(() => {
 
 describe("SoftwareLibraryPanel reading", () => {
   it("opens a BBC BASIC resource source in the shared sidebar reader", async () => {
-    const wrapper = mount(SoftwareLibraryPanel);
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: SoftwareLibraryPanel }, { path: "/workflow", component: { template: "<div />" } }] });
+    await router.push("/");
+    await router.isReady();
+    const wrapper = mount(SoftwareLibraryPanel, { global: { plugins: [createPinia(), router] } });
     try {
       await flushPromises();
       await flushPromises();

@@ -4,7 +4,7 @@ MarkSmith keeps two skill inventories, plus the chips the scheduler can place.
 
 | Inventory | Where | What it is |
 | --- | --- | --- |
-| Repo skills | `skills/*/SKILL.md` | Agent procedures. 18 skills in this checkout, including ecosystem and schedule blocks. |
+| Repo skills | `skills/*/SKILL.md` | Agent procedures. Each install loads the shared list plus its product-role list from `config/product-roles.toml`. |
 | Runtime skills | `GET /api/skills` | Builtin skills the host can run. The live MacBook listed 45. |
 | Catalogue | `backend/app/skills/catalogue.json` | Reviewed module records. 29 modules. |
 | Recipe chips | Saved workflows with `recipe_text` | Block Builder chips. |

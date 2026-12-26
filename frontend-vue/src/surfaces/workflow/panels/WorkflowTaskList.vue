@@ -16,18 +16,15 @@
     </p>
     <template v-else-if="view === 'kanban'">
       <input v-model="query" type="search" class="usx-input" aria-label="Filter tasks" placeholder="Filter tasks..." />
-      <TasksPanel :group-tasks="filteredTasks" @select="readerId = $event" />
+      <TasksPanel :group-tasks="filteredTasks" @select="openReader" />
     </template>
     <SystemCatalogue v-else hide-view-toggle :view="view" v-model:query="query" :items="items" view-label="Task display" filter-label="Filter tasks"
       :empty-message="query.trim() ? 'No tasks match your filter.' : 'No tasks in this list yet.'"
-      @select="readerId = $event">
+      @select="openReader">
       <template #badge="{ id }">
         <UBadge v-if="completed.has(id)" type="success" pill size="sm">Completed</UBadge>
       </template>
     </SystemCatalogue>
-    <Teleport v-if="readerTask" to=".workflow-layout">
-      <TaskReader :key="readerTask.id" :task="readerTask" @close="readerId = ''" />
-    </Teleport>
   </section>
 </template>
 
@@ -42,7 +39,6 @@ import { useWorkflowStore } from "../../../stores/workflow";
 import { useSettingsStore } from "../../../stores/settings";
 
 const TasksPanel = defineAsyncComponent(() => import("./TasksPanel.vue"));
-const TaskReader = defineAsyncComponent(() => import("./TaskReader.vue"));
 const wf = useWorkflowStore();
 const settings = useSettingsStore();
 const emit = defineEmits<{ navigate: [tab: "tasks" | "kanban"] }>();
@@ -54,9 +50,11 @@ function switchView(mode: "list" | "cards") {
   wf.setTab("tasks");
 }
 const props = defineProps<{ creating: boolean }>();
-const readerId = ref("");
-watch([() => props.creating, () => wf.activeTab], () => { readerId.value = ""; });
-const readerTask = computed(() => wf.orderedContextTasks.find(task => task.id === readerId.value));
+function openReader(id: string) {
+  const task = wf.orderedContextTasks.find(item => item.id === id) || wf.tasks.find(item => item.id === id);
+  if (task) wf.readTask(task);
+}
+watch([() => props.creating, () => wf.activeTab], () => { wf.closeTaskReader(); });
 const heading = computed(() => view.value === "kanban" ? (settings.advancedView ? "Developer Board" : "Board")
   : wf.taskListEntries.find(item => item.id === wf.currentTaskList)?.title || "Tasks");
 const filteredTasks = computed(() => {
@@ -73,7 +71,7 @@ const items = computed(() => filteredTasks.value.map(task => ({
 })));
 
 watch(() => [wf.activeList, wf.activeBinderId, wf.activeMissionId], () => {
-  readerId.value = "";
+  wf.closeTaskReader();
   query.value = "";
 });
 </script>

@@ -1,0 +1,28 @@
+{
+  "id": "story-form-copy",
+  "recipe": "story-form",
+  "paradigm": "usx",
+  "title": "Story Form",
+  "description": "Copyable Story Form / Presentation View document with H2 panels and Typeform advance.",
+  "version": 1,
+  "questions": [
+    {
+      "id": "opening",
+      "headline": "Opening",
+      "subtext": "Panel 0 sits before the first H2.",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "first-panel",
+      "headline": "First panel",
+      "subtext": "H2 starts this panel. Advance with Enter, Space, arrow, or tap.",
+      "type": "single-choice",
+      "options": [
+        { "id": "next", "label": "Continue", "shortcut": "Enter" }
+      ],
+      "required": true
+    }
+  ],
+  "submitLabel": "Finish"
+}

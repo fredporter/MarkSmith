@@ -39,7 +39,14 @@
           <div v-if="docsLoading" class="doc-loading">
             <UIcon name="sync" /> Loading...
           </div>
-          <DocumentArticle v-else :content="docsContent" @navigate="openRelativeDocumentation" />
+          <template v-else>
+            <div class="docs-reader-bar">
+              <button v-if="docsSelection" type="button" class="usx-btn" aria-label="Open in Editor" title="Open in Editor" @click="openDocsInEditor">
+                <UIcon name="edit_note" aria-hidden="true" />
+              </button>
+            </div>
+            <DocumentArticle :content="docsContent" @navigate="openRelativeDocumentation" />
+          </template>
         </div>
       </div>
 
@@ -53,10 +60,12 @@
         :position="readingPosition"
         :source-label="readerSourceLabel"
         :loading="docLoading"
+        :can-edit="!!viewingDoc.path.toLowerCase().endsWith('.md')"
         @close="closeReader"
         @navigate="navigateReading"
         @open-item="openReaderItem"
         @open-relative="openRelativeDocument"
+        @edit="openReaderInEditor"
       />
     </transition>
   </div>
@@ -68,6 +77,7 @@ import { useRoute, useRouter } from "vue-router";
 import DocumentArticle from "../../skills/molecules/DocumentArticle.vue";
 import DocumentReaderDrawer from "../../skills/molecules/DocumentReaderDrawer.vue";
 import { useShellStore } from "../../stores/shell";
+import { useWorkflowStore } from "../../stores/workflow";
 import { useVaultPathsStore } from "../../stores/vaultPaths";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
@@ -85,6 +95,7 @@ import {
 import udosDocumentation from "../../../../docs/UDOS_DOCUMENTATION.md?raw";
 
 const shell = useShellStore();
+const workflow = useWorkflowStore();
 const vaultPaths = useVaultPathsStore();
 onMounted(() => void vaultPaths.load());
 const route = useRoute();
@@ -128,6 +139,10 @@ watch(
     activeTab.value = normalized;
   },
 );
+
+watch(activeTab, (tab) => {
+  if (tab === "wiki" || tab === "udos") shell.setSidebarOpen(false);
+}, { immediate: true });
 
 interface ReadingReference { title?: string; name: string; source?: string; path: string }
 const readingQueue = ref<ReadingReference[]>([]);
@@ -326,6 +341,30 @@ function openDocumentation(selection: DocumentationSelection) {
   void applyDocumentation(selection, true);
 }
 
+async function openDocsInEditor() {
+  const selection = docsSelection.value;
+  if (!selection) return;
+  const filename = selection.path.split("/").pop() || "Untitled.md";
+  const path = `virtual/copy/${selection.source}/${selection.path}`;
+  workflow.selectFile({ id: path, path, filename, extension: "md", binder: "", content: docsContent.value, readOnly: false });
+  workflow.setEditorMode("code");
+  await router.push({ path: "/workflow", query: { tab: "editor" } });
+}
+
+async function openReaderInEditor() {
+  const doc = viewingDoc.value;
+  if (!doc) return;
+  const filename = doc.path.split("/").pop() || "Untitled.md";
+  if (doc.source === "vault") {
+    await router.push({ path: "/workflow", query: { tab: "editor", file: `/${doc.path}` } });
+    return;
+  }
+  const path = `virtual/copy/${doc.source}/${doc.path}`;
+  workflow.selectFile({ id: path, path, filename, extension: "md", binder: "", content: doc.content, readOnly: false });
+  workflow.setEditorMode("code");
+  await router.push({ path: "/workflow", query: { tab: "editor" } });
+}
+
 function openRelativeDocumentation(href: string) {
   const base = docsSelection.value?.path || "UDOS_DOCUMENTATION.md";
   const path = resolveRelativeDocPath(base, href);
@@ -420,6 +459,19 @@ watch(activeTab, (tab) => {
   display: flex;
   flex-direction: column;
   gap: var(--usx-spacing-md);
+}
+
+.docs-reader-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: var(--usx-control-height);
+  margin-bottom: var(--usx-spacing-sm);
+}
+
+.docs-reader-bar .usx-btn {
+  width: var(--usx-control-height);
+  height: var(--usx-control-height);
 }
 
 /* ─── Documentation browser ───────────────────────────────────── */

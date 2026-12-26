@@ -59,6 +59,17 @@ export function migrateThemePackToVerbiage(value: unknown): VerbiagePack | null 
   return Object.hasOwn(terminallyVerbiagePacks, migrated) ? migrated : null
 }
 export type ReadingFont = FontStyle
+export type CodeFace = 'jetbrains-mono' | 'press-start-2p' | 'bedstead'
+export const codeFaceOptions = {
+  'jetbrains-mono': 'JetBrains Mono',
+  'press-start-2p': 'Press Start 2P',
+  bedstead: 'Bedstead',
+} as const
+const codeFaceFamily: Record<CodeFace, string> = {
+  'jetbrains-mono': 'var(--usx-font-family-mono)',
+  'press-start-2p': 'var(--usx-font-family-press-start)',
+  bedstead: 'var(--usx-font-family-bedstead)',
+}
 const pendingThemeKey = 'ucore.preferences.pending-theme'
 
 function pendingTheme(value?: ThemeMode | null): ThemeMode | null {
@@ -103,6 +114,8 @@ function clearLegacyVerbiage(): void {
 export const useSettingsStore = defineStore('settings', () => {
   const fontStyle = ref<FontStyle>('inter')
   const fontSize = ref<number>(16)
+  const iconSize = ref<number>(20)
+  const codeFace = ref<CodeFace>('jetbrains-mono')
   const verbiagePack = ref<VerbiagePack>(
     readLegacyVerbiage() ? 'storytelling' : 'standard',
   )
@@ -125,6 +138,24 @@ export const useSettingsStore = defineStore('settings', () => {
 
   function setFontSize(size: number) {
     fontSize.value = Math.max(12, Math.min(24, size))
+  }
+
+  function stepFontSize(delta: number) {
+    setFontSize(fontSize.value + delta)
+  }
+
+  function setIconSize(size: number) {
+    iconSize.value = Math.max(12, Math.min(32, size))
+  }
+
+  function stepIconSize(delta: number) {
+    setIconSize(iconSize.value + delta)
+  }
+
+  function setCodeFace(face: CodeFace) {
+    if (face === 'jetbrains-mono' || face === 'press-start-2p' || face === 'bedstead') {
+      codeFace.value = face
+    }
   }
 
   function setPalette(p: Palette) {
@@ -156,6 +187,10 @@ export const useSettingsStore = defineStore('settings', () => {
     const migratedInterface = migrateFont(value.fontStyle)
     if (migratedInterface) fontStyle.value = migratedInterface
     if (typeof value.fontSize === 'number') setFontSize(value.fontSize)
+    if (typeof value.iconSize === 'number') setIconSize(value.iconSize)
+    if (value.codeFace === 'jetbrains-mono' || value.codeFace === 'press-start-2p' || value.codeFace === 'bedstead') {
+      codeFace.value = value.codeFace
+    }
     if (value.palette === 'default' || value.palette === 'ocean' || value.palette === 'forest' || value.palette === 'sunset') palette.value = value.palette
     themePack.value = 'usx'
     const migratedVerbiage = migrateThemePackToVerbiage(value.themePack)
@@ -166,7 +201,7 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   function snapshot() {
-    return { verbiagePack: verbiagePack.value, readingFont: readingFont.value, fontStyle: fontStyle.value, fontSize: fontSize.value, palette: palette.value, themeMode: themeMode.value, themePack: themePack.value, defaultModel: defaultModel.value, advancedView: advancedView.value, kanbanAutoStart: kanbanAutoStart.value }
+    return { verbiagePack: verbiagePack.value, readingFont: readingFont.value, fontStyle: fontStyle.value, fontSize: fontSize.value, iconSize: iconSize.value, codeFace: codeFace.value, palette: palette.value, themeMode: themeMode.value, themePack: themePack.value, defaultModel: defaultModel.value, advancedView: advancedView.value, kanbanAutoStart: kanbanAutoStart.value }
   }
 
   // Track individual edits so a delayed profile load can still supply other fields.
@@ -247,9 +282,22 @@ export const useSettingsStore = defineStore('settings', () => {
 
   function applyTheme() {
     const root = document.documentElement
+    const scale = fontSize.value / 16
     root.style.setProperty('--usx-font-size-base', `${fontSize.value}px`)
+    root.style.setProperty('--usx-font-size-xs', `${Math.round(12 * scale)}px`)
+    root.style.setProperty('--usx-font-size-sm', `${Math.round(14 * scale)}px`)
+    root.style.setProperty('--usx-font-size-lg', `${Math.round(18 * scale)}px`)
+    root.style.setProperty('--usx-font-size-xl', `${Math.round(20 * scale)}px`)
+    root.style.setProperty('--usx-font-size-2xl', `${Math.round(24 * scale)}px`)
+    root.style.setProperty('--usx-font-size-3xl', `${Math.round(32 * scale)}px`)
+    root.style.setProperty('--usx-icon-size-sm', `${Math.max(12, iconSize.value - 4)}px`)
+    root.style.setProperty('--usx-icon-size', `${iconSize.value}px`)
+    root.style.setProperty('--usx-icon-size-lg', `${iconSize.value + 4}px`)
+    root.style.setProperty('--usx-icon-size-2lg', `${iconSize.value + 8}px`)
+    root.style.setProperty('--usx-icon-size-xl', `${iconSize.value + 12}px`)
     root.style.setProperty('--usx-font-family-reading', `var(${fontTokenVar[readingFont.value]})`)
     root.style.setProperty('--usx-font-family-ui', `var(${fontTokenVar[fontStyle.value]})`)
+    root.style.setProperty('--usx-font-family-code', codeFaceFamily[codeFace.value])
     const resolvedTheme = themeMode.value === 'system'
       ? (globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
       : themeMode.value
@@ -261,7 +309,7 @@ export const useSettingsStore = defineStore('settings', () => {
     root.setAttribute('data-font', fontStyle.value)
   }
 
-  watch([fontStyle, fontSize, palette, themeMode, themePack, verbiagePack, readingFont], applyTheme, { immediate: true })
+  watch([fontStyle, fontSize, iconSize, codeFace, palette, themeMode, themePack, verbiagePack, readingFont], applyTheme, { immediate: true })
   globalThis.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
     if (themeMode.value === 'system') applyTheme()
   })
@@ -273,6 +321,8 @@ export const useSettingsStore = defineStore('settings', () => {
     setReadingFont,
     fontStyle,
     fontSize,
+    iconSize,
+    codeFace,
     palette,
     themeMode,
     themePack,
@@ -286,6 +336,10 @@ export const useSettingsStore = defineStore('settings', () => {
     syncError,
     setFontStyle,
     setFontSize,
+    stepFontSize,
+    setIconSize,
+    stepIconSize,
+    setCodeFace,
     setPalette,
     setThemeMode,
     setDefaultModel,
@@ -295,7 +349,7 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 }, {
   persist: {
-    paths: ['pending', 'verbiagePack', 'readingFont', 'fontStyle', 'fontSize', 'palette',
+    paths: ['pending', 'verbiagePack', 'readingFont', 'fontStyle', 'fontSize', 'iconSize', 'codeFace', 'palette',
       'themeMode', 'themePack', 'defaultModel', 'advancedView', 'kanbanAutoStart'],
   },
 })

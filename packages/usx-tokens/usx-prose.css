@@ -61,7 +61,7 @@
 .usx-prose h6 {
   margin-block: var(--usx-spacing-lg) var(--usx-spacing-sm);
   color: var(--usx-color-on-surface);
-  font-family: var(--usx-font-family-sans);
+  font-family: var(--usx-font-family-ui, var(--usx-font-family-sans));
   font-weight: var(--usx-font-weight-semibold);
   line-height: var(--usx-line-height-tight);
   letter-spacing: var(--usx-letter-spacing-tight);
@@ -274,7 +274,7 @@
 .usx-prose code,
 .usx-prose kbd,
 .usx-prose samp {
-  font-family: var(--usx-font-family-mono);
+  font-family: var(--usx-font-family-code, var(--usx-font-family-mono));
   font-size: var(--usx-font-size-sm);
   padding: 0.1em 0.35em;
   border-radius: var(--usx-radius-sm);
@@ -299,6 +299,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--usx-color-on-surface);
+  font-family: var(--usx-font-family-code, var(--usx-font-family-mono));
   font-size: var(--usx-font-size-sm);
   line-height: inherit;
 }

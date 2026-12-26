@@ -76,7 +76,7 @@
     <!-- Next Task -->
     <section v-if="nextTask" class="mission-dashboard__next-section">
       <h3>Up next</h3>
-      <button type="button" class="usx-btn mission-dashboard__next" @click="wf.openTask(nextTask)">
+      <button type="button" class="usx-btn mission-dashboard__next" @click="wf.readTask(nextTask)">
         <UIcon name="play_circle" />{{ nextTask.title }}<UIcon name="arrow_forward" />
       </button>
       <button

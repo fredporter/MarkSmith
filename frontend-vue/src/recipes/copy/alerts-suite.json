@@ -1,0 +1,38 @@
+{
+  "id": "alerts-suite-copy",
+  "recipe": "alerts-suite",
+  "paradigm": "usx",
+  "title": "Alerts & Notifications",
+  "description": "Copyable curtain, inline alert, toast, and dialog patterns.",
+  "version": 1,
+  "curtain": {
+    "visible": true,
+    "severity": "warning",
+    "title": "Queue paused",
+    "message": "Three runs are waiting. Resume when the host is ready.",
+    "actionLabel": "Resume queue",
+    "dismissible": true
+  },
+  "inlineAlerts": [
+    {
+      "id": "inline-note",
+      "severity": "info",
+      "title": "Saved",
+      "message": "Preferences are stored on this device."
+    }
+  ],
+  "toasts": [
+    {
+      "id": "toast-ok",
+      "type": "success",
+      "message": "Task moved to Done."
+    }
+  ],
+  "dialog": {
+    "type": "warning",
+    "title": "Discard draft?",
+    "message": "Unsaved edits will be lost.",
+    "confirmLabel": "Discard",
+    "cancelLabel": "Keep editing"
+  }
+}

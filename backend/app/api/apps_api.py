@@ -121,9 +121,9 @@ async def thunderbird_import(request):
     from app.services.local_mail_intake import import_eml
 
     if platform.system() != "Linux":
-        return web.json_response({"error": "Thunderbird intake is available on Linux"}, status=404)
+        return web.json_response({"error": "Betterbird intake is available on Linux"}, status=404)
     if request.content_type != "message/rfc822":
-        return web.json_response({"error": "Choose a saved Thunderbird .eml message"}, status=415)
+        return web.json_response({"error": "Choose a saved Betterbird .eml message"}, status=415)
     content = bytearray()
     async for chunk in request.content.iter_chunked(128 * 1024):
         content.extend(chunk)
@@ -271,6 +271,7 @@ def register(app):
     app.router.add_post("/api/snackbar/collections", collections_update)
     app.router.add_post("/api/snackbar/messages/import", messages_import)
     app.router.add_get("/api/snackbar/secret-store", secret_store_metadata)
+    app.router.add_post("/api/snackbar/sync/betterbird/import", thunderbird_import)
     app.router.add_post("/api/snackbar/sync/thunderbird/import", thunderbird_import)
     app.router.add_post("/api/snackbar/sync/standard/import", standard_import)
     app.router.add_get("/api/snackbar/sync", sync_status)

@@ -268,7 +268,7 @@ _BOOTSTRAP = {"blue": "#0d6efd", "green": "#198754", "red": "#dc3545",
               "yellow": "#ffc107", "cyan": "#0dcaf0", "purple": "#6f42c1",
               "orange": "#fd7e14", "pink": "#d63384", "teal": "#20c997"}
 _APPS = ("marksmith", "snackbar", "feedmachine", "libreoffice", "vlc", "gimp",
-         "vscode", "steam", "thunderbird", "obsidian")
+         "vscode", "steam", "betterbird", "thunderbird", "obsidian")
 
 
 def prose_to_sheet(prose: str) -> dict:

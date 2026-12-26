@@ -71,8 +71,30 @@
               </label>
               <label class="settings-row settings-row--stacked">
                 <span>Text size</span>
-                <input type="number" min="12" max="24" :value="preferences.fontSize" @change="preferences.setFontSize(Number(($event.target as HTMLInputElement).value))" />
-                <small>Text size (12-24).</small>
+                <span class="settings-stepper">
+                  <button type="button" class="usx-btn" aria-label="Decrease text size" :disabled="preferences.fontSize <= 12" @click="preferences.stepFontSize(-1)"><UIcon name="remove" /></button>
+                  <output>{{ preferences.fontSize }}</output>
+                  <button type="button" class="usx-btn" aria-label="Increase text size" :disabled="preferences.fontSize >= 24" @click="preferences.stepFontSize(1)"><UIcon name="add" /></button>
+                </span>
+                <small>Standardised default 16. Plus and minus stay available (12–24).</small>
+              </label>
+              <label class="settings-row settings-row--stacked">
+                <span>Icon size</span>
+                <span class="settings-stepper">
+                  <button type="button" class="usx-btn" aria-label="Decrease icon size" :disabled="preferences.iconSize <= 12" @click="preferences.stepIconSize(-1)"><UIcon name="remove" /></button>
+                  <output>{{ preferences.iconSize }}</output>
+                  <button type="button" class="usx-btn" aria-label="Increase icon size" :disabled="preferences.iconSize >= 32" @click="preferences.stepIconSize(1)"><UIcon name="add" /></button>
+                </span>
+                <small>Standardised default 20. Plus and minus stay available (12–32).</small>
+              </label>
+              <label class="settings-row settings-row--stacked">
+                <span>Prose code face</span>
+                <USelectChevron>
+                  <select :value="preferences.codeFace" @change="preferences.setCodeFace(($event.target as HTMLSelectElement).value as CodeFace)">
+                    <option v-for="(label, face) in codeFaceOptions" :key="face" :value="face">{{ label }}</option>
+                  </select>
+                </USelectChevron>
+                <small>JetBrains Mono by default. Press Start 2P and Bedstead are the Gridcore faces and may be used for Prose code.</small>
               </label>
             </fieldset>
           </div>
@@ -450,7 +472,7 @@ import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
 import GitHubCIPanel from "./GitHubCIPanel.vue";
 import { useRouter, useRoute } from "vue-router";
-import { fontOptions, terminallyVerbiagePacks, themePacks, useSettingsStore, verbiagePacks, type FontStyle, type ReadingFont, type ThemePack, type VerbiagePack } from "../../stores/settings";
+import { codeFaceOptions, fontOptions, terminallyVerbiagePacks, themePacks, useSettingsStore, verbiagePacks, type CodeFace, type FontStyle, type ReadingFont, type ThemePack, type VerbiagePack } from "../../stores/settings";
 import { useShellStore } from "../../stores/shell";
 import { useIdentityStore, ROLE_OPTIONS } from "../../stores/identity";
 import { SNACKBAR_BASE, UCORE_BASE } from "../../api/base";
@@ -1420,6 +1442,16 @@ watch(() => identityStore.authenticated, authenticated => {
 }
 @media (max-width: 40rem) {
   .preferences-fields { grid-template-columns: minmax(0, 1fr); }
+}
+.settings-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+}
+.settings-stepper output {
+  min-inline-size: 2.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .preferences-fields > .settings-row--stacked {
   display: grid;

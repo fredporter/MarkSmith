@@ -1,0 +1,58 @@
+/* Shared hub reader chrome: 48px controls, same Close / Full screen / Collapse labels.
+   Knowledge reader styles stay in LocalWikiReader; these rules raise the named
+   reader bars to the USX control size without a full surface restyle. */
+
+@font-face {
+  font-family: "Bedstead";
+  src: url("/fonts/bedstead.otf") format("opentype");
+  font-display: swap;
+}
+
+.wiki-toolbar {
+  height: auto;
+  min-height: var(--usx-control-height);
+}
+
+.wiki-toolbar__left,
+.wiki-toolbar__right,
+.wiki-reading-nav,
+.wiki-font-toggle {
+  height: auto;
+  min-height: var(--usx-control-height-sm);
+}
+
+.wiki-toolbar button.usx-btn,
+.doc-sidepanel__bar button.usx-btn,
+.reading-location .usx-btn,
+.task-reader__actions .usx-btn {
+  min-height: var(--usx-control-height);
+  height: var(--usx-control-height);
+}
+
+.wiki-toolbar .u-icon,
+.doc-sidepanel__bar .u-icon {
+  width: var(--usx-icon-size);
+  height: var(--usx-icon-size);
+  font-size: var(--usx-icon-size);
+}
+
+.doc-sidepanel__bar {
+  min-height: var(--usx-control-height);
+  height: auto;
+}
+
+.doc-sidepanel__bar button.usx-btn {
+  flex: 0 0 var(--usx-control-height);
+  width: var(--usx-control-height);
+}
+
+.setup-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+}
+
+.setup-reading-preview {
+  font-size: var(--usx-font-size-base);
+  font-family: var(--usx-font-family-reading);
+}

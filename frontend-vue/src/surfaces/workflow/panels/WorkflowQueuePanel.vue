@@ -35,7 +35,7 @@
     <section v-if="wf.currentTaskList" class="queue-section" aria-label="Mission task queue">
       <h3>{{ wf.taskListEntries.find(entry => entry.id === wf.currentTaskList)?.title }}</h3>
       <p v-if="!queuedTasks.length" class="wf-state wf-state--empty">No queued tasks for this mission.</p>
-      <button type="button" v-for="task in queuedTasks" :key="task.id" class="usx-btn wf-row queue-run" @click="wf.openTask(task)">
+      <button type="button" v-for="task in queuedTasks" :key="task.id" class="usx-btn wf-row queue-run" @click="wf.readTask(task)">
         <UIcon name="play_circle" aria-hidden="true" />
         <span class="wf-row__copy">
           <strong>{{ task.title }}</strong>

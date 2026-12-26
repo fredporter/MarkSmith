@@ -8,32 +8,36 @@ const queue=ref<MediaItem[]>([...SAMPLE_QUEUE]);
 const nowPlaying=ref("Nothing playing — sources are placeholders");
 </script>
 <template>
- <main class="media-surface">
+ <main class="media-surface gridcore-surface">
   <h1>GridCore Media</h1>
   <p>Teletext reader · Sonic device library · HomeNook / Steam / DTV player scaffold. User functions run as Skills; this surface is the assistive front door.</p>
   <section aria-label="Teletext reader">
    <h2>Teletext {{ spread.index+1 }}/{{ spread.spreadCount }}</h2>
    <div class="spread">
     <pre>{{ panelRows(spread.left).join("\n") }}</pre>
-    <pre>{{ panelRows(spread.right).join("\n") }}</pre>
+    <pre v-if="spread.right">{{ panelRows(spread.right).join("\n") }}</pre>
    </div>
-   <button type="button" class="usx-btn" :disabled="!spread.canFlipPrev" @click="spreadIndex--">‹ Prev spread</button>
-   <button type="button" class="usx-btn" :disabled="!spread.canFlipNext" @click="spreadIndex++">Next spread ›</button>
+   <button type="button" class="usx-btn" :disabled="!spread.canFlipPrev" @click="spreadIndex--">Prev spread</button>
+   <button type="button" class="usx-btn" :disabled="!spread.canFlipNext" @click="spreadIndex++">Next spread</button>
   </section>
   <section aria-label="Media player">
    <h2>Player</h2><p>{{ nowPlaying }}</p>
    <ol>
     <li v-for="item in queue" :key="item.id">
      <strong>{{ SOURCE_LABELS[item.source] }}</strong> {{ item.title }} <em>{{ item.state }}</em>
-     <button type="button" class="usx-btn" @click="queue=moveItem(queue,item.id,-1)">↑</button>
-     <button type="button" class="usx-btn" @click="queue=moveItem(queue,item.id,1)">↓</button>
+     <button type="button" class="usx-btn" @click="queue=moveItem(queue,item.id,-1)">Up</button>
+     <button type="button" class="usx-btn" @click="queue=moveItem(queue,item.id,1)">Down</button>
     </li>
    </ol>
   </section>
  </main>
 </template>
 <style scoped>
-.media-surface{color:var(--usx-text);background:var(--usx-bg);padding:var(--usx-space-4,1rem)}
-.spread{display:grid;grid-template-columns:1fr 1fr;gap:var(--usx-space-2,.5rem)}
-.spread pre{font-family:var(--usx-font-mono,monospace);background:var(--usx-surface);color:var(--usx-text);border:1px solid var(--usx-border);padding:var(--usx-space-2,.5rem);overflow:auto;white-space:pre}
+.media-surface{color:var(--usx-color-on-surface);background:var(--usx-color-background);padding:var(--usx-spacing-md)}
+.spread{display:grid;grid-template-columns:1fr 1fr;gap:var(--usx-spacing-sm)}
+.spread pre{font-family:var(--usx-font-family-bedstead);background:var(--usx-color-surface);color:var(--usx-color-on-surface);border:var(--usx-border-width) solid var(--usx-color-border);padding:var(--usx-spacing-sm);overflow:auto;white-space:pre}
+@media (max-aspect-ratio: 4/3) {
+  .spread{grid-template-columns:1fr}
+  .spread pre:nth-child(2){display:none}
+}
 </style>

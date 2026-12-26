@@ -29,6 +29,14 @@ def test_per_device_config_isolated():
     assert m.is_module_enabled("google-plugin", "imac") is True
     m.put_device_config("dell-mint", {"google-plugin": True})
 
+def test_sonic_linux_only_groovebox_mac_only():
+    assert "sonicscrewdriver" not in ids("macbook")
+    assert "sonicscrewdriver" not in ids("imac")
+    assert "groovebox" not in ids("dell-mint")
+    assert "wp-operations" not in ids("macbook")
+    assert "wp-operations" not in ids("imac")
+
+
 def test_unknown_device_rejected():
     try:
         m.list_modules("toaster"); assert False

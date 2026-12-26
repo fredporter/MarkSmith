@@ -1,8 +1,9 @@
 # Verify USX and GridCore recipe previews
 
 Use the [USX recipe Skill](../skills/usx-recipe/SKILL.md) for the task list
-and the [GridCore recipe Skill](../skills/gridcore-recipe/SKILL.md) for
-Teletext. uEngineering owns the two JSON fixtures, test orchestration
+and the [Gridcore page Skill](../skills/gridcore-page/SKILL.md) for
+Mode 1 and Mode 7. Copyable recipes live in
+`frontend-vue/src/recipes/copy/`. uEngineering owns the two JSON fixtures, test orchestration
 and review evidence. uCore renders the previews with its actual components
 and tokens. uCode owns the GridCore compiler and navigation behavior.
 

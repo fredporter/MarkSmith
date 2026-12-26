@@ -1,8 +1,41 @@
 <template>
-  <div class="document-renderer" :class="[`document-renderer--${format}`, { 'usx-prose-frame': format === 'prose' }]">
+  <div ref="rootRef" class="document-renderer" :class="[`document-renderer--${format}`, { 'usx-prose-frame': format === 'prose' || presentationActive, 'document-renderer--presentation': presentationActive }]">
     <slot name="header" :frontmatter="parsed.frontmatter" :title="title" />
 
-    <div v-if="format === 'story' && slides.length > 1" class="document-renderer__story">
+    <div v-if="presentationActive" class="document-renderer__story document-renderer__presentation">
+      <div class="document-renderer__slide-bar">
+        <button
+          class="usx-btn document-renderer__slide-btn"
+          :disabled="presentationIndex === 0 || presentationOptionsValue?.allowBack === false"
+          @click="presentationIndex--"
+          aria-label="Previous panel"
+        >
+          <UIcon name="chevron_left" />
+        </button>
+        <span class="document-renderer__slide-counter">
+          {{ presentationProgress(presentationIndex, presentationPanels.length) }}
+        </span>
+        <button
+          class="usx-btn document-renderer__slide-btn"
+          :disabled="presentationIndex >= presentationPanels.length - 1"
+          @click="presentationIndex++"
+          aria-label="Next panel"
+        >
+          <UIcon name="chevron_right" />
+        </button>
+      </div>
+      <p v-if="presentationOverflow" class="document-renderer__overflow" role="alert">
+        uCore: panel {{ presentationIndex + 1 }} overflows viewport
+      </p>
+      <div
+        class="document-renderer__slide-content usx-prose"
+        v-html="html"
+        ref="slideContent"
+        @click="onLink"
+      />
+    </div>
+
+    <div v-else-if="format === 'story' && slides.length > 1" class="document-renderer__story">
       <div class="document-renderer__slide-bar">
         <button
           class="document-renderer__slide-btn"
@@ -55,6 +88,11 @@ import {
 } from "../../utils/markdownRenderer";
 import { hydrateDiagrams } from "../../utils/diagramHydrator";
 import { parseReadingDocument, containReaderKeys } from "../../utils/readingDocument";
+import {
+  presentationOptions,
+  presentationProgress,
+  splitPresentationPanels,
+} from "../../utils/presentationView";
 import type { Frontmatter } from "../../utils/frontmatterParser";
 
 interface Props {
@@ -95,6 +133,15 @@ const slides = ref<string[]>([]);
 const currentSlide = ref(props.initialSlide);
 const loading = ref(false);
 const headings = ref<Array<{ id: string; text: string; level: number }>>([]);
+const presentationOptionsValue = computed(() => presentationOptions(props.content));
+const presentationActive = computed(() => presentationOptionsValue.value !== null);
+const presentationPanels = computed(() =>
+  presentationActive.value
+    ? splitPresentationPanels(props.content, presentationOptionsValue.value?.splitOn ?? 2)
+    : [],
+);
+const presentationIndex = ref(0);
+const presentationOverflow = ref(false);
 const title = computed(() => {
   const fmTitle = parsed.value.frontmatter.title;
   if (typeof fmTitle === "string" && fmTitle.trim()) return fmTitle.trim();
@@ -145,7 +192,18 @@ async function update() {
   loading.value = true;
   try {
     let result: RenderResult;
-    if (props.format === "prose" && !props.filename?.endsWith(".marp.md")) {
+    if (presentationActive.value) {
+      const panels = presentationPanels.value;
+      presentationIndex.value = Math.min(presentationIndex.value, Math.max(0, panels.length - 1));
+      html.value = renderProseFast(panels[presentationIndex.value] || "");
+      format.value = "prose";
+      slides.value = [];
+      result = {
+        html: html.value,
+        format: "prose",
+        frontmatter: parsed.value.frontmatter,
+      };
+    } else if (props.format === "prose" && !props.filename?.endsWith(".marp.md")) {
       html.value = renderProseFast(props.content);
       format.value = "prose";
       result = {
@@ -205,14 +263,30 @@ async function update() {
     if (props.hydrateDiagrams) {
       await hydrateDiagrams(rootRef.value);
     }
+    measurePresentationOverflow();
   }
+}
+
+function measurePresentationOverflow() {
+  presentationOverflow.value = false;
+  if (!presentationActive.value) return;
+  const panel = slideContent.value;
+  if (!panel) return;
+  presentationOverflow.value = panel.scrollHeight > panel.clientHeight + 1;
 }
 
 watch(
   () => props.content,
-  update,
+  () => {
+    presentationIndex.value = 0;
+    void update();
+  },
   { immediate: true },
 );
+
+watch(presentationIndex, () => {
+  if (presentationActive.value) void update();
+});
 
 watch(
   () => props.filename,
@@ -232,6 +306,20 @@ watch(currentSlide, async () => {
 });
 
 const handleKeydown = (event: KeyboardEvent) => {
+  if (presentationActive.value) {
+    const target = event.target as HTMLElement | null;
+    if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+    if (event.key === "ArrowRight" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (presentationIndex.value < presentationPanels.value.length - 1) presentationIndex.value += 1;
+      return;
+    }
+    if ((event.key === "ArrowLeft" || (event.key === "Enter" && event.shiftKey)) && presentationOptionsValue.value?.allowBack !== false) {
+      event.preventDefault();
+      if (presentationIndex.value > 0) presentationIndex.value -= 1;
+      return;
+    }
+  }
   if (!props.fullscreen) return;
   containReaderKeys(event, rootRef.value, true, () => {});
 };
@@ -312,9 +400,10 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--usx-color-border);
+  width: var(--usx-control-height);
+  height: var(--usx-control-height);
+  min-height: var(--usx-control-height);
+  border: var(--usx-border-width) solid var(--usx-color-border);
   border-radius: var(--usx-radius-sm);
   background: transparent;
   cursor: pointer;
@@ -331,6 +420,20 @@ defineExpose({
   color: var(--usx-color-on-surface-muted);
   min-width: 56px;
   text-align: center;
+}
+
+.document-renderer--presentation {
+  overflow: hidden;
+}
+.document-renderer--presentation .document-renderer__slide-content {
+  overflow: hidden;
+}
+.document-renderer__overflow {
+  margin: 0;
+  padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+  color: var(--usx-color-danger);
+  font-family: var(--usx-font-family-ui);
+  font-size: var(--usx-font-size-sm);
 }
 
 .document-renderer__slide-content {
@@ -468,7 +571,7 @@ defineExpose({
 .document-renderer :deep(.teletext-screen) {
   background: var(--gridcore-palette-0) !important;
   color: var(--gridcore-palette-7) !important;
-  font-family: "VT323", "Press Start 2P", monospace !important;
+  font-family: var(--usx-font-family-bedstead), "Press Start 2P", monospace !important;
   font-size: var(--usx-font-size-base) !important;
   line-height: var(--usx-line-height-tight) !important;
   letter-spacing: var(--usx-letter-spacing-wide);

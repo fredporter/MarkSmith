@@ -1,0 +1,31 @@
+{
+  "id": "prose-document-copy",
+  "recipe": "prose-document",
+  "paradigm": "usx",
+  "title": "Prose Document",
+  "description": "Copyable reading page: .usx-prose-frame, .usx-prose, 72ch measure, column page, display rule.",
+  "version": 1,
+  "frontmatter": {
+    "title": "Starter reading page",
+    "uCore.view": "document"
+  },
+  "intro": "A new reading page wraps markdown in .usx-prose and keeps chrome outside the body.",
+  "callouts": [
+    {
+      "type": "note",
+      "title": "Measure",
+      "body": "Continuous text stays in one 72ch column. Page columns are the page structure."
+    }
+  ],
+  "tableData": {
+    "headers": ["Size", "Orientation", "Columns"],
+    "rows": [
+      ["laptop / desktop / smart TV", "typically 9:16", "about 2 pages × 3 columns"],
+      ["collapsed page", "4:3", "1 to 3 columns by width"]
+    ]
+  },
+  "codeSnippet": {
+    "language": "ts",
+    "code": "const measure = '72ch'"
+  }
+}

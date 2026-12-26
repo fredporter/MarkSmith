@@ -1,12 +1,16 @@
 """Outstanding Setup Steps, completed in-page; secrets in Snackbar.
 
 A step is outstanding while its required Snackbar Secret Store namespace
-is absent. Presence is metadata only; values are never returned. The
+is absent. Presence is metadata only; values are never returned. SSH
+encrypt steps stay outstanding while the live private key is still
+unencrypted, even if a previous failed encrypt already stored a
+passphrase. The
 Feedmachine/CogSend steps run natively here: migrate the existing
 encryption key from its legacy MarkSmith namespace into the canonical
 Feedmachine namespace (hash-verified, original kept, never rotated), and
-save a CogSend API key entered in the page. No terminal, no external
-setup page. Secrets live in Snackbar; setups run as Stories.
+save a CogSend API key entered in the page. Each outstanding step also
+offers one local Terminal command that talks to this host only and never
+prints a secret value. Secrets live in Snackbar; setups run as Stories.
 """
 from __future__ import annotations
 
@@ -195,7 +199,8 @@ STORIES = [
               ]}),
             ("snackbar/marksmith/security/macbook-reaudit", "marksmith",
              "Confirm MacBook secret re-audit", "secret",
-             {"detail": "The MacBook was offline for the 2026-12-24 "
+             {"devices": ["wonderland"],
+              "detail": "The MacBook was offline for the 2026-12-24 "
               "Secret Auditor and held the historic .udos secrets "
               "material. Run the re-audit from here: it scans this "
               "MacBook metadata-only (file names, permissions, "
@@ -213,6 +218,7 @@ STORIES = [
         "id": "marksmith-direct-gemini",
         "title": "Copilot models — Direct Gemini",
         "workspace": "wizard", "category": "system",
+        "hosts": ["Darwin"],
         "requires": [
             ("snackbar/marksmith/env/gemini-api-key", "marksmith",
              "Add a direct Gemini API key for Copilot",
@@ -233,11 +239,12 @@ STORIES = [
         # markers only (presence), never the password.
         "id": "homenook-samba-kodak",
         "title": "HomeNook — KODAK Share (Samba)",
-        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "workspace": "wizard", "category": "system",
         "requires": [
             ("snackbar/homenook/samba/wizard-password-set", "homenook",
              "Set the Samba password for wizard on dell-mint", "secret",
-             {"detail": "In Terminal on dell-mint (GUI session) run: "
+             {"devices": ["everland"],
+              "detail": "In Terminal on dell-mint (GUI session) run: "
               "sudo smbpasswd -a wizard — type a new Samba password "
               "twice; typing is hidden and nothing is echoed. It can "
               "differ from the login password. Redoing this is safe: "
@@ -247,7 +254,8 @@ STORIES = [
               "linkLabel": "", "link": ""}),
             ("snackbar/homenook/samba/share-verified", "homenook",
              "Verify the authenticated Share listing", "secret",
-             {"detail": "In Terminal on dell-mint run: smbclient "
+             {"devices": ["everland"],
+              "detail": "In Terminal on dell-mint run: smbclient "
               "//localhost/Share -U wizard -c 'ls' — enter the Samba "
               "password when asked. Success is a directory listing, "
               "not NT_STATUS_ACCESS_DENIED (guest access stays "
@@ -257,7 +265,8 @@ STORIES = [
               "linkLabel": "", "link": ""}),
             ("snackbar/homenook/samba/finder-connected", "homenook",
              "Connect Share in Finder on the Mac", "secret",
-             {"detail": "On the Mac, Finder > Go > Connect to Server, "
+             {"devices": ["wonderland", "agentdigital"],
+              "detail": "On the Mac, Finder > Go > Connect to Server, "
               "enter smb://dell-mint/Share, name wizard, and the "
               "Samba password. Success is the Share folder opening; "
               "drop a test file in and delete it to prove write "
@@ -313,6 +322,7 @@ STORIES = [
         "id": "cmmint-usb-restart-test",
         "title": "CmMint — USB restart test",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "later": True,
         "requires": [
             ("snackbar/cmmint/usb-test/reliable-stick", "cmmint",
              "Plug in a reliable blank USB stick", "secret",
@@ -385,12 +395,13 @@ STORIES = [
               "present, verified 2026-12-25). Type DONE to record "
               "it; redoing is safe.",
               "linkLabel": "", "link": ""}),
-            ("snackbar/linux-desktop/thunderbird-accounts", "homenook",
-             "Thunderbird accounts live on Linux", "secret",
-             {"detail": "Thunderbird 153.9.0esr is installed and "
-              "the default mail handler, with 3 accounts in the "
-              "profile (verified 2026-12-25). Type DONE to record "
-              "it; redoing is safe.",
+            ("snackbar/linux-desktop/betterbird-accounts", "homenook",
+             "Betterbird accounts live on Linux", "secret",
+             {"detail": "Betterbird is the Linux mail and newsreader. "
+              "Install it, make it the default mail handler, and "
+              "confirm the Gmail and news accounts. Type DONE to "
+              "record it; redoing is safe. An older Thunderbird "
+              "DONE marker still clears this step.",
               "linkLabel": "", "link": ""}),
             ("snackbar/linux-desktop/browser-default", "homenook",
              "Confirm the browser split for daily ops", "secret",
@@ -408,7 +419,7 @@ STORIES = [
              "Decide the office and media gaps", "secret",
              {"detail": "Installed standard set: Nemo files, "
               "GNOME Terminal, Xed editor, Celluloid media, "
-              "Obsidian, Steam, Thunderbird, Chrome + Firefox. "
+              "Obsidian, Steam, Betterbird, Chrome + Firefox. "
               "Missing: LibreOffice, VLC, GIMP, VS Code — all "
               "available from apt (LibreOffice 24.2.7, VLC 3.0.20, "
               "GIMP 2.10.36). Tell Agent Digital which to install "
@@ -426,6 +437,7 @@ STORIES = [
         "id": "cmmint-installer",
         "title": "CmMint — installer hero (Try → Install → first run)",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "later": True,
         "requires": [
             ("snackbar/cmmint/installer/boot-hero", "cmmint",
              "Boot the GridCore hero menu", "secret",
@@ -448,12 +460,16 @@ STORIES = [
               "linkLabel": "", "link": ""}),
             ("snackbar/cmmint/installer/theme-pack", "cmmint",
              "Choose the theme pack", "secret",
-             {"detail": "Enter exactly CLASSIC for Classic Modern "
+             {"detail": "Choose CLASSIC for Classic Modern "
               "(System 7, the default hero) or FLAT for Flat Modern "
               "(opt-in alternative). This choice must match the "
               "--theme-pack / --pack value used at first run. Safe "
               "to redo before first run.",
-              "linkLabel": "", "link": ""}),
+              "linkLabel": "", "link": "",
+              "choices": [
+                  {"value": "CLASSIC", "label": "Classic Modern"},
+                  {"value": "FLAT", "label": "Flat Modern"},
+              ]}),
             ("snackbar/cmmint/installer/install-target", "cmmint",
              "Install on the target machine only", "secret",
              {"detail": "Target machine only, backup first — this "
@@ -546,6 +562,7 @@ STORIES = [
         "id": "agent-shells",
         "title": "Agent shells — Universal (Codex/Gemini/Grok/wizolt)",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
+        "later": True,
         "requires": [
             ("snackbar/marksmith/agent-shells/codex-ready", "marksmith",
              "Codex shell ready", "secret",
@@ -578,12 +595,13 @@ STORIES = [
              "Encrypt the wonderland login key and store its passphrase",
              "secret",
              {"devices": ["wonderland"], "key": ".ssh/id_ed25519",
-              "detail": "The wonderland login key is still unencrypted, so "
-              "the Secret Store has no passphrase for it. Tap Encrypt: a "
-              "passphrase is generated here, written to "
-              "snackbar/ssh/macbook/id-passphrase, and the private key is "
-              "encrypted in place. The passphrase is never shown. Safe to "
-              "redo once the key is already encrypted.",
+              "detail": "The wonderland login key is still unencrypted. "
+              "Tap Encrypt: the passphrase is written to "
+              "snackbar/ssh/macbook/id-passphrase if it is missing, or the "
+              "existing passphrase is reused if a previous encrypt left "
+              "the key unlocked. The private key is then encrypted in "
+              "place. The passphrase is never shown. Safe to redo once "
+              "the key is already encrypted.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
             ("snackbar/ssh/macbook/github-passphrase", "ssh",
@@ -654,12 +672,15 @@ STORIES = [
             ("snackbar/snackbar/bridge/token", "snackbar",
              "Store the Snackbar bridge token on this device",
              "secret",
-             {"detail": "Secrets stay on the machine that holds them until "
-              "snackbar/snackbar/bridge/token is in this device's own "
-              "store. agentdigital already has the token. On that iMac, "
-              "open the Secret Store and copy the bridge token, then paste "
-              "it here on this device. Use the same token on every device. "
-              "Do not paste it into chat. Safe to redo.",
+             {"detail": "This Mac does not have the bridge token yet. The "
+              "existing copy is on agentdigital, in that iMac login "
+              "Keychain: service snackbar/snackbar/bridge/token, account "
+              "snackbar. On agentdigital, open Keychain Access, search "
+              "that service name, open the item, tick Show password, and "
+              "copy the password. Then paste it into the field on this "
+              "Setup step. The Secret Store page lists names only and "
+              "never shows the value. Use the same token on every device. "
+              "Do not paste it into chat or Terminal history. Safe to redo.",
               "linkLabel": "", "link": ""}),
         ],
     },
@@ -672,14 +693,16 @@ STORIES = [
              "marksmith",
              "Authorize home-network SSH on this device",
              "secret",
-             {"detail": "The Settings badge stays until this device tap "
+             {"devices": ["wonderland", "agentdigital", "everland"],
+              "detail": "The Settings badge stays until this device tap "
               "is done. Tap Authorize. This device publishes its login "
-              "public key and writes the other home machines' published "
-              "keys into this account's authorized_keys. Private keys "
-              "never leave the machine that owns them. everland cannot "
-              "do this tap for a Mac. If a peer still runs older "
-              "MarkSmith, open Setup on that device after it is updated. "
-              "Safe to redo.",
+              "public key and writes the published peer keys into "
+              "this account's authorized_keys. Do not paste a public key "
+              "into Terminal: zsh will try to run it as a command. Private "
+              "keys never leave the machine that owns them. everland "
+              "cannot do this tap for a Mac. If everland still runs older "
+              "MarkSmith, that wait belongs to Setup on everland. Safe to "
+              "redo.",
               "action": "authorize-home-ssh",
               "actionLabel": "Authorize home-network SSH"}),
             ("snackbar/marksmith/ssh/home-mesh-verified",
@@ -698,13 +721,15 @@ STORIES = [
               "actionLabel": "Reconcile home SSH"}),
             ("snackbar/marksmith/ssh/agentdigital-login-verified",
              "marksmith",
-             "Verify login SSH from this Mac to the other home machines",
+             "Verify login SSH from this Mac to the other Mac",
              "secret",
              {"devices": ["wonderland", "agentdigital"],
-              "detail": "Tap Verify. This Mac logs in to the other home "
-              "machines with the live unix user from each published "
-              "identity. The step clears only when those logins succeed. "
-              "A public key is not a secret.",
+              "detail": "Tap Verify. This Mac logs in to the other Mac "
+              "with the live unix user from that published identity. "
+              "The step clears only when that login succeeds. everland "
+              "login is proved from Setup on everland after that machine "
+              "is running this MarkSmith build. A public key is not a "
+              "secret.",
               "action": "verify-home-ssh",
               "actionLabel": "Verify home SSH"}),
         ],
@@ -772,6 +797,7 @@ STEP_VALUES = {
     "snackbar/cmmint/usb-test/try-inspect": {"DONE"},
     "snackbar/cmmint/usb-test/return-report": {"DONE"},
     "snackbar/linux-desktop/steam-connected": {"DONE"},
+    "snackbar/linux-desktop/betterbird-accounts": {"DONE"},
     "snackbar/linux-desktop/thunderbird-accounts": {"DONE"},
     "snackbar/linux-desktop/browser-default": {"DONE"},
     "snackbar/linux-desktop/office-media": {"DONE"},
@@ -809,12 +835,53 @@ def _secrets():
     return secrets
 
 
+_LEGACY_STEP_NAMESPACES = {
+    "snackbar/linux-desktop/betterbird-accounts":
+        "snackbar/linux-desktop/thunderbird-accounts",
+}
+
+
 def _present(namespace: str, client: str) -> bool:
     """Metadata only via Snackbar broker: age store on Linux, Keychain on macOS."""
     try:
-        return bool(_secrets().exists(namespace, client))
+        if _secrets().exists(namespace, client):
+            return True
+        legacy = _LEGACY_STEP_NAMESPACES.get(namespace)
+        return bool(legacy and _secrets().exists(legacy, client))
     except Exception:
         return False
+
+
+def _ssh_private_unencrypted(path: Path) -> bool:
+    """True when the live key is not proven encrypted.
+
+    Empty-passphrase unlock is unencrypted. An incorrect-passphrase
+    failure means the key is locked. Permission or read failures keep
+    the encrypt step outstanding instead of treating the key as done.
+    """
+    try:
+        result = subprocess.run(
+            ["ssh-keygen", "-y", "-P", "", "-f", str(path)],
+            capture_output=True, text=True, timeout=15)
+    except Exception:
+        return True
+    if result.returncode == 0:
+        return True
+    detail = f"{result.stdout}\n{result.stderr}".lower()
+    return "incorrect passphrase" not in detail
+
+
+def _local_ssh_key_for_step(key_rel: str) -> Path | None:
+    key_path = Path.home() / key_rel
+    if key_path.is_file():
+        return key_path
+    if key_rel.endswith(("id_ed25519", "id_rsa")):
+        ssh_dir = Path.home() / ".ssh"
+        for name in ("id_ed25519", "id_rsa"):
+            candidate = ssh_dir / name
+            if candidate.is_file():
+                return candidate
+    return None
 
 
 # --- Synced setup markers (Fred, 2026-12-25) -------------------------
@@ -1091,9 +1158,50 @@ def push_marker(record: dict) -> None:
             pass  # peer pulls on its next sync instead
 
 
+SETUP_STEP_CLI = 'python3 "$HOME/Code/MarkSmith/scripts/setup_step.py"'
+
+
+def _step_key(step: dict) -> str:
+    return str(step.get("namespace") or step.get("kind") or "")
+
+
+def setup_step_command(story_id: str, step: dict) -> str:
+    """Local Terminal command for one outstanding step. Never a secret."""
+    key = _step_key(step)
+    return f"{SETUP_STEP_CLI} {story_id} {key}".strip()
+
+
+def decorate_setup_step(story_id: str, step: dict) -> dict:
+    """Attach the local command and a one-tap path when the step has none."""
+    out = dict(step)
+    namespace = str(out.get("namespace") or "")
+    allowed = STEP_VALUES.get(namespace) or set()
+    if allowed and not out.get("choices") and not out.get("action"):
+        if allowed == {"DONE"}:
+            out["doneOnly"] = True
+            out.setdefault("actionLabel", "Mark done")
+        elif len(allowed) > 1:
+            out["choices"] = [
+                {"value": value, "label": value}
+                for value in sorted(allowed)
+            ]
+    out["command"] = setup_step_command(story_id, out)
+    return out
+
+
+def _story_parked(story: dict) -> bool:
+    until = str(story.get("parkedUntil") or "").strip()
+    if not until:
+        return False
+    today = datetime.now(UTC).date().isoformat()
+    return today < until
+
+
 def outstanding() -> list[dict]:
     out = []
     for story in STORIES:
+        if story.get("later") or _story_parked(story):
+            continue
         if story.get("hosts") and platform.system() not in story["hosts"]:
             continue
         # Device-specific stories (e.g. iMac SSH key) only nag on
@@ -1114,38 +1222,27 @@ def outstanding() -> list[dict]:
             if wanted and local_device not in wanted:
                 continue
             key_rel = meta.get("key")
-            if key_rel:
-                key_path = Path.home() / key_rel
-                if not key_path.is_file():
-                    # Login keys may be id_ed25519 or id_rsa on any host.
-                    if key_rel.endswith(("id_ed25519", "id_rsa")):
-                        ssh_dir = Path.home() / ".ssh"
-                        if not ((ssh_dir / "id_ed25519").is_file()
-                                or (ssh_dir / "id_rsa").is_file()):
-                            continue
-                    else:
-                        continue
+            key_path = _local_ssh_key_for_step(key_rel) if key_rel else None
+            if key_rel and key_path is None:
+                continue
             # Shared decision/rotation markers cleared on any host
             # clear here too; device-bound steps need local presence.
-            if ns not in synced and not _present(
-                    _marker(ns) if kind == "rotate-secret" else ns, client):
-                steps.append({"label": label, "kind": kind, "namespace": ns,
-                              **meta})
+            # A legacy Thunderbird DONE marker still clears Betterbird.
+            missing_secret = ns not in synced \
+                    and _LEGACY_STEP_NAMESPACES.get(ns) not in synced \
+                    and not _present(
+                    _marker(ns) if kind == "rotate-secret" else ns, client)
+            unencrypted = bool(key_path and _ssh_private_unencrypted(key_path))
+            if missing_secret or unencrypted:
+                steps.append(decorate_setup_step(
+                    story["id"],
+                    {"label": label, "kind": kind, "namespace": ns, **meta}))
         if steps:
             entry = {k: story[k] for k in ("id", "title", "workspace",
                                            "category")}
             for meta in ("parkedUntil", "parkedNote"):
                 if story.get(meta):
                     entry[meta] = story[meta]
-            if story["id"] == "home-ssh-mesh":
-                try:
-                    from app.services.home_ssh import read_login_pubkey
-                    live_key = read_login_pubkey()
-                    for step in steps:
-                        if step.get("action") == "authorize-home-ssh":
-                            step["copyText"] = live_key
-                except Exception:
-                    pass
             out.append(entry
                        | {"missingSteps": [s["label"] for s in steps],
                           "steps": steps})
@@ -1166,18 +1263,20 @@ def outstanding() -> list[dict]:
                         "workspace": "fitzroysttheatre",
                         "category": "system",
                         "missingSteps": [label],
-                        "steps": [{"label": label, "kind": "host-action",
-                                   "namespace": "",
-                                   "action": "feedmachine-migrate-to-dell",
-                                   "actionLabel": "Run migration to dell-mint",
-                                   "detail": "Feedmachine runs on dell-mint; "
-                                   "this MacBook still holds secret copies "
-                                   "it needs. Run the migration from here: "
-                                   "copies are hash-verified into the Dell "
-                                   "age store, MacBook originals are kept, "
-                                   "nothing is rotated or deleted. Safe to "
-                                   "redo. Afterwards finish any Feedmachine "
-                                   "steps in Setup on dell-mint."}]})
+                        "steps": [decorate_setup_step(
+                                   "feedmachine-on-dell-mint",
+                                   {"label": label, "kind": "host-action",
+                                    "namespace": "",
+                                    "action": "feedmachine-migrate-to-dell",
+                                    "actionLabel": "Run migration to dell-mint",
+                                    "detail": "Feedmachine runs on dell-mint; "
+                                    "this MacBook still holds secret copies "
+                                    "it needs. Run the migration from here: "
+                                    "copies are hash-verified into the Dell "
+                                    "age store, MacBook originals are kept, "
+                                    "nothing is rotated or deleted. Safe to "
+                                    "redo. Afterwards finish any Feedmachine "
+                                    "steps in Setup on dell-mint."})]})
     return out
 
 
@@ -1239,7 +1338,9 @@ def collections_story() -> dict | None:
     if _fst_collection()["enabled"]:
         return None
     done = _verified_kinds()
-    steps = [{"label": label, "kind": kind, "namespace": ""}
+    steps = [decorate_setup_step(
+                "collections-fst",
+                {"label": label, "kind": kind, "namespace": ""})
              for label, kind in COLLECTIONS_STEPS if kind not in done]
     return {"id": "collections-fst",
             "title": "Collections — FST disposable pilot",
@@ -1395,7 +1496,10 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
             continue
         for req in story["requires"]:
             ns, client, _label, kind = req[:4]
-            if ns == namespace and kind in ("secret", "rotate-secret"):
+            legacy = _LEGACY_STEP_NAMESPACES.get(ns)
+            if (ns == namespace or legacy == namespace) and kind in (
+                    "secret", "rotate-secret"):
+                namespace = ns
                 allowed = STEP_VALUES.get(ns)
                 if allowed:
                     # Decision entries are not secrets: accept any
@@ -1832,15 +1936,23 @@ def authorize_home_ssh() -> dict:
     from app.services import home_ssh
 
     result = home_ssh.local_authorize_from_peers()
-    if result.get("missing"):
+    required = set(home_ssh.required_login_peers())
+    missing_required = [row for row in result.get("missing") or []
+                        if row.get("device") in required]
+    if missing_required:
         raise RuntimeError(
-            "Authorized the keys that were published. Still waiting on: "
+            "Could not authorize the other Mac yet: "
             + "; ".join(f"{row['device']}: {row['error']}"
-                        for row in result["missing"]))
+                        for row in missing_required))
     _store_verified("snackbar/marksmith/ssh/home-authorized",
                     "marksmith", "DONE")
-    return {"ok": True, "authorized": True, **result,
-            "detail": "This device now accepts the published home login keys."}
+    waiting = [row for row in result.get("missing") or []
+               if row.get("device") not in required]
+    detail = "This device now accepts the published home login keys."
+    if waiting:
+        detail += " Still waiting on: " + "; ".join(
+            f"{row['device']}: {row['error']}" for row in waiting)
+    return {"ok": True, "authorized": True, **result, "detail": detail}
 
 
 def approve_wonderland_login_ssh() -> dict:
@@ -1928,12 +2040,9 @@ def reconcile_home_ssh() -> dict:
 def verify_home_ssh() -> dict:
     from app.services import home_ssh
 
-    local = home_ssh.live_device()
     proved = []
     errors = []
-    for device in home_ssh.DEVICES:
-        if device == local:
-            continue
+    for device in home_ssh.required_login_peers():
         try:
             ident = home_ssh.fetch_peer_identity(device)
             home_ssh.ssh_whoami(str(ident["user"]), device)
@@ -1946,7 +2055,7 @@ def verify_home_ssh() -> dict:
     _store_verified("snackbar/marksmith/ssh/agentdigital-login-verified",
                     "marksmith", "DONE")
     return {"ok": True, "verified": True, "peers": proved,
-            "detail": "Login SSH to the other home machines succeeded."}
+            "detail": "Login SSH to the other Mac succeeded."}
 
 
 def agentdigital_login_ssh() -> dict:

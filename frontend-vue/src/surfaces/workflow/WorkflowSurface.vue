@@ -90,6 +90,9 @@
           <NotebookBinderPanel v-else-if="wf.activeTab === 'binder'" />
           <AutomationPanel v-else-if="wf.activeTab === 'automation'" />
         </div>
+        <Teleport v-if="readerTask && wf.activeTab !== 'editor'" to=".workflow-layout">
+          <TaskReader :key="readerTask.id" :task="readerTask" @close="wf.closeTaskReader()" />
+        </Teleport>
 
         <!-- Editor tab -->
         <div
@@ -196,6 +199,7 @@ import { modeFor, workflowTabLabel } from "../../stores/mode";
 import TaskEvidencePanel from "./panels/TaskEvidencePanel.vue";
 import TaskDelegatorPanel from "./panels/TaskDelegatorPanel.vue";
 import WorkflowTaskList from "./panels/WorkflowTaskList.vue";
+const TaskReader = defineAsyncComponent(() => import("./panels/TaskReader.vue"));
 const PublishPanel = defineAsyncComponent(
   () => import("./panels/PublishPanel.vue"),
 );
@@ -355,7 +359,10 @@ onMounted(async () => {
     if (selectionChanged) { /* Keep user navigation that happened during hydration. */ }
     else if (taskId) {
       const task = wf.tasks.find(task => task.id === taskId);
-      if (task) wf.openTask(task);
+      if (task) {
+        if (wf.activeTab === "editor" || route.query.tab === "editor") wf.openTask(task);
+        else wf.readTask(task);
+      }
     } else if (wf.activeBinderId && ["brief", "draft"].includes(documentPart)) {
       const response = await fetch(`${UCORE_BASE}/api/binder/${encodeURIComponent(wf.activeBinderId)}`, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error("Could not restore binder document");
@@ -396,9 +403,15 @@ function syncLocation() {
   if (["tab", "list", "binder", "mission", "task", "document", "file", "view", "intake"].some(key => String(route.query[key] || "") !== String(query[key as keyof typeof query] || ""))) void router.replace({ path: "/workflow", query });
 }
 watch(() => [wf.activeTab, wf.activeMissionId, wf.activeList, wf.activeBinderId, wf.selectedTask?.id, wf.binderDocument?.path, editorSurface.currentFile.value?.path], syncLocation);
+watch(() => wf.activeTab, (tab) => {
+  if (tab === "editor") wf.closeTaskReader();
+});
 watch(() => route.query.task, value => {
   const task = wf.tasks.find(task => task.id === value);
-  if (task && wf.selectedTask?.id !== task.id) wf.openTask(task);
+  if (task && wf.selectedTask?.id !== task.id) {
+    if (wf.activeTab === "editor" || route.query.tab === "editor") wf.openTask(task);
+    else wf.readTask(task);
+  }
 });
 
 watch(
@@ -580,6 +593,7 @@ async function createItem() {
   }
 }
 
+const readerTask = computed(() => wf.tasks.find(task => task.id === wf.readerTaskId) || null);
 const editorTitle = computed(
   () =>
     activeEditorTask.value?.title ||

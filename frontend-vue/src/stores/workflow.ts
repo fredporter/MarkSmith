@@ -517,11 +517,22 @@ export const useWorkflowStore = defineStore("workflow", () => {
     missionStoryRequest.value++;
     setTab("mission-control");
   }
+  const readerTaskId = ref("");
   function openTask(task: WorkflowTask) {
     activeMissionId.value = task.mission || "";
     selectTask(task);
     setTaskContext(task.board, task.binder || "", false);
+    readerTaskId.value = "";
     activeTab.value = "editor";
+  }
+  function readTask(task: WorkflowTask) {
+    activeMissionId.value = task.mission || "";
+    selectTask(task, false);
+    setTaskContext(task.board, task.binder || "", false);
+    readerTaskId.value = task.id;
+  }
+  function closeTaskReader() {
+    readerTaskId.value = "";
   }
   async function fetchLists() {
     const response = await fetch(`${API}/api/workflow/lists`, { signal: AbortSignal.timeout(8000) });
@@ -1481,6 +1492,9 @@ export const useWorkflowStore = defineStore("workflow", () => {
     flowLogTasks,
     missions, activeMissionId, missionTasks, selectMission, fetchMissions, createMission, updateMission,
     selectedTask,
+    readerTaskId,
+    readTask,
+    closeTaskReader,
     // Task desk: evidence + bounded delegation
     evidenceSummary,
     taskEvidence,

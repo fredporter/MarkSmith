@@ -25,7 +25,7 @@ in Settings → Setup; USB boot test: `cmmint-usb-restart-test`.
 | Browser (default) | Google Chrome 159 | apt, Depot pin |
 | Browser (secondary) | Firefox 162 | Mint repo, Depot pin |
 | Browser (capsule) | Zen 1.20b | Flatpak |
-| Mail | Thunderbird 153.9esr, 3 accounts, default mailto | apt |
+| Mail / news | Betterbird (replaces Thunderbird) | Betterbird |
 | Games | Steam, signed in | apt (`/usr/games/steam`) |
 | Files | Nemo | Mint/Cinnamon |
 | Terminal | GNOME Terminal | Mint/Cinnamon |

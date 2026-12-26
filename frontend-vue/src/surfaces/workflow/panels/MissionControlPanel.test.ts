@@ -53,7 +53,7 @@ it('shows progress and opens the active mission next task without mixing other m
     { ...base, id: 'next', title: 'Measure plot', status: 'in-progress', mission: 'garden' },
     { ...base, id: 'other', title: 'Unrelated work', status: 'in-progress', mission: 'other' },
   ];
-  const open = vi.spyOn(wf, 'openTask').mockImplementation(() => {});
+  const open = vi.spyOn(wf, 'readTask').mockImplementation(() => {});
   const wrapper = mount(MissionControlPanel);
   expect(wrapper.text()).toContain('1 of 2 tasks done');
   expect(wrapper.text()).not.toContain('Unrelated work');

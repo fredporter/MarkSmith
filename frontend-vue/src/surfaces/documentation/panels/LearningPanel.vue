@@ -10,10 +10,10 @@
           Start with simple BASIC commands, then explore graphics and physical computing.
         </p>
         <div class="learning-hero__actions">
-          <button v-if="manualIntro" class="usx-btn usx-btn--primary learning-hero__btn" @click="emit('open', manualIntro)">
+          <button v-if="manualIntro" class="usx-btn usx-btn--primary" @click="emit('open', manualIntro)">
             User Guide Overview
           </button>
-          <button v-if="firstChapter" class="usx-btn usx-btn--secondary learning-hero__btn learning-hero__btn--secondary" @click="emit('open', firstChapter)">
+          <button v-if="firstChapter" class="usx-btn usx-btn--secondary" @click="emit('open', firstChapter)">
             Part 1: First Steps
           </button>
         </div>
@@ -36,42 +36,25 @@
       No guide chapters are available yet.
     </div>
 
-    <div v-else class="learning-grid">
-      <div
-        v-for="course in sortedCourses"
-        :key="course.path"
-        class="learning-card"
-        :aria-current="activePath === course.path || activePath?.startsWith(course.path + '/') ? 'page' : undefined"
-        role="button"
-        tabindex="0"
-        @click="emit('open', course)"
-        @keydown.enter="emit('open', course)"
-      >
-        <div class="learning-card__icon">
-          <UIcon :name="levelIcon(course.level)" />
-        </div>
-        <div class="learning-card__body">
-          <span class="learning-card__title">{{
-            course.title || course.name
-          }}</span>
-
-          <div class="learning-card__pills">
-            <span class="task-pill task-pill--board">{{
-              course.level || "all"
-            }}</span>
-            <span v-if="course.category" class="task-pill task-pill--tag">{{
-              course.category
-            }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <SystemCatalogue
+      v-else
+      hide-view-toggle
+      default-view="cards"
+      v-model:query="query"
+      :items="catalogueItems"
+      :selected-id="activePath"
+      view-label="Chapter display"
+      filter-label="Filter chapters"
+      empty-message="No guide chapters match your filter."
+      @select="openChapter"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
+import SystemCatalogue from "../../system/SystemCatalogue.vue";
 
 interface Course {
   title?: string;
@@ -83,11 +66,12 @@ interface Course {
   category?: string;
 }
 
-defineProps<{ activePath?: string }>();
+const props = defineProps<{ activePath?: string }>();
 const emit = defineEmits<{ (e: "open", course: Course): void; (e: "catalog", courses: Course[]): void }>();
 
 const courses = ref<Course[]>([]);
 const loading = ref(true);
+const query = ref("");
 
 const manualIntro = computed(() =>
   courses.value.find((c) => c.source === "manual" && c.path.includes("README")),
@@ -118,6 +102,20 @@ function levelIcon(level: string): string {
   if (level === "advanced") return "stars";
   if (level === "average") return "trending_up";
   return "school";
+}
+
+const catalogueItems = computed(() =>
+  sortedCourses.value.map((course) => ({
+    id: course.path,
+    title: course.title || course.name,
+    description: [course.level || "all", course.category].filter(Boolean).join(" · "),
+    icon: levelIcon(course.level),
+  })),
+);
+
+function openChapter(id: string) {
+  const course = sortedCourses.value.find((item) => item.path === id);
+  if (course) emit("open", course);
 }
 
 async function loadCourses() {
@@ -188,29 +186,6 @@ onMounted(loadCourses);
   margin-top: var(--usx-spacing-xs);
 }
 
-.learning-hero__btn {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
-  border-radius: var(--usx-radius-sm);
-  border: var(--usx-border-width) solid var(--usx-color-primary);
-  background: var(--usx-color-primary);
-  color: var(--usx-color-on-primary, var(--usx-color-on-surface));
-  font-size: var(--usx-font-size-xs);
-  font-weight: var(--usx-font-weight-medium);
-  cursor: pointer;
-  transition: opacity var(--usx-transition-fast);
-}
-
-.learning-hero__btn:hover {
-  opacity: 0.9;
-}
-
-.learning-hero__btn--secondary {
-  background: transparent;
-  color: var(--usx-color-primary);
-}
-
 .wf-loading,
 .wf-empty {
   padding: var(--usx-spacing-md);
@@ -219,100 +194,5 @@ onMounted(loadCourses);
   text-align: left;
 }
 
-.learning-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(28ch, 1fr));
-  gap: var(--usx-spacing-sm);
-}
-
-.learning-card {
-  display: flex;
-  gap: var(--usx-spacing-sm);
-  padding: var(--usx-spacing-md);
-  background: var(--usx-color-surface);
-  border-radius: var(--usx-radius-md);
-  border: var(--usx-border-width) solid var(--usx-color-border);
-  cursor: pointer;
-  min-height: var(--usx-touch-min);
-  align-items: flex-start;
-  box-shadow: none;
-  transition: border-color var(--usx-transition-fast);
-}
-
-.learning-card:hover,
-.learning-card:focus-visible {
-  border-color: var(--usx-color-primary);
-  box-shadow: none;
-}
-
-.learning-card__icon {
-  flex-shrink: 0;
-  color: var(--usx-color-primary);
-}
-
-.learning-card__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--usx-spacing-xs);
-}
-
-.learning-card__title {
-  font-weight: var(--usx-font-weight-semibold);
-  font-size: var(--usx-font-size-sm);
-}
-
-.learning-card__path {
-  font-family: var(--usx-font-family-mono);
-  font-size: var(--usx-font-size-xs);
-  color: var(--usx-color-on-surface-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.learning-card__pills {
-  display: flex;
-  gap: var(--usx-spacing-xs);
-  flex-wrap: wrap;
-}
-
-.task-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px var(--usx-spacing-xs);
-  border-radius: var(--usx-radius-sm);
-  font-size: var(--usx-font-size-xs);
-  font-weight: var(--usx-font-weight-medium);
-  line-height: 1.4;
-  white-space: nowrap;
-  border: var(--usx-border-width) solid transparent;
-}
-
-.task-pill--completed {
-  color: var(--usx-color-success);
-  background: color-mix(in srgb, var(--usx-color-success) 10%, transparent);
-}
-.task-pill--review {
-  color: var(--usx-color-warning);
-  background: color-mix(in srgb, var(--usx-color-warning) 10%, transparent);
-}
-.task-pill--blocked {
-  color: var(--usx-color-danger);
-  background: color-mix(in srgb, var(--usx-color-danger) 8%, transparent);
-}
-.task-pill--board {
-  color: var(--usx-color-on-surface-muted);
-  background: var(--usx-color-surface-variant);
-}
-.task-pill--tag {
-  color: var(--usx-color-info);
-  background: color-mix(in srgb, var(--usx-color-info) 8%, transparent);
-}
-</style>
-
-<style scoped>
-.learning-card, .learning-card__body, .learning-hero { text-align: left; font-family: var(--usx-font-family-sans); }
-.learning-card[aria-current="page"] { border-color: var(--usx-color-primary); background: var(--usx-color-surface-hover); box-shadow: none; }
+.learning-hero { text-align: left; font-family: var(--usx-font-family-sans); }
 </style>

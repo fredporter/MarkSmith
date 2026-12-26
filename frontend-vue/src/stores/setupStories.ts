@@ -36,6 +36,8 @@ export interface SetupStep {
   action?: string
   actionLabel?: string
   copyText?: string
+  command?: string
+  doneOnly?: boolean
   parkedUntil?: string
   parkedNote?: string
 }
@@ -48,7 +50,7 @@ export interface SetupStory {
   missingSteps: string[]
   parkedUntil?: string
   parkedNote?: string
-  steps?: Array<{ label: string; kind: string; namespace: string; detail?: string; link?: string; linkLabel?: string; choices?: Array<{ value: string; label: string }>; action?: string; actionLabel?: string; copyText?: string }>
+  steps?: Array<{ label: string; kind: string; namespace: string; detail?: string; link?: string; linkLabel?: string; choices?: Array<{ value: string; label: string }>; action?: string; actionLabel?: string; copyText?: string; command?: string; doneOnly?: boolean }>
 }
 
 // Step titles renumber as steps complete; strip any baked-in
@@ -66,7 +68,7 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
     outstanding.value.flatMap(story =>
       (story.steps?.length
         ? story.steps
-        : story.missingSteps.map(label => ({ label, kind: 'secret', namespace: '', detail: undefined, link: undefined, linkLabel: undefined, choices: undefined, action: undefined, actionLabel: undefined, copyText: undefined }))
+        : story.missingSteps.map(label => ({ label, kind: 'secret', namespace: '', detail: undefined, link: undefined, linkLabel: undefined, choices: undefined, action: undefined, actionLabel: undefined, copyText: undefined, command: undefined, doneOnly: undefined }))
       ).map(step => ({
         // Stable identity across renumbering: a remaining step keeps
         // its id when an earlier step completes and it moves up.
@@ -85,6 +87,8 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
         action: step.action,
         actionLabel: step.actionLabel,
         copyText: step.copyText,
+        command: step.command,
+        doneOnly: step.doneOnly,
         parkedUntil: story.parkedUntil,
         parkedNote: story.parkedNote,
       })),

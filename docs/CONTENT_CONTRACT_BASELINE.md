@@ -15,6 +15,11 @@ Surfaces, themes, palettes and display profiles are consumers of those two contr
 This file records the first measured state so later phases shrink it rather than
 re-litigate it.
 
+New pages follow the written page rules: Prose
+[USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md), display
+[USX-DISPLAY-RULE.md](USX-DISPLAY-RULE.md), Gridcore
+[GRIDCORE-PAGE-RULE.md](GRIDCORE-PAGE-RULE.md).
+
 ## How to read the checker
 
 ```sh

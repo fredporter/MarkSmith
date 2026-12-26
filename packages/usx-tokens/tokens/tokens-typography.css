@@ -13,6 +13,9 @@
   /* Reading stack: bundled families only (Inter / Merriweather / JetBrains Mono).
      settings.ts may override this at runtime for the reading-font preference. */
   --usx-font-family-reading: var(--usx-font-family-serif);
+  --usx-font-family-press-start: 'Press Start 2P', monospace;
+  --usx-font-family-bedstead: 'Bedstead', monospace;
+  --usx-font-family-code: var(--usx-font-family-mono);
 
   /* ===== Font Sizes ===== */
   --usx-font-size-xs: 0.75rem;

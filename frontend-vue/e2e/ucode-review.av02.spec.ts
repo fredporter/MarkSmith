@@ -117,31 +117,22 @@ test("gives Teletext sections and the archive distinct mastheads", async ({ page
 test("navigates seeded Teletext through the keypad and preserves the page on reload", async ({ page }) => {
   await page.setViewportSize({ width: 522, height: 606 });
   await page.goto("/ucode?tab=teletext");
-  const controls = page.locator(".viewport-controls--teletext");
-  await expect(controls).toHaveCSS("border-top-width", "0px");
-  await expect(controls).toHaveCSS("position", "fixed");
-  await expect(controls).toHaveCSS("pointer-events", "none");
+  const controls = page.locator(".viewport-controls--above");
+  await expect(controls).toHaveCSS("position", "relative");
   const toggle = page.getByRole("button", { name: "Controls", exact: true });
   const canvas = page.locator(".ucode-viewport--teletext gridui-canvas:visible");
   const before = await canvas.boundingBox();
   expect(before).not.toBeNull();
   const button = await toggle.boundingBox();
   expect(button).not.toBeNull();
-  const chat = await page.locator(".usx-chat-bubble").boundingBox();
-  expect(chat).not.toBeNull();
   expect(button!.width).toEqual(button!.height);
-  expect(button!.height).toEqual(chat!.height);
-  expect(button!.y).toEqual(chat!.y);
-  expect(chat!.x - button!.x - button!.width).toBeCloseTo(8);
   await expect(toggle).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await toggle.click();
   await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  expect(await canvas.boundingBox()).toEqual(before);
   await page.getByRole("button", { name: "Keypad", exact: true }).click();
-  const expanded = await controls.boundingBox();
-  expect(expanded!.width).toBeLessThan(230);
-  expect(expanded!.height).toBeLessThan(320);
-  expect(await toggle.boundingBox()).toEqual(button);
+  const keypad = page.locator(".viewport-controls--below");
+  await expect(keypad).toBeVisible();
+  expect((await keypad.boundingBox())!.y).toBeGreaterThan((await canvas.boundingBox())!.y);
   for (const digit of "0123456789") {
     await expect(page.getByRole("button", { name: `Enter page digit ${digit}` })).toBeInViewport({ ratio: 1 });
   }
@@ -179,23 +170,26 @@ test("centers the Teletext canvas in the full surface at narrow and wide sizes",
   for (const size of [{ width: 604, height: 606 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);
     await expect.poll(async () => {
-      const [body, reader, grid] = await Promise.all([
+      const [body, reader, grid, toolbar] = await Promise.all([
         surface.boundingBox(), viewport.boundingBox(), canvas.boundingBox(),
+        page.locator(".viewport-controls--above").boundingBox(),
       ]);
-      if (!body || !reader || !grid) return Infinity;
+      if (!body || !reader || !grid || !toolbar) return Infinity;
       const [cols, rows] = await Promise.all([canvas.getAttribute("cols"), canvas.getAttribute("rows")]);
       expect((grid.width / Number(cols)) / (grid.height / Number(rows))).toBeCloseTo(3 / 5);
       return Math.max(
-        Math.abs(reader.x - body.x), Math.abs(reader.y - body.y),
-        Math.abs(reader.width - body.width), Math.abs(reader.height - body.height),
+        Math.abs(reader.x - body.x),
+        Math.abs(reader.width - body.width),
+        Math.abs(toolbar.y - body.y),
+        Math.abs(reader.y - (toolbar.y + toolbar.height)),
         Math.abs(grid.x + grid.width / 2 - body.x - body.width / 2),
-        Math.abs(grid.y + grid.height / 2 - body.y - body.height / 2),
+        Math.abs(grid.y + grid.height / 2 - reader.y - reader.height / 2),
       );
     }).toBeLessThan(2);
   }
 });
 
-test("follows the imported NMS catalogue in an 80-column spread and a narrow reader", async ({ page }) => {
+test("follows the imported NMS catalogue in a two-page spread and a narrow reader", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 800 });
   await page.goto("/ucode?tab=teletext&page=100");
   const reader = page.locator(".ucode-viewport--teletext");
@@ -215,12 +209,12 @@ test("follows the imported NMS catalogue in an 80-column spread and a narrow rea
     );
   };
 
-  await expect(canvas).toHaveAttribute("cols", "80");
+  await expect(canvas).toHaveAttribute("cols", "82");
   await expect(canvas).toHaveAttribute("rows", "25");
   await expect(reader).toHaveAttribute("aria-label", /spread 100: uCode; 200: Documentation/i);
   await openRow("NMS REFERENCE", 5);
   await expect(page).toHaveURL(/page=700/);
-  await expect(canvas).toHaveAttribute("cols", "80");
+  await expect(canvas).toHaveAttribute("cols", "82");
   await expect(reader).toHaveAttribute("aria-label", /spread 700: NMS ARCHIVE; 701: NMS P100/);
 
   await openRow("703  NMS P300", 5);
@@ -229,13 +223,18 @@ test("follows the imported NMS catalogue in an 80-column spread and a narrow rea
   await expect.poll(async () => (await grid()).join("\n")).toContain("Row records: 17");
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(canvas).toHaveAttribute("cols", "80");
-  await expect(canvas).toHaveAttribute("rows", "50");
-  await expect(reader).toHaveAttribute("aria-label", /four-page grid 700: NMS ARCHIVE; 703: NMS P300; 701: NMS P100; 702: NMS P200/);
-  await openRow("100  uCode Teletext index", 45, 25);
-  await expect(page).toHaveURL(/page=100/);
-  await expect(reader).toHaveAttribute("aria-label", /four-page grid 100: uCode; 200:/);
-  await expect(canvas).toHaveAttribute("rows", "50");
+  await expect(canvas).toHaveAttribute("cols", "82");
+  await expect(canvas).toHaveAttribute("rows", "25");
+  await expect(reader).toHaveAttribute("aria-label", /spread 700: NMS ARCHIVE; 703: NMS P300/);
+  await openRow("701  NMS P100", 5);
+  await expect(page).toHaveURL(/page=701/);
+  await expect(reader).toHaveAttribute("aria-label", /spread 700: NMS ARCHIVE; 701: NMS P100/);
+  await expect(canvas).toHaveAttribute("rows", "25");
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(canvas).toHaveAttribute("cols", "40");
+  await expect(canvas).toHaveAttribute("rows", "25");
+  await expect(reader).toHaveAttribute("aria-label", "Teletext page 701: NMS P100");
 
   await page.goto("/ucode?tab=teletext&page=703");
   await page.setViewportSize({ width: 604, height: 606 });
@@ -262,7 +261,7 @@ test("pairs a native document with its section index on a two-page spread", asyn
   await page.goto("/ucode?tab=teletext&page=350");
   const reader = page.locator(".ucode-viewport--teletext");
   await expect(reader).toHaveAttribute("aria-label", /spread 350: .*; 300: Global Knowledge/i);
-  await expect(reader.locator("gridui-canvas:visible")).toHaveAttribute("cols", "80");
+  await expect(reader.locator("gridui-canvas:visible")).toHaveAttribute("cols", "82");
 });
 
 test("uses square Grid Editor cells and square world map tiles", async ({ page }) => {

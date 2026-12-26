@@ -1,6 +1,6 @@
 ---
 name: usx-recipe
-description: Apply and verify USX recipe styling on uDOS surfaces — AppShell hosting, UIcon and .usx-btn controls, semantic tokens, prose measure, and the fixture, viewport, theme and state checks from the canonical USX style spec. Use when building, restyling or reviewing a recipe surface.
+description: Apply and verify USX recipe styling on uDOS surfaces — AppShell hosting, UIcon and .usx-btn controls, semantic tokens, prose measure, column pages, display rule, click-flow, Presentation View, and the fixture, viewport, theme and state checks. Use when building, restyling or reviewing a recipe surface or a new reading page.
 ---
 # USX recipe styling
 
@@ -8,13 +8,23 @@ The canonical baseline is Wizard-owned Layer 0. Read it, never edit it from
 a product checkout: `~/Public/global-knowledge/standards/USX-STYLE-SPEC.md`
 (v1.1.0), `USX-STANDARDS.json` for scales and presets, and
 `PROSE-STANDARDS.md` for document content. The shared `@udos/usx-tokens`
-package implements the CSS; uCore owns the renderers. Pick the recipe by ID
-from `uCore/frontend-vue/src/recipes/manifest.json` (mirrored in
-`tests/fixtures/recipe_manifest.json` for standalone runs): `task-list`,
+package implements the CSS; MarkSmith owns the renderers. Pick the recipe by ID
+from `frontend-vue/src/recipes/manifest.json`: `task-list`,
 `authoring-workbench`, `prose-document`, `card-matrix`, `settings-form`,
-`story-form`, `system-page`, `alerts-suite`, `assistant-ui`. For character
-canvas content use the gridcore-recipe Skill; for font mismatches use
-usx-typography-audit. This Skill covers the surface around them.
+`story-form`, `system-page`, `alerts-suite`, `assistant-ui`,
+`teletext-mode7`, `terminal-ansi`. Copyable recipes for names that have
+no gallery renderer live in `frontend-vue/src/recipes/copy/`. For a
+Gridcore Mode 1 or Mode 7 page use the gridcore-page skill. For font
+mismatches use usx-typography-audit.
+
+A new reading page follows:
+
+- `docs/USX-PROSE-SURFACE.md` — column layout, laptop / desktop / smart TV,
+  9:16 as written, 4:3 collapse
+- `docs/USX-DISPLAY-RULE.md` — standardised type, plus/minus, faces
+- `docs/UCORE-PROSE-PRESENTATION-STORY-FORM.md` — Presentation View and Story Form
+- `docs/USX-CLICK-FLOW.md` — catalogue, document, edit
+- `docs/USX-LAYOUT.md` — live 1–4 column shells and 48px / 40px controls
 
 ## Apply
 
@@ -38,42 +48,64 @@ usx-typography-audit. This Skill covers the surface around them.
    72ch, preserved heading hierarchy, code and tables. Keep reader chrome
    and editor controls outside the prose body. Status stays meaningful in
    words, not colour alone.
-6. Express the example as structured data in the uEngineering recipe
-   fixture (`recipes/fixtures/`). Fixture copy, statuses and actions
+6. Express the example as structured data. Copyable recipes live in
+   `frontend-vue/src/recipes/copy/`. Fixture copy, statuses and actions
    demonstrate layout; they do not establish product behaviour. If a
-   recipe has no renderer yet, record that on the card — do not fake one
-   in uEngineering, whose previews are illustrations.
+   recipe has no gallery renderer yet, copy the file in that folder and
+   name the live owner surface on the card.
+
+## New reading page
+
+1. Wrap markdown HTML in `.usx-prose`. Prefer `.usx-prose-frame`. Use
+   `DocumentArticle` or `DocumentRenderer` when those renderers already
+   apply the wrap.
+2. Declare a column page. Column layout is the page structure. Continuous
+   reading text stays in one 72ch column.
+3. Wider viewports map to laptop, desktop, and smart TV. Those wide sizes
+   are typically **9:16**: about 2 pages side by side, each with 3 columns,
+   6 columns total. Keep 9:16 as written. Once the viewport reaches 4:3,
+   collapse to a single page with 1 to 3 columns depending on width.
+4. Font size across viewports is standardised. User settings keep font and
+   icon size plus/minus; Inter / Merriweather / JetBrains Mono; Press
+   Start 2P and Bedstead as Gridcore faces that may also be used for Prose
+   code; light/dark switcher stays.
+5. Default reading is document view. When the document sets
+   `uCore.view: presentation`, H2 starts a panel, one panel fills the
+   viewport, and advance is Enter, Space, arrow, or tap.
+6. Click-flow: catalogue, then document, then edit. Collapsible panels.
+   Left to right. Named readers: side-reader after a card, and fullscreen
+   reader with a left sidebar.
 
 ## Verify
 
-Run deterministic checks before involving a model, from the uEngineering
-checkout with the uCore frontend on port 5175:
+Run deterministic checks before involving a model, from the MarkSmith
+checkout:
 
 ```sh
-python3 ../uCore/scripts/check_content_contract.py \
-  --root frontend-vue/src/recipes --root frontend-vue/src/surfaces/recipes
-node scripts/verify_recipe_previews.cjs
+python3 skills/usx-recipe/scripts/audit_gate.py
+python3 skills/usx-recipe/scripts/check_page_skills.py
+python3 skills/usx-typography-audit/scripts/scan.py --repo .
 ```
 
-Then review the actual uCore render, not a screenshot of the fixture:
+Then review the actual render, not a screenshot of the fixture:
 
 - Widths: the canonical 360, 768 and 1200 CSS pixel review points plus
-  fluid width; the scripted check covers 390 and 1280.
+  fluid width. Also check the named display sizes and 9:16 / 4:3 as
+  written in `docs/USX-PROSE-SURFACE.md`.
 - Themes: light and dark, including muted text and border contrast.
 - States: long and empty content, text wrapping, and the relevant loading,
   error or confirmation state.
 - Input: keyboard order and visible focus, touch targets, and assistive
   technology behaviour in the working surface. The viewport switch is a
   layout check, not proof of touch or keyboard behaviour.
+- Click-flow: catalogue, document, edit, collapse, and Presentation View
+  advance when that view is in scope.
 
-Record the recipe ID, fixture, viewport, theme, state and any failed check
-on the Engineering card. If output needs a summary, pipe an approved
-excerpt of up to 8,000 characters into `python3 engineering.py
-summarise-local`.
+Record the recipe ID, fixture, viewport, theme, state and any failed check.
+Keep the existing CI and review gates.
 
 Escalate with the fixture, the exact failed check and the smallest relevant
-diff. Keep the existing CI and review gates; a passing illustration in
-uEngineering is not evidence the uCore renderer is correct.
+diff.
 
 ## Audit gate (enforced)
 No inline styling. Recipe components only (UIcon, .usx-btn, ListCardToggle, recipe manifest IDs), semantic --usx-* tokens only. Never invent styles inline or per-surface.

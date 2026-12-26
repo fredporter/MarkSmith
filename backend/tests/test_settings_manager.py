@@ -64,6 +64,16 @@ def test_advanced_display_preference_persists_per_profile(tmp_path: Path):
     assert SettingsManager(target).get_user_preferences(profile_id="alice")["advancedView"] is False
 
 
+def test_icon_size_and_code_face_roundtrip_is_profile_owned(tmp_path: Path):
+    manager = SettingsManager(tmp_path / "settings.json")
+    manager.update_user_preferences({"iconSize": 24, "codeFace": "bedstead"}, profile_id="alice")
+    restored = SettingsManager(tmp_path / "settings.json")
+    prefs = restored.get_user_preferences(profile_id="alice")
+    assert prefs["iconSize"] == 24
+    assert prefs["codeFace"] == "bedstead"
+    assert restored.get_user_preferences(profile_id="bob").get("iconSize") != 24
+
+
 def test_reading_font_roundtrip_is_profile_owned(tmp_path: Path):
     manager = SettingsManager(tmp_path / "settings.json")
     manager.update_user_preferences({"readingFont": "sans"}, profile_id="alice")

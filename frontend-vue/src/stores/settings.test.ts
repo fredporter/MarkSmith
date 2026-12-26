@@ -109,4 +109,19 @@ describe("settings sync", () => {
     expect(["light", "dark"]).toContain(document.documentElement.getAttribute("data-theme"));
   });
 
+  it("steps icon size and Prose code face through the shared tokens", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ preferences: {} }) }));
+    const store = useSettingsStore();
+    expect(store.iconSize).toBe(20);
+    store.stepIconSize(2);
+    store.setCodeFace("bedstead");
+    await Promise.resolve();
+    expect(store.iconSize).toBe(22);
+    expect(document.documentElement.style.getPropertyValue("--usx-icon-size")).toBe("22px");
+    expect(document.documentElement.style.getPropertyValue("--usx-font-family-code")).toBe("var(--usx-font-family-bedstead)");
+    store.setCodeFace("press-start-2p");
+    await Promise.resolve();
+    expect(document.documentElement.style.getPropertyValue("--usx-font-family-code")).toBe("var(--usx-font-family-press-start)");
+  });
+
 });

@@ -111,7 +111,7 @@ class SettingsManager:
 
     def update_user_preferences(self, preferences: dict[str, Any], profile_id: str = "default") -> dict[str, Any]:
         """Update user preferences for the active profile."""
-        allowed = {"themeMode", "fontStyle", "fontSize", "palette", "defaultModel", "advancedView", "readingFont", "verbiagePack", "themePack", "kanbanAutoStart"}
+        allowed = {"themeMode", "fontStyle", "fontSize", "iconSize", "codeFace", "palette", "defaultModel", "advancedView", "readingFont", "verbiagePack", "themePack", "kanbanAutoStart"}
         # Theme is USX only; legacy non-USX theme packs migrate to
         # Terminally verbiage variants (wording only, no colours/styles).
         preferences = dict(preferences)

@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import UserSetupSurface from './UserSetupSurface.vue';
 vi.mock('vue-router',()=>({useRouter:()=>({push:vi.fn(),replace:vi.fn()})}));
 vi.mock('../../stores/identity',()=>({useIdentityStore:()=>({load:vi.fn(),displayName:'Local user'})}));
-const prefsStore:any={themeMode:'dark',fontSize:16,readingFont:'serif',setReadingFont:vi.fn(),setThemeMode:vi.fn(),setFontSize:vi.fn(),setDefaultModel:vi.fn(),save:vi.fn(async()=>{}),syncError:''};
+const prefsStore:any={themeMode:'dark',fontSize:16,iconSize:20,readingFont:'serif',setReadingFont:vi.fn(),setThemeMode:vi.fn(),setFontSize:vi.fn(),setIconSize:vi.fn(),setDefaultModel:vi.fn(),save:vi.fn(async()=>{}),syncError:''};
 vi.mock('../../stores/settings',()=>({useSettingsStore:()=>prefsStore}));
 const perth={city:'Perth',country:'Australia',timezone:'Australia/Perth',point:{latitude:-31.95,longitude:115.85}};
 const brisbane={city:'Brisbane',country:'Australia',timezone:'Australia/Brisbane',point:{latitude:-27.46,longitude:153.03}};

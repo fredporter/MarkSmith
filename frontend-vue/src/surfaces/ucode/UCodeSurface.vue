@@ -548,27 +548,7 @@
           <input ref="glyphImportInput" hidden type="file" accept="application/json,.json" @change="importCharacterCatalogue" />
           <span v-if="selectedGlyphEntry" class="layer-map-selector__label">{{ selectedGlyphEntry.rendering }} · {{ selectedGlyphEntry.provenance }}</span>
         </aside>
-        <Teleport to="body">
-        <div v-if="activeTab === 'terminal'" class="viewport-controls viewport-controls--terminal gridcore-ui" role="group" aria-label="Terminal controls">
-          <button type="button" class="usx-btn layer-map-selector__btn teletext-controls-toggle"
-            aria-label="Terminal keyboard" title="Terminal keyboard" aria-controls="terminal-keyboard"
-            :aria-expanded="terminalKeyboardOpen" :class="{ active: terminalKeyboardOpen }"
-            @click="terminalKeyboardOpen = !terminalKeyboardOpen">
-            <UIcon name="keyboard" aria-hidden="true" />
-          </button>
-          <div v-if="terminalKeyboardOpen" id="terminal-keyboard" class="terminal-keyboard" role="group" aria-label="On-screen Terminal keyboard">
-            <div v-for="row in terminalKeyboardRows" :key="row" class="terminal-keyboard__row">
-              <button v-for="key in row" :key="key" type="button" class="usx-btn"
-                :aria-label="`Type ${key}`" @click="sendTerminalInput(key)">{{ key }}</button>
-            </div>
-            <div class="terminal-keyboard__row terminal-keyboard__actions">
-              <button type="button" class="usx-btn" aria-label="Shift" title="Shift" :aria-pressed="terminalKeyboardShift" @click="terminalKeyboardShift = !terminalKeyboardShift"><UIcon name="shift" /></button>
-              <button type="button" class="usx-btn" aria-label="Space" title="Space" @click="sendTerminalInput(' ')"><UIcon name="space_bar" /></button>
-              <button v-for="key in terminalKeyboardNavigation" :key="key.name" type="button" class="usx-btn" :aria-label="key.name" :title="key.name" @click="sendTerminalInput(key.input)"><UIcon :name="key.icon" /></button>
-            </div>
-          </div>
-        </div>
-        <div v-if="activeTab === 'teletext'" class="viewport-controls viewport-controls--teletext gridcore-ui" role="group" aria-label="Teletext controls">
+        <div v-if="activeTab === 'teletext'" class="viewport-controls viewport-controls--teletext viewport-controls--above gridcore-ui" role="group" aria-label="Teletext controls">
           <RouterLink v-if="teletextShowControls && isSonicCataloguePage(teletextPage)" class="usx-btn" to="/sonic">
             <UIcon name="usb" aria-hidden="true" /> SonicScrewdriver
           </RouterLink>
@@ -611,6 +591,66 @@
           >
             Keypad
           </button>
+        </div>
+        <div v-if="activeTab === 'terminal'" class="terminal-commands-bar">
+          <span class="terminal-commands-bar__title">uCode Commands</span>
+          <span class="terminal-commands-bar__meta" :data-prompt-state="terminalPromptState" :data-prompt-generation="terminalPromptGeneration">{{ terminalCommandsMeta }}</span>
+          <button
+            v-if="terminalMode === 'capsule'"
+            class="terminal-commands-bar__return"
+            type="button"
+            @click="returnToInterpreter"
+          >
+            Return to uCode Commands
+          </button>
+          <span class="terminal-commands-bar__depot" :class="`is-${depotState}`" :title="depotStatusDetail">{{ depotStatusLabel }}</span>
+        </div>
+        <div class="surface__canvas" :class="{ 'surface__canvas--teletext': activeTab === 'teletext' }">
+          <EditorProseHeading v-if="activeTab === 'glyphs'" title="Glyphs" :measurements="[squareCellMeasurement, `${inspectorGlyphMatches.length} assets`]" />
+          <textarea
+            v-if="activeTab === 'terminal'"
+            ref="terminalInputCapture"
+            class="terminal-input-capture"
+            aria-label="uCode Commands"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            @compositionstart="terminalComposing = true"
+            @compositionend="onTerminalCompositionEnd"
+            @input="onTerminalTextInput"
+            @keydown="onTerminalKeydown"
+          ></textarea>
+          <div
+            ref="gridContainer"
+            class="ucode-viewport"
+            :class="{ 'ucode-viewport--terminal': activeTab === 'terminal', 'ucode-viewport--teletext': activeTab === 'teletext' }"
+            role="region"
+            tabindex="0"
+            :aria-label="`${currentTitle} viewport`"
+            :data-lattice="activeTab === 'teletext' ? '12x20' : activeTab === 'terminal' ? '8x8' : undefined"
+            @keydown="onSharedKeydown"
+            @mousedown="focusGridContainer"
+            @pointerdown="onSharedPointerStart"
+            @pointermove="onSharedPointerMove"
+            @pointerup="onSharedPointerActivate"
+          >
+            <div v-if="activeTab === 'glyphs'" ref="glyphCanvasFrame" class="glyph-canvas-frame"
+              :style="{ aspectRatio: `${glyphInspectorColumns} / ${glyphInspectorRows}` }"></div>
+          </div>
+          <button
+            v-if="activeTab === 'layer' && australiaLocator"
+            type="button"
+            class="usx-btn australia-locator"
+            aria-label="Return to Australia overview"
+            title="Return to Australia overview"
+            @click="selectWorldGrid(AUSTRALIA_OVERVIEW_ADDRESS)"
+          >
+            <span ref="australiaLocatorHost" class="australia-locator__map" aria-hidden="true"></span>
+            <span>Australia</span>
+          </button>
+        </div>
+        <div v-if="activeTab === 'teletext' && ((teletextMode === 'reader' && teletextShowKeypad) || (teletextShowControls && teletextMode === 'graphics'))" class="viewport-controls viewport-controls--teletext viewport-controls--below gridcore-ui" role="group" aria-label="Teletext page tools">
           <div
             v-if="teletextMode === 'reader' && teletextShowKeypad"
             id="teletext-keypad"
@@ -672,63 +712,24 @@
             />
           </template>
         </div>
-        </Teleport>
-        <div v-if="activeTab === 'terminal'" class="terminal-commands-bar">
-          <span class="terminal-commands-bar__title">uCode Commands</span>
-          <span class="terminal-commands-bar__meta" :data-prompt-state="terminalPromptState" :data-prompt-generation="terminalPromptGeneration">{{ terminalCommandsMeta }}</span>
-          <button
-            v-if="terminalMode === 'capsule'"
-            class="terminal-commands-bar__return"
-            type="button"
-            @click="returnToInterpreter"
-          >
-            Return to uCode Commands
+        <div v-if="activeTab === 'terminal'" class="viewport-controls viewport-controls--terminal viewport-controls--below gridcore-ui" role="group" aria-label="Terminal controls">
+          <button type="button" class="usx-btn layer-map-selector__btn teletext-controls-toggle"
+            aria-label="Terminal keyboard" title="Terminal keyboard" aria-controls="terminal-keyboard"
+            :aria-expanded="terminalKeyboardOpen" :class="{ active: terminalKeyboardOpen }"
+            @click="terminalKeyboardOpen = !terminalKeyboardOpen">
+            <UIcon name="keyboard" aria-hidden="true" />
           </button>
-          <span class="terminal-commands-bar__depot" :class="`is-${depotState}`" :title="depotStatusDetail">{{ depotStatusLabel }}</span>
-        </div>
-        <div class="surface__canvas" :class="{ 'surface__canvas--teletext': activeTab === 'teletext' }">
-          <EditorProseHeading v-if="activeTab === 'glyphs'" title="Glyphs" :measurements="[squareCellMeasurement, `${inspectorGlyphMatches.length} assets`]" />
-          <textarea
-            v-if="activeTab === 'terminal'"
-            ref="terminalInputCapture"
-            class="terminal-input-capture"
-            aria-label="uCode Commands"
-            autocapitalize="off"
-            autocomplete="off"
-            autocorrect="off"
-            spellcheck="false"
-            @compositionstart="terminalComposing = true"
-            @compositionend="onTerminalCompositionEnd"
-            @input="onTerminalTextInput"
-            @keydown="onTerminalKeydown"
-          ></textarea>
-          <div
-            ref="gridContainer"
-            class="ucode-viewport"
-            :class="{ 'ucode-viewport--terminal': activeTab === 'terminal', 'ucode-viewport--teletext': activeTab === 'teletext' }"
-            role="region"
-            tabindex="0"
-            :aria-label="`${currentTitle} viewport`"
-            @keydown="onSharedKeydown"
-            @mousedown="focusGridContainer"
-            @pointerdown="onSharedPointerStart"
-            @pointermove="onSharedPointerMove"
-            @pointerup="onSharedPointerActivate"
-          >
-            <div v-if="activeTab === 'glyphs'" ref="glyphCanvasFrame" class="glyph-canvas-frame"
-              :style="{ aspectRatio: `${glyphInspectorColumns} / ${glyphInspectorRows}` }"></div>
+          <div v-if="terminalKeyboardOpen" id="terminal-keyboard" class="terminal-keyboard" role="group" aria-label="On-screen Terminal keyboard">
+            <div v-for="row in terminalKeyboardRows" :key="row" class="terminal-keyboard__row">
+              <button v-for="key in row" :key="key" type="button" class="usx-btn"
+                :aria-label="`Type ${key}`" @click="sendTerminalInput(key)">{{ key }}</button>
+            </div>
+            <div class="terminal-keyboard__row terminal-keyboard__actions">
+              <button type="button" class="usx-btn" aria-label="Shift" title="Shift" :aria-pressed="terminalKeyboardShift" @click="terminalKeyboardShift = !terminalKeyboardShift"><UIcon name="shift" /></button>
+              <button type="button" class="usx-btn" aria-label="Space" title="Space" @click="sendTerminalInput(' ')"><UIcon name="space_bar" /></button>
+              <button v-for="key in terminalKeyboardNavigation" :key="key.name" type="button" class="usx-btn" :aria-label="key.name" :title="key.name" @click="sendTerminalInput(key.input)"><UIcon :name="key.icon" /></button>
+            </div>
           </div>
-          <button
-            v-if="activeTab === 'layer' && australiaLocator"
-            type="button"
-            class="usx-btn australia-locator"
-            aria-label="Return to Australia overview"
-            title="Return to Australia overview"
-            @click="selectWorldGrid(AUSTRALIA_OVERVIEW_ADDRESS)"
-          >
-            <span ref="australiaLocatorHost" class="australia-locator__map" aria-hidden="true"></span>
-            <span>Australia</span>
-          </button>
         </div>
       </div>
     </template>
@@ -767,6 +768,7 @@ import {
   type HandoffDraft,
   type TeletextHandoff,
 } from "./teletextHandoff";
+import { teletextCanSpread, TELETEXT_GUTTER_COLS } from "./teletextPageLayout";
 import {
   bedsteadGlyphRenderer,
   createGridUICanvas,
@@ -2161,8 +2163,7 @@ function onLayerResize() {
 
 /* ─── Lifecycle ───────────────────────────────────────────────────── */
 onMounted(() => {
-  teletextSpreadMedia.addEventListener("change", updateTeletextSpread);
-  teletextFourPageMedia.addEventListener("change", updateTeletextSpread);
+  window.addEventListener("resize", updateTeletextSpread);
   if (activeTab.value === "pixel") initPixelEditor();
   else if (activeTab.value === "grid") initGridEditor();
   else if (activeTab.value === "library") { /* the Software Library panel loads its own catalogue */ }
@@ -2180,8 +2181,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  teletextSpreadMedia.removeEventListener("change", updateTeletextSpread);
-  teletextFourPageMedia.removeEventListener("change", updateTeletextSpread);
+  window.removeEventListener("resize", updateTeletextSpread);
   stopTeletextClock();
   stopPixelPlayback();
   window.removeEventListener("online", updateTeletextConnectivity);
@@ -2528,8 +2528,9 @@ const teletextPage = computed({
   },
 });
 let teletextRegions: GridRegion[] = [];
-const teletextSpreadMedia = window.matchMedia("(min-width: 900px)");
-const teletextFourPageMedia = window.matchMedia("(min-width: 1280px) and (min-height: 900px)");
+function teletextSpreadNow(): boolean {
+  return teletextCanSpread(window.innerWidth, window.innerHeight);
+}
 function updateTeletextSpread(): void {
   if (activeTab.value === "teletext") renderTeletextPage();
 }
@@ -3050,14 +3051,13 @@ function renderTeletextPage() {
     return;
   }
 
-  const fourPages = teletextFourPageMedia.matches;
-  const spread = teletextSpreadMedia.matches;
+  const spread = teletextSpreadNow();
   const section = currentTeletextLibrary(page)?.page ?? 100;
   const numbers = [...new Set([page, section, 100, 200, 300, 400])]
-    .slice(0, fourPages ? 4 : spread ? 2 : 1);
+    .slice(0, spread ? 2 : 1);
   const panes = numbers.map((number, index) => renderVaultTeletextPane(number, clock, index === 0));
   const label = panes.map((pane, index) => `${numbers[index]}: ${pane.pageTitle}`).join("; ");
-  const layout = fourPages ? "four-page grid" : spread ? "spread" : "page";
+  const layout = spread ? "spread" : "page";
   applyTeletextPanes(panes, spread ? 2 : 1, `Teletext ${layout} ${label}`);
 }
 
@@ -3180,12 +3180,14 @@ function applyTeletextPanes(
   const { cols, rows } = tabConfigs.teletext;
   const cellWidth = registerDotsW(TALL_CELL);
   const cellHeight = registerDotsH(TALL_CELL);
+  const gutter = paneColumns > 1 ? TELETEXT_GUTTER_COLS : 0;
+  const gutterCell = createBuffer(1, 1)[0][0];
   teletextRegions = panes.flatMap(({ regions }, pane) => regions.map(region => ({
     ...region,
     id: `pane-${pane}-${region.id}`,
     bounds: {
       ...region.bounds,
-      x: region.bounds.x + (pane % paneColumns) * cols * cellWidth,
+      x: region.bounds.x + (pane % paneColumns) * (cols + gutter) * cellWidth,
       y: region.bounds.y + Math.floor(pane / paneColumns) * rows * cellHeight,
     },
     focusOrder: pane * 200 + (region.focusOrder ?? 0),
@@ -3193,7 +3195,16 @@ function applyTeletextPanes(
   const buffer: GridBuffer = [];
   for (let first = 0; first < panes.length; first += paneColumns) {
     const row = panes.slice(first, first + paneColumns);
-    buffer.push(...row[0].grid.map((_, index) => row.flatMap(pane => pane.grid[index])));
+    buffer.push(...row[0].grid.map((_, index) => {
+      const cells: GridCell[] = [];
+      row.forEach((pane, paneIndex) => {
+        if (paneIndex > 0) {
+          for (let gap = 0; gap < gutter; gap++) cells.push({ ...gutterCell });
+        }
+        cells.push(...pane.grid[index]);
+      });
+      return cells;
+    }));
   }
 
   const focused = teletextRegions.find(region => region.id === teletextFocusedRegionId.value);
@@ -3216,20 +3227,12 @@ function renderNmsReference(
   clock: string,
 ): void {
   const { cols, rows } = tabConfigs.teletext;
-  const paneColumns = teletextSpreadMedia.matches ? 2 : 1;
-  const fourPages = teletextFourPageMedia.matches;
+  const paneColumns = teletextSpreadNow() ? 2 : 1;
   const fallbackPage = NMS_INDEX_PAGE + 1;
   const displayedDetail = detail ?? nmsReferenceDetail(fallbackPage);
   const panes = paneColumns === 2 && displayedDetail
     ? [{ page: NMS_INDEX_PAGE, content: nmsReferenceIndex }, { page: detail ? page : fallbackPage, content: displayedDetail }]
     : [{ page, content: detail ?? nmsReferenceIndex }];
-  if (fourPages) {
-    const selected = panes[1].page;
-    for (let number = fallbackPage; number <= NMS_INDEX_PAGE + 4 && panes.length < 4; number++) {
-      const content = nmsReferenceDetail(number);
-      if (number !== selected && content) panes.push({ page: number, content });
-    }
-  }
   const rendered = panes.map(({ page: number, content }, pane) => {
     // Keep numeric metadata inert. Only numbered navigation rows are links.
     const links = content.lines.map(line => /^\s+(?:100|70[0-4])\s{2}/.test(line) ? line : "");
@@ -3248,7 +3251,7 @@ function renderNmsReference(
     return { grid, regions };
   });
   const label = panes.map(pane => `${pane.page}: ${pane.content.title}`).join("; ");
-  const layout = fourPages ? "four-page grid" : paneColumns === 2 ? "spread" : "page";
+  const layout = paneColumns === 2 ? "spread" : "page";
   applyTeletextPanes(rendered, paneColumns, `Teletext ${layout} ${label}`);
 }
 
@@ -5838,25 +5841,19 @@ function clearGrid() {
   font: inherit;
 }
 .viewport-controls {
-  position: fixed;
-  z-index: var(--usx-zindex-chat-button, 100);
-  --teletext-bubble-inset: var(--usx-spacing-lg, 16px);
-  bottom: var(--teletext-bubble-inset);
-  right: calc(var(--teletext-bubble-inset) + var(--usx-chat-bubble-button-size, 48px) + 8px);
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-items: end;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--gridcore-space-xs);
-  width: max-content;
+  width: 100%;
   margin: 0;
-  max-width: min(calc(100% - 2 * var(--usx-spacing-lg, 16px)), 22rem);
-  pointer-events: none;
-}
-@media (max-width: 768px) {
-  .viewport-controls {
-    --teletext-bubble-inset: var(--usx-spacing-md, 16px);
-    --usx-chat-bubble-button-size: 48px;
-  }
+  padding: var(--gridcore-space-xs) var(--gridcore-space-sm);
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: var(--gridcore-color-surface);
+  border-block: var(--gridcore-border);
 }
 .viewport-controls > .layer-map-selector__btn {
   flex: none;
@@ -5879,14 +5876,11 @@ function clearGrid() {
   min-height: 2rem;
 }
 .viewport-controls > .teletext-controls-toggle {
-  grid-column: 1 / -1;
-  order: 1;
   display: grid;
   place-items: center;
-  width: var(--usx-chat-bubble-button-size, 48px);
-  height: var(--usx-chat-bubble-button-size, 48px);
+  width: var(--usx-control-height, 48px);
+  height: var(--usx-control-height, 48px);
   padding: 0;
-  font-size: 1.15rem;
 }
 .viewport-controls .layer-map-selector__btn.active {
   color: var(--gridcore-color-primary);
@@ -5897,12 +5891,19 @@ function clearGrid() {
   outline-offset: 2px;
 }
 .teletext-keypad {
-  grid-column: 1 / -1;
-  order: -1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gridcore-space-xs);
-  width: min(11rem, calc(100vw - 6rem));
+  width: min(11rem, 100%);
+}
+.viewport-controls--teletext.viewport-controls--below {
+  max-height: min(40dvh, 16rem);
+  overflow: auto;
+  align-content: start;
+}
+.teletext-graphics-controls {
+  width: 100%;
+  max-height: none;
 }
 .teletext-keypad,
 .teletext-graphics-controls,
@@ -5920,8 +5921,7 @@ function clearGrid() {
   overflow-y: auto;
 }
 .viewport-controls--terminal {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: calc(100vw - 6rem);
+  justify-content: flex-start;
 }
 .terminal-keyboard {
   display: grid;
@@ -5986,10 +5986,10 @@ function clearGrid() {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gridcore-space-sm);
-  width: min(20rem, 82vw);
-  max-height: min(20rem, 48vh);
+  width: 100%;
+  max-height: none;
   pointer-events: auto;
-  overflow-y: auto;
+  overflow: visible;
 }
 .teletext-control-group {
   display: flex;
@@ -6058,7 +6058,7 @@ function clearGrid() {
   }
   .teletext-graphics-controls {
     grid-template-columns: 1fr;
-    width: min(18rem, 82vw);
+    width: 100%;
   }
   .teletext-control-group--stamps {
     grid-column: auto;

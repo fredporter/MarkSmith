@@ -11,10 +11,19 @@
 
 :root {
   /* ===== PAGE FRAME (shared by every shell class) ===== */
-  /* One outer frame for all classes: that is what makes sparse pages
-     align with dense pages. Classes differ in column tracks inside the
-     frame, not in frame width. */
-  --usx-page-max-width: var(--usx-max-width);
+  /* Collapsed / 4:3 frame stays the existing 1280px shell as a
+     maximum. The live frame still fits the viewport, so a 1024px
+     4:3 view shows its 1–3 columns in full.
+     Wide outputs (wider than 4:3) open the 6-column frame so two
+     pages of three columns can sit side by side.
+     Classes still differ in column tracks; the frame width follows
+     the written page rule, not the content. */
+  --usx-page-collapsed-max-width: var(--usx-max-width);
+  --usx-page-wide-max-width: calc(
+    6 * var(--usx-layout-col-min) + 5 * var(--usx-page-gap) + 2 *
+      var(--usx-page-padding-inline)
+  );
+  --usx-page-max-width: var(--usx-page-collapsed-max-width);
   /* Below this the frame stops shrinking tracks and columns stack;
      the frame itself never forces horizontal scroll (min-width: 0). */
   --usx-page-min-width: calc(
@@ -59,20 +68,27 @@
     4 * var(--usx-layout-col-min) + 3 * var(--usx-page-gap) + 2 *
       var(--usx-page-padding-inline)
   );
+  --usx-page-6col-min-width: calc(
+    6 * var(--usx-layout-col-min) + 5 * var(--usx-page-gap) + 2 *
+      var(--usx-page-padding-inline)
+  );
   --usx-page-1col-max-width: var(--usx-page-max-width);
   --usx-page-2col-max-width: var(--usx-page-max-width);
   --usx-page-3col-max-width: var(--usx-page-max-width);
   --usx-page-4col-max-width: var(--usx-page-max-width);
+  --usx-page-6col-max-width: var(--usx-page-max-width);
 
   /* Shell aliases (plan §8 naming) — same tokens, one home. */
   --usx-shell-1col-min: var(--usx-page-1col-min-width);
   --usx-shell-2col-min: var(--usx-page-2col-min-width);
   --usx-shell-3col-min: var(--usx-page-3col-min-width);
   --usx-shell-4col-min: var(--usx-page-4col-min-width);
+  --usx-shell-6col-min: var(--usx-page-6col-min-width);
   --usx-shell-1col-max: var(--usx-page-1col-max-width);
   --usx-shell-2col-max: var(--usx-page-2col-max-width);
   --usx-shell-3col-max: var(--usx-page-3col-max-width);
   --usx-shell-4col-max: var(--usx-page-4col-max-width);
+  --usx-shell-6col-max: var(--usx-page-6col-max-width);
 
   /* ===== CARD SIZING INSIDE THE FRAME ===== */
   /* Cards size to their column track, not their content. */
@@ -91,5 +107,21 @@
   :root {
     --usx-page-padding-inline: var(--usx-page-padding-inline-compact);
     --usx-page-gap: var(--usx-page-gap-compact);
+  }
+}
+
+/* Wide laptop / desktop / smart TV outputs: wider than 4:3.
+   Live display profiles stay handheld / desktop / ten-foot; ten-foot
+   stage is 16:9. The written page rule keeps 9:16 as written. */
+@media (min-aspect-ratio: 4/3) and (min-width: 1px) {
+  :root {
+    --usx-page-max-width: var(--usx-page-wide-max-width);
+  }
+}
+
+/* At 4:3 and taller, collapse to the single 1280px page. */
+@media (max-aspect-ratio: 4/3) {
+  :root {
+    --usx-page-max-width: var(--usx-page-collapsed-max-width);
   }
 }

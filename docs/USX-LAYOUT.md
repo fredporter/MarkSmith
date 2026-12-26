@@ -20,7 +20,12 @@ addendum of the same evening. Tokens live in `@udos/usx-tokens`
 New reading pages also follow [USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md):
 laptop / desktop / smart TV; wide sizes typically **9:16** with about 2
 pages × 3 columns; at **4:3** one page with 1 to 3 columns by width.
-This file remains the live 1–4 column shell until a later alignment pass.
+The live hub shell now opens `usx-page--6col` on outputs wider than 4:3.
+The collapsed frame stays 1280px as a maximum and still fits a
+narrower 4:3 viewport, so its 1–3 columns stay fully visible.
+The tabbed surface toolbar spans the viewport. Surface content keeps
+the written column, page, and double arrangements, evenly spaced and
+centre-top aligned.
 
 Two rules govern everything below:
 
@@ -44,26 +49,36 @@ Every page declares a shell class:
 | `usx-page--1col` | 1 | `--usx-page-1col-min-width` | 328px | `--usx-page-1col-max-width` | 1280px |
 | `usx-page--2col` | 2 | `--usx-page-2col-min-width` | 632px | `--usx-page-2col-max-width` | 1280px |
 | `usx-page--3col` | 3 | `--usx-page-3col-min-width` | 936px | `--usx-page-3col-max-width` | 1280px |
-| `usx-page--4col` | 4 | `--usx-page-4col-min-width` | 1240px | `--usx-page-4col-max-width` | 1280px |
+| `usx-page--4col` | 4 | `--usx-page-4col-min-width` | 1240px | `--usx-page-4col-max-width` | 1280px collapsed; wide frame when wider than 4:3 |
+| `usx-page--6col` | 6 | `--usx-page-6col-min-width` | 1848px | `--usx-page-6col-max-width` | wide frame; collapses to 1–3 columns at 4:3 |
 
 Shell aliases `--usx-shell-{n}col-min/max` point at the same tokens
 (plan §8 naming); there is one home per value.
 
 How to read the table:
 
-- **Max is the same frame for every class** (`--usx-page-max-width`,
-  the existing `--usx-max-width`). That is deliberate: classes differ in
-  the column tracks inside the frame, not in frame width, so a sparse
-  page and a dense page align their outer edges exactly. A page that
-  wants a narrower reading measure constrains its prose
+- **Max follows the written page rule.** At 4:3 and taller the frame
+  maximum is the existing 1280px shell (`--usx-max-width`). The live
+  frame still shrinks to the viewport, so a 1024px 4:3 view shows its
+  columns in full. Wider than 4:3 the frame opens to the 6-column
+  width so two pages of three columns can sit side by side. Classes
+  still differ in the column tracks inside the frame, so a sparse page
+  and a dense page align their outer edges.
+  A page that wants a narrower reading measure constrains its prose
   (`--usx-prose-width`) inside the frame; it does not narrow the frame.
 - **Min is the narrowest frame that fits that many minimum columns**:
   `n × --usx-layout-col-min (280px) + (n−1) × --usx-page-gap (24px) +
   2 × --usx-page-padding-inline (24px)`. Below the minimum the column
   count steps down (4→3→2→1) and items stack in source order. Tracks
-  never squeeze below `--usx-layout-col-min`, and the frame itself
-  never forces horizontal scroll (`min-width: 0`, tracks capped at
-  `min(100%, …)`).
+  never squeeze below `--usx-layout-col-min` on 1–4 column shells and
+  on the 4:3 collapse, and the frame itself never forces horizontal
+  scroll (`min-width: 0`, tracks capped at `min(100%, …)`).
+- **Wide 6-col tracks share the frame.** `docs/USX-PROSE-SURFACE.md`
+  maps laptop, desktop, and smart TV to 6 columns when the viewport is
+  wider than 4:3. A 1440px laptop width is one of those wide sizes.
+  Six 280px tracks need 1848px, so on a wide 6-col page the tracks
+  share the available frame and may sit below 280px. The 280px floor
+  still applies to 1–4 column shells and to the 4:3 collapse.
 - **Sparse aligns with dense.** Empty tracks collapse and the cards
   present stretch to the frame. One card on a 2-col page is frame-wide,
   not content-wide. Empty space is honest; a narrow orphan page is a
@@ -85,6 +100,9 @@ to `--usx-page-padding-inline-compact`, 16px, at and below 768px) and
 `.surface__content`, `.surface__header`, tab bars and topbars all
 consume these tokens (via the `--usx-surface-*-padding` aliases), so
 every surface insets by the same amount at the same viewport.
+The tabbed toolbar still spans the viewport width. Content inside
+`.surface__content` stays on the column, page, or double frame and
+sits centre-top.
 
 The frame owns the padding; its scroll container owns none
 (`.surface__content:has(> .usx-page) { padding: 0 }`), or the inset

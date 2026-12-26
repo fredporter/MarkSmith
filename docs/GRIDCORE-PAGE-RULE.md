@@ -93,7 +93,9 @@ Full display rule: [USX-DISPLAY-RULE.md](USX-DISPLAY-RULE.md).
 ## Recorded live disagreement
 
 Written contracts can still disagree with this rule in places: a 74×25
-architecture default, fitted 20px cells, and extra hub tabs. The live
-hub no longer uses a four-page grid or floating teletext controls. A new
-page follows **this** rule. Native 8×8 / 12×20 cells and shared graphics
-across Mode 1 and Mode 7 stay later work.
+architecture default and extra hub tabs. The live hub no longer uses a
+four-page grid or floating teletext controls. Mode 1 and Mode 7 now fit
+native 8×8 and 12×20 cells, including integer zoom, and keep the tall
+cell at 3:5 when a keypad shortens the panel. Graphics opens on the
+current teletext page. Graphic objects stay shared; only the text cell
+changes. A new page follows **this** rule.

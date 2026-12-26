@@ -996,7 +996,7 @@ const tabConfigs: Record<
     cols: 42,
     rows: 27,
     font: "pressstart2p",
-    cellSize: 20,
+    cellSize: 8,
     square: true,
   },
   teletext: {
@@ -1007,8 +1007,8 @@ const tabConfigs: Record<
     fitExact: true,
   },
   pixel: { cols: 24, rows: 24, font: "bedstead", cellSize: 24 },
-  grid: { cols: DEFAULT_GRID_EDITOR_COLS, rows: DEFAULT_GRID_EDITOR_ROWS, font: "pressstart2p", cellSize: 20, square: true },
-  layer: { cols: WORLD_GRID_COLS, rows: WORLD_GRID_ROWS, font: "pressstart2p", cellSize: 20, square: true },
+  grid: { cols: DEFAULT_GRID_EDITOR_COLS, rows: DEFAULT_GRID_EDITOR_ROWS, font: "pressstart2p", cellSize: 8, square: true },
+  layer: { cols: WORLD_GRID_COLS, rows: WORLD_GRID_ROWS, font: "pressstart2p", cellSize: 8, square: true },
   glyphs: { cols: 16, rows: 12, font: "pressstart2p", cellSize: 24, square: true },
 };
 
@@ -3019,7 +3019,8 @@ function renderTeletextPage() {
   const r = cfg.rows;
   if (teletextMode.value === "graphics") {
     if (!teletextGraphicsEditor) {
-      teletextGraphicsEditor = new GridEditor(createBuffer(c, r));
+      const seed = renderVaultTeletextPane(teletextPage.value, gridcoreCeefaxClock(), true);
+      teletextGraphicsEditor = new GridEditor(cloneBuffer(seed.grid ?? createBuffer(c, r)));
     }
     if (!teletextGraphicsBuffer) teletextGraphicsBuffer = teletextGraphicsEditor.buffer;
     const display = cloneBuffer(teletextGraphicsBuffer);

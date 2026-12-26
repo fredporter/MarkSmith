@@ -434,18 +434,23 @@ async function handleNewFile(binderId: string) {
   flex-direction: column;
   min-width: 0;
   flex: 1;
-  /* Shell frame (USX Standardisation slot 1): every surface aligns to
-     the shared .usx-page frame width; surfaces keep their own inner
-     padding, so no double padding. */
+  /* Tabbed surfaces span the viewport. Content frames stay on
+     .surface__content / .usx-page so column, page, and double
+     arrangements remain centre-top. */
   width: 100%;
-  max-width: var(--usx-page-max-width);
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
   padding: 0;
   background: var(--usx-color-background);
   min-height: 0;
+}
+
+/* GridCore canvases fill the shell content area (USX-LAYOUT full-bleed). */
+.app-main:has(:deep(.gridcore-surface)) {
+  max-width: none;
 }
 
 .app-workspace {

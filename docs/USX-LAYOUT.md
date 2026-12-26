@@ -20,7 +20,8 @@ addendum of the same evening. Tokens live in `@udos/usx-tokens`
 New reading pages also follow [USX-PROSE-SURFACE.md](USX-PROSE-SURFACE.md):
 laptop / desktop / smart TV; wide sizes typically **9:16** with about 2
 pages × 3 columns; at **4:3** one page with 1 to 3 columns by width.
-This file remains the live 1–4 column shell until a later alignment pass.
+The live hub shell now opens `usx-page--6col` on outputs wider than 4:3.
+The collapsed frame stays 1280px.
 
 Two rules govern everything below:
 
@@ -44,18 +45,20 @@ Every page declares a shell class:
 | `usx-page--1col` | 1 | `--usx-page-1col-min-width` | 328px | `--usx-page-1col-max-width` | 1280px |
 | `usx-page--2col` | 2 | `--usx-page-2col-min-width` | 632px | `--usx-page-2col-max-width` | 1280px |
 | `usx-page--3col` | 3 | `--usx-page-3col-min-width` | 936px | `--usx-page-3col-max-width` | 1280px |
-| `usx-page--4col` | 4 | `--usx-page-4col-min-width` | 1240px | `--usx-page-4col-max-width` | 1280px |
+| `usx-page--4col` | 4 | `--usx-page-4col-min-width` | 1240px | `--usx-page-4col-max-width` | 1280px collapsed; wide frame when wider than 4:3 |
+| `usx-page--6col` | 6 | `--usx-page-6col-min-width` | 1848px | `--usx-page-6col-max-width` | wide frame; collapses to 1–3 columns at 4:3 |
 
 Shell aliases `--usx-shell-{n}col-min/max` point at the same tokens
 (plan §8 naming); there is one home per value.
 
 How to read the table:
 
-- **Max is the same frame for every class** (`--usx-page-max-width`,
-  the existing `--usx-max-width`). That is deliberate: classes differ in
-  the column tracks inside the frame, not in frame width, so a sparse
-  page and a dense page align their outer edges exactly. A page that
-  wants a narrower reading measure constrains its prose
+- **Max follows the written page rule.** At 4:3 and taller the frame is
+  the existing 1280px shell (`--usx-max-width`). Wider than 4:3 the
+  frame opens to the 6-column width so two pages of three columns can
+  sit side by side. Classes still differ in the column tracks inside
+  the frame, so a sparse page and a dense page align their outer edges.
+  A page that wants a narrower reading measure constrains its prose
   (`--usx-prose-width`) inside the frame; it does not narrow the frame.
 - **Min is the narrowest frame that fits that many minimum columns**:
   `n × --usx-layout-col-min (280px) + (n−1) × --usx-page-gap (24px) +

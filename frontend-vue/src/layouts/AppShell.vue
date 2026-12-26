@@ -448,6 +448,11 @@ async function handleNewFile(binderId: string) {
   min-height: 0;
 }
 
+/* GridCore canvases fill the shell content area (USX-LAYOUT full-bleed). */
+.app-main:has(:deep(.gridcore-surface)) {
+  max-width: none;
+}
+
 .app-workspace {
   display: flex;
   flex: 1;

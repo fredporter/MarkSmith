@@ -105,11 +105,21 @@ and the JSON fixture beside it. The live reader to follow is
 `DocumentRenderer` / `DocumentArticle`. The recipe manifest records this
 as a copyable recipe.
 
-## Recorded live disagreement
+## Recorded live profiles and remaining disagreement
 
-Until a later alignment pass, live shells still use `usx-page--1col`
-through `usx-page--4col` inside a 1280px frame, and the pre-existing
-Column spec in [GRID_ALGEBRA_COLUMN_SPECS.md](GRID_ALGEBRA_COLUMN_SPECS.md)
-still lists 1–4 columns by viewport width. A new page follows **this**
-rule. The live shell and the old spec stay recorded so implementers can
-see the gap. Restyling every hub surface is a later pass.
+The written wide sizes stay **9:16** as given.
+
+Live display profiles on this checkout are `handheld`, `desktop`, and
+`ten-foot`. The hub never sets `data-display`. Ten-foot stage CSS is
+**16:9**. DEVICE-DISPLAY and USX-STANDARDS also list desktop and 10-foot
+TV as 16:9, and 9:16 as the mobile portal. Laptop is not a named live
+profile.
+
+The display rule keeps one standardised font size. This pass does not
+invent a second type or icon scale per laptop / desktop / smart TV.
+
+The hub shell now uses `usx-page--6col` on outputs wider than 4:3, and
+collapses to the 1280px frame with 1 to 3 columns at 4:3. The
+pre-existing Column spec in
+[GRID_ALGEBRA_COLUMN_SPECS.md](GRID_ALGEBRA_COLUMN_SPECS.md) still lists
+1–4 columns by viewport width. A new page follows **this** rule.

@@ -196,8 +196,8 @@ main.usx-main--wide,
    PAGE FRAME — column structure, not content size (docs/USX-LAYOUT.md)
    ─────────────────────────────────────────────────────────────────────
    Every page declares a shell class: usx-page + usx-page--1col/2col/
-   3col/4col. The frame (max width, outer padding) is identical for
-   every class, so sparse and dense pages align their outer edges;
+   3col/4col/6col. The collapsed frame is 1280px. Wide outputs use the
+   6-column frame. Sparse and dense pages align their outer edges;
    the class only sets how many column tracks divide the frame.
    Tracks never shrink below --usx-layout-col-min: below the class
    minimum width the column count steps down and items stack in
@@ -250,6 +250,33 @@ main.usx-main--wide,
   --usx-page-cols: 4;
   max-width: var(--usx-page-4col-max-width);
 }
+.usx-page--6col {
+  --usx-page-cols: 6;
+  max-width: var(--usx-page-6col-max-width);
+}
+
+/* 4:3 and taller: one page, 1 to 3 columns by width. */
+@media (max-aspect-ratio: 4/3) {
+  .usx-page--4col,
+  .usx-page--6col {
+    --usx-page-cols: 3;
+  }
+}
+@media (max-aspect-ratio: 4/3) and (max-width: 936px) {
+  .usx-page--3col,
+  .usx-page--4col,
+  .usx-page--6col {
+    --usx-page-cols: 2;
+  }
+}
+@media (max-aspect-ratio: 4/3) and (max-width: 632px) {
+  .usx-page--2col,
+  .usx-page--3col,
+  .usx-page--4col,
+  .usx-page--6col {
+    --usx-page-cols: 1;
+  }
+}
 
 /* Cards size to their column track, not their content. */
 .usx-page > * {
@@ -271,6 +298,12 @@ main.usx-main--wide,
   }
   .usx-page__span-4 {
     grid-column: span 4;
+  }
+  .usx-page__span-5 {
+    grid-column: span 5;
+  }
+  .usx-page__span-6 {
+    grid-column: span 6;
   }
 }
 

@@ -415,6 +415,19 @@ main:has(> .usx-page),
   box-sizing: border-box;
 }
 
+/* Tabbed toolbar stays full width. Surface content uses the written
+   column / page / double frame, evenly spaced, centre-top. Named
+   full-bleed exceptions keep the shell content area. */
+.surface:not(.gridcore-surface):not(.surface--tab-nav-vertical)
+  > .surface__content:not(.workflow-content),
+.documentation-surface:not(.surface--tab-nav-vertical)
+  > .documentation-content-inner {
+  align-self: center;
+  width: min(100%, var(--usx-page-max-width));
+  max-width: min(100%, var(--usx-page-max-width));
+  margin-inline: auto;
+}
+
 .surface__topbar {
   display: flex;
   align-items: center;

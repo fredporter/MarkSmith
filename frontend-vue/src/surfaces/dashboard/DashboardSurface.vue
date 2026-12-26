@@ -865,7 +865,7 @@ function navigate(route: string) {
 /* Horizontal only: in vertical mode the nav is the left column of a flex
    row, so width:100% (with flex-shrink:0 on the nav) crushes the main
    content to its padding. Vertical nav sizes to its labels instead. */
-.surface:not(.surface--tab-nav-vertical) :deep(.surface-tab-nav) { max-width: var(--usx-page-max-width); margin-inline: auto; width: 100%; }
+.surface:not(.surface--tab-nav-vertical) :deep(.surface-tab-nav) { max-width: none; margin-inline: 0; width: 100%; }
 .surface--tab-nav-vertical :deep(.surface-tab-nav) { width: auto; max-width: none; margin-inline: 0; }
 .surface--tab-nav-vertical .surface__content { min-width: 0; }
 </style>

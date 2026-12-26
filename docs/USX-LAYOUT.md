@@ -23,6 +23,9 @@ pages × 3 columns; at **4:3** one page with 1 to 3 columns by width.
 The live hub shell now opens `usx-page--6col` on outputs wider than 4:3.
 The collapsed frame stays 1280px as a maximum and still fits a
 narrower 4:3 viewport, so its 1–3 columns stay fully visible.
+The tabbed surface toolbar spans the viewport. Surface content keeps
+the written column, page, and double arrangements, evenly spaced and
+centre-top aligned.
 
 Two rules govern everything below:
 
@@ -97,6 +100,9 @@ to `--usx-page-padding-inline-compact`, 16px, at and below 768px) and
 `.surface__content`, `.surface__header`, tab bars and topbars all
 consume these tokens (via the `--usx-surface-*-padding` aliases), so
 every surface insets by the same amount at the same viewport.
+The tabbed toolbar still spans the viewport width. Content inside
+`.surface__content` stays on the column, page, or double frame and
+sits centre-top.
 
 The frame owns the padding; its scroll container owns none
 (`.surface__content:has(> .usx-page) { padding: 0 }`), or the inset

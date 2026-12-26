@@ -193,15 +193,44 @@ def local_authorize_from_peers(home: Path | None = None) -> dict:
     return result
 
 
-def push_authorize(device: str, keys: list[str]) -> dict:
+def secret_presence() -> dict:
+    """Boolean Secret Store presence only. Never reads a value."""
     try:
-        return fetch_json(peer_base(device) + "/api/home-ssh/authorize",
-                          {"keys": keys})
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", "replace")[:200]
-        raise RuntimeError(
-            f"{device} refused home-ssh authorize (HTTP {exc.code}): {body}"
-        ) from exc
+        from snackbar import secrets
+    except Exception:
+        return {"mcp_token": False, "github_token": False,
+                "bridge_token": False, "home_authorized": False}
+
+    def present(namespace: str, client: str) -> bool:
+        try:
+            return bool(secrets.exists(namespace, client))
+        except Exception:
+            return False
+
+    return {
+        "mcp_token": present("snackbar/marksmith/mcp/token", "marksmith"),
+        "github_token": present("snackbar/marksmith/github/token", "marksmith"),
+        "bridge_token": present("snackbar/snackbar/bridge/token", "snackbar"),
+        "home_authorized": present(
+            "snackbar/marksmith/ssh/home-authorized", "marksmith"),
+    }
+
+
+def ensure_local_mcp_token() -> dict:
+    """Create this Linux host's MCP token when it is missing. Never returns it."""
+    if live_device() != "everland":
+        raise RuntimeError("Only everland creates its MCP token during reconcile.")
+    presence = secret_presence()
+    if presence["mcp_token"]:
+        return {"created": False, "present": True}
+    import secrets as pysecrets
+    from snackbar import secrets
+
+    token = pysecrets.token_urlsafe(32)
+    secrets.store("snackbar/marksmith/mcp/token", "marksmith", token)
+    if not secrets.exists("snackbar/marksmith/mcp/token", "marksmith"):
+        raise RuntimeError("everland MCP token was not stored.")
+    return {"created": True, "present": True}
 
 
 def ssh_whoami(user: str, device: str) -> str:
@@ -218,9 +247,16 @@ def ssh_whoami(user: str, device: str) -> str:
 
 
 def reconcile(home: Path | None = None) -> dict:
-    """everland collects published keys, asks each host to authorize, then proves SSH."""
+    """everland publishes the mesh, authorizes peers on itself, then proves SSH.
+
+    Macs keep the authorized_keys write as a local Setup tap. Linux does not
+    push keys onto another machine.
+    """
+    if live_device() != "everland":
+        raise RuntimeError("Home SSH reconcile runs on everland.")
     identities = {live_device(): identity(home)}
     errors = []
+    waiting = []
     for device in DEVICES:
         if device == live_device():
             continue
@@ -228,21 +264,16 @@ def reconcile(home: Path | None = None) -> dict:
             identities[device] = fetch_peer_identity(device)
         except Exception as exc:
             errors.append(str(exc))
+            waiting.append(device)
+    mcp = ensure_local_mcp_token()
     authorized = []
     local_peer_keys = [row["pubkey"] for device, row in identities.items()
                        if device != live_device() and row.get("pubkey")]
     if local_peer_keys:
-        authorized.append(authorize_keys(local_peer_keys, home=home))
-    for device, row in identities.items():
-        if device == live_device():
-            continue
-        peer_keys = [identities[other]["pubkey"]
-                     for other in identities
-                     if other != device and identities[other].get("pubkey")]
-        try:
-            authorized.append({"device": device, **push_authorize(device, peer_keys)})
-        except Exception as exc:
-            errors.append(str(exc))
+        written = authorize_keys(local_peer_keys, home=home)
+        authorized.append(written)
+        from snackbar import secrets
+        secrets.store("snackbar/marksmith/ssh/home-authorized", "marksmith", "DONE")
     probes = []
     for device, row in identities.items():
         if device == live_device() or not row.get("user"):
@@ -252,25 +283,36 @@ def reconcile(home: Path | None = None) -> dict:
             probes.append({"device": device, "ok": True, "user": row["user"]})
         except Exception as exc:
             probes.append({"device": device, "ok": False, "error": str(exc)})
+            waiting.append(device)
             errors.append(str(exc))
     ok = not errors and all(item.get("ok", True) for item in probes)
-    return {"ok": ok, "coordinator": live_device(),
+    return {"ok": ok, "coordinator": "everland",
             "identities": {device: {"user": row.get("user"),
                                     "sshd": row.get("sshd"),
                                     "published": bool(row.get("pubkey"))}
                            for device, row in identities.items()},
-            "authorized": authorized, "probes": probes, "errors": errors}
+            "authorized": authorized, "probes": probes,
+            "waiting_on_device_setup": sorted(set(waiting)),
+            "mcp_token": mcp, "errors": errors}
 
 
 def status(home: Path | None = None) -> dict:
     local = identity(home)
+    local["secrets"] = secret_presence()
     peers = []
+    waiting = []
     for device in DEVICES:
         if device == live_device():
             continue
         try:
-            peers.append(fetch_peer_identity(device))
+            peer = fetch_peer_identity(device)
+            peer.pop("pubkey", None)
+            peers.append(peer)
         except Exception as exc:
             peers.append({"device": device, "ok": False, "error": str(exc)})
-    return {"ok": True, "local": local, "peers": peers,
-            "coordinator": "everland"}
+            waiting.append(device)
+    local_view = dict(local)
+    local_view.pop("pubkey", None)
+    return {"ok": True, "local": local_view, "peers": peers,
+            "coordinator": "everland",
+            "waiting_on_device_setup": waiting}

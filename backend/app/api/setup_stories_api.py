@@ -672,12 +672,14 @@ STORIES = [
              "marksmith",
              "Authorize home-network SSH on this device",
              "secret",
-             {"detail": "Tap Authorize. This device publishes its login "
+             {"detail": "The Settings badge stays until this device tap "
+              "is done. Tap Authorize. This device publishes its login "
               "public key and writes the other home machines' published "
               "keys into this account's authorized_keys. Private keys "
-              "never leave the machine that owns them. If a peer still "
-              "runs older MarkSmith, open Setup on that device after it "
-              "is updated. Safe to redo.",
+              "never leave the machine that owns them. everland cannot "
+              "do this tap for a Mac. If a peer still runs older "
+              "MarkSmith, open Setup on that device after it is updated. "
+              "Safe to redo.",
               "action": "authorize-home-ssh",
               "actionLabel": "Authorize home-network SSH"}),
             ("snackbar/marksmith/ssh/home-mesh-verified",
@@ -685,10 +687,13 @@ STORIES = [
              "Reconcile home SSH from everland",
              "secret",
              {"devices": ["everland"],
-              "detail": "On everland, tap Reconcile. Linux reads each "
-              "published public key, asks wonderland and agentdigital "
-              "to authorize the mesh, then proves login SSH. The step "
-              "clears only when those logins succeed.",
+              "detail": "everland reconciles on its own when this step "
+              "is tapped, and Linux may run the same reconcile without "
+              "a Mac. It reads each published public key, authorizes "
+              "those keys on everland, creates the everland MCP token "
+              "if that token is missing, then proves login SSH. It does "
+              "not write authorized_keys on wonderland or agentdigital. "
+              "The step clears only when those logins succeed.",
               "action": "reconcile-home-ssh",
               "actionLabel": "Reconcile home SSH"}),
             ("snackbar/marksmith/ssh/agentdigital-login-verified",

@@ -24,6 +24,35 @@ def test_authorize_keys_is_idempotent(tmp_path):
     assert PUB_B.split()[1] in text
 
 
+def test_reconcile_refuses_to_run_off_everland(monkeypatch):
+    monkeypatch.setattr(home_ssh, "live_device", lambda: "wonderland")
+    try:
+        home_ssh.reconcile()
+        raise AssertionError("Macs must not reconcile the mesh")
+    except RuntimeError as exc:
+        assert "everland" in str(exc)
+
+
+def test_status_reports_secret_presence_without_values(monkeypatch):
+    monkeypatch.setattr(home_ssh, "live_device", lambda: "wonderland")
+    monkeypatch.setattr(home_ssh, "identity", lambda home=None: {
+        "ok": True, "device": "wonderland", "user": "fredbook",
+        "pubkey": PUB_A, "sshd": True,
+    })
+    monkeypatch.setattr(home_ssh, "secret_presence", lambda: {
+        "mcp_token": True, "github_token": True,
+        "bridge_token": False, "home_authorized": False,
+    })
+    monkeypatch.setattr(home_ssh, "fetch_peer_identity", lambda device: {
+        "device": device, "user": "peer", "pubkey": PUB_B, "sshd": True, "ok": True,
+    })
+    report = home_ssh.status()
+    assert "pubkey" not in report["local"]
+    assert report["local"]["secrets"]["bridge_token"] is False
+    assert all("pubkey" not in peer for peer in report["peers"])
+    assert "token_value" not in str(report)
+
+
 def test_identity_reads_local_public_key(tmp_path, monkeypatch):
     ssh = tmp_path / ".ssh"
     ssh.mkdir()

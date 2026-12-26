@@ -8,8 +8,9 @@ passphrase. The
 Feedmachine/CogSend steps run natively here: migrate the existing
 encryption key from its legacy MarkSmith namespace into the canonical
 Feedmachine namespace (hash-verified, original kept, never rotated), and
-save a CogSend API key entered in the page. No terminal, no external
-setup page. Secrets live in Snackbar; setups run as Stories.
+save a CogSend API key entered in the page. Each outstanding step also
+offers one local Terminal command that talks to this host only and never
+prints a secret value. Secrets live in Snackbar; setups run as Stories.
 """
 from __future__ import annotations
 
@@ -452,12 +453,16 @@ STORIES = [
               "linkLabel": "", "link": ""}),
             ("snackbar/cmmint/installer/theme-pack", "cmmint",
              "Choose the theme pack", "secret",
-             {"detail": "Enter exactly CLASSIC for Classic Modern "
+             {"detail": "Choose CLASSIC for Classic Modern "
               "(System 7, the default hero) or FLAT for Flat Modern "
               "(opt-in alternative). This choice must match the "
               "--theme-pack / --pack value used at first run. Safe "
               "to redo before first run.",
-              "linkLabel": "", "link": ""}),
+              "linkLabel": "", "link": "",
+              "choices": [
+                  {"value": "CLASSIC", "label": "Classic Modern"},
+                  {"value": "FLAT", "label": "Flat Modern"},
+              ]}),
             ("snackbar/cmmint/installer/install-target", "cmmint",
              "Install on the target machine only", "secret",
              {"detail": "Target machine only, backup first — this "
@@ -661,10 +666,12 @@ STORIES = [
              "secret",
              {"detail": "Secrets stay on the machine that holds them until "
               "snackbar/snackbar/bridge/token is in this device's own "
-              "store. agentdigital already has the token. On that iMac, "
-              "open the Secret Store and copy the bridge token, then paste "
-              "it here on this device. Use the same token on every device. "
-              "Do not paste it into chat. Safe to redo.",
+              "store. The Secret Store page lists names only and never "
+              "shows or copies a stored value, so another device cannot "
+              "hand this token over from that page. Paste the same bridge "
+              "token here on this device, or run the Terminal command and "
+              "type it at the hidden prompt. Use the same token on every "
+              "device. Do not paste it into chat. Safe to redo.",
               "linkLabel": "", "link": ""}),
         ],
     },
@@ -1139,6 +1146,37 @@ def push_marker(record: dict) -> None:
             pass  # peer pulls on its next sync instead
 
 
+SETUP_STEP_CLI = 'python3 "$HOME/Code/MarkSmith/scripts/setup_step.py"'
+
+
+def _step_key(step: dict) -> str:
+    return str(step.get("namespace") or step.get("kind") or "")
+
+
+def setup_step_command(story_id: str, step: dict) -> str:
+    """Local Terminal command for one outstanding step. Never a secret."""
+    key = _step_key(step)
+    return f"{SETUP_STEP_CLI} {story_id} {key}".strip()
+
+
+def decorate_setup_step(story_id: str, step: dict) -> dict:
+    """Attach the local command and a one-tap path when the step has none."""
+    out = dict(step)
+    namespace = str(out.get("namespace") or "")
+    allowed = STEP_VALUES.get(namespace) or set()
+    if allowed and not out.get("choices") and not out.get("action"):
+        if allowed == {"DONE"}:
+            out["doneOnly"] = True
+            out.setdefault("actionLabel", "Mark done")
+        elif len(allowed) > 1:
+            out["choices"] = [
+                {"value": value, "label": value}
+                for value in sorted(allowed)
+            ]
+    out["command"] = setup_step_command(story_id, out)
+    return out
+
+
 def outstanding() -> list[dict]:
     out = []
     for story in STORIES:
@@ -1174,8 +1212,9 @@ def outstanding() -> list[dict]:
                     _marker(ns) if kind == "rotate-secret" else ns, client)
             unencrypted = bool(key_path and _ssh_private_unencrypted(key_path))
             if missing_secret or unencrypted:
-                steps.append({"label": label, "kind": kind, "namespace": ns,
-                              **meta})
+                steps.append(decorate_setup_step(
+                    story["id"],
+                    {"label": label, "kind": kind, "namespace": ns, **meta}))
         if steps:
             entry = {k: story[k] for k in ("id", "title", "workspace",
                                            "category")}
@@ -1202,18 +1241,20 @@ def outstanding() -> list[dict]:
                         "workspace": "fitzroysttheatre",
                         "category": "system",
                         "missingSteps": [label],
-                        "steps": [{"label": label, "kind": "host-action",
-                                   "namespace": "",
-                                   "action": "feedmachine-migrate-to-dell",
-                                   "actionLabel": "Run migration to dell-mint",
-                                   "detail": "Feedmachine runs on dell-mint; "
-                                   "this MacBook still holds secret copies "
-                                   "it needs. Run the migration from here: "
-                                   "copies are hash-verified into the Dell "
-                                   "age store, MacBook originals are kept, "
-                                   "nothing is rotated or deleted. Safe to "
-                                   "redo. Afterwards finish any Feedmachine "
-                                   "steps in Setup on dell-mint."}]})
+                        "steps": [decorate_setup_step(
+                                   "feedmachine-on-dell-mint",
+                                   {"label": label, "kind": "host-action",
+                                    "namespace": "",
+                                    "action": "feedmachine-migrate-to-dell",
+                                    "actionLabel": "Run migration to dell-mint",
+                                    "detail": "Feedmachine runs on dell-mint; "
+                                    "this MacBook still holds secret copies "
+                                    "it needs. Run the migration from here: "
+                                    "copies are hash-verified into the Dell "
+                                    "age store, MacBook originals are kept, "
+                                    "nothing is rotated or deleted. Safe to "
+                                    "redo. Afterwards finish any Feedmachine "
+                                    "steps in Setup on dell-mint."})]})
     return out
 
 
@@ -1275,7 +1316,9 @@ def collections_story() -> dict | None:
     if _fst_collection()["enabled"]:
         return None
     done = _verified_kinds()
-    steps = [{"label": label, "kind": kind, "namespace": ""}
+    steps = [decorate_setup_step(
+                "collections-fst",
+                {"label": label, "kind": kind, "namespace": ""})
              for label, kind in COLLECTIONS_STEPS if kind not in done]
     return {"id": "collections-fst",
             "title": "Collections — FST disposable pilot",

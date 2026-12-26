@@ -334,6 +334,17 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     assert grok["missingSteps"] == ["Sign in to Grok and verify inspect"]
     assert grok["steps"][0]["action"] == "verify-grok-ready"
     assert grok["steps"][0]["copyText"] == "grok login"
+    assert grok["steps"][0]["command"].endswith(
+        "grok-shell snackbar/marksmith/agent-shells/grok-ready")
+    bridge = next(s for s in stories["home-network-secrets"]["steps"]
+                  if s["namespace"] == "snackbar/snackbar/bridge/token")
+    assert "never shows or copies" in bridge["detail"]
+    assert "copy the bridge token" not in bridge["detail"]
+    assert "setup_step.py" in bridge["command"]
+    for story in stories.values():
+        for step in story["steps"]:
+            assert "setup_step.py" in step["command"]
+            assert step["namespace"] in step["command"] or step["kind"] in step["command"]
 
 
 def test_encrypt_step_stays_until_live_key_is_encrypted(monkeypatch, tmp_path):

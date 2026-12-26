@@ -188,7 +188,16 @@
             >
               <UIcon name="check_circle" />{{ busy ? 'Working…' : (step.actionLabel || 'Run check') }}
             </button>
-            <template v-if="!step.choices?.length && !step.action">
+            <button
+              v-else-if="step.doneOnly"
+              type="button"
+              class="usx-btn usx-btn--primary"
+              :disabled="busy"
+              @click="markDone(step)"
+            >
+              <UIcon name="check_circle" />{{ busy ? 'Saving…' : (step.actionLabel || 'Mark done') }}
+            </button>
+            <template v-if="!step.choices?.length && !step.action && !step.doneOnly">
               <label class="setup-steps__field">
                 <span>{{ step.label }}</span>
                 <input
@@ -212,6 +221,23 @@
               </button>
             </template>
           </template>
+
+          <div v-if="step.command" class="setup-steps__copy">
+            <code>{{ step.command }}</code>
+            <button
+              type="button"
+              class="usx-btn setup-steps__copy-btn"
+              :aria-label="`Copy command: ${step.command}`"
+              title="Copy command"
+              @click="copyText(step.command)"
+            >
+              <UIcon name="content_copy" />
+            </button>
+          </div>
+          <p v-if="step.command" class="setup-steps__hint">
+            Paste this in Terminal on this device. Secret prompts stay hidden
+            and never print the value.
+          </p>
 
           <p v-if="status" class="setup-steps__status" role="status">{{ status }}</p>
           <p v-if="error" class="setup-steps__error" role="alert">{{ error }}</p>
@@ -243,7 +269,8 @@
  * the total to complete. USX story-form template (StoryWizard): one
  * step per viewport, completed natively in this page — Feedmachine /
  * CogSend migration and API-key entry included, secrets straight to
- * the Snackbar Secret Store, no terminal, no new page.
+ * the Snackbar Secret Store. Each step also shows one local Terminal
+ * command that never prints a secret value.
  * @category surfaces/system
  */
 import { computed, onMounted, ref, watch } from 'vue'
@@ -350,6 +377,16 @@ function runAction(step: SetupStep) {
       action: step.action,
     }),
     'Done and verified.',
+  )
+}
+
+function markDone(step: SetupStep) {
+  return run(
+    () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/secret`, {
+      namespace: step.namespace,
+      value: 'DONE',
+    }),
+    'Marked done.',
   )
 }
 

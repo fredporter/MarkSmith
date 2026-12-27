@@ -61,7 +61,7 @@ const emit = defineEmits<{ open: [] }>();
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--usx-spacing-sm);
+  gap: var(--usx-catalogue-gap);
 }
 .doc-card {
   display: flex;
@@ -69,7 +69,7 @@ const emit = defineEmits<{ open: [] }>();
   gap: var(--usx-spacing-sm);
   block-size: 100%;
   box-sizing: border-box;
-  padding: var(--usx-spacing-md);
+  padding: var(--usx-catalogue-card-padding);
   border: var(--usx-border-width) solid var(--usx-color-border);
   border-radius: var(--usx-radius-md);
   background: var(--usx-color-surface);
@@ -111,6 +111,11 @@ const emit = defineEmits<{ open: [] }>();
 
 /* One LHS sidebar + reader pane for wiki, guides and documentation. */
 .doc-sidebar {
+  flex: 0 0 var(--usx-reader-sidebar-width);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow-y: auto;
   font-family: var(--usx-font-family-sans);
   font-size: var(--usx-font-size-sm);
   color: var(--usx-color-on-surface);
@@ -119,13 +124,16 @@ const emit = defineEmits<{ open: [] }>();
 }
 .doc-reader-pane {
   min-inline-size: 0;
+  min-block-size: 0;
   overflow-y: auto;
+  padding: var(--usx-reader-padding-block) var(--usx-reader-padding-inline);
   background: var(--usx-color-background);
   color: var(--usx-color-on-surface);
 }
 .doc-prose {
+  /* Measure only: the reader pane owns the inset, prose adds none. */
   max-inline-size: var(--usx-prose-width);
   margin-inline: auto;
-  padding: var(--usx-spacing-xl) var(--usx-spacing-md);
+  padding: 0;
 }
 </style>

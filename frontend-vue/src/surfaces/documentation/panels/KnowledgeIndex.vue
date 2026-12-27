@@ -251,11 +251,11 @@ function topicIcon(name: string): string {
 .knowledge-index {
   display: flex;
   flex-direction: column;
-  gap: var(--usx-spacing-xl);
+  gap: clamp(var(--usx-spacing-md), 2.5vw, var(--usx-spacing-xl));
   box-sizing: border-box;
-  inline-size: min(100%, 96rem);
-  margin-inline: auto;
-  padding: clamp(var(--usx-spacing-md), 3vw, var(--usx-spacing-2xl));
+  inline-size: 100%;
+  margin-inline: 0;
+  padding: 0;
 }
 
 .knowledge-index__header,
@@ -309,7 +309,7 @@ function topicIcon(name: string): string {
 .knowledge-layer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--usx-spacing-md);
+  gap: var(--usx-catalogue-gap);
 }
 
 .knowledge-layer-card {
@@ -317,7 +317,7 @@ function topicIcon(name: string): string {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--usx-spacing-sm);
-  padding: var(--usx-spacing-md);
+  padding: var(--usx-catalogue-card-padding);
   border: var(--usx-border-width) solid var(--usx-color-border);
   border-radius: var(--usx-radius-md);
   background: var(--usx-color-surface);

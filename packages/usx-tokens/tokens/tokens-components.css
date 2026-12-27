@@ -37,7 +37,7 @@
   --usx-sidebar-width-lg: calc(
     var(--usx-sidebar-width) + var(--usx-spacing-xl) + var(--usx-spacing-sm)
   );
-  --usx-sidebar-padding: var(--usx-spacing-md);
+  --usx-sidebar-padding: var(--usx-sidebar-padding-block) var(--usx-sidebar-padding-inline);
 
   /* ===== TABS ===== */
   --usx-tab-padding: var(--usx-spacing-sm) var(--usx-spacing-md);

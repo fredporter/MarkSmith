@@ -12,13 +12,65 @@
       :orientation="shell.tabOrientation"
       @toggle-orientation="shell.toggleTabOrientation()"
     />
-    <div class="documentation-content-inner" :class="{ 'documentation-content-inner--reader': activeTab === 'wiki', 'documentation-content-inner--docs': activeTab === 'udos' }">
+    <div class="documentation-content-inner" :class="{ 'documentation-content-inner--reader': activeTab === 'wiki' || (activeTab === 'learning' && viewingDoc), 'documentation-content-inner--docs': activeTab === 'udos' }">
       <!-- 1. Local Wikipedia Tab (Default Serene View) -->
       <div v-if="activeTab === 'wiki'" class="doc-wiki-wrapper">
         <LocalWikiReader />
       </div>
 
-      <!-- 2. Learning Curriculum Tab -->
+      <!-- 2. uCode: full-width card catalogue; opening a chapter swaps
+           to the LHS sidebar-index reader (never a right drawer). -->
+      <div v-else-if="activeTab === 'learning' && viewingDoc" class="doc-docs-layout">
+        <aside class="doc-sidebar doc-reader-index" aria-label="uCode index">
+          <nav class="doc-reader-index__nav" :aria-label="readerMode === 'slides' ? 'Slide index' : 'Chapter index'">
+            <button type="button" class="doc-reader-index__home" @click="closeReader">
+              <UIcon name="school" aria-hidden="true" /> uCode chapters
+            </button>
+            <template v-if="readerMode === 'slides'">
+              <h2 class="doc-reader-index__title">Slides <span>{{ readerSlides.length }}</span></h2>
+              <button
+                v-for="(slide, index) in readerSlides"
+                :key="index"
+                type="button"
+                class="doc-reader-index__link"
+                :class="{ 'doc-reader-index__link--active': index === slideIndex }"
+                :aria-current="index === slideIndex ? 'page' : undefined"
+                @click="slideIndex = index"
+              >{{ index + 1 }}. {{ slide.title }}</button>
+            </template>
+            <template v-else>
+              <button
+                v-for="(item, index) in readingQueue"
+                :key="`${item.source || ''}:${item.path}`"
+                type="button"
+                class="doc-reader-index__link"
+                :class="{ 'doc-reader-index__link--active': index === readingPosition }"
+                :aria-current="index === readingPosition ? 'page' : undefined"
+                @click="navigateReading(index - readingPosition)"
+              >{{ item.title || item.name }}</button>
+            </template>
+          </nav>
+        </aside>
+        <DocumentReaderDrawer
+          inline
+          :doc="viewingDoc"
+          :queue="readingQueue"
+          :position="readingPosition"
+          :source-label="readerSourceLabel"
+          :loading="docLoading"
+          :can-edit="!!viewingDoc.path.toLowerCase().endsWith('.md')"
+          :mode="readerMode"
+          :slide-index="slideIndex"
+          @update:mode="readerMode = $event"
+          @update:slide-index="slideIndex = $event"
+          @slides="readerSlides = $event"
+          @close="closeReader"
+          @navigate="navigateReading"
+          @open-item="openReaderItem"
+          @open-relative="openRelativeDocument"
+          @edit="openReaderInEditor"
+        />
+      </div>
       <div v-else-if="activeTab === 'learning'" class="doc-learning-wrapper">
         <LearningPanel :active-path="viewingDoc?.path" @open="onLearningOpen" @catalog="readingQueue = $event" />
       </div>
@@ -32,8 +84,11 @@
           :error="docsTreeError"
           @overview="openDocsOverview"
           @select="openDocumentation"
+          :slides="docsMode === 'slides' ? docsSlides : null"
+          :slide-index="docsSlide"
           @outline="scrollDocsOutline"
           @refresh="ensureDocsTree"
+          @slide="docsSlide = $event"
         />
         <div ref="docsScroll" class="docs-main doc-reader-pane">
           <div v-if="docsLoading" class="doc-loading">
@@ -41,33 +96,24 @@
           </div>
           <template v-else>
             <div class="docs-reader-bar">
+              <ReaderToolbar
+                :mode="docsMode"
+                :slide-index="docsSlide"
+                :slide-count="docsSlides.length"
+                @update:mode="setDocsMode"
+                @update:slide-index="docsSlide = $event"
+              />
               <button v-if="docsSelection" type="button" class="usx-btn" aria-label="Open in Editor" title="Open in Editor" @click="openDocsInEditor">
                 <UIcon name="edit_note" aria-hidden="true" />
               </button>
             </div>
-            <div class="usx-prose doc-prose"><DocumentArticle :content="docsContent" @navigate="openRelativeDocumentation" /></div>
+            <div class="usx-prose doc-prose"><DocumentArticle :content="docsContent" :reader-mode="docsMode" :slide-index="docsSlide" @navigate="openRelativeDocumentation" /></div>
           </template>
         </div>
       </div>
 
     </div>
 
-    <transition name="doc-sidepanel">
-      <DocumentReaderDrawer
-        v-if="viewingDoc"
-        :doc="viewingDoc"
-        :queue="readingQueue"
-        :position="readingPosition"
-        :source-label="readerSourceLabel"
-        :loading="docLoading"
-        :can-edit="!!viewingDoc.path.toLowerCase().endsWith('.md')"
-        @close="closeReader"
-        @navigate="navigateReading"
-        @open-item="openReaderItem"
-        @open-relative="openRelativeDocument"
-        @edit="openReaderInEditor"
-      />
-    </transition>
   </div>
 </template>
 
@@ -76,6 +122,8 @@ import { ref, computed, nextTick, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import DocumentArticle from "../../skills/molecules/DocumentArticle.vue";
 import DocumentReaderDrawer from "../../skills/molecules/DocumentReaderDrawer.vue";
+import ReaderToolbar from "../../skills/molecules/ReaderToolbar.vue";
+import { parseReaderControls, splitReaderSlides, type ReaderMode } from "../../utils/readerSlides";
 import { useShellStore } from "../../stores/shell";
 import { useWorkflowStore } from "../../stores/workflow";
 import { useVaultPathsStore } from "../../stores/vaultPaths";
@@ -197,6 +245,18 @@ function openRelativeDocument(href: string) {
   void openDoc(viewingDoc.value.source, path, path.split("/").pop() || "Document");
 }
 
+const readerMode = ref<ReaderMode>("document");
+const slideIndex = ref(0);
+const readerSlides = ref<{ title: string }[]>([]);
+const docsMode = ref<ReaderMode>("document");
+const docsSlide = ref(0);
+const docsSlides = computed(() =>
+  splitReaderSlides(docsContent.value.replace(/^\s*#\s+[^\r\n]+/, ""), docsSelection.value?.title || "Documentation overview", parseReaderControls(docsContent.value)),
+);
+function setDocsMode(mode: ReaderMode) {
+  docsMode.value = mode;
+  if (mode === "slides") docsSlide.value = 0;
+}
 const viewingDoc = ref<{
   title: string;
   content: string;
@@ -451,7 +511,7 @@ watch(activeTab, (tab) => {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--usx-spacing-xl);
+  padding: var(--usx-main-padding-block) var(--usx-main-padding-inline);
   box-sizing: border-box;
 }
 
@@ -463,13 +523,64 @@ watch(activeTab, (tab) => {
 
 .docs-reader-bar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--usx-toolbar-gap);
   align-items: center;
-  min-height: var(--usx-control-height);
-  margin-bottom: var(--usx-spacing-sm);
+  min-height: var(--usx-control-height-sm);
+  margin-bottom: var(--usx-spacing-md);
+}
+.doc-reader-index__nav {
+  display: flex;
+  flex-direction: column;
+  padding: var(--usx-sidebar-padding);
+}
+.doc-reader-index__home,
+.doc-reader-index__link {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-xs);
+  inline-size: 100%;
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
+  border: 0;
+  border-radius: var(--usx-radius-sm);
+  background: transparent;
+  color: var(--usx-color-on-surface);
+  font: inherit;
+  font-size: var(--usx-font-size-sm);
+  text-align: start;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.doc-reader-index__home { font-weight: var(--usx-font-weight-semibold); }
+.doc-reader-index__link:hover,
+.doc-reader-index__link--active {
+  background: var(--usx-color-surface-variant);
+  color: var(--usx-color-primary);
+}
+.doc-reader-index__title {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--usx-spacing-sm) 0 var(--usx-spacing-xs);
+  padding-inline: var(--usx-spacing-sm);
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-xs);
+  font-weight: var(--usx-font-weight-semibold);
+  letter-spacing: var(--usx-letter-spacing-wide);
+  text-transform: uppercase;
+}
+@media (max-width: 48rem) {
+  .doc-reader-index {
+    flex: 0 0 auto;
+    inline-size: 100%;
+    max-block-size: 40vh;
+    border-inline-end: 0;
+    border-block-end: var(--usx-border-width) solid var(--usx-color-border);
+  }
 }
 
-.docs-reader-bar .usx-btn {
+.docs-reader-bar > .usx-btn {
   width: var(--usx-control-height);
   height: var(--usx-control-height);
 }
@@ -488,7 +599,7 @@ watch(activeTab, (tab) => {
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: clamp(var(--usx-spacing-lg), 3vw, var(--usx-spacing-2xl));
+  /* Inset comes from .doc-reader-pane tokens; no second clamp here. */
 }
 
 .documentation-content-inner--docs {
@@ -789,9 +900,8 @@ watch(activeTab, (tab) => {
 }
 
 .doc-learning-wrapper {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--usx-spacing-md);
+  /* Shell main padding owns the inset; catalogue adds none. */
+  min-width: 0;
 }
 </style>
 

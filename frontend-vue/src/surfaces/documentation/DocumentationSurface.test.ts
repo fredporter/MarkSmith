@@ -24,7 +24,7 @@ beforeEach(() => {
     if (url.includes('/api/docs/wiki/tree')) return {ok:true,json:async()=>tree};
     if (url.includes('/courses')) return {ok:true,json:async()=>({courses:chapters})};
     if (url.includes('GUIDE.md')) return {ok:true,json:async()=>({title:'Guide',content:'# Guide\n\nBody'})};
-    return {ok:true,json:async()=>({title:url.includes('02.md')?'Two':'One',content:'---\ntags: [BASIC]\n---\n# Chapter\nBody'})};
+    return {ok:true,json:async()=>({title:url.includes('02.md')?'Two':'One',content:'---\ntags: [BASIC]\n---\n# Chapter\nIntro\n## Alpha\nA\n## Beta\nB'})};
   }));
 });
 async function setup(tab='learning', extra='') {
@@ -49,6 +49,20 @@ describe('documentation navigation',()=>{
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); await flushPromises();
     expect(wrapper.find('.doc-sidepanel--fullscreen').exists()).toBe(false);
     expect(wrapper.find('[aria-label="Reading view"]').exists()).toBe(true);
+    // Slides mode: toolbar owns pagination + count, sidebar is index only.
+    const slidesButton = wrapper.findAll('button').find((b) => b.text().includes('Slides'));
+    await slidesButton!.trigger('click'); await flushPromises();
+    expect(wrapper.text()).toContain('Slide 1 of 3');
+    const slideIndex = wrapper.get('nav[aria-label="Slide index"]');
+    expect(slideIndex.text()).toContain('1. Two');
+    expect(slideIndex.text()).toContain('2. Alpha');
+    expect(slideIndex.text()).toContain('3. Beta');
+    expect(wrapper.find('[aria-label="Next document"]').exists()).toBe(false);
+    await wrapper.get('[aria-label="Next slide"]').trigger('click'); await flushPromises();
+    expect(wrapper.text()).toContain('Slide 2 of 3');
+    const documentButton = wrapper.findAll('button').find((b) => b.text().includes('Document') && !b.text().includes('Slides'));
+    await documentButton!.trigger('click'); await flushPromises();
+    expect(wrapper.find('nav[aria-label="Chapter index"]').exists()).toBe(true);
     await wrapper.get('[aria-label="Return to library"]').trigger('click'); await flushPromises();
     expect(wrapper.find('[aria-label="Reading view"]').exists()).toBe(false);
     wrapper.unmount();

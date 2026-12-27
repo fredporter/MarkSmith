@@ -93,8 +93,8 @@ const visible = computed(() =>
   display: flex;
   align-items: center;
   gap: var(--usx-spacing-xs);
-  min-height: var(--usx-touch-min);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
   border-radius: var(--usx-radius-sm);
   color: var(--usx-color-on-surface-muted);
   cursor: pointer;
@@ -136,8 +136,9 @@ const visible = computed(() =>
   align-items: center;
   gap: var(--usx-spacing-xs);
   inline-size: 100%;
-  min-height: var(--usx-touch-min);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
+  justify-content: flex-start;
   border: 0;
   border-radius: var(--usx-radius-sm);
   background: transparent;

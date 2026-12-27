@@ -1,5 +1,24 @@
 <template>
   <aside class="docs-sidebar doc-sidebar" aria-label="Documentation navigation">
+    <!-- Slides mode: the sidebar is the slide index only — no filter,
+         outline or tree controls duplicated beside it. -->
+    <nav v-if="slides" class="docs-sidebar__nav" aria-label="Slide index">
+      <h2 class="docs-sidebar__group-title">Slides <span>{{ slides.length }}</span></h2>
+      <ul class="docs-nav__list">
+        <li v-for="(slide, index) in slides" :key="index">
+          <button
+            type="button"
+            class="docs-outline__link"
+            :class="{ 'docs-nav__home--active': index === slideIndex }"
+            :aria-current="index === slideIndex ? 'page' : undefined"
+            @click="emit('slide', index)"
+          >
+            {{ index + 1 }}. {{ slide.title }}
+          </button>
+        </li>
+      </ul>
+    </nav>
+    <template v-else>
     <div class="docs-sidebar__head">
       <label class="docs-sidebar__filter">
         <span class="docs-sidebar__filter-icon">
@@ -72,6 +91,7 @@
         </ul>
       </section>
     </nav>
+    </template>
   </aside>
 </template>
 
@@ -92,8 +112,10 @@ withDefaults(
     outline: DocumentationOutlineItem[];
     loading?: boolean;
     error?: string;
+    slides?: { title: string }[] | null;
+    slideIndex?: number;
   }>(),
-  { loading: false, error: "" },
+  { loading: false, error: "", slides: null, slideIndex: 0 },
 );
 
 const emit = defineEmits<{
@@ -101,6 +123,7 @@ const emit = defineEmits<{
   (event: "select", selection: DocumentationSelection): void;
   (event: "outline", id: string): void;
   (event: "refresh"): void;
+  (event: "slide", index: number): void;
 }>();
 
 const filter = ref("");
@@ -110,7 +133,6 @@ const filter = ref("");
 .docs-sidebar {
   display: flex;
   flex-direction: column;
-  flex: 0 0 clamp(15rem, 26%, 22rem);
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
@@ -124,7 +146,7 @@ const filter = ref("");
   display: flex;
   align-items: center;
   gap: var(--usx-spacing-xs);
-  padding: var(--usx-spacing-sm);
+  padding: var(--usx-sidebar-padding);
   border-block-end: var(--usx-border-width) solid var(--usx-color-border);
   position: sticky;
   top: 0;
@@ -163,8 +185,8 @@ const filter = ref("");
   inline-size: 100%;
   min-width: 0;
   height: 100% !important;
-  min-height: var(--usx-control-height) !important;
-  min-block-size: var(--usx-control-height) !important;
+  min-height: var(--usx-control-height-sm) !important;
+  min-block-size: var(--usx-control-height-sm) !important;
   margin: 0 !important;
   padding: 0 var(--usx-control-padding-inline) !important;
   padding-left: calc(var(--usx-spacing-xs) + var(--usx-icon-size)) !important;
@@ -180,7 +202,7 @@ const filter = ref("");
 }
 
 .docs-sidebar__nav {
-  padding: var(--usx-spacing-sm);
+  padding: var(--usx-sidebar-padding);
 }
 
 .docs-nav__home {
@@ -188,8 +210,9 @@ const filter = ref("");
   align-items: center;
   gap: var(--usx-spacing-xs);
   inline-size: 100%;
-  min-height: var(--usx-touch-min);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
+  justify-content: flex-start;
   border: 0;
   border-radius: var(--usx-radius-sm);
   background: transparent;
@@ -242,7 +265,7 @@ const filter = ref("");
 
 .docs-sidebar__outline {
   margin-block-start: auto;
-  padding: var(--usx-spacing-md) var(--usx-spacing-sm);
+  padding: var(--usx-sidebar-padding);
   border-block-start: var(--usx-border-width) solid var(--usx-color-border);
 }
 
@@ -263,9 +286,12 @@ const filter = ref("");
 }
 
 .docs-outline__link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   inline-size: 100%;
-  min-height: var(--usx-touch-min-sm);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
   border: 0;
   border-radius: var(--usx-radius-sm);
   background: transparent;
@@ -282,7 +308,11 @@ const filter = ref("");
 
 @media (max-width: 48rem) {
   .docs-sidebar {
-    flex-basis: 40%;
+    flex: 0 0 auto;
+    inline-size: 100%;
+    max-block-size: 40vh;
+    border-inline-end: 0;
+    border-block-end: var(--usx-border-width) solid var(--usx-color-border);
   }
 }
 </style>

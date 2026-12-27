@@ -60,7 +60,7 @@
       <div class="document-renderer__slide-content" v-html="slides[currentSlide]" ref="slideContent" />
     </div>
 
-    <div v-else class="document-renderer__prose usx-prose" v-html="html" ref="proseContent" @click="onLink" />
+    <div v-else class="document-renderer__prose usx-prose" :class="readerControls.columns > 1 && readerMode !== 'slides' ? `usx-prose--columns-${readerControls.columns}` : ''" v-html="html" ref="proseContent" @click="onLink" />
 
     <div v-if="loading" class="document-renderer__loading">
       <UIcon name="sync" /> Rendering…
@@ -94,6 +94,7 @@ import {
   splitPresentationPanels,
 } from "../../utils/presentationView";
 import type { Frontmatter } from "../../utils/frontmatterParser";
+import { bookSpread, clampSlideIndex, parseReaderControls, splitReaderSlides, type ReaderMode } from "../../utils/readerSlides";
 
 interface Props {
   content: string;
@@ -104,6 +105,10 @@ interface Props {
   hydrateDiagrams?: boolean;
   fullscreen?: boolean;
   initialSlide?: number;
+  /** Reader mode (docs/USX-READER-MODES.md): Slides renders one H2
+      section; pagination controls live in ReaderToolbar, not here. */
+  readerMode?: ReaderMode;
+  slideIndex?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -113,6 +118,8 @@ const props = withDefaults(defineProps<Props>(), {
   hydrateDiagrams: true,
   fullscreen: false,
   initialSlide: 0,
+  readerMode: "document",
+  slideIndex: 0,
 });
 
 const emit = defineEmits<{
@@ -141,6 +148,8 @@ const presentationPanels = computed(() =>
     : [],
 );
 const presentationIndex = ref(0);
+const readerControls = computed(() => parseReaderControls(props.content));
+const readerSlides = computed(() => splitReaderSlides(readingBody.value, title.value, readerControls.value));
 const presentationOverflow = ref(false);
 const title = computed(() => {
   const fmTitle = parsed.value.frontmatter.title;
@@ -192,7 +201,16 @@ async function update() {
   loading.value = true;
   try {
     let result: RenderResult;
-    if (presentationActive.value) {
+    if (props.readerMode === "slides") {
+      const index = clampSlideIndex(props.slideIndex, readerSlides.value.length);
+      const spread = readerControls.value.spread === "book" ? bookSpread(readerSlides.value, index) : null;
+      html.value = spread
+        ? `<div class="usx-spread"><div>${renderProseFast(spread.left?.markdown || "")}</div><div>${renderProseFast(spread.right?.markdown || "")}</div></div>`
+        : renderProseFast(readerSlides.value[index]?.markdown || "");
+      format.value = "prose";
+      slides.value = [];
+      result = { html: html.value, format: "prose", frontmatter: parsed.value.frontmatter };
+    } else if (presentationActive.value) {
       const panels = presentationPanels.value;
       presentationIndex.value = Math.min(presentationIndex.value, Math.max(0, panels.length - 1));
       html.value = renderProseFast(panels[presentationIndex.value] || "");
@@ -287,6 +305,11 @@ watch(
 watch(presentationIndex, () => {
   if (presentationActive.value) void update();
 });
+
+watch(
+  () => [props.readerMode, props.slideIndex],
+  () => void update(),
+);
 
 watch(
   () => props.filename,

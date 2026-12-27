@@ -72,7 +72,7 @@ if (props.defaultView && view.value === "cards") view.value = props.defaultView;
 .catalogue-filter { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; }
 .catalogue {
   display: grid;
-  gap: var(--usx-spacing-sm);
+  gap: var(--usx-catalogue-gap);
   grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
   list-style: none;
@@ -97,7 +97,7 @@ if (props.defaultView && view.value === "cards") view.value = props.defaultView;
   block-size: 100%;
   line-height: 1.5;
   margin: 0;
-  padding: var(--usx-spacing-md);
+  padding: var(--usx-catalogue-card-padding);
   background: var(--usx-color-surface);
   border: 1px solid var(--usx-color-border);
   border-radius: var(--usx-radius-md);

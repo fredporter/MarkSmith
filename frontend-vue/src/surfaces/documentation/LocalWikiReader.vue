@@ -24,7 +24,15 @@
         </button>
       </div>
 
-      <nav v-if="activePath" class="wiki-reading-nav" aria-label="Reading sequence">
+      <ReaderToolbar
+        v-if="activePath"
+        :mode="readerMode"
+        :slide-index="slideIndex"
+        :slide-count="readerSlides.length"
+        @update:mode="setReaderMode"
+        @update:slide-index="slideIndex = $event"
+      />
+      <nav v-if="activePath && readerMode !== 'slides'" class="wiki-reading-nav" aria-label="Reading sequence">
         <button class="usx-btn" aria-label="Previous article" :disabled="readingPosition <= 0 || loadingContent" @click="navigateArticle(-1)"><UIcon name="chevron_left" /></button>
         <span v-if="readingPosition >= 0">{{ readingPosition + 1 }} of {{ readingSequence.length }}</span>
         <button class="usx-btn" aria-label="Next article" :disabled="readingPosition < 0 || readingPosition >= readingSequence.length - 1 || loadingContent" @click="navigateArticle(1)"><UIcon name="chevron_right" /></button>
@@ -44,8 +52,8 @@
             :aria-pressed="settings.themeMode === mode.id" :title="`${mode.label} theme`"
             @click="settings.setThemeMode(mode.id)">{{ mode.label }}</button>
         </div>
-        <button v-if="activePath" class="usx-btn wiki-btn" :aria-pressed="showProperties" aria-label="Document properties" title="Show or hide document properties" @click="showProperties=!showProperties"><UIcon name="label" /></button>
-        <button v-if="headings.length>2" class="usx-btn wiki-btn" :aria-pressed="showContents" aria-label="Table of contents" title="Show or hide table of contents" @click="showContents=!showContents"><UIcon name="format_list_bulleted" /></button>
+        <button v-if="activePath && readerMode !== 'slides'" class="usx-btn wiki-btn" :aria-pressed="showProperties" aria-label="Document properties" title="Show or hide document properties" @click="showProperties=!showProperties"><UIcon name="label" /></button>
+        <button v-if="headings.length>2 && readerMode !== 'slides'" class="usx-btn wiki-btn" :aria-pressed="showContents" aria-label="Table of contents" title="Show or hide table of contents" @click="showContents=!showContents"><UIcon name="format_list_bulleted" /></button>
         <details v-if="activeOverlay && activeOverlay.effective_layer !== null" class="wiki-reader-actions"><summary class="usx-btn" aria-label="Document actions" title="Document actions"><UIcon name="more_horiz" /></summary><div class="wiki-reader-actions__menu">          <button v-if="!settings.advancedView && activeOverlay?.effective_layer === 0" class="usx-btn" :disabled="customizingOverlay" @click="customizeInVault">Save a personal copy</button>
           <!-- Knowledge Federation Action Strip -->
           <div v-if="settings.advancedView && activeOverlay && activeOverlay.effective_layer !== null" class="wiki-federation-toolbar">
@@ -169,6 +177,20 @@
 
     <div class="wiki-body">
       <nav class="wiki-sidebar doc-sidebar" aria-label="Knowledge navigation">
+        <template v-if="activePath && readerMode === 'slides'">
+          <h2 class="wiki-sidebar__title">Slides <span>{{ readerSlides.length }}</span></h2>
+          <ul>
+            <li v-for="(slide, index) in readerSlides" :key="index">
+              <button
+                type="button"
+                class="usx-btn"
+                :aria-current="index === slideIndex ? 'page' : undefined"
+                @click="slideIndex = index"
+              >{{ index + 1 }}. {{ slide.title }}</button>
+            </li>
+          </ul>
+        </template>
+        <template v-else>
         <button type="button" class="usx-btn wiki-sidebar__home" @click="openLibraryIndex">
           Global Knowledge
         </button>
@@ -182,6 +204,7 @@
         <button v-if="!zenMode" type="button" class="usx-btn wiki-index-browse" @click="browseFiles">
           <UIcon name="folder_open" aria-hidden="true" /> Browse files
         </button>
+        </template>
       </nav>
       <!-- Main Article Reader -->
       <main class="wiki-content doc-reader-pane">
@@ -260,7 +283,7 @@
 
           <DocumentProperties v-if="showProperties" :frontmatter="readingDocument.frontmatter" />
           <!-- Auto-generated Table of Contents -->
-          <div v-if="showContents && headings.length > 2" class="wiki-toc">
+          <div v-if="showContents && headings.length > 2 && readerMode !== 'slides'" class="wiki-toc">
             <div class="wiki-toc__title">
               <UIcon name="list" size="xs" /> Table of Contents
             </div>
@@ -758,6 +781,8 @@ import { useShellStore } from "../../stores/shell";
 import { useSettingsStore } from "../../stores/settings";
 import { useVaultPathsStore } from "../../stores/vaultPaths";
 import DocumentProperties from "../../skills/molecules/DocumentProperties.vue";
+import ReaderToolbar from "../../skills/molecules/ReaderToolbar.vue";
+import { clampSlideIndex, parseReaderControls, splitReaderSlides, type ReaderMode } from "../../utils/readerSlides";
 import { parseReadingDocument, containReaderKeys } from "../../utils/readingDocument";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import { renderProseFast, sanitize } from "../../utils/markdownRenderer";
@@ -987,6 +1012,13 @@ function readingKeydown(event: KeyboardEvent) { if (showSearchModal.value || sho
 
 const zenMode = ref(false);
 const showProperties = ref(false), showContents = ref(false);
+const readerMode = ref<ReaderMode>("document");
+const slideIndex = ref(0);
+const readerSlides = computed(() => splitReaderSlides(readingBody.value, activeTitle.value || "Document", parseReaderControls(rawMarkdown.value)));
+function setReaderMode(mode: ReaderMode) {
+  readerMode.value = mode;
+  if (mode === "slides") slideIndex.value = 0;
+}
 
 function browseFiles() {
   shell.setSidebarMode("vault");
@@ -1055,7 +1087,9 @@ const wikiProseRef = ref<HTMLElement | null>(null);
 const renderedHtml = computed(() => {
   if (!rawMarkdown.value) return "";
 
-  let processed = readingBody.value;
+  let processed = readerMode.value === "slides"
+    ? readerSlides.value[clampSlideIndex(slideIndex.value, readerSlides.value.length)]?.markdown || ""
+    : readingBody.value;
 
   // 1. Transform internal [[WikiLink]] syntax to clickable local links
   processed = processed.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, target, alias) => {
@@ -1716,17 +1750,20 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
+  flex-wrap: wrap;
+  padding: var(--usx-toolbar-padding);
   background: var(--usx-color-surface, var(--usx-color-surface));
-  border-bottom: 1px solid var(--usx-color-border, var(--usx-color-border));
-  gap: 16px;
+  border-bottom: var(--usx-border-width) solid var(--usx-color-border, var(--usx-color-border));
+  gap: var(--usx-toolbar-gap);
 }
 
 .wiki-toolbar__left,
 .wiki-toolbar__right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  gap: var(--usx-spacing-xs);
 }
 
 .wiki-toolbar__center {
@@ -1754,8 +1791,8 @@ onUnmounted(() => {
 .wiki-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: var(--usx-spacing-xs);
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
   font-size: var(--usx-font-size-xs);
   background: var(--usx-color-surface-variant);
   color: var(--usx-color-on-surface);
@@ -1837,11 +1874,8 @@ onUnmounted(() => {
 .wiki-sidebar {
   display: block;
   box-sizing: border-box;
-  flex: 0 0 clamp(8rem, 29%, 16rem);
-  min-width: 0;
-  overflow: auto;
   overflow-wrap: normal;
-  padding: var(--usx-spacing-xs);
+  padding: var(--usx-sidebar-padding);
   border-inline-end: var(--usx-border-width) solid var(--usx-color-border);
   background: var(--usx-color-surface);
   font-size: var(--usx-font-size-sm);
@@ -1862,11 +1896,13 @@ onUnmounted(() => {
 
 .wiki-sidebar a,
 .wiki-sidebar button.usx-btn {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--usx-touch-min);
-  padding: var(--usx-spacing-xs);
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
   margin: 0;
   color: inherit;
   text-align: start;
@@ -1889,15 +1925,40 @@ onUnmounted(() => {
 
 .wiki-content {
   flex: 1;
+  min-inline-size: 0;
   overflow-y: auto;
-  padding: clamp(var(--usx-spacing-lg), 4vw, var(--usx-spacing-2xl));
+  /* Inset from .doc-reader-pane tokens; catalogue fills the pane,
+     article prose keeps its measure and centres itself. */
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
 }
-
-.local-wiki-reader--zen .wiki-content {
-  padding: var(--usx-spacing-2xl);
+.wiki-sidebar__title {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--usx-spacing-xs);
+  padding-inline: var(--usx-spacing-sm);
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-xs);
+  font-weight: var(--usx-font-weight-semibold);
+  letter-spacing: var(--usx-letter-spacing-wide);
+  text-transform: uppercase;
+}
+@media (max-width: 64rem) {
+  .wiki-toolbar .wiki-btn__text,
+  .wiki-toolbar .wiki-search-trigger__text,
+  .wiki-toolbar .wiki-kbd { display: none; }
+}
+@media (max-width: 48rem) {
+  .wiki-body { flex-direction: column; overflow-y: auto; }
+  .wiki-sidebar {
+    flex: 0 0 auto;
+    inline-size: 100%;
+    max-block-size: 40vh;
+    border-inline-end: 0;
+    border-block-end: var(--usx-border-width) solid var(--usx-color-border);
+  }
+  .wiki-content { flex: none; overflow-y: visible; }
 }
 
 .wiki-article {

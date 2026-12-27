@@ -535,7 +535,7 @@ STORIES = [
               "Verify. The card stays until GitHub accepts that "
               "login. Never paste a private key. The passphrase, "
               "when the key has one, stays in the Secret Store as "
-              "snackbar://ssh/freddy-imac/github-passphrase. Safe to redo.",
+              "snackbar://ssh/agentdigital/github-passphrase. Safe to redo.",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
               "action": "verify-github-ssh",
@@ -627,20 +627,20 @@ STORIES = [
         "title": "Home network secrets — store them on this device",
         "workspace": "wizard", "category": "system",
         "requires": [
-            ("snackbar/ssh/macbook/id-passphrase", "ssh",
+            ("snackbar/ssh/wonderland/id-passphrase", "ssh",
              "Encrypt the wonderland login key and store its passphrase",
              "secret",
              {"devices": ["wonderland"], "key": ".ssh/id_ed25519",
               "detail": "The wonderland login key is still unencrypted. "
               "Tap Encrypt: the passphrase is written to "
-              "snackbar/ssh/macbook/id-passphrase if it is missing, or the "
+              "snackbar/ssh/wonderland/id-passphrase if it is missing, or the "
               "existing passphrase is reused if a previous encrypt left "
               "the key unlocked. The private key is then encrypted in "
               "place. The passphrase is never shown. Safe to redo once "
               "the key is already encrypted.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/macbook/github-passphrase", "ssh",
+            ("snackbar/ssh/wonderland/github-passphrase", "ssh",
              "Encrypt the wonderland GitHub key and store its passphrase",
              "secret",
              {"devices": ["wonderland"], "key": ".ssh/github_ed25519",
@@ -650,40 +650,40 @@ STORIES = [
               "the Secret Store. Never paste a private key.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/freddy-imac/id-passphrase", "ssh",
+            ("snackbar/ssh/agentdigital/id-passphrase", "ssh",
              "Encrypt the agentdigital login key and store its passphrase",
              "secret",
              {"devices": ["agentdigital"], "key": ".ssh/id_ed25519",
               "detail": "On agentdigital, tap Encrypt. The passphrase is "
               "generated on this iMac and stored as "
-              "snackbar/ssh/freddy-imac/id-passphrase. It is never shown.",
+              "snackbar/ssh/agentdigital/id-passphrase. It is never shown.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/freddy-imac/github-passphrase", "ssh",
+            ("snackbar/ssh/agentdigital/github-passphrase", "ssh",
              "Encrypt the agentdigital GitHub key and store its passphrase",
              "secret",
              {"devices": ["agentdigital"], "key": ".ssh/github_ed25519",
               "detail": "On agentdigital, tap Encrypt so the GitHub key "
               "passphrase is stored as "
-              "snackbar/ssh/freddy-imac/github-passphrase.",
+              "snackbar/ssh/agentdigital/github-passphrase.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/dell-mint/id-passphrase", "ssh",
+            ("snackbar/ssh/everland/id-passphrase", "ssh",
              "Encrypt the everland login key and store its passphrase",
              "secret",
              {"devices": ["everland"], "key": ".ssh/id_rsa",
               "detail": "On everland, tap Encrypt. The login-key passphrase "
-              "is stored as snackbar/ssh/dell-mint/id-passphrase and is "
+              "is stored as snackbar/ssh/everland/id-passphrase and is "
               "never shown.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/dell-mint/github-passphrase", "ssh",
+            ("snackbar/ssh/everland/github-passphrase", "ssh",
              "Encrypt the everland GitHub key and store its passphrase",
              "secret",
              {"devices": ["everland"], "key": ".ssh/github_ed25519",
               "detail": "On everland, tap Encrypt so the GitHub key "
               "passphrase is stored as "
-              "snackbar/ssh/dell-mint/github-passphrase.",
+              "snackbar/ssh/everland/github-passphrase.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt local SSH keys"}),
             ("snackbar/marksmith/mcp/token", "marksmith",
@@ -881,6 +881,20 @@ def _secrets():
 _LEGACY_STEP_NAMESPACES = {
     "snackbar/linux-desktop/betterbird-accounts":
         "snackbar/linux-desktop/thunderbird-accounts",
+    # Land rename 2026-12-25: existing passphrases under the old host
+    # names count as complete; never orphan/rotate them for a rename.
+    "snackbar/ssh/agentdigital/id-passphrase":
+        "snackbar/ssh/freddy-imac/id-passphrase",
+    "snackbar/ssh/agentdigital/github-passphrase":
+        "snackbar/ssh/freddy-imac/github-passphrase",
+    "snackbar/ssh/wonderland/id-passphrase":
+        "snackbar/ssh/macbook/id-passphrase",
+    "snackbar/ssh/wonderland/github-passphrase":
+        "snackbar/ssh/macbook/github-passphrase",
+    "snackbar/ssh/everland/id-passphrase":
+        "snackbar/ssh/dell-mint/id-passphrase",
+    "snackbar/ssh/everland/github-passphrase":
+        "snackbar/ssh/dell-mint/github-passphrase",
 }
 
 
@@ -2081,8 +2095,9 @@ def encrypt_local_ssh_keys() -> dict:
     from snackbar import ssh_keys
 
     device = _live_product_device()
-    host = {"wonderland": "macbook", "agentdigital": "freddy-imac",
-            "everland": "dell-mint"}[device]
+    # Land name is canonical; Snackbar reuses a legacy-namespace
+    # passphrase when one already exists (existing = complete).
+    host = device
     home = Path.home()
     jobs = []
     login = home / ".ssh" / "id_ed25519"

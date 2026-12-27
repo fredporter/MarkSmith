@@ -258,6 +258,7 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "cmmint-installer": "system",
                     "imac-github-ssh": "system",
                     "tailscale-ssh": "system",
+                    "network-routing": "system",
                     "home-network-secrets": "system",
                 "home-ssh-mesh": "system",
                 "grok-shell": "system"}
@@ -1002,10 +1003,11 @@ def test_clearing_shared_step_records_marker_without_secret(fake):
 
 def test_catalogue_is_small_plain_and_per_device():
     # Fred, 2026-12-27: bloated/confusing. Guard the simplified shape.
-    assert len(api.STORIES) == 14
+    # + network-routing story (Fred, 2026-12-27): 15 / 45.
+    assert len(api.STORIES) == 15
     steps = [(story, req) for story in api.STORIES
              for req in story["requires"]]
-    assert len(steps) == 42
+    assert len(steps) == 45
     for story, req in steps:
         meta = req[4] if len(req) > 4 else {}
         assert meta.get("devices"), (story["id"], req[2])

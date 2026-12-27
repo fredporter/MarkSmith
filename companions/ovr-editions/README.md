@@ -54,6 +54,14 @@ Deploy: tailnet-only first — bind loopback and put Tailscale Serve in
 front; Funnel preview only, no custom domain, same rule as MarkSmith
 review surfaces. Nothing here configures Serve by itself.
 
+Deployed on everland 2026-12-27 (Fred approved): systemd user unit
+ovr-editions.service (enabled, WantedBy=default.target, restart
+on-failure), loopback 127.0.0.1:8501, EDITIONS_DIR=~/Public/learning
+(published markdown, read-only), enquiries to
+~/Vaults/User/shared/ovr-enquiries, Tailscale Serve tailnet-only
+https://everland.tailc7bdeb.ts.net:8501/ . Unit reproduction belongs
+in the Sonic host plan/story before this counts as installer-complete.
+
 ## Styling
 
 Canonical `usx.css` (USX 3.6.0: Depot uico 0.12.0 base under USX

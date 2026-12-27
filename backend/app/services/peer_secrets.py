@@ -24,10 +24,12 @@ device-to-device as ciphertext only. Design, minimal and sturdy:
   hash-verified. The age format here is the real v1 X25519 format,
   interoperable with the ``age`` CLI (proven in tests); no age binary
   is needed on the Macs.
-- LAN-direct first, Tailscale fallback: peer bases are tried as
-  ``http://<device>.local:8484`` then the tailnet Serve URL
-  ``https://<device>.tailc7bdeb.ts.net:8443``. HMAC proof + age
-  ciphertext make the LAN http leg safe: no token, no plaintext.
+- LAN-direct first, Tailscale fallback: the LAN leg is an SSH
+  tunnel to the peer's LAN address (``-L`` to its loopback backend,
+  host key verified against the known tailnet name via
+  HostKeyAlias; backends stay loopback-only), then the tailnet
+  Serve URL ``https://<device>.tailc7bdeb.ts.net:8443``. HMAC
+  proof + age ciphertext keep every leg token- and plaintext-free.
 - Audit metadata only (namespace, devices, route, recipient
   fingerprint, result) appended to the Snackbar secret audit log.
   Values, tokens and ciphertext never enter logs or responses.
@@ -42,6 +44,8 @@ import os
 import platform
 import re
 import secrets as _pysecrets
+import socket
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -53,6 +57,8 @@ DEVICES = ("everland", "agentdigital", "wonderland")
 TAILNET_SUFFIX = "tailc7bdeb.ts.net"
 SERVE_PORT = 8443
 BACKEND_PORT = 8484
+DEVICE_USERS = {"everland": "wizard", "agentdigital": "fredporter",
+                "wonderland": "fredbook"}
 LAN_HOSTS = {
     "everland": ("everland.local", "linux.local"),
     "agentdigital": ("agentdigital.local",),
@@ -493,6 +499,54 @@ def _post_serve(base: str, namespace: str, recipient: str, token: str,
             return exc.code, {}
 
 
+def _lan_tunnel_post(device: str, lan_host: str, namespace: str,
+                     recipient: str, token: str,
+                     timeout: float = 6) -> tuple[int, dict]:
+    """LAN-direct leg: SSH tunnel to the peer LAN IP, backend loopback.
+
+    The peer backend binds 127.0.0.1 only, so LAN-direct means an
+    SSH ``-L`` tunnel over the LAN (no relay), host key checked
+    against the already-known tailnet name. Any failure raises and
+    the caller falls back to the tailnet Serve URL.
+    """
+    ip = socket.gethostbyname(lan_host)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        local_port = probe.getsockname()[1]
+    env = dict(os.environ)
+    agent_sock = Path.home() / ".ssh" / "agent.sock"
+    if not env.get("SSH_AUTH_SOCK") and agent_sock.exists():
+        env["SSH_AUTH_SOCK"] = str(agent_sock)
+    proc = subprocess.Popen(
+        ["ssh", "-N", "-o", "BatchMode=yes", "-o", "ConnectTimeout=4",
+         "-o", "ExitOnForwardFailure=yes",
+         "-o", f"HostKeyAlias={device}.{TAILNET_SUFFIX}",
+         "-L", f"127.0.0.1:{local_port}:127.0.0.1:{BACKEND_PORT}",
+         f"{DEVICE_USERS[device]}@{ip}"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+    try:
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if proc.poll() is not None:
+                raise ConnectionError("LAN SSH tunnel refused")
+            try:
+                with socket.create_connection(
+                        ("127.0.0.1", local_port), timeout=1):
+                    break
+            except OSError:
+                time.sleep(0.15)
+        else:
+            raise ConnectionError("LAN SSH tunnel timed out")
+        return _post_serve(f"http://127.0.0.1:{local_port}",
+                           namespace, recipient, token, timeout=timeout)
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
 def _store_verified(namespace: str, client: str, value: str) -> None:
     secrets = _secrets()
     secrets.store(namespace, client, value)
@@ -535,6 +589,10 @@ def fetch(namespace: str, *, force: bool = False, peers=None,
                 if transport is not None:
                     status, payload = transport(
                         base, namespace, recipient, token)
+                elif route == "lan-direct":
+                    lan_host = base.split("://", 1)[1].rsplit(":", 1)[0]
+                    status, payload = _lan_tunnel_post(
+                        device, lan_host, namespace, recipient, token)
                 else:
                     status, payload = _post_serve(
                         base, namespace, recipient, token)

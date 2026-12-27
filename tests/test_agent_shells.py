@@ -90,3 +90,12 @@ def test_generate_idempotent_and_no_clobber(tmp_path):
     result = generate(tmp_path)
     assert ".claude/skills/demo" in result["conflicts"]
     assert (link / "keep.txt").read_text() == "keep"
+
+
+def test_guardrails_in_every_instruction_file():
+    for name, body in instructions().items():
+        assert "guardrails:v1" in body, name
+        assert "Never commit or push directly to `main`" in body, name
+        assert "Never touch SSH keys" in body, name
+        assert "No Setup Story bloat" in body, name
+        assert "Work on `main`, one checkout" not in body, name

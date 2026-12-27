@@ -583,8 +583,12 @@ def fetch(namespace: str, *, force: bool = False, peers=None,
     identity, recipient = new_age_identity()
     devices = peers or [d for d in DEVICES if d != live_device()]
     attempts = []
-    for device in devices:
-        for route, base in peer_bases(device):
+    # LAN-direct on every peer before any tailnet leg.
+    legs = [(device, route, base) for device in devices
+            for route, base in peer_bases(device)]
+    legs.sort(key=lambda leg: 0 if leg[1] == "lan-direct" else 1)
+    for device, route, base in legs:
+        if True:
             try:
                 if transport is not None:
                     status, payload = transport(

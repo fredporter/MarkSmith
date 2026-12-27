@@ -281,6 +281,9 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   function applyTheme() {
+    // The workflow store reads advancedView from here, so this store can be
+    // created outside a DOM (node tests, SSR); theming is browser-only.
+    if (typeof document === 'undefined') return
     const root = document.documentElement
     const scale = fontSize.value / 16
     root.style.setProperty('--usx-font-size-base', `${fontSize.value}px`)

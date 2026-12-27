@@ -358,7 +358,7 @@ onMounted(async () => {
     const selectionChanged = wf.selectedTask?.id !== selectionAtLoad || editorSurface.currentFile.value?.path !== fileAtLoad;
     if (selectionChanged) { /* Keep user navigation that happened during hydration. */ }
     else if (taskId) {
-      const task = wf.tasks.find(task => task.id === taskId);
+      const task = wf.visibleTasks.find(task => task.id === taskId);
       if (task) {
         if (wf.activeTab === "editor" || route.query.tab === "editor") wf.openTask(task);
         else wf.readTask(task);
@@ -407,7 +407,7 @@ watch(() => wf.activeTab, (tab) => {
   if (tab === "editor") wf.closeTaskReader();
 });
 watch(() => route.query.task, value => {
-  const task = wf.tasks.find(task => task.id === value);
+  const task = wf.visibleTasks.find(task => task.id === value);
   if (task && wf.selectedTask?.id !== task.id) {
     if (wf.activeTab === "editor" || route.query.tab === "editor") wf.openTask(task);
     else wf.readTask(task);
@@ -593,7 +593,21 @@ async function createItem() {
   }
 }
 
-const readerTask = computed(() => wf.tasks.find(task => task.id === wf.readerTaskId) || null);
+const readerTask = computed(() => wf.visibleTasks.find(task => task.id === wf.readerTaskId) || null);
+// Mutually hidden lanes: entering Developer Mode leaves user-only tabs and
+// closes any user task reader/editor (drafts stay saved); user mode is the
+// superset, so leaving Developer Mode needs no tab change.
+watch(developer, (on) => {
+  if (!on) return;
+  wf.closeTaskReader();
+  if (wf.selectedTask && !wf.visibleTasks.some(task => task.id === wf.selectedTask?.id) && wf.activeTab === "editor") {
+    wf.closeEditor();
+    wf.setTab("kanban");
+    return;
+  }
+  if (wf.activeTab === "tasks") wf.setTab("kanban");
+  else if (["automation", "binder", "feeds", "contacts", "notes"].includes(wf.activeTab)) wf.setTab("mission-control");
+});
 const editorTitle = computed(
   () =>
     activeEditorTask.value?.title ||

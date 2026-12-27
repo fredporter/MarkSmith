@@ -2,7 +2,7 @@
   <div class="wf-panel">
     <!-- ── Task list / kanban (always visible, shrinks when editor slides in) ── -->
     <div class="wf-panel__main wf-zen-surface">
-      <UsxTopRow v-if="!groupTasks" title="Tasks">
+      <UsxTopRow v-if="!groupTasks" :kicker="preferences.advancedView ? 'Developer' : 'User Workflow'" title="Tasks">
         <template #meta>
           <UBadge type="info" size="sm">{{ wf.activeTasks.length }} open</UBadge>
           <UBadge v-if="wf.inProgressCount > 0" type="warning" size="sm">{{ wf.inProgressCount }} in progress</UBadge>
@@ -42,12 +42,12 @@
         <p v-if="!groupTasks && wf.activeMissionId" class="task-scope">Mission: {{ wf.missions.find(mission => mission.id === wf.activeMissionId)?.title }} <button class="usx-btn" @click="wf.selectMission('')">All missions</button></p>
         <div class="task-scope" role="toolbar" aria-label="Task filters">
 
-          <label v-if="!groupTasks"><span>Mission</span><span class="task-scope__select"><select :value="wf.activeBinderId" @change="wf.showList('', ($event.target as HTMLSelectElement).value)" aria-label="Task mission"><option value="">All missions</option><option v-for="binder in wf.binderChoices" :key="binder.id" :value="binder.id">{{ binder.title || binder.id }}</option></select><UIcon name="expand_more" /></span></label>
+          <label v-if="!groupTasks"><span>Mission</span><span class="task-scope__select"><select :value="wf.activeBinderId" @change="wf.showList('', ($event.target as HTMLSelectElement).value)" aria-label="Task mission"><option value="">All missions</option><option v-for="binder in wf.visibleBinderChoices" :key="binder.id" :value="binder.id">{{ binder.title || binder.id }}</option></select><UIcon name="expand_more" /></span></label>
           <label><span>Show</span><span class="task-scope__select"><select v-model="completionFilter" aria-label="Task completion"><option value="active">Open</option><option value="done">Done</option><option value="all">All</option></select><UIcon name="expand_more" /></span></label>
           <button class="usx-btn" @click="wf.requestBinderCreation()"><UIcon name="add" /> New Mission</button>
           <span>{{ visibleTasks.length }} tasks · {{ wf.scopedTasks.filter(task => task.status === 'completed').length }} done</span>
         </div>
-        <div v-if="wf.binderChoices.length" class="task-destinations" aria-label="Move or copy to a Mission"><span>Move to Mission:</span><button v-for="binder in wf.binderChoices" :key="binder.id" class="usx-btn" @click="wf.openTaskList('binder:' + binder.id)" @dragover.prevent @drop.prevent="dropInto($event, { binder: binder.id })">{{ binder.title || binder.id }}</button><small>Hold Option/Alt while dropping to copy.</small></div>
+        <div v-if="wf.visibleBinderChoices.length" class="task-destinations" aria-label="Move or copy to a Mission"><span>Move to Mission:</span><button v-for="binder in wf.visibleBinderChoices" :key="binder.id" class="usx-btn" @click="wf.openTaskList('binder:' + binder.id)" @dragover.prevent @drop.prevent="dropInto($event, { binder: binder.id })">{{ binder.title || binder.id }}</button><small>Hold Option/Alt while dropping to copy.</small></div>
       </component>
 
       <section v-if="storyTask" class="surface__panel workflow-task-story" aria-label="Workflow Story Form">
@@ -212,7 +212,7 @@ function needsApproval(task: WorkflowTask) {
     (task.workflowType === "autonomous" && task.status === "in-progress");
 }
 
-const pendingApprovals = computed(() => (props.groupTasks ?? wf.tasks).filter(needsApproval));
+const pendingApprovals = computed(() => (props.groupTasks ?? wf.visibleTasks).filter(needsApproval));
 
 const storyTags: Record<string, string> = {
   "visual-check": "Visual check",

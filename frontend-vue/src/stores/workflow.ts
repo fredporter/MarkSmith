@@ -249,7 +249,8 @@ export const WORKFLOW_TABS: { id: WorkflowTab; label: string; icon: string }[] =
   ];
 
 import { SNACKBAR_BASE } from "@/api/base";
-import { isDeveloperEntry } from "./mode";
+import { entryVisibleInMode, isDeveloperEntry } from "./mode";
+import { useSettingsStore } from "./settings";
 
 const API = SNACKBAR_BASE;
 
@@ -359,7 +360,23 @@ export const useWorkflowStore = defineStore("workflow", () => {
   const tasks = ref<WorkflowTask[]>([]);
   const missions = ref<Mission[]>([]);
   const activeMissionId = ref("");
-  const missionTasks = computed(() => activeMissionId.value ? tasks.value.filter(task => task.mission === activeMissionId.value) : tasks.value);
+  // Developer Mode lane (Fred): user/dev tasks and queue work are mutually
+  // hidden. Every task/queue presentation below filters through this, so
+  // Developer Mode on shows developer work only and off shows user work only.
+  const settings = useSettingsStore();
+  const developerMode = computed(() => settings.advancedView);
+  function missionEntry(missionId?: string | null) {
+    const mission = missions.value.find(item => item.id === missionId);
+    return { mission: mission?.title || missionId || "", binder: mission?.binder || "" };
+  }
+  function taskVisibleInMode(task: WorkflowTask): boolean {
+    return entryVisibleInMode(
+      { ...task, binder: taskBinder(task), mission: missionEntry(task.mission).mission },
+      developerMode.value,
+    );
+  }
+  const visibleTasks = computed(() => tasks.value.filter(taskVisibleInMode));
+  const missionTasks = computed(() => activeMissionId.value ? visibleTasks.value.filter(task => task.mission === activeMissionId.value) : visibleTasks.value);
   const selectedTask = ref<WorkflowTask | null>(null);
   const selectedFile = ref<WorkflowFile | null>(null);
   const editorOpen = ref(false);
@@ -385,7 +402,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
   }
   const scopedTasks = computed(() => {
     if (activeBinderId.value && ["tasks", "kanban", "queue"].includes(activeTab.value)) {
-      return tasks.value.filter(task => taskBinder(task) === activeBinderId.value);
+      return visibleTasks.value.filter(task => taskBinder(task) === activeBinderId.value);
     }
     return missionTasks.value.filter(task =>
       (activeBinderId.value || !activeList.value || task.board === activeList.value) &&
@@ -397,9 +414,12 @@ export const useWorkflowStore = defineStore("workflow", () => {
     return (ranks[a.status] ?? 5) - (ranks[b.status] ?? 5) || a.title.localeCompare(b.title);
   }));
   const binderChoices = computed(() => [...new Set([...binders.value.map(binder => binder.id), ...tasks.value.map(task => task.binder || "")])].filter(id => id && !trashedBinderIds.value.includes(id)).map(id => ({ id, title: binders.value.find(binder => binder.id === id)?.title || id, hasContent: binders.value.some(binder => binder.id === id) })));
+  /** Binder destinations in the current lane only (task move/copy targets). */
+  const visibleBinderChoices = computed(() => binderChoices.value.filter(choice =>
+    entryVisibleInMode({ id: choice.id, title: choice.title, binder: choice.id }, developerMode.value)));
   // One presentation for linked records. Keep provider boards and older
   // mission-only records addressable without rewriting their stored IDs.
-  const taskListEntries = computed(() => {
+  const allTaskListEntries = computed(() => {
     const entries = new Map<string, { id: string; title: string; binder: string; mission: string; board: string; count: number }>();
     function add(id: string, title: string, binder = "", mission = "", board = "") {
       if (!entries.has(id)) entries.set(id, { id, title, binder, mission, board, count: 0 });
@@ -415,7 +435,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
       boards.add(task.board);
       const binder = taskBinder(task);
       const entry = entries.get(binder ? "binder:" + binder : "mission:" + task.mission);
-      if (entry) entry.count++;
+      if (entry && taskVisibleInMode(task)) entry.count++;
       else if (!binder && task.board) add("board:" + task.board, task.board, "", "", task.board);
     }
     for (const board of taskLists.value) {
@@ -423,7 +443,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
         add("board:" + board, board, "", "", board);
     }
     return [...entries.values()].map(item => {
-      const count = item.board ? tasks.value.filter(t => t.board === item.board).length : item.count;
+      const count = item.board ? visibleTasks.value.filter(t => t.board === item.board).length : item.count;
       return { ...item, description: `${count} ${count === 1 ? "task" : "tasks"}`, icon: "book" };
     });
   });
@@ -432,13 +452,16 @@ export const useWorkflowStore = defineStore("workflow", () => {
   // mission records. Collection binders remain in binderChoices/sidebar.
   // Dev tasks are excluded from Muse goal lists by design: no dev entry
   // is ever synthesised here.
-  const missionEntries = computed(() => taskListEntries.value.filter(entry => !isDeveloperEntry(entry)).filter(entry => {
+  const missionEntries = computed(() => allTaskListEntries.value.filter(entry => !isDeveloperEntry(entry)).filter(entry => {
     if (entry.mission) return true;
     if (!entry.binder) return false;
     const binder = binders.value.find(item => item.id === entry.binder);
     return Boolean(binder?.has_mission || binder?.mission ||
       missions.value.some(mission => mission.binder === entry.binder));
   }));
+  /** Task lists in the current lane only: dev lists in Developer Mode, user lists otherwise. */
+  const taskListEntries = computed(() => allTaskListEntries.value.filter(entry =>
+    entryVisibleInMode(entry, developerMode.value)));
   const taskListGroups = computed(() => {
     const ids = new Set(missionEntries.value.map(entry => entry.id));
     return groupBinders(taskListEntries.value, entry => ids.has(entry.id));
@@ -451,7 +474,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
     return activeList.value ? "board:" + activeList.value : "";
   });
   function selectTaskList(id: string) {
-    const entry = taskListEntries.value.find(item => item.id === id);
+    const entry = allTaskListEntries.value.find(item => item.id === id);
     const linked = entry?.binder ? missions.value.filter(m => m.binder === entry.binder) : [];
     activeMissionId.value = entry?.mission || (linked.length === 1 ? linked[0].id : "");
     setTaskContext(entry?.board, entry?.binder, false);
@@ -789,11 +812,11 @@ export const useWorkflowStore = defineStore("workflow", () => {
   }
 
   const activeTasks = computed(() => {
-    return tasks.value.filter((task) => !["completed", "superseded", "cancelled", "archived"].includes(task.status));
+    return visibleTasks.value.filter((task) => !["completed", "superseded", "cancelled", "archived"].includes(task.status));
   });
 
   const flowLogTasks = computed(() => {
-    return [...tasks.value.filter((task) => task.status === "completed")].sort(
+    return [...visibleTasks.value.filter((task) => task.status === "completed")].sort(
       (a, b) =>
         String(b.completedAt || "").localeCompare(String(a.completedAt || "")),
     );
@@ -814,7 +837,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
     return groups;
   });
 
-  const totalTasks = computed(() => tasks.value.length);
+  const totalTasks = computed(() => visibleTasks.value.length);
   const inProgressCount = computed(
     () => activeTasks.value.filter((t) => t.status === "in-progress").length,
   );
@@ -1097,6 +1120,22 @@ export const useWorkflowStore = defineStore("workflow", () => {
     }
   }
 
+  /** Queue receipts in the current lane only (system sync/model/app jobs are developer work). */
+  const visibleQueueReceipts = computed(() => queueReceipts.value.filter(job =>
+    entryVisibleInMode({ ...job, ...missionEntry(job.mission_id) }, developerMode.value)));
+  /** Workflow runs in the current lane only. */
+  const visibleWorkflowRuns = computed(() => workflowRuns.value.filter(run =>
+    entryVisibleInMode({ ...run, ...missionEntry(run.mission_id) }, developerMode.value)));
+  /** Workflow definitions in the current lane only (schedule creation targets). */
+  const visibleWorkflowDefinitions = computed(() => workflowDefinitions.value.filter(definition =>
+    entryVisibleInMode(definition, developerMode.value)));
+  /** Schedules in the current lane only, classified by their workflow. */
+  const visibleSchedules = computed(() => schedules.value.filter(schedule =>
+    entryVisibleInMode(
+      { ...schedule, name: workflowDefinitions.value.find(d => d.id === schedule.workflow_id)?.name || "" },
+      developerMode.value,
+    )));
+
   /**
    * Fetch unified Queue receipts from GET /api/queue (read-only).
    * With a mission selected, only explicit-mission receipts are returned;
@@ -1105,7 +1144,10 @@ export const useWorkflowStore = defineStore("workflow", () => {
   async function fetchQueue(limit = 50): Promise<void> {
     try {
       const params = new URLSearchParams({ limit: String(limit) });
-      if (activeMissionId.value) params.set("mission_id", activeMissionId.value);
+      // A mission from the other lane must not scope (and empty) this lane's queue.
+      if (activeMissionId.value && entryVisibleInMode(missionEntry(activeMissionId.value), developerMode.value)) {
+        params.set("mission_id", activeMissionId.value);
+      }
       const res = await fetch(`${API}/api/queue?${params.toString()}`, {
         signal: AbortSignal.timeout(8000),
       });
@@ -1483,7 +1525,7 @@ export const useWorkflowStore = defineStore("workflow", () => {
 
   return {
     activeList, activeBinderId, binderStage, binderCreateRequested, binders, binderDocument, editorDrafts,
-    taskListEntries: orderedTaskLists, taskListGroups, missionEntries, lastTaskList, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
+    taskListEntries: orderedTaskLists, taskListGroups, missionEntries, lastTaskList, currentTaskList, selectTaskList, openTaskList, taskLists, binderChoices, visibleBinderChoices, developerMode, visibleTasks, scopedTasks, orderedContextTasks, relatedTasks, locationLabel, editorKey, hasEditorDraft,
     missionStoryRequest, setTaskContext, showList, showBinder, requestBinderCreation, openTask, openBinderDocument, saveBinderDocument, fetchBinders, renameBinder, deleteBinder,
     createTask, duplicateTask, startTaskDrag, dropTask, fetchLists, createList,
     activeTab,
@@ -1521,10 +1563,14 @@ export const useWorkflowStore = defineStore("workflow", () => {
     workflowStatus,
     missionTaskBinderRows,
     workflowDefinitions,
+    visibleWorkflowDefinitions,
     workflowRuns,
+    visibleWorkflowRuns,
     queueReceipts,
+    visibleQueueReceipts,
     fetchQueue,
     schedules,
+    visibleSchedules,
     fetchSchedules,
     createSchedule,
     updateSchedule,

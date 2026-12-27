@@ -64,6 +64,40 @@ def test_save_cogsend_api_key_requires_cog_prefix(fake):
     assert fake.data[(api.COGSEND_API_KEY, "feedmachine")] == "cog_test"
 
 
+@pytest.mark.asyncio
+async def test_cogsend_routes_cover_every_feedmachine_space(fake):
+    # Regression: routes were hardcoded to the fitzroysttheatre story,
+    # so the fredporter Space CogSend steps 404'd on everland.
+    from aiohttp import web
+    from aiohttp.test_utils import TestClient, TestServer
+
+    app = web.Application()
+    api.register_setup_stories_routes(app)
+    async with TestClient(TestServer(app)) as client:
+        for story_id, workspace in (
+                ("feedmachine-fitzroysttheatre", "fitzroysttheatre"),
+                ("feedmachine-fredporter", "fredporter")):
+            bad = await client.post(
+                f"/api/setup-stories/{story_id}/cogsend-api-key",
+                json={"value": "nope"})
+            assert bad.status == 400
+            ok = await client.post(
+                f"/api/setup-stories/{story_id}/cogsend-api-key",
+                json={"value": "cog_test"})
+            assert ok.status == 200
+            body = await ok.json()
+            assert body["stored"] == (
+                f"snackbar/feedmachine/{workspace}/api-token")
+            migrate = await client.post(
+                f"/api/setup-stories/{story_id}/migrate-encryption-key",
+                json={})
+            assert migrate.status != 404
+        unknown = await client.post(
+            "/api/setup-stories/nope/cogsend-api-key",
+            json={"value": "cog_test"})
+        assert unknown.status == 404
+
+
 def test_step_labels_have_no_baked_in_step_numbers(monkeypatch):
     # Titles renumber as steps complete, so labels must not carry a
     # fixed "Step N:" prefix (the wizard shows the live position).
@@ -497,6 +531,28 @@ def test_encrypt_step_stays_until_live_key_is_encrypted(monkeypatch, tmp_path):
     labels = stories["home-network-secrets"]["missingSteps"]
     # One merged step covers both keys.
     assert labels.count("Encrypt wonderland's SSH keys") == 1
+
+
+def test_encrypt_step_clears_without_separate_github_key(
+        monkeypatch, tmp_path):
+    # Regression: agentdigital has no github_ed25519 (GitHub uses
+    # id_ed25519), but the step also demanded github-passphrase, so
+    # the one-click encrypt action could never clear the badge.
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    (ssh_dir / "id_ed25519").write_text("")
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "agentdigital.local")
+    monkeypatch.setattr(api, "_ssh_private_unencrypted",
+                        lambda path: False)
+    monkeypatch.setattr(
+        api, "_present",
+        lambda ns, client: "github-passphrase" not in ns)
+    stories = {s["id"]: s for s in api.outstanding()}
+    labels = stories.get("home-network-secrets", {}).get(
+        "missingSteps", [])
+    assert "Encrypt agentdigital's SSH keys" not in labels
 
 
 def test_grok_setup_stays_off_linux_and_agentdigital(monkeypatch):

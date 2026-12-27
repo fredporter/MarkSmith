@@ -1325,6 +1325,15 @@ def outstanding() -> list[dict]:
                         and not _present(
                         _marker(ns) if kind == "rotate-secret" else ns, client)
             also = meta.get("alsoNamespaces") or []
+            # A passphrase namespace is only required for a key that
+            # exists on this device: agentdigital has no separate
+            # github_ed25519 (GitHub uses id_ed25519), so demanding
+            # github-passphrase made its encrypt step unclearable —
+            # the action encrypts existing keys only, idempotently.
+            also = [ns2 for ns2 in also
+                    if "github-passphrase" not in ns2
+                    or any(path.name == "github_ed25519"
+                           for path in key_paths)]
             if also and any(not _present(ns2, client) for ns2 in also):
                 missing_secret = True
             unencrypted = any(_ssh_private_unencrypted(path)
@@ -1664,23 +1673,43 @@ async def handle_setup_stories(request):
         "categoryCounts": {c: g["stepCount"] for c, g in groups.items()}})
 
 
-def _story_workspace(request) -> str:
+def _story_for_step(request, kind: str):
+    """Story declaring a step of ``kind``, or None (route 404s).
+
+    Routes are story-generic: every Feedmachine Space story
+    (fitzroysttheatre, fredporter, ...) posts to
+    /api/setup-stories/{story_id}/<kind>. Hardcoding one story id
+    here 404'd the other Spaces' CogSend steps on everland.
+    """
     story_id = request.match_info.get("story_id", "")
     for story in STORIES:
-        if story["id"] == story_id:
-            return story["workspace"]
-    return "fitzroysttheatre"
+        if story["id"] != story_id:
+            continue
+        if any(req[3] == kind for req in story["requires"]):
+            return story
+        return None
+    return None
 
 
 async def handle_migrate_encryption_key(request):
+    story = _story_for_step(request, "migrate-encryption-key")
+    if story is None:
+        return web.json_response(
+            {"ok": False, "error": "Unknown setup story step"},
+            status=404)
     try:
         return web.json_response(
-            migrate_encryption_key(_story_workspace(request)))
+            migrate_encryption_key(story["workspace"]))
     except Exception as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=500)
 
 
 async def handle_cogsend_api_key(request):
+    story = _story_for_step(request, "cogsend-api-key")
+    if story is None:
+        return web.json_response(
+            {"ok": False, "error": "Unknown setup story step"},
+            status=404)
     try:
         body = await request.json()
     except Exception:
@@ -1688,7 +1717,7 @@ async def handle_cogsend_api_key(request):
                                  status=400)
     try:
         return web.json_response(save_cogsend_api_key(
-            body.get("value", ""), _story_workspace(request)))
+            body.get("value", ""), story["workspace"]))
     except ValueError as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=400)
     except Exception as exc:
@@ -2385,10 +2414,10 @@ def register_setup_stories_routes(app):
     app.router.add_post("/api/setup-stories/markers/sync",
                         handle_markers_sync)
     app.router.add_post(
-        "/api/setup-stories/feedmachine-fitzroysttheatre/migrate-encryption-key",
+        "/api/setup-stories/{story_id}/migrate-encryption-key",
         handle_migrate_encryption_key)
     app.router.add_post(
-        "/api/setup-stories/feedmachine-fitzroysttheatre/cogsend-api-key",
+        "/api/setup-stories/{story_id}/cogsend-api-key",
         handle_cogsend_api_key)
     app.router.add_post("/api/setup-stories/{story_id}/secret",
                         handle_story_secret)

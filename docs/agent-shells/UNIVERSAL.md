@@ -2,8 +2,11 @@
 # MarkSmith — Universal agent contract
 
 One contract, every shell: Muse Code, Codex, Gemini, Grok, wizolt,
-Claude Code, Copilot. Registry: `config/agent-shells.toml`.
-Guide: `docs/AGENT-SHELLS.md`.
+Claude Code, Copilot, Cursor. Registry: `config/agent-shells.toml`.
+Guide: `docs/AGENT-SHELLS.md`. Ecosystem map: `docs/ECOSYSTEM-MAP.md`
+(lanes/hosts/repos/products, generated from the registry).
+Regenerate every shell file + install skills:
+`python3 scripts/generate_agent_shells.py` (`--check` for drift).
 
 ## Lanes
 - User Workflow (shows/email) and Engineering Dev Flow (MarkSmith family)
@@ -33,9 +36,11 @@ Guide: `docs/AGENT-SHELLS.md`.
 - Fun commit messages: a wink plus searchable, honest facts.
 
 ## Skills routing
-- Canonical skills live in `skills/<name>/SKILL.md`. Shells that want
-  `.agents/skills/`, `.claude/skills/` or `.grok/skills/` read the same
-  files via the registry mapping — one source, never forked copies.
+- Canonical skills live in `skills/<name>/SKILL.md` (registry:
+  `GET /api/agent-shells/skills`). The generator symlinks them into
+  `.agents/skills/`, `.claude/skills/`, `.cursor/skills/`,
+  `.grok/skills/` and `.gemini/skills/` — one source, never copies.
+  Cursor rules: generated `.cursor/rules/universal.mdc` (alwaysApply).
 - Read `skills/ecosystem/SKILL.md` before work that touches Tailscale,
   MCP, vaults, or the home network.
 - Check for a skill before improvising a workflow. If none matches, say

@@ -28,3 +28,11 @@ commit, pull, re-apply. New-page check:
 
 Skill directory names are kebab-case and each `SKILL.md` carries `name` +
 `description` frontmatter (Muse Code `muse skills validate` must pass).
+
+## Every shell
+
+`python3 scripts/generate_agent_shells.py` symlinks these canonical
+skills into `.agents/skills`, `.claude/skills`, `.cursor/skills`,
+`.grok/skills`, `.gemini/skills` and regenerates all instruction
+files incl. Cursor `.cursor/rules/universal.mdc`. Registry + install
+proof: `GET /api/agent-shells/skills`; drift: generator `--check`.

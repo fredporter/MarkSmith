@@ -502,10 +502,6 @@ watch(activeTab, (tab) => {
   .doc-docs-layout {
     flex-direction: column;
   }
-
-  .docs-main {
-    padding: var(--usx-spacing-md);
-  }
 }
 
 /* ─── Loading / Empty ──────────────────────────────────────────── */

@@ -2,7 +2,9 @@
   <aside class="docs-sidebar doc-sidebar" aria-label="Documentation navigation">
     <div class="docs-sidebar__head">
       <label class="docs-sidebar__filter">
-        <UIcon name="search" aria-hidden="true" />
+        <span class="docs-sidebar__filter-icon">
+          <UIcon name="search" aria-hidden="true" />
+        </span>
         <input
           v-model="filter"
           type="search"
@@ -133,26 +135,44 @@ const filter = ref("");
 .docs-sidebar__filter {
   display: flex;
   align-items: center;
-  gap: var(--usx-spacing-xs);
   flex: 1;
   min-width: 0;
+  padding: var(--usx-spacing-xs);
   padding-inline: var(--usx-spacing-sm);
   border: var(--usx-border-width) solid var(--usx-color-border);
   border-radius: var(--usx-radius-sm);
   background: var(--usx-color-background);
   color: var(--usx-color-on-surface-muted);
+  position: relative;
 }
 
-.docs-sidebar__filter input {
+.docs-sidebar__filter-icon {
+  position: absolute;
+  left: var(--usx-spacing-xs);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--usx-color-on-surface-muted);
+}
+
+.docs-sidebar__filter-icon .u-icon {
+  width: var(--usx-icon-size);
+  height: var(--usx-icon-size);
+}
+
+.docs-sidebar__filter input[type="search"] {
   inline-size: 100%;
   min-width: 0;
-  height: 32px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  height: 100% !important;
+  min-height: var(--usx-control-height) !important;
+  min-block-size: var(--usx-control-height) !important;
+  margin: 0 !important;
+  padding: 0 var(--usx-control-padding-inline) !important;
+  padding-left: calc(var(--usx-spacing-xs) + var(--usx-icon-size)) !important;
+  border: 0 !important;
+  background: transparent !important;
   color: var(--usx-color-on-surface);
   font: inherit;
+  position: relative;
 }
 
 .docs-sidebar__filter input:focus-visible {

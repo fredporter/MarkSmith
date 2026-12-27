@@ -756,7 +756,7 @@ def test_wpmudev_step_is_decision_not_rotation(fake, monkeypatch):
     monkeypatch.setattr(api, "_fst_collection", lambda: {"enabled": True})
     story = next(s for s in api.outstanding()
                  if s["id"] == "exposed-keys-rotation")
-    assert story["parkedUntil"] == "2026-12-28"
+    assert "parkedUntil" not in story  # rotation done 2026-12-26
     step = next(s for s in story["steps"]
                 if "github-oauth" in s["namespace"])
     assert step["kind"] == "secret"
@@ -997,14 +997,14 @@ def test_merge_markers_applies_and_clears_outstanding(fake, monkeypatch):
     labels = [s["label"] for s in story["steps"]]
     assert not any("OpenRouter" in label for label in labels)
     assert not any("ecosystem" in label for label in labels)
-    assert story["parkedUntil"] == "2026-12-28"  # parked behaviour kept
+    assert "parkedUntil" not in story
 
 
 def test_linux_server_badge_matches_current_hub_work(monkeypatch):
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
     items = {s["id"]: s for s in api.outstanding()}
-    assert "exposed-keys-rotation" not in items  # parked until 2026-12-28
+    assert "exposed-keys-rotation" in items  # unparked: rotation done 2026-12-26
     assert "marksmith-direct-gemini" not in items
     assert "agent-shells" not in items
     assert "cmmint-usb-restart-test" not in items
@@ -1150,7 +1150,7 @@ def test_parked_story_named_not_counted(monkeypatch):
     parked = api.parked_stories()
     assert [(p["id"], p["stepCount"]) for p in parked] == [
         ("exposed-keys-rotation", 6)]  # wonderland re-audit excluded
-    assert parked[0]["parkedUntil"] == "2026-12-28"
+    assert parked[0].get("parkedUntil") is None  # rotation done, unparked
 
 
 def test_everland_home_ssh_is_reconcile_only(monkeypatch, tmp_path):

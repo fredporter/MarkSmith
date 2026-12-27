@@ -107,14 +107,12 @@ STORIES = [
         ],
     },
     {
-        # Exposed keys (auditor 2026-12-24): revoke the old key at the
-        # provider, paste the new one here. Parked by Fred until
-        # Mon 28 Dec 2026; listed as parked, not counted, until then.
+        # Exposed keys (auditor 2026-12-24): Fred rotated them
+        # 2026-12-26, fresh keys added on wonderland; rotation
+        # markers sync locally, secret values stay per-device.
         "id": "exposed-keys-rotation",
         "title": "Exposed keys — replace them",
         "workspace": "wizard", "category": "system",
-        "parkedUntil": "2026-12-28",
-        "parkedNote": "Parked until Mon 28 Dec 2026.",
         "requires": [
             ("snackbar/marksmith/env/openrouter-api-key", "marksmith",
              "Replace the OpenRouter key", "rotate-secret",

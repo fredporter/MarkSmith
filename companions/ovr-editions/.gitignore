@@ -1,0 +1,3 @@
+# Enquiry inbox + runtime data: markdown files land here, never in git.
+data/
+node_modules/

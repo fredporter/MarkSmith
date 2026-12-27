@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "ovr": "7.1.1"
+  },
+  "description": "ovr pilot companion: PublishSmith edition server — one route, three faces (HTML, Markdown, MCP tool). Ross adoption order #5.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT",
+  "name": "@udos/ovr-editions",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

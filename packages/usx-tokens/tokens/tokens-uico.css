@@ -7,10 +7,14 @@
      2. this file         (@layer usx.tokens) — --usx-* names onto uico vars
      3. tokens/*.css + themes + usx-prose + usx-reader (existing USX)
 
-   Existing USX tokens are unlayered, so they OVERRIDE this layered map:
-   uico is the base/fallback layer and landing it changes no current
-   USX value. Themes may later seed --base/--accent/--destructive and
-   retire hex pairs surface by surface (Fred/Codex call).
+   Estate flipped to uico colours 2026-12-27 (Fred approved after the
+   specimen preview): tokens-color.css / tokens-components.css /
+   tokens-elements.css now seed the flipped roles from these same uico
+   vars unlayered, themes/dark.css dropped its overrides for them
+   (light-dark() pairs), and the box model is border-box estate-wide.
+   This layered map stays as the documented contract; unflipped roles
+   (secondary/success/warning/info/accent, type/spacing scales) keep
+   their USX values, which still override this layer.
    uico supplies: OKLCH --base-50..950, --background/--foreground,
    --muted-*/--primary-*/--secondary-*/--accent-*/--destructive-*,
    --border, --font-family-sans/mono, --size-1..10, --font-size-1..10,
@@ -102,11 +106,9 @@
    (navy in dark). USX background token owns the canvas again. */
 html { background: var(--usx-color-background); }
 
-/* Seed bridge (unlayered): uico base paints headings/code/table-heads
-   with --heading-foreground where USX set no colour. Seed it from the
-   USX on-surface token so landing uico changes no current colour;
-   dark theme follows via the token. */
-:root { --heading-foreground: var(--usx-color-on-surface); }
+/* Heading seed (unlayered): flipped 2026-12-27 to the uico heading
+   pair, exactly as the specimen previewed. */
+:root { --heading-foreground: light-dark(var(--base-900), var(--base-200)); }
 
 /* Heading bridge (unlayered, low specificity): uico base sets heading
    line-height/letter-spacing where USX was silent, shifting glyphs.
@@ -114,10 +116,8 @@ html { background: var(--usx-color-background); }
    their own values still win. Verified by reader screenshot diff. */
 h1, h2, h3, h4, h5, h6 { line-height: inherit; letter-spacing: inherit; }
 
-/* Box-model bridge (unlayered): uico preflight flips every element to
-   border-box; USX surfaces were built content-box (reader topbar
-   49px -> 48px, 1px shift everywhere). Restore content-box; class-
-   scoped USX box-sizing rules still win. Flipping the estate to
-   border-box is a Fred/Codex styling call, not a base-layer side
-   effect. Verified by reader screenshot diff (light + dark). */
-*, ::before, ::after { box-sizing: content-box; }
+/* Box model (unlayered): estate flipped to border-box 2026-12-27
+   (Fred approved after the specimen preview). Stated unlayered so it
+   wins over any layered preflight; class-scoped USX box-sizing rules
+   with higher specificity still win where a surface needs them. */
+*, ::before, ::after { box-sizing: border-box; }

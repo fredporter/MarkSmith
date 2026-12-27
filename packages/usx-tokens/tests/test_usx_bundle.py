@@ -125,17 +125,34 @@ def test_drab_js_reader_controls_vendored_and_wired():
                    "assets/reader/reader-controls.js", "parents[3]"]:
         assert needle in pub, needle
 
-def test_uico_flip_specimen_is_scoped_preview_only():
+def test_uico_colour_flip_landed_estate_wide():
+    # Fred approved the specimen flip 2026-12-27; bundle ships it.
+    css = bundle()
+    assert "data-uico-flip" not in css  # flip is canonical, not scoped
+    for needle in ["--usx-color-background: var(--background);",
+                   "--usx-color-surface: var(--muted-background);",
+                   "--usx-color-primary: var(--accent-background);",
+                   "--usx-color-danger: var(--destructive-background);",
+                   "--usx-color-border: light-dark(var(--base-200), var(--base-700));",
+                   "--usx-radius-md: calc(var(--border-radius) * 2);",
+                   "--usx-card-border: var(--border);",
+                   "--usx-control-border: var(--border);",
+                   "*, ::before, ::after { box-sizing: border-box; }"]:
+        assert needle in css, needle
+    assert "box-sizing: content-box" not in css
+    # Dark theme no longer overrides flipped roles (light-dark pairs).
+    dark = (PKG / "themes/dark.css").read_text()
+    for gone in ["--usx-color-background:", "--usx-color-surface:",
+                 "--usx-color-primary:", "--usx-color-danger:",
+                 "--usx-color-border:"]:
+        assert gone not in dark, gone
+    # Specimen kept as the approved record, still attribute-scoped.
     flip = (PKG / "specimen/uico-flip.css").read_text()
     assert 'html[data-uico-flip="on"]' in flip
-    assert "border-box" in flip and "var(--background)" in flip
-    # No unscoped flip: every rule selector carries the attribute scope.
     import re
     body = re.sub(r"/\*.*?\*/", "", flip, flags=re.S)
     for sel in re.findall(r"([^{}]+)\{", body):
         assert "data-uico-flip" in sel, sel
-    # Estate bundle does not carry the flip.
-    assert "data-uico-flip" not in bundle()
     html = (PKG / "specimen/index.html").read_text()
     assert "uico-flip.css" in html and "style=" not in html
 

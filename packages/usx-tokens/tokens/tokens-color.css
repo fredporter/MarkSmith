@@ -4,6 +4,13 @@
    All color values live here. Themes override these variables only.
    Components reference them ONLY via var(--usx-color-*) — never #hex.
 
+   Estate flipped to uico colours 2026-12-27 (Fred approved after the
+   specimen preview): background/surface/primary/danger/border roles
+   seed from the uico OKLCH vars in vendor/uico.css (light-dark()
+   pairs, so themes/dark.css no longer overrides them). Roles with no
+   uico equivalent (secondary/success/warning/info/accent) keep the
+   Bootstrap 6 stops below; dark.css still swaps those.
+
    Shared by uCore (ui-hub-vue) and HomeNest (console).
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -115,13 +122,13 @@
   --usx-color-gray-900: #171a1d;
 
   /* ===== PRIMARY ===== */
-  --usx-color-primary: var(--usx-color-blue-600);
-  --usx-color-primary-hover: var(--usx-color-blue-700);
+  --usx-color-primary: var(--accent-background);
+  --usx-color-primary-hover: var(--accent);
   --usx-color-primary-active: var(--usx-color-blue-800);
-  --usx-color-primary-disabled: var(--usx-color-blue-200);
+  --usx-color-primary-disabled: var(--muted-foreground);
   --usx-color-primary-surface: var(--usx-color-blue-050);
   --usx-color-primary-border: var(--usx-color-blue-300);
-  --usx-color-on-primary: #ffffff;
+  --usx-color-on-primary: var(--accent-foreground);
 
 
   /* ===== SECONDARY (Bootstrap 6: gray) ===== */
@@ -134,20 +141,20 @@
   --usx-color-on-secondary: #ffffff;
 
   /* ===== SURFACE ===== */
-  --usx-color-surface: #ffffff;
-  --usx-color-surface-hover: #f8f9fa;
+  --usx-color-surface: var(--muted-background);
+  --usx-color-surface-hover: var(--secondary-background);
   --usx-color-surface-active: #e9ecef;
   --usx-color-surface-disabled: #dee2e6;
-  --usx-color-surface-variant: #f1f3f5;
-  --usx-color-on-surface: #212529;
-  --usx-color-on-surface-muted: #6c757d;
+  --usx-color-surface-variant: var(--secondary-background);
+  --usx-color-on-surface: var(--foreground);
+  --usx-color-on-surface-muted: var(--muted-foreground);
 
   /* ===== BACKGROUND ===== */
-  --usx-color-background: #ffffff;
+  --usx-color-background: var(--background);
   --usx-color-background-alt: #f8f9fa;
 
   /* ===== BORDER ===== */
-  --usx-color-border: #dee2e6;
+  --usx-color-border: light-dark(var(--base-200), var(--base-700));
   --usx-color-border-light: #e9ecef;
   --usx-color-border-dark: #adb5bd;
 
@@ -174,11 +181,11 @@
   --usx-color-on-warning: #ffffff;
 
   /* danger = red */
-  --usx-color-danger: var(--usx-color-red-600);
+  --usx-color-danger: var(--destructive-background);
   --usx-color-danger-hover: var(--usx-color-red-700);
   --usx-color-danger-surface: var(--usx-color-red-050);
   --usx-color-danger-border: var(--usx-color-red-300);
-  --usx-color-on-danger: #ffffff;
+  --usx-color-on-danger: var(--destructive-foreground);
 
   /* info = cyan */
   --usx-color-info: var(--usx-color-cyan-700);

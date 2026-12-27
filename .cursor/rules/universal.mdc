@@ -109,6 +109,17 @@ enforce the mechanical parts; the rest is on you. Full text:
   `snackbar://marksmith/mcp/token`. Read-only tools by default.
 - Cursor reads `.cursor/mcp.json`. The local API must be running.
 
+## Route-as-MCP
+- One route, three faces: HTML for people, Markdown for agents
+  (Accept: text/markdown), MCP tool per described route. Standard:
+  docs/ROUTE-AS-MCP.md; live index GET /api/route-descriptors,
+  MCP bridge GET /api/route-descriptors/mcp-tools.
+- New route = handler + one descriptor in
+  backend/app/api/route_descriptors.py (id, method, path, summary,
+  inputs schema, faces, auth scope, lane, write policy). MCP face is
+  read-only; write routes are propose or write-on-tap with no MCP
+  tool. Descriptors are metadata only, never secret values.
+
 ## Home network
 - Tailscale is the private path between machines. Read live status from
   `GET /api/system/space/tailscale` or the Tailscale CLI. On this Mac the

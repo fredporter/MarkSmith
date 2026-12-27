@@ -197,6 +197,26 @@ export function createServer(): McpServer {
   );
 
   server.registerTool(
+    "routes.descriptors.list",
+    {
+      description:
+        "List Route-as-MCP descriptors: every described route with its HTML/Markdown/MCP faces, auth scope, lane, and write policy. Standard: docs/ROUTE-AS-MCP.md.",
+      inputSchema: z.object({}),
+    },
+    async () => read("/api/route-descriptors"),
+  );
+
+  server.registerTool(
+    "routes.descriptor.get",
+    {
+      description: "Read one Route-as-MCP descriptor by dotted id (the MCP tool name).",
+      inputSchema: z.object({ id: z.string().min(1).max(200) }),
+    },
+    async ({ id }) =>
+      read(`/api/route-descriptors/${encodeURIComponent(id)}`),
+  );
+
+  server.registerTool(
     "knowledge.search",
     {
       description: "Search indexed knowledge and memory Markdown through the canonical uKnowledge route.",

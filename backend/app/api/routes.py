@@ -146,6 +146,10 @@ def register_routes(app: web.Application) -> None:
     from .agent_shells_api import register_agent_shells_routes
     register_agent_shells_routes(app)
 
+    # Route-as-MCP descriptors — one route, three faces (docs/ROUTE-AS-MCP.md)
+    from .route_descriptors import register_route_descriptor_routes
+    register_route_descriptor_routes(app)
+
     from .home_ssh_api import register_home_ssh_routes
     register_home_ssh_routes(app)
 

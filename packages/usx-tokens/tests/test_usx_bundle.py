@@ -58,6 +58,24 @@ def test_reader_source_is_token_only():
     import re
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", css)
 
+def test_bundle_carries_uico_base_under_usx_and_drab_reader():
+    css = bundle()
+    # Depot-pinned uico 0.12.0 vendor copy (pristine Depot sha256 6013c4a8..;
+    # vendor copy differs only by 2 trailing-whitespace lines trimmed for the
+    # commit guardrail whitespace check)
+    vendor = (PKG / "vendor/uico.css").read_bytes()
+    assert hashlib.sha256(vendor).hexdigest() == \
+        "517ec4e965f324411cc8812dbc149f5d0388db1c4fad4b8c7c4b3ceec0c40fb1"
+    assert (PKG / "vendor/uico-LICENSE").exists()
+    # order: uico base -> token map -> existing USX tokens -> drab reader
+    order = [css.index("===== vendor/uico.css"), css.index("===== tokens/tokens-uico.css"),
+             css.index("===== tokens/tokens-color.css"), css.index("===== reader/drab-reader.css")]
+    assert order == sorted(order), order
+    for needle in ["@layer theme", "--base-50", "--usx-color-background: var(--background)",
+                   "drab-share", "drab-tablesort"]:
+        assert needle in css, needle
+    assert "drab-copy" not in css  # not an element in pinned drab 8.0.4
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"): fn(); print("ok", name)

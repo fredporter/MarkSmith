@@ -63,4 +63,4 @@
 | mivia | Mivia | watchlist | unverified |
 | gary | Gary (marketing) | excluded | n/a |
 
-Canonical skills: 25 in `skills/<name>/SKILL.md`, installed per shell as symlinks by the generator. Registry: `GET /api/agent-shells/skills`.
+Canonical skills: 27 in `skills/<name>/SKILL.md`, installed per shell as symlinks by the generator. Registry: `GET /api/agent-shells/skills`.

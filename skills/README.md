@@ -15,6 +15,7 @@ here (or of the owning repo named below), never a second source of truth.
 | apple-snacks | MarkSmith for Mac |
 | gridcore-recipe, teletext-graphics, teletext-page | uCode `skills/` (page content). Host page rule: MarkSmith `gridcore-page`. |
 | wordpress-php, wp-operations | wp-operations `skills/` |
+| plought-decision, weeknights-meal-binder | MarkSmith `skills/` (this directory) — Ross adoption 2026-12-27, Approved-by: Fred; Agent Digital copies under `~/workspace/custom-skills/` (snake_case dirs) are mirrors. Edit here, then sync the mirror. |
 
 ## Install
 

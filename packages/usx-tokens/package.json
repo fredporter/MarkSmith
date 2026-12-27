@@ -1,6 +1,6 @@
 {
   "name": "@udos/usx-tokens",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "USX Design Token System \u2014 shared CSS custom properties for uDos surfaces (uCore + HomeNest)",
   "type": "module",
   "main": "usx-standard.css",
@@ -15,7 +15,10 @@
     "usx-prose.css",
     "VERSION",
     "templates/gh-pages-edition/*",
-    "README.md"
+    "README.md",
+    "vendor/uico.css",
+    "vendor/uico-LICENSE",
+    "reader/drab-reader.css"
   ],
   "exports": {
     ".": "./usx-standard.css",
@@ -40,7 +43,10 @@
     "./tokens/layout": "./tokens/tokens-layout.css",
     "./tokens/elements": "./tokens/tokens-elements.css",
     "./usx.css": "./usx.css",
-    "./usx-reader.css": "./usx-reader.css"
+    "./usx-reader.css": "./usx-reader.css",
+    "./vendor/uico.css": "./vendor/uico.css",
+    "./tokens/uico": "./tokens/tokens-uico.css",
+    "./reader/drab-reader.css": "./reader/drab-reader.css"
   },
   "repository": {
     "type": "git",

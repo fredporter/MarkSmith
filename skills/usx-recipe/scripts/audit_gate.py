@@ -17,6 +17,9 @@ def scan(paths):
     for p in paths:
         if p.suffix not in ('.vue','.css','.scss'): continue
         if 'gridcore' in str(p).lower() or 'ucode' in str(p).lower(): continue
+        # Depot-pinned third-party vendor copies stay byte-identical (hash-tested);
+        # the generated usx.css bundle carries token definitions by design.
+        if '/vendor/' in str(p) or str(p).endswith('usx-tokens/usx.css') or 'gh-pages-edition/usx.css' in str(p): continue
         for i,line in enumerate(p.read_text(errors='ignore').splitlines(),1):
             for name,rx in RULES:
                 if rx.search(line): hits.append(f"{p}:{i} {name}: {line.strip()[:120]}")

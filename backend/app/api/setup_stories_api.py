@@ -511,8 +511,14 @@ STORIES = [
         # Markup commit lane 2026-12-25: iMac GitHub SSH key refused
         # (Permission denied (publickey)) though it authenticated
         # 24 Dec; iMac synced via HTTPS fetch, remote unchanged.
-        # Step verifies live from the iMac; it never generates,
-        # replaces or deletes keys — that needs Fred's approval.
+        # 2026-12-27: Fred deleted every GitHub SSH key on 25 Dec, so
+        # all three hosts re-register their existing public keys (no
+        # regeneration). everland + wonderland public keys collected
+        # live 27 Dec and embedded below ready to copy; agentdigital
+        # was offline (last seen ~15h), so its step serves that host's
+        # exact local public key as the copy text when it wakes.
+        # Steps verify live per device; they never generate, replace
+        # or delete keys — that needs Fred's approval.
         "id": "imac-github-ssh",
         "title": "GitHub SSH — prove login on this device",
         "workspace": "wizard", "category": "system",
@@ -521,37 +527,51 @@ STORIES = [
              "Re-register the agentdigital GitHub SSH key", "secret",
              {"devices": ["agentdigital"],
               "proof": "github-ssh",
-              "detail": "This iMac still cannot log in to GitHub over "
-              "SSH. Register only this device's public key at GitHub, "
-              "title agentdigital github. Then tap Verify. The card "
-              "stays until GitHub accepts that login. Never paste a "
-              "private key. The passphrase, when the key has one, stays "
-              "in the Secret Store as "
+              "detail": "Fred deleted every GitHub SSH key on 25 Dec, "
+              "so this iMac cannot log in to GitHub over SSH. Copy "
+              "the public key below (this device's exact "
+              "github.com key, read live), open GitHub new SSH key, "
+              "title it agentdigital github, paste, save. Then tap "
+              "Verify. The card stays until GitHub accepts that "
+              "login. Never paste a private key. The passphrase, "
+              "when the key has one, stays in the Secret Store as "
               "snackbar://ssh/freddy-imac/github-passphrase. Safe to redo.",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
               "action": "verify-github-ssh",
               "actionLabel": "Verify GitHub SSH"}),
             ("snackbar/marksmith/github/dell-ssh-verified", "marksmith",
-             "Confirm everland GitHub SSH", "secret",
+             "Re-register the everland GitHub SSH key", "secret",
              {"devices": ["everland"],
               "proof": "github-ssh",
-              "detail": "On everland, GitHub SSH must answer Hi "
-              "fredporter. Tap Verify on this machine. The private "
-              "key stays on everland. Never paste it.",
-              "linkLabel": "Open GitHub SSH keys",
-              "link": "https://github.com/settings/keys",
+              "detail": "Fred deleted every GitHub SSH key on 25 Dec. "
+              "On everland, copy the public key below, open GitHub new "
+              "SSH key, title it everland github, paste, save. "
+              "Fingerprint SHA256:V73bw5iViYKsoPCsL7zFBakb3QKD3pqGXCOei9xPmCk "
+              "(~/.ssh/github_ed25519.pub). Then tap Verify — GitHub "
+              "SSH must answer Hi fredporter. The private key stays "
+              "on everland. Never paste it. Safe to redo.",
+              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBV1mW6mM8Va7wQrkelxEJqccZksFCuaKBVRULpcV+P2 fredporter@linux",
+              "linkLabel": "Open GitHub new SSH key",
+              "link": "https://github.com/settings/ssh/new",
               "action": "verify-github-ssh",
               "actionLabel": "Verify GitHub SSH"}),
             ("snackbar/marksmith/github/macbook-ssh-verified", "marksmith",
-             "Confirm wonderland GitHub SSH", "secret",
+             "Re-register the wonderland GitHub SSH key", "secret",
              {"devices": ["wonderland"],
               "proof": "github-ssh",
-              "detail": "On wonderland, GitHub SSH must answer Hi "
-              "fredporter. Tap Verify on this machine. The private "
-              "key stays on wonderland. Never paste it.",
-              "linkLabel": "Open GitHub SSH keys",
-              "link": "https://github.com/settings/keys",
+              "detail": "Fred deleted every GitHub SSH key on 25 Dec. "
+              "On wonderland, copy the public key below, open GitHub "
+              "new SSH key, title it wonderland github, paste, save. "
+              "Fingerprint SHA256:Y1RsMVWoS+vcHVowMJvqJv6uvVJeOdOXstfH2HGF6fA "
+              "(~/.ssh/wonderland_ed25519.pub — the github.com "
+              "IdentityFile in ~/.ssh/config, not github_ed25519). "
+              "Then tap Verify — GitHub SSH must answer Hi "
+              "fredporter. The private key stays on wonderland. "
+              "Never paste it. Safe to redo.",
+              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGo9oPpLnRJW3l6eIAPJbHxu3xwnKuerUawWVHv20djF wonderland",
+              "linkLabel": "Open GitHub new SSH key",
+              "link": "https://github.com/settings/ssh/new",
               "action": "verify-github-ssh",
               "actionLabel": "Verify GitHub SSH"}),
         ],
@@ -1194,15 +1214,52 @@ def setup_step_command(story_id: str, step: dict) -> str:
     return f"{SETUP_STEP_CLI} {story_id} {key}".strip()
 
 
+def _github_identity_pubkey_path() -> Path:
+    """Public key for the github.com IdentityFile in ~/.ssh/config.
+
+    wonderland's github.com key is wonderland_ed25519, not
+    github_ed25519 (that one is WPMU DEV), so the config wins.
+    Falls back to github_ed25519.pub. Never a private key path
+    beyond appending .pub to the configured identity name.
+    """
+    fallback = Path.home() / ".ssh" / "github_ed25519.pub"
+    try:
+        lines = (Path.home() / ".ssh" / "config").read_text(
+            encoding="utf-8", errors="ignore").splitlines()
+    except OSError:
+        return fallback
+    in_github = False
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(None, 1)
+        key = parts[0].lower()
+        value = parts[1].strip() if len(parts) > 1 else ""
+        if key == "host":
+            in_github = "github.com" in value.split()
+        elif in_github and key == "identityfile" and value:
+            if value == "~" or value.startswith("~/"):
+                identity = Path.home() / value[2:]
+            else:
+                identity = Path(value)
+            if not identity.is_absolute():
+                identity = Path.home() / identity
+            return Path(str(identity) + ".pub")
+    return fallback
+
+
 def _local_github_pubkey() -> str:
     """This host's GitHub public key, or empty. Never a private key."""
-    path = Path.home() / ".ssh" / "github_ed25519.pub"
-    try:
-        text = path.read_text(encoding="utf-8").strip()
-    except OSError:
-        return ""
-    if text.startswith(("ssh-ed25519 ", "ssh-rsa ", "ecdsa-sha2-nistp256 ")):
-        return text
+    for path in (_github_identity_pubkey_path(),
+                 Path.home() / ".ssh" / "github_ed25519.pub"):
+        try:
+            text = path.read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if text.startswith(("ssh-ed25519 ", "ssh-rsa ",
+                            "ecdsa-sha2-nistp256 ")):
+            return text
     return ""
 
 
@@ -1220,7 +1277,9 @@ def decorate_setup_step(story_id: str, step: dict) -> dict:
                 {"value": value, "label": value}
                 for value in sorted(allowed)
             ]
-    if out.get("proof") == "github-ssh" and not out.get("copyText"):
+    if out.get("proof") == "github-ssh":
+        # Live local public key wins over the embedded collected
+        # copy, so a future key rotation never serves a stale key.
         pubkey = _local_github_pubkey()
         if pubkey:
             out["copyText"] = pubkey

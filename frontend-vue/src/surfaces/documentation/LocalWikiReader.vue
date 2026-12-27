@@ -39,6 +39,11 @@
       </div>
 
       <div class="wiki-toolbar__right">
+        <div class="wiki-theme-switcher" role="group" aria-label="Reader theme">
+          <button v-for="mode in THEME_MODES" :key="mode.id" type="button" class="usx-btn wiki-btn"
+            :aria-pressed="settings.themeMode === mode.id" :title="`${mode.label} theme`"
+            @click="settings.setThemeMode(mode.id)">{{ mode.label }}</button>
+        </div>
         <button v-if="activePath" class="usx-btn wiki-btn" :aria-pressed="showProperties" aria-label="Document properties" title="Show or hide document properties" @click="showProperties=!showProperties"><UIcon name="label" /></button>
         <button v-if="headings.length>2" class="usx-btn wiki-btn" :aria-pressed="showContents" aria-label="Table of contents" title="Show or hide table of contents" @click="showContents=!showContents"><UIcon name="format_list_bulleted" /></button>
         <details v-if="activeOverlay && activeOverlay.effective_layer !== null" class="wiki-reader-actions"><summary class="usx-btn" aria-label="Document actions" title="Document actions"><UIcon name="more_horiz" /></summary><div class="wiki-reader-actions__menu">          <button v-if="!settings.advancedView && activeOverlay?.effective_layer === 0" class="usx-btn" :disabled="customizingOverlay" @click="customizeInVault">Save a personal copy</button>
@@ -163,7 +168,7 @@
     </header>
 
     <div class="wiki-body">
-      <nav class="wiki-sidebar" aria-label="Knowledge navigation">
+      <nav class="wiki-sidebar doc-sidebar" aria-label="Knowledge navigation">
         <button type="button" class="usx-btn wiki-sidebar__home" @click="openLibraryIndex">
           Global Knowledge
         </button>
@@ -179,7 +184,7 @@
         </button>
       </nav>
       <!-- Main Article Reader -->
-      <main class="wiki-content">
+      <main class="wiki-content doc-reader-pane">
         <div v-if="loadingContent" class="wiki-loading-content">
           <UIcon name="sync" /> Loading document…
         </div>
@@ -193,6 +198,9 @@
           :loading="loadingTree"
           :error="treeError"
           :advanced="settings.advancedView"
+          :libraries="publicLibraries"
+          :host="librariesHost"
+          @open-library="openLibrary"
           @open-topic="openIndexTopic"
           @open-document="openIndexDocument"
           @search="openIndexSearch"
@@ -216,7 +224,7 @@
           </template>
         </section>
 
-        <article v-else class="wiki-article">
+        <article v-else class="wiki-article usx-reader-main">
           <div class="wiki-document-heading">
             <h1 tabindex="0">{{ readingTitle }}</h1>
             <button v-if="documentLoaded && activePath.toLowerCase().endsWith('.md')" type="button"
@@ -246,6 +254,7 @@
               <span class="usx-frontmatter-chip wiki-layer-chip wiki-layer-chip--offline">
                 <UIcon name="cloud_off" size="xs" /> 100% Offline
               </span>
+              <span class="usx-frontmatter-chip">{{ articleTierLabel }}</span>
             </div>
           </div>
 
@@ -268,9 +277,37 @@
           </div>
 
           <!-- Rendered HTML Document Body -->
+          <div v-if="publishedArticleUrl" class="wiki-published-url">
+            <span>Published:</span>
+            <code>{{ publishedArticleUrl }}</code>
+            <button type="button" class="usx-btn wiki-btn" @click="copyPublishedUrl">
+              {{ copiedPublished ? "Copied" : "Copy" }}
+            </button>
+            <span v-if="librariesOffline" role="status">Cloud unreachable — reading from the local mirror.</span>
+          </div>
+          <details v-if="activeSource === 'public' && activePath.startsWith('global-knowledge/')" class="wiki-submit">
+            <summary>Suggest an update (Submission to Wizard)</summary>
+            <p>global-knowledge is Wizard-owned and read-only. Your update joins the Developer-flow review queue; nothing is published until Wizard accepts it.</p>
+            <label>Author <input v-model="suggestAuthor" class="wiki-input" autocomplete="name" /></label>
+            <label>Title <input v-model="suggestTitle" class="wiki-input" /></label>
+            <label>Tier
+              <select v-model="suggestTier" class="wiki-input">
+                <option value="published-cloud">Published · mirrored locally</option>
+                <option value="local-only">Local only · home network</option>
+              </select>
+            </label>
+            <label>Tags (comma separated) <input v-model="suggestTags" class="wiki-input" /></label>
+            <label>Proposed article markdown
+              <textarea v-model="suggestBody" class="wiki-textarea" rows="10" />
+            </label>
+            <button type="button" class="usx-btn usx-btn--primary" :disabled="suggestBusy" @click="submitSuggestion">
+              {{ suggestBusy ? "Submitting…" : "Submit for Wizard review" }}
+            </button>
+            <p v-if="suggestOutcome" role="status">{{ suggestOutcome }}</p>
+          </details>
           <div
             ref="wikiProseRef"
-            class="wiki-prose usx-prose"
+            class="wiki-prose usx-prose doc-prose"
             v-html="renderedHtml"
             @click="handleProseClick"
           />
@@ -497,7 +534,7 @@
 
             <div class="wiki-form-group">
               <label>Author / Pseudonym</label>
-              <input v-model="submissionAuthor" type="text" placeholder="Your name" class="wiki-input" />
+              <input v-model="suggestAuthor" type="text" placeholder="Your name" class="wiki-input" />
             </div>
 
             <div class="wiki-form-group">
@@ -729,6 +766,7 @@ import KnowledgeIndex from "./panels/KnowledgeIndex.vue";
 import type {
   KnowledgeDocumentView,
   KnowledgeLayerCounts,
+  PublicLibraryView,
   KnowledgeTopicView,
 } from "./documentationNav";
 import {
@@ -762,6 +800,90 @@ interface HeadingItem {
   level: number;
 }
 
+const THEME_MODES = [
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+  { id: "system", label: "System" },
+] as const;
+const publicLibraries = ref<PublicLibraryView[]>([]);
+const librariesHost = ref("");
+const librariesOffline = ref(false);
+const copiedPublished = ref(false);
+const suggestTitle = ref("");
+const suggestTier = ref("published-cloud");
+const suggestTags = ref("");
+const suggestBody = ref("");
+const suggestBusy = ref(false);
+const suggestOutcome = ref("");
+async function loadLibraries() {
+  try {
+    const res = await fetch("/api/docs/wiki/libraries");
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    publicLibraries.value = data.libraries ?? [];
+    librariesHost.value = data.host ?? "";
+    librariesOffline.value = false;
+  } catch {
+    // Published-cloud content is mirrored locally: the reader keeps
+    // working from the local mirror when the cloud copy is unreachable.
+    librariesOffline.value = true;
+  }
+}
+function openLibrary(library: PublicLibraryView & { source?: string; external?: boolean }) {
+  if (library.external && library.published_url) {
+    window.open(library.published_url, "_blank", "noopener");
+    return;
+  }
+  void openArticle(library.source || "public", library.article);
+}
+const publishedArticleUrl = computed(() => {
+  if (!activePath.value) return "";
+  const library = publicLibraries.value.find((item) =>
+    item.published_url && activePath.value.startsWith(item.article.replace(/README\.md$/, "")));
+  if (library?.published_url && activePath.value === library.article) return library.published_url;
+  if (!librariesHost.value || activeSource.value !== "public") return "";
+  return `https://${librariesHost.value}:8443/documentation?tab=wiki&source=public&article=${encodeURIComponent(activePath.value)}`;
+});
+const articleTierLabel = computed(() => {
+  const tier = readingDocument.value.frontmatter.tier;
+  if (tier === "local-only") return "Local only · home network";
+  if (tier === "published-cloud" || activePath.value.startsWith("global-knowledge/")) {
+    return "Published · mirrored locally · offline-ready";
+  }
+  return "Local mirror";
+});
+async function copyPublishedUrl() {
+  try {
+    await navigator.clipboard.writeText(publishedArticleUrl.value);
+    copiedPublished.value = true;
+  } catch { copiedPublished.value = false; }
+}
+async function submitSuggestion() {
+  suggestBusy.value = true;
+  suggestOutcome.value = "";
+  try {
+    const res = await fetch("/api/docs/wiki/submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: suggestTitle.value || readingTitle.value,
+        body: suggestBody.value,
+        target: activePath.value,
+        author: suggestAuthor.value || "anonymous",
+        tier: suggestTier.value,
+        tags: suggestTags.value.split(",").map((tag) => tag.trim()).filter(Boolean),
+      }),
+    });
+    const data = await res.json();
+    suggestOutcome.value = res.ok || res.status === 202
+      ? `Submitted (${data.id}) — status ${data.status}. Wizard reviews it in Developer flow.`
+      : data.error || `Submission returned ${res.status}`;
+  } catch {
+    suggestOutcome.value = "Submission failed — is the local backend reachable?";
+  } finally {
+    suggestBusy.value = false;
+  }
+}
 const loadingTree = ref(true);
 const treeError = ref("");
 const loadingContent = ref(false);
@@ -1107,7 +1229,7 @@ const fedOverlays = ref<any[]>([]);
 const fedSubmissions = ref<any[]>([]);
 const loadingFed = ref(false);
 
-const submissionAuthor = ref("sovereign-user");
+const suggestAuthor = ref("sovereign-user");
 const submissionNotes = ref("");
 const submissionType = ref("canonical_patch");
 const preflightResult = ref<any>(null);
@@ -1367,7 +1489,7 @@ async function submitPackage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         path: activeOverlay.value.rel_path,
-        author: submissionAuthor.value,
+        author: suggestAuthor.value,
         notes: submissionNotes.value,
         submission_type: submissionType.value,
       }),
@@ -1564,6 +1686,7 @@ onMounted(() => {
   window.addEventListener("keydown", onKeydown);
   document.addEventListener("keydown", readingKeydown);
   loadTree();
+  void loadLibraries();
 });
 
 onUnmounted(() => {
@@ -2642,6 +2765,10 @@ onUnmounted(() => {
   border-radius: var(--usx-radius-sm);
   margin-right: 4px;
 }
+.wiki-theme-switcher { display: inline-flex; gap: var(--usx-spacing-xs); }
+.wiki-published-url { display: flex; flex-wrap: wrap; align-items: center; gap: var(--usx-spacing-sm); padding-block: var(--usx-spacing-sm); color: var(--usx-color-on-surface-muted); font-family: var(--usx-font-family-sans); font-size: var(--usx-font-size-sm); overflow-wrap: anywhere; }
+.wiki-submit { display: flex; flex-direction: column; gap: var(--usx-spacing-sm); padding: var(--usx-spacing-md); border: var(--usx-border-width) solid var(--usx-color-border); border-radius: var(--usx-radius-md); background: var(--usx-color-surface); font-family: var(--usx-font-family-sans); font-size: var(--usx-font-size-sm); }
+.wiki-submit label { display: flex; flex-direction: column; gap: var(--usx-spacing-xs); }
 </style>
 
 <style scoped>

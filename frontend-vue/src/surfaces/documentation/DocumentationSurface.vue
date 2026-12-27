@@ -35,7 +35,7 @@
           @outline="scrollDocsOutline"
           @refresh="ensureDocsTree"
         />
-        <div ref="docsScroll" class="docs-main">
+        <div ref="docsScroll" class="docs-main doc-reader-pane">
           <div v-if="docsLoading" class="doc-loading">
             <UIcon name="sync" /> Loading...
           </div>
@@ -45,7 +45,7 @@
                 <UIcon name="edit_note" aria-hidden="true" />
               </button>
             </div>
-            <DocumentArticle :content="docsContent" @navigate="openRelativeDocumentation" />
+            <div class="usx-prose doc-prose"><DocumentArticle :content="docsContent" @navigate="openRelativeDocumentation" /></div>
           </template>
         </div>
       </div>
@@ -501,10 +501,6 @@ watch(activeTab, (tab) => {
 @media (max-width: 48rem) {
   .doc-docs-layout {
     flex-direction: column;
-  }
-
-  .docs-main {
-    padding: var(--usx-spacing-md);
   }
 }
 

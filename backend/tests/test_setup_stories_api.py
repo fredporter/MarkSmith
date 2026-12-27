@@ -761,6 +761,44 @@ def test_imac_github_ssh_story_clearable_by_verify(fake, monkeypatch):
     assert any(s["id"] == "imac-github-ssh" for s in api.outstanding())
 
 
+# Collected live 2026-12-27 (public keys only). Fred deleted every
+# GitHub SSH key 25 Dec; each host re-registers its existing key.
+EVERLAND_GITHUB_PUB = (
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBV1mW6mM8Va7wQrkelxEJqccZksFCuaKBVRULpcV+P2"
+    " fredporter@linux")
+WONDERLAND_GITHUB_PUB = (
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGo9oPpLnRJW3l6eIAPJbHxu3xwnKuerUawWVHv20djF"
+    " wonderland")
+
+
+def test_github_ssh_story_exact_keys_all_hosts(fake, monkeypatch):
+    story = next(s for s in api.STORIES if s["id"] == "imac-github-ssh")
+    steps = {req[4]["devices"][0]: req for req in story["requires"]}
+    assert set(steps) == {"agentdigital", "everland", "wonderland"}
+    for device, req in steps.items():
+        meta = req[4]
+        assert f"{device} github" in meta["detail"]
+        assert meta["link"] == "https://github.com/settings/ssh/new"
+        assert "Never paste" in meta["detail"]
+    assert steps["everland"][4]["copyText"] == EVERLAND_GITHUB_PUB
+    assert steps["wonderland"][4]["copyText"] == WONDERLAND_GITHUB_PUB
+    # agentdigital was offline when keys were collected: no embedded
+    # key, the step serves that host's exact local public key live.
+    assert "copyText" not in steps["agentdigital"][4]
+
+
+def test_local_github_pubkey_follows_ssh_config_identity(tmp_path):
+    # wonderland shape: github.com IdentityFile is wonderland_ed25519,
+    # github_ed25519 belongs to another service and must not be served.
+    ssh = tmp_path / ".ssh"
+    ssh.mkdir()
+    (ssh / "config").write_text(
+        "Host github.com\n  IdentityFile ~/.ssh/wonderland_ed25519\n")
+    (ssh / "wonderland_ed25519.pub").write_text(WONDERLAND_GITHUB_PUB + "\n")
+    (ssh / "github_ed25519.pub").write_text(EVERLAND_GITHUB_PUB + "\n")
+    assert api._local_github_pubkey() == WONDERLAND_GITHUB_PUB
+
+
 # --- Synced setup markers: decisions/rotations clear estate-wide ---
 
 def test_shared_markers_are_exposed_keys_minus_device_steps():
@@ -835,7 +873,7 @@ def test_linux_server_badge_matches_current_hub_work(monkeypatch):
     assert token["secretFallback"] is True
     monkeypatch.setattr(api, "_github_ssh_ok", lambda: False)
     github = next(s for s in api.outstanding() if s["id"] == "imac-github-ssh")
-    assert github["missingSteps"] == ["Confirm everland GitHub SSH"]
+    assert github["missingSteps"] == ["Re-register the everland GitHub SSH key"]
     namespaces = [step["namespace"] for story in items.values()
                   for step in story["steps"]]
     assert "snackbar/marksmith/security/macbook-reaudit" not in namespaces

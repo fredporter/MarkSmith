@@ -72,10 +72,11 @@ it("opens an offline Markdown link at its exact path in the current source", asy
     const fetchedUrls = fetchDocument.mock.calls.map(call => String(call[0]));
     expect(fetchedUrls.filter(url => url.includes("/api/docs/wiki/tree"))).toHaveLength(1);
     expect(fetchedUrls.filter(url => url.includes("/api/system/vault-paths"))).toHaveLength(1);
-    expect(fetchedUrls).toHaveLength(2);
+    expect(fetchedUrls.filter(url => url.includes("/api/docs/wiki/libraries"))).toHaveLength(1);
+    expect(fetchedUrls).toHaveLength(3);
     expect(wrapper.get("main ul").text()).toContain("Navigation");
     expect(wrapper.get(".knowledge-index").text()).toContain("Knowledge index");
-    expect(wrapper.findAll(".knowledge-topic-card")).toHaveLength(1);
+    expect(wrapper.findAll(".doc-card")).toHaveLength(1);
     expect(wrapper.get('[aria-label="Knowledge index summary"]').text()).toContain("1 topic");
     expect(wrapper.get('[aria-label="Knowledge index summary"]').text()).toContain("2 documents");
     await wrapper.get(".wiki-index-browse").trigger("click");

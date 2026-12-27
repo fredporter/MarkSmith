@@ -5,7 +5,9 @@
 
 [universal]
 instructions_source = "docs/agent-shells/UNIVERSAL.md"
-generated = ["AGENTS.md", "GEMINI.md", "CLAUDE.md"]
+generated = ["AGENTS.md", "GEMINI.md", "CLAUDE.md", ".cursor/rules/universal.mdc", ".github/muse-instructions.md", "docs/ECOSYSTEM-MAP.md"]
+generator = "python3 scripts/generate_agent_shells.py [--check]"
+skills_mirrors = [".agents/skills", ".claude/skills", ".cursor/skills", ".grok/skills", ".gemini/skills"]
 skills_canonical = "skills/"
 mcp_server_id = "marksmith"
 mcp_stdio_command = "node"
@@ -23,6 +25,7 @@ licence = "proprietary (Everyday Usage)"
 install = "Depot pin: ~/Code/Depot/muse-code/PIN.md"
 instructions = "AGENTS.md"
 skills_dir = "skills/"
+skills_discovery = ["skills"]
 mcp_config = "registered gateway: marksmith (stdio)"
 providers = ["muse"]
 secret_refs = []
@@ -37,6 +40,7 @@ licence = "Apache-2.0"
 install = "npm install -g --prefix ~/.local @openai/codex"
 instructions = "AGENTS.md"
 skills_dir = ".agents/skills/"
+skills_discovery = [".agents/skills"]
 mcp_config = "~/.codex/config.toml [mcp_servers.marksmith]"
 providers = ["openai", "openrouter", "deepseek"]
 secret_refs = ["snackbar://marksmith/env/openrouter-api-key", "snackbar://marksmith/env/deepseek-api-key"]
@@ -51,6 +55,7 @@ licence = "Apache-2.0"
 install = "npm install -g --prefix ~/.local @google/gemini-cli"
 instructions = "GEMINI.md"
 skills_dir = ".agents/skills/"
+skills_discovery = [".agents/skills", ".gemini/skills"]
 mcp_config = "~/.gemini/settings.json mcpServers.marksmith"
 providers = ["gemini", "vertex"]
 secret_refs = ["snackbar://marksmith/agent-shells/gemini-api-key"]
@@ -65,6 +70,7 @@ licence = "Apache-2.0 (harness source)"
 install = "npm install -g --prefix ~/.local @xai-official/grok"
 instructions = "AGENTS.md"
 skills_dir = ".grok/skills/"
+skills_discovery = [".grok/skills", ".agents/skills", ".claude/skills"]
 mcp_config = "~/.grok/config.toml [mcp_servers.marksmith]"
 providers = ["xai"]
 secret_refs = ["snackbar://marksmith/agent-shells/grok-api-key"]
@@ -78,7 +84,8 @@ command = "wizolt"
 licence = "BSD-3-Clause"
 install = "uv tool install wizolt"
 instructions = "AGENTS.md"
-skills_dir = "skills/ (markdown packs)"
+skills_dir = "skills/"
+skills_discovery = ["skills"]
 mcp_config = "~/.wizolt/config.toml [mcp.marksmith]"
 providers = ["deepseek", "openrouter", "anthropic-compatible"]
 secret_refs = ["snackbar://marksmith/env/deepseek-api-key", "snackbar://marksmith/env/openrouter-api-key"]
@@ -93,6 +100,7 @@ licence = "proprietary"
 install = "npm install -g --prefix ~/.local @anthropic-ai/claude-code"
 instructions = "CLAUDE.md"
 skills_dir = ".claude/skills/"
+skills_discovery = [".claude/skills"]
 mcp_config = ".mcp.json / claude mcp add"
 providers = ["anthropic", "bedrock", "vertex"]
 secret_refs = ["snackbar://marksmith/agent-shells/anthropic-api-key"]
@@ -107,10 +115,26 @@ licence = "proprietary"
 install = "npm install -g --prefix ~/.local @github/copilot"
 instructions = "AGENTS.md"
 skills_dir = ".agents/skills/"
+skills_discovery = [".agents/skills"]
 mcp_config = "~/.copilot/mcp-config.json"
 providers = ["github", "openrouter", "deepseek-anthropic-endpoint"]
 secret_refs = ["snackbar://marksmith/env/openrouter-api-key"]
 verdict = "Backup shell; AI-credit billing, BYOK env verified. Dell /usr/bin/copilot is a stub, not the CLI."
+
+[[shell]]
+id = "cursor"
+name = "Cursor"
+role = "daily"
+command = "cursor"
+licence = "proprietary"
+install = "Desktop app / cursor CLI; MCP in .cursor/mcp.json (tracked)"
+instructions = ".cursor/rules/universal.mdc + AGENTS.md"
+skills_dir = ".cursor/skills/"
+skills_discovery = [".cursor/skills", ".agents/skills", ".claude/skills"]
+mcp_config = ".cursor/mcp.json mcpServers.marksmith"
+providers = ["cursor"]
+secret_refs = []
+verdict = "IDE shell, sandbox-only: agent/cursor/<slug> worktrees, never direct to main (Guardrails in UNIVERSAL.md; Sonic docs/GUARDRAILS.md). Always-apply .mdc rule generated from UNIVERSAL.md; skills via .cursor/skills symlinks."
 
 [[shell]]
 id = "mivia"
@@ -121,6 +145,7 @@ licence = "unverified"
 install = "none verified — repo 404 on 2026-12-25; pip mivia is a different product"
 instructions = "unverified"
 skills_dir = "unverified"
+skills_discovery = []
 mcp_config = "unverified"
 providers = ["unverified"]
 secret_refs = []
@@ -135,7 +160,147 @@ licence = "proprietary hosted SaaS"
 install = "none — hosted GrowthOS via Slack, no CLI shell"
 instructions = "n/a"
 skills_dir = "n/a"
+skills_discovery = []
 mcp_config = "n/a"
 providers = ["hosted"]
 secret_refs = []
 verdict = "Excluded: not a CLI/agent shell, no MCP/AGENTS.md/SKILL.md. Brief conflated it with unrelated Gary CLIs."
+
+# Ecosystem map — lanes/hosts/repos/products. Rendered to
+# docs/ECOSYSTEM-MAP.md and served at GET /api/agent-shells/ecosystem.
+[ecosystem]
+[[ecosystem.lane]]
+id = "user-workflow"
+name = "User Workflow"
+detail = "Shows/email (FST, Baby Shark, Grindr, ABBA) — side chat, skills + low-power agents"
+[[ecosystem.lane]]
+id = "engineering"
+name = "Engineering Dev Flow"
+detail = "MarkSmith family development — main chat, coding agents for backend + skillset"
+[[ecosystem.lane]]
+id = "echo"
+name = "Echo Nation"
+detail = "Echo International Aid / Barrel Well — separate again"
+[[ecosystem.host]]
+id = "everland"
+name = "everland (Dell, Mint)"
+role = "always-on Linux hub, vault source of truth"
+space = "wizard"
+detail = "MarkSmith Linux Server; global-knowledge; Beacon; late shift"
+[[ecosystem.host]]
+id = "agentdigital"
+name = "agentdigital (iMac M4)"
+role = "always-on Apple host"
+space = "fitzroysttheatre"
+detail = "MarkSmith for Mac; Ollama qwen3.5:9b; Snackbar bridge; Apple Intelligence"
+[[ecosystem.host]]
+id = "wonderland"
+name = "wonderland (MacBook)"
+role = "workstation, often offline"
+space = "fredporter"
+detail = "MarkSmith for Mac; Cursor; sync debt lands on wake"
+[[ecosystem.repo]]
+id = "MarkSmith"
+path = "~/Code/MarkSmith"
+lane = "engineering"
+detail = "core hub, binders, Universal shells/skills registry"
+[[ecosystem.repo]]
+id = "Snackbar"
+path = "~/Code/Snackbar"
+lane = "engineering"
+detail = "secret store, Popcorn, device skills, bridge"
+[[ecosystem.repo]]
+id = "Feedmachine"
+path = "~/Code/Feedmachine"
+lane = "engineering"
+detail = "feeds, CogSend social Spaces"
+[[ecosystem.repo]]
+id = "PublishSmith"
+path = "~/Code/PublishSmith"
+lane = "engineering"
+detail = "clean-edition publishing, WordPress"
+[[ecosystem.repo]]
+id = "SnackMachine"
+path = "~/Code/SnackMachine"
+lane = "engineering"
+detail = "snack runtime"
+[[ecosystem.repo]]
+id = "SonicScrewdriver"
+path = "~/Code/SonicScrewdriver"
+lane = "engineering"
+detail = "installer, host plan/apply/check/story, Depot"
+[[ecosystem.repo]]
+id = "uCode"
+path = "~/Code/uCode"
+lane = "engineering"
+detail = "grid algebra, Modes 1/7/9, library"
+[[ecosystem.repo]]
+id = "wp-operations"
+path = "~/Code/wp-operations"
+lane = "engineering"
+detail = "WordPress dev kanban, manual-only"
+[[ecosystem.repo]]
+id = "CogSocial"
+path = "~/Code/CogSocial"
+lane = "engineering"
+detail = "social config"
+[[ecosystem.repo]]
+id = "Groovebox"
+path = "~/Code/Groovebox"
+lane = "engineering"
+detail = "music surface"
+[[ecosystem.repo]]
+id = "HomeNook"
+path = "~/Code/HomeNook"
+lane = "engineering"
+detail = "home surface, Music Rewind"
+[[ecosystem.repo]]
+id = "OllamaAddon"
+path = "~/Code/OllamaAddon"
+lane = "engineering"
+detail = "Ollama lane"
+[[ecosystem.repo]]
+id = "global-knowledge"
+path = "~/Code/global-knowledge"
+lane = "engineering"
+detail = "Wizard-owned canonical wiki, Submission updates"
+[[ecosystem.repo]]
+id = "Depot"
+path = "~/Code/Depot"
+lane = "engineering"
+detail = "pinned third-party installers, local only"
+[[ecosystem.product]]
+id = "marksmith"
+name = "MarkSmith"
+repo = "MarkSmith"
+detail = "markdown librarian / orchestrator"
+[[ecosystem.product]]
+id = "snackbar"
+name = "Snackbar"
+repo = "Snackbar"
+detail = "secrets + device skills"
+[[ecosystem.product]]
+id = "feedmachine"
+name = "Feedmachine"
+repo = "Feedmachine"
+detail = "feeds + social"
+[[ecosystem.product]]
+id = "publishsmith"
+name = "PublishSmith"
+repo = "PublishSmith"
+detail = "publishing"
+[[ecosystem.product]]
+id = "sonic"
+name = "SonicScrewdriver"
+repo = "SonicScrewdriver"
+detail = "install + Setup Story"
+[[ecosystem.product]]
+id = "ucode"
+name = "uCode"
+repo = "uCode"
+detail = "grid library"
+[[ecosystem.product]]
+id = "wp-operations"
+name = "WordPress Operations"
+repo = "wp-operations"
+detail = "manual dev dashboard"

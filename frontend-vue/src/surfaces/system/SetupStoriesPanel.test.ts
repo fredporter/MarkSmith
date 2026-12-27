@@ -241,9 +241,9 @@ it('DONE marker steps offer Mark done instead of a password field', async () => 
           title: 'GitHub SSH',
           workspace: 'wizard',
           category: 'system',
-          missingSteps: ['Confirm wonderland GitHub SSH'],
+          missingSteps: ['Re-register the wonderland GitHub SSH key'],
           steps: [{
-            label: 'Confirm wonderland GitHub SSH',
+            label: 'Re-register the wonderland GitHub SSH key',
             kind: 'secret',
             namespace: 'snackbar/marksmith/github/macbook-ssh-verified',
             doneOnly: true,

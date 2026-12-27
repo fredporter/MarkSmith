@@ -123,8 +123,9 @@ const isStandalone = computed(
   () => route.meta.layout === "standalone" || route.path.startsWith("/p/")
     || route.query.embed === "uengineering",
 );
+const isDocumentationViewer = computed(() => route.path === "/documentation" && route.query.tab === "udos");
 const globalSidebarOpen = computed(
-  () => shell.sidebarOpen && !isStandalone.value,
+  () => shell.sidebarOpen && !isStandalone.value && !isDocumentationViewer.value,
 );
 
 // Initialize settings store to apply persisted theme (dark mode default)

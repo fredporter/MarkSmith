@@ -174,3 +174,21 @@ export function extractDocumentOutline(markdown: string): DocumentationOutlineIt
 export function documentKey(source: string, path: string): string {
   return `${source}:${path}`;
 }
+
+/** One entry in the unified published catalogue (GET /api/docs/wiki/libraries). */
+export interface PublicLibraryView {
+  id: string;
+  name: string;
+  article: string;
+  source?: string;
+  documents: number;
+  owner: string;
+  tier: string;
+  tier_label?: string;
+  kind?: string;
+  external?: boolean;
+  published_url: string | null;
+  funnel_url?: string;
+  shelves?: { id: string; name: string; items: number }[];
+  mirror_receipt?: { synced_at: string; manifest: string; offline_ready?: boolean } | null;
+}

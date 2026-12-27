@@ -498,10 +498,12 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     assert token["action"] == "store-github-token"
     bridge = next(s for s in stories["home-network-secrets"]["steps"]
                   if s["namespace"] == "snackbar/snackbar/bridge/token")
+    # Peer fetch auto-clears (Fred, 2026-12-27); paste is fallback.
     assert "agentdigital" in bridge["detail"]
-    assert "Keychain Access" in bridge["detail"]
-    assert "snackbar/snackbar/bridge/token" in bridge["detail"]
-    assert bridge["mode"] == "paste"
+    assert "age-encrypted" in bridge["detail"]
+    assert bridge["action"] == "peer-fetch-secret"
+    assert bridge["secretFallback"] is True
+    assert bridge["mode"] == "one-click"
     # One way per step: no every-step Terminal command block.
     for story in stories.values():
         for step in story["steps"]:

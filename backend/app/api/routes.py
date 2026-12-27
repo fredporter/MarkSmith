@@ -147,6 +147,9 @@ def register_routes(app: web.Application) -> None:
     from .network_api import register_network_routes
     register_network_routes(app)
 
+    from .peer_secrets_api import register_peer_secrets_routes
+    register_peer_secrets_routes(app)
+
     # Central config
     app.router.add_get("/api/config", handle_get_config)
     # Variables API

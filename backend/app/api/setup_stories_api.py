@@ -97,13 +97,19 @@ STORIES = [
              "publishsmith", "WordPress username", "secret",
              {"devices": ["everland"],
               "detail": "Paste the WordPress username for the "
-              "media library. It goes straight to Snackbar."}),
+              "media library. It goes straight to Snackbar.",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch from a peer",
+              "secretFallback": True}),
             ("snackbar/publishsmith/media-studio/app-password",
              "publishsmith", "WordPress application password", "secret",
              {"devices": ["everland"],
               "detail": "In WordPress, Users, Profile, Application "
               "Passwords: create one for PublishSmith, paste it "
-              "here. Not your login password."}),
+              "here. Not your login password.",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch from a peer",
+              "secretFallback": True}),
         ],
     },
     {
@@ -119,6 +125,9 @@ STORIES = [
              {"devices": ["everland", "agentdigital", "wonderland"],
               "detail": "The old key was in shared files. Delete it "
               "in OpenRouter, make a new one, paste it here.",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch fresh key from a peer",
+              "secretFallback": True,
               "linkLabel": "Open OpenRouter Keys",
               "link": "https://openrouter.ai/settings/keys"}),
             ("snackbar/marksmith/env/deepseek-api-key", "marksmith",
@@ -126,6 +135,9 @@ STORIES = [
              {"devices": ["everland", "agentdigital", "wonderland"],
               "detail": "The old key was in shared files. Delete it "
               "in DeepSeek, make a new one, paste it here.",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch fresh key from a peer",
+              "secretFallback": True,
               "linkLabel": "Open DeepSeek API keys",
               "link": "https://platform.deepseek.com/api_keys"}),
             ("snackbar/marksmith/env/mistral-api-key", "marksmith",
@@ -133,17 +145,23 @@ STORIES = [
              {"devices": ["everland", "agentdigital", "wonderland"],
               "detail": "The old key was in shared files. Delete it "
               "in Mistral, make a new one, paste it here.",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch fresh key from a peer",
+              "secretFallback": True,
               "linkLabel": "Open Mistral API keys",
               "link": "https://console.mistral.ai/api-keys/"}),
             ("snackbar/marksmith/github/token", "marksmith",
              "Replace the GitHub token", "rotate-secret",
              {"devices": ["everland", "agentdigital", "wonderland"],
-              "detail": "Delete the old classic token (21 scopes, "
-              "no expiry). New fine-grained token, family repos "
-              "only: Contents, Pull requests, Issues read/write; "
-              "Metadata read-only; 90-day expiry. Paste it here.",
+              "detail": "Delete old classic token (21 scopes). New "
+              "fine-grained, family repos: Contents, Pull requests, "
+              "Issues read/write; Metadata read-only; 90-day expiry. "
+              "Paste it, or fetch fresh from a peer.",
               "linkLabel": "Open GitHub token settings",
-              "link": "https://github.com/settings/tokens"}),
+              "link": "https://github.com/settings/tokens",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch fresh token from a peer",
+              "secretFallback": True}),
             ("snackbar/wp-operations/github-oauth/decision",
              "wp-operations",
              "Check for a GitHub OAuth app for agentdigital.co",
@@ -187,11 +205,15 @@ STORIES = [
             ("snackbar/marksmith/env/gemini-api-key", "marksmith",
              "Add a direct Gemini API key for Copilot", "secret",
              {"devices": ["wonderland", "agentdigital"],
-              "detail": "Make a key in Google AI Studio and paste "
-              "it here. Optional: Gemini via OpenRouter already "
-              "works without it.",
+              "detail": "One click fetches it from a peer device, "
+              "age-encrypted. Or make a key in Google AI Studio "
+              "and paste it here. Optional: Gemini via OpenRouter "
+              "already works without it.",
               "linkLabel": "Open Google AI Studio",
-              "link": "https://aistudio.google.com/app/apikey"}),
+              "link": "https://aistudio.google.com/app/apikey",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch from a peer",
+              "secretFallback": True}),
         ],
     },
     {
@@ -490,9 +512,12 @@ STORIES = [
             ("snackbar/snackbar/bridge/token", "snackbar",
              "Add the Snackbar bridge token here", "secret",
              {"devices": ["everland", "agentdigital", "wonderland"],
-              "detail": "Copy it from agentdigital: Keychain "
-              "Access, search snackbar/snackbar/bridge/token, "
-              "Show password. Paste it here, not into chat."}),
+              "detail": "One click fetches it from agentdigital or "
+              "wonderland, age-encrypted, straight into Snackbar. "
+              "No peer awake? Paste it here, not into chat.",
+              "action": "peer-fetch-secret",
+              "actionLabel": "Fetch from a peer",
+              "secretFallback": True}),
         ],
     },
     {
@@ -2379,11 +2404,57 @@ STORY_ACTIONS = {
 }
 
 
+def peer_fetch_story_secret(story_id: str, namespace: str) -> dict:
+    """Auto-clear a missing story secret via a peer (ciphertext only).
+
+    The namespace must be a declared step of this story; the peer
+    service enforces its own allowlist, HMAC auth and age encryption.
+    Rotation steps also record the rotated marker, like paste does.
+    """
+    from app.services import peer_secrets
+    for story in STORIES:
+        if story["id"] != story_id:
+            continue
+        for req in story["requires"]:
+            ns, client, _label, kind = req[:4]
+            if ns != namespace:
+                continue
+            result = peer_secrets.fetch(ns)
+            if kind == "rotate-secret" and not result.get(
+                    "already_present"):
+                _store_verified(_marker(ns), client, "rotated")
+                record = record_local_marker(ns, "rotated")
+                if record is not None:
+                    import threading
+                    threading.Thread(target=push_marker, args=(record,),
+                                     daemon=True).start()
+            peer = result.get("peer")
+            result["detail"] = (
+                f"Fetched from {peer} over {result.get('route')}, "
+                "age-encrypted, stored in Snackbar."
+                if peer else "Already in Snackbar on this device.")
+            return result
+    raise ValueError("namespace is not a declared setup step")
+
+
 async def handle_story_action(request):
     try:
         body = await request.json()
     except Exception:
         body = {}
+    if str(body.get("action", "")) == "peer-fetch-secret":
+        try:
+            import asyncio
+            return web.json_response(await asyncio.to_thread(
+                peer_fetch_story_secret,
+                request.match_info.get("story_id", ""),
+                str(body.get("namespace", ""))))
+        except ValueError as exc:
+            return web.json_response(
+                {"ok": False, "error": str(exc)}, status=400)
+        except Exception as exc:
+            return web.json_response(
+                {"ok": False, "error": str(exc)}, status=502)
     action = STORY_ACTIONS.get(str(body.get("action", "")))
     if action is None:
         return web.json_response(

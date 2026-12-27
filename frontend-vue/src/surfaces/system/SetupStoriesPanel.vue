@@ -388,6 +388,7 @@ function runAction(step: SetupStep) {
   return run(
     () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/action`, {
       action: step.action,
+      namespace: step.namespace,
     }),
     'Done and verified.',
   )

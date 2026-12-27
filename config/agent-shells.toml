@@ -134,7 +134,7 @@ skills_discovery = [".cursor/skills", ".agents/skills", ".claude/skills"]
 mcp_config = ".cursor/mcp.json mcpServers.marksmith"
 providers = ["cursor"]
 secret_refs = []
-verdict = "IDE shell. Always-apply .mdc rule generated from UNIVERSAL.md; skills via .cursor/skills symlinks to canonical skills/."
+verdict = "IDE shell, sandbox-only: agent/cursor/<slug> worktrees, never direct to main (Guardrails in UNIVERSAL.md; Sonic docs/GUARDRAILS.md). Always-apply .mdc rule generated from UNIVERSAL.md; skills via .cursor/skills symlinks."
 
 [[shell]]
 id = "mivia"

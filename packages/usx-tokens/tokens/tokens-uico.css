@@ -19,18 +19,6 @@
    Token names verified against live tokens/*.css 2026-12-27.
    ═══════════════════════════════════════════════════════════════════ */
 
-@layer theme, base)
-     2. this file                    (@layer usx.tokens)
-     3. USX layout/elements/prose    (existing tokens-*.css, standard)
-
-   uico supplies: OKLCH --base-50..950 palette, --background/--foreground,
-   --muted-*, --primary-*, --secondary-*, --accent-*, --destructive-*,
-   --border, --font-family-sans/mono, --size-1..10, --font-size-1..10,
-   --line-height-1..10, .prose. USX keeps: layout frame, control/btn/
-   picker/toggle sizing, spacing clamp scale, theme-pack verbiage.
-   Token names below are the live --usx-* set (tmp-usx snapshot,
-   2026-12-27); re-check against host tokens before landing.
-   ═══════════════════════════════════════════════════════════════════ */
 
 @layer theme, base, usx.tokens, usx.layout, usx.components;
 

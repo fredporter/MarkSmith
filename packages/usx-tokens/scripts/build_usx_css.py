@@ -18,7 +18,7 @@ Usage:
                                    # also drop usx.css+VERSION+sha256sums.txt
                                    # (+PIN.md when DIR is a Depot pin)
 """
-import argparse, hashlib, pathlib, re, sys
+import argparse, hashlib, pathlib, re, shutil, sys
 
 PKG = pathlib.Path(__file__).resolve().parent.parent
 TOKEN_FILES = ["tokens-color", "tokens-typography", "tokens-spacing",
@@ -67,6 +67,14 @@ def bundle():
                  + read("reader/drab-reader.css"))
     return "\n".join(parts)
 
+def reader_assets():
+    """Reader JS sources -> template copies (byte-identical, like usx.css)."""
+    src = PKG / "reader"
+    files = [src / "reader-controls.js"] + sorted(
+        (src / "vendor/drab").rglob("*.js"))
+    return [(f, PKG / "templates/gh-pages-edition/reader" / f.relative_to(src))
+            for f in files]
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -77,10 +85,15 @@ def main():
     targets = [PKG / "usx.css", PKG / "templates/gh-pages-edition/usx.css"]
     if a.check:
         stale = [str(t) for t in targets if not t.exists() or t.read_text() != css]
+        stale += [str(d) for s, d in reader_assets()
+                  if not d.exists() or d.read_bytes() != s.read_bytes()]
         if stale: print("STALE:", *stale); return 1
         print(f"usx.css v{version} up to date sha256={digest}"); return 0
     for t in targets:
         t.parent.mkdir(parents=True, exist_ok=True); t.write_text(css); print("wrote", t)
+    for s, d in reader_assets():
+        d.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(s, d); print("copied", d)
     for d in a.copy_to:
         d = pathlib.Path(d).expanduser(); d.mkdir(parents=True, exist_ok=True)
         (d / "usx.css").write_text(css)

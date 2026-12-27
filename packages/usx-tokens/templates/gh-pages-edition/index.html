@@ -26,6 +26,15 @@
   </aside>
   <main class="usx-reader-content">
     <article class="usx-article usx-prose" id="article">
+    <div class="usx-reader-tools" role="toolbar" aria-label="Reader controls">
+      <drab-share><button type="button" data-trigger><span data-content>Share</span><template data-swap>Copied</template></button></drab-share>
+      <drab-fullscreen><button type="button" data-trigger>Fullscreen</button></drab-fullscreen>
+      <drab-wakelock auto-lock><button type="button" data-trigger aria-pressed="false">Keep awake</button></drab-wakelock>
+      <button type="button" data-usx-theme-toggle aria-pressed="false">Dark</button>
+      <button type="button" data-usx-zoom="-1" aria-label="Smaller text">A&minus;</button>
+      <button type="button" data-usx-zoom="0" aria-label="Reset text size">A</button>
+      <button type="button" data-usx-zoom="1" aria-label="Larger text">A+</button>
+    </div>
       <h1>Edition title</h1>
       <p class="lede">Replace this template body with the edition content.</p>
       <h2 id="catalogue">Catalogue</h2>
@@ -39,10 +48,27 @@
       </ul>
       <p>Prose, headings, code, tables and callouts are styled by the
       <code>.usx-prose</code> contract inside <code>usx.css</code> — identical
-      to local Documentation.</p>
+      to local Documentation. Reader controls above are drab 8.0.4 custom
+      elements (share, fullscreen, keep-awake, sortable tables) plus USX
+      theme/zoom, wired by <code>reader/reader-controls.js</code> — no CDN,
+      works from <code>file://</code> apart from share/clipboard permissions.</p>
+      <drab-tablesort>
+        <table>
+          <thead><tr>
+            <th data-trigger scope="col">Section</th>
+            <th data-trigger data-type="number" scope="col">Pages</th>
+          </tr></thead>
+          <tbody data-content>
+            <tr><td>Catalogue</td><td>12</td></tr>
+            <tr><td>Article</td><td>3</td></tr>
+            <tr><td>Appendix</td><td>27</td></tr>
+          </tbody>
+        </table>
+      </drab-tablesort>
     </article>
   </main>
 </div>
 <footer>USX edition</footer>
+<script type="module" src="reader/reader-controls.js"></script>
 </body>
 </html>

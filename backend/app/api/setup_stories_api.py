@@ -459,11 +459,15 @@ STORIES = [
             ("snackbar/ssh/everland/id-passphrase", "ssh",
              "Encrypt everland's SSH keys", "secret",
              {"devices": ["everland"],
-              "keys": [".ssh/id_rsa", ".ssh/github_ed25519"],
-              "alsoNamespaces": ["snackbar/ssh/everland/github-passphrase"],
-              "detail": "One click encrypts both SSH keys on "
-              "everland. Passphrases go to Snackbar and are never "
-              "shown. Safe to redo.",
+              "keys": [".ssh/id_rsa", ".ssh/github_ed25519",
+                       ".ssh/everland_ed25519"],
+              "alsoNamespaces": ["snackbar/ssh/everland/github-passphrase",
+                                 "snackbar/ssh/everland/device-passphrase"],
+              "detail": "One click encrypts every SSH key on "
+              "everland, including the device login key, and wires "
+              "the askpass helper and peer agent so git and mesh "
+              "logins keep working. Passphrases go to Snackbar and "
+              "are never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt SSH keys"}),
             ("snackbar/marksmith/mcp/token", "marksmith",
@@ -1330,10 +1334,17 @@ def outstanding() -> list[dict]:
             # github_ed25519 (GitHub uses id_ed25519), so demanding
             # github-passphrase made its encrypt step unclearable —
             # the action encrypts existing keys only, idempotently.
-            also = [ns2 for ns2 in also
-                    if "github-passphrase" not in ns2
-                    or any(path.name == "github_ed25519"
-                           for path in key_paths)]
+            def _also_key_exists(ns2):
+                names = {path.name for path in key_paths}
+                if "github-passphrase" in ns2:
+                    return "github_ed25519" in names
+                if "device-passphrase" in ns2:
+                    return any(name.endswith("_ed25519")
+                               and name not in ("id_ed25519",
+                                                "github_ed25519")
+                               for name in names)
+                return True
+            also = [ns2 for ns2 in also if _also_key_exists(ns2)]
             if also and any(not _present(ns2, client) for ns2 in also):
                 missing_secret = True
             unencrypted = any(_ssh_private_unencrypted(path)
@@ -2139,12 +2150,26 @@ def encrypt_local_ssh_keys() -> dict:
     github = home / ".ssh" / "github_ed25519"
     if github.is_file():
         jobs.append(("github", github))
+    # Device login key (<land>_ed25519) drives peer mesh logins; it
+    # encrypts too, with the peer agent wired below so logins survive.
+    device_key = home / ".ssh" / f"{device}_ed25519"
+    if device_key.is_file():
+        jobs.append(("device", device_key))
     if not jobs:
         raise RuntimeError("No local SSH private key found to encrypt")
     results = []
     for purpose, key in jobs:
         results.append(ssh_keys.encrypt_existing(home, host, purpose, key))
-    return {"ok": True, "encrypted": [
+    # Encrypting breaks unattended ssh/git until the askpass helper
+    # answers prompts from the Secret Store -- wire it in the same
+    # click, every host, so no manual git config is ever needed.
+    wiring = {"askpass": str(ssh_keys.install_askpass(home, host))}
+    purposes = {purpose for purpose, _key in jobs}
+    if "github" in purposes:
+        wiring.update(ssh_keys.wire_git_ssh(home, host))
+    if "device" in purposes:
+        wiring.update(ssh_keys.wire_peer_agent(home, host, restart=True))
+    return {"ok": True, "wiring": wiring, "encrypted": [
         {"purpose": purpose, "fingerprint": row.get("fingerprint"),
          "already_encrypted": bool(row.get("already_encrypted")),
          "namespace": row.get("namespace")}

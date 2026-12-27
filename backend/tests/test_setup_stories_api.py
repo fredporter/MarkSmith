@@ -555,6 +555,68 @@ def test_encrypt_step_clears_without_separate_github_key(
     assert "Encrypt agentdigital's SSH keys" not in labels
 
 
+
+def test_encrypt_step_covers_everland_device_key(monkeypatch, tmp_path):
+    # Device login key in scope: unencrypted everland_ed25519 keeps the
+    # step outstanding even when every passphrase namespace is present;
+    # encrypted + namespaces present clears it.
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    for name in ("id_rsa", "github_ed25519", "everland_ed25519"):
+        (ssh_dir / name).write_text("")
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api.platform, "node", lambda: "everland")
+    monkeypatch.setattr(api, "_present", lambda ns, client: True)
+    monkeypatch.setattr(
+        api, "_ssh_private_unencrypted",
+        lambda path: path.name == "everland_ed25519")
+    stories = {s["id"]: s for s in api.outstanding()}
+    assert "Encrypt everland's SSH keys" in \
+        stories["home-network-secrets"]["missingSteps"]
+    monkeypatch.setattr(api, "_ssh_private_unencrypted",
+                        lambda path: False)
+    stories = {s["id"]: s for s in api.outstanding()}
+    labels = stories.get("home-network-secrets", {}).get("missingSteps", [])
+    assert "Encrypt everland's SSH keys" not in labels
+
+
+def test_encrypt_action_wires_askpass_git_and_peer_agent(
+        monkeypatch, tmp_path):
+    # One click: encrypt id + github + device, then fold in askpass,
+    # git sshCommand and the peer agent -- no manual wiring afterwards.
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    for name in ("id_rsa", "github_ed25519", "everland_ed25519"):
+        (ssh_dir / name).write_text("")
+    calls = []
+    fake_keys = types.SimpleNamespace(
+        encrypt_existing=lambda home, host, purpose, key: (
+            calls.append(("encrypt", purpose)),
+            {"fingerprint": "SHA256:x",
+             "namespace": f"snackbar/ssh/{host}/{purpose}-passphrase"})[1],
+        install_askpass=lambda home, host: (
+            calls.append(("askpass", host)), home / ".ssh" / ".snackbar-askpass")[1],
+        wire_git_ssh=lambda home, host: (
+            calls.append(("git", host)), {"git_ssh_command": "env ..."})[1],
+        wire_peer_agent=lambda home, host, restart=False: (
+            calls.append(("peer", host, restart)),
+            {"peer_agent": "systemd", "loaded": True})[1],
+    )
+    fake_pkg = types.ModuleType("snackbar")
+    fake_pkg.ssh_keys = fake_keys
+    monkeypatch.setitem(sys.modules, "snackbar", fake_pkg)
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api, "_live_product_device", lambda: "everland")
+    out = api.encrypt_local_ssh_keys()
+    assert [row["purpose"] for row in out["encrypted"]] == [
+        "id", "github", "device"]
+    assert ("encrypt", "device") in calls
+    assert ("askpass", "everland") in calls
+    assert ("git", "everland") in calls
+    assert ("peer", "everland", True) in calls
+    assert out["wiring"]["peer_agent"] == "systemd"
+
 def test_grok_setup_stays_off_linux_and_agentdigital(monkeypatch):
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")

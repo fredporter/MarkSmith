@@ -23,10 +23,14 @@ Storage (configurable, seeded with examples when empty):
 """
 from __future__ import annotations
 
+import errno
 import json
 import math
 import os
 import re
+import subprocess
+import sys
+import time
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -36,6 +40,34 @@ from aiohttp import web
 DEPARTMENTS = ["produce", "meat", "dairy", "pantry", "frozen", "other"]
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
+
+# iCloud dataless guard: evicted Vault files raise EDEADLK; brctl download + retry.
+def _materialise(path):
+    if sys.platform != 'darwin':
+        return
+    for target in (path, path.parent):
+        try:
+            subprocess.run(['brctl','download',str(target)], capture_output=True, timeout=30)
+        except Exception:
+            pass
+
+def _read(path):
+    for attempt in range(6):
+        try:
+            return path.read_text()
+        except OSError as e:
+            if e.errno != errno.EDEADLK or attempt == 5:
+                raise
+            _materialise(path); time.sleep(0.5*(attempt+1))
+
+def _write(path, text):
+    for attempt in range(6):
+        try:
+            path.write_text(text); return
+        except OSError as e:
+            if e.errno != errno.EDEADLK or attempt == 5:
+                raise
+            _materialise(path); time.sleep(0.5*(attempt+1))
 
 # ── storage roots ────────────────────────────────────────────────────
 def _vault() -> Path:
@@ -233,7 +265,7 @@ def ensure_decisions(root: Path | None = None) -> Path:
     root = root or decisions_dir()
     root.mkdir(parents=True, exist_ok=True)
     if not any(root.glob("*.md")):
-        (root / f"{slugify(EXAMPLE_DECISION['title'])}.md").write_text(
+        _write(root / f"{slugify(EXAMPLE_DECISION['title'])}.md",
             render_decision(EXAMPLE_DECISION))
     return root
 
@@ -242,7 +274,7 @@ def list_decisions(root: Path | None = None) -> list[dict]:
     root = ensure_decisions(root)
     out = []
     for p in sorted(root.glob("*.md")):
-        d = parse_decision(p.read_text(), p.stem)
+        d = parse_decision(_read(p), p.stem)
         d.pop("body", None)
         try:
             d["scores"] = score_decision(d["criteria"], d["alternatives"])
@@ -360,7 +392,7 @@ def ensure_meals(root: Path | None = None) -> Path:
     recipes.mkdir(parents=True, exist_ok=True)
     if not any(recipes.glob("*.md")):
         for r in EXAMPLE_RECIPES:
-            (recipes / f"{slugify(r['title'])}.md").write_text(render_recipe(r))
+            _write(recipes / f"{slugify(r['title'])}.md", render_recipe(r))
     if not (root / "week.md").exists():
         slugs = [slugify(r["title"]) for r in EXAMPLE_RECIPES]
         write_week(root, slugs, "draft")
@@ -369,7 +401,7 @@ def ensure_meals(root: Path | None = None) -> Path:
 
 def list_recipes(root: Path | None = None) -> list[dict]:
     root = ensure_meals(root)
-    recipes = [parse_recipe(p.read_text(), p.stem)
+    recipes = [parse_recipe(_read(p), p.stem)
                for p in sorted((root / "recipes").glob("*.md"))]
     # Favourites first (remembered ratings), then title.
     return sorted(recipes, key=lambda r: (-(r["rating"] or 0), r["title"]))
@@ -377,7 +409,7 @@ def list_recipes(root: Path | None = None) -> list[dict]:
 
 def read_week(root: Path | None = None) -> dict:
     root = ensure_meals(root)
-    text = (root / "week.md").read_text()
+    text = _read(root / "week.md")
     fm = text.split("---", 2)[1] if text.startswith("---") else ""
     status = re.search(r"^status:\s*(\w+)", fm, re.M)
     week_of = re.search(r"^week_of:\s*(\S+)", fm, re.M)
@@ -392,7 +424,7 @@ def read_week(root: Path | None = None) -> dict:
 def write_week(root: Path, slugs: list[str], status: str = "draft") -> dict:
     root.mkdir(parents=True, exist_ok=True)
     lines = "\n".join(f"- {_safe_slug(s)}" for s in slugs)
-    (root / "week.md").write_text(f"""---
+    _write(root / "week.md", f"""---
 week_of: {date.today().isoformat()}
 status: {status}
 ---
@@ -435,15 +467,15 @@ def log_cook(root: Path, slug: str, rating: int, verdict: str,
     path = ensure_meals(root) / "recipes" / f"{_safe_slug(slug)}.md"
     if not path.exists():
         raise FileNotFoundError(slug)
-    recipe = parse_recipe(path.read_text(), slug)
+    recipe = parse_recipe(_read(path), slug)
     cooked_on = cooked_on or date.today().isoformat()
     stars = "★" * int(rating) + "☆" * (5 - int(rating))
     recipe["cook_log"] = [e for e in recipe["cook_log"] if e != "not cooked yet"]
     recipe["cook_log"].append(f"{cooked_on} {stars} {verdict}".strip())
     recipe["rating"] = int(rating)
     recipe["last_cooked"] = cooked_on
-    path.write_text(render_recipe(recipe))
-    return parse_recipe(path.read_text(), slug)
+    _write(path, render_recipe(recipe))
+    return parse_recipe(_read(path), slug)
 
 
 # ── HTTP handlers ────────────────────────────────────────────────────
@@ -477,8 +509,8 @@ async def handle_create_decision(request):
     path = root / f"{slug}.md"
     if path.exists():
         return _err(f"decision already exists: {slug}", 409)
-    path.write_text(render_decision({**data, "status": "open"}))
-    return web.json_response({"decision": parse_decision(path.read_text(), slug)},
+    _write(path, render_decision({**data, "status": "open"}))
+    return web.json_response({"decision": parse_decision(_read(path), slug)},
                              status=201)
 
 
@@ -493,7 +525,7 @@ async def handle_get_decision(request):
         return _err(str(e))
     if not path.exists():
         return _err("not found", 404)
-    d = parse_decision(path.read_text(), path.stem)
+    d = parse_decision(_read(path), path.stem)
     try:
         d["scores"] = score_decision(d["criteria"], d["alternatives"])
     except ValueError as e:
@@ -508,7 +540,7 @@ async def handle_score_decision(request):
         if data.get("criteria") and data.get("alternatives"):
             criteria, alternatives = data["criteria"], data["alternatives"]
         elif path.exists():
-            d = parse_decision(path.read_text(), path.stem)
+            d = parse_decision(_read(path), path.stem)
             criteria, alternatives = d["criteria"], d["alternatives"]
         else:
             return _err("not found", 404)
@@ -527,7 +559,7 @@ async def handle_record_outcome(request):
         return _err(str(e))
     if not path.exists():
         return _err("not found", 404)
-    d = parse_decision(path.read_text(), path.stem)
+    d = parse_decision(_read(path), path.stem)
     if data["outcome"] not in [a["name"] for a in d["alternatives"]]:
         return _err("outcome must be one of the alternatives")
     d.update(status="decided", outcome=data["outcome"],
@@ -536,8 +568,8 @@ async def handle_record_outcome(request):
              outcome_text=(f"Decided: {data['outcome']} on {date.today().isoformat()}"
                            f" because {data.get('rationale') or '—'}."
                            f" Review when {data.get('review_trigger') or 'the trigger fires'}."))
-    path.write_text(render_decision(d))
-    return web.json_response({"decision": parse_decision(path.read_text(), path.stem)})
+    _write(path, render_decision(d))
+    return web.json_response({"decision": parse_decision(_read(path), path.stem)})
 
 
 async def handle_list_recipes(request):
@@ -553,8 +585,8 @@ async def handle_create_recipe(request):
     path = root / "recipes" / f"{slug}.md"
     if path.exists():
         return _err(f"recipe already exists: {slug}", 409)
-    path.write_text(render_recipe(data))
-    return web.json_response({"recipe": parse_recipe(path.read_text(), slug)}, status=201)
+    _write(path, render_recipe(data))
+    return web.json_response({"recipe": parse_recipe(_read(path), slug)}, status=201)
 
 
 async def handle_get_week(request):

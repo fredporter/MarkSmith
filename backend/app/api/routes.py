@@ -144,6 +144,9 @@ def register_routes(app: web.Application) -> None:
     from .home_ssh_api import register_home_ssh_routes
     register_home_ssh_routes(app)
 
+    from .network_api import register_network_routes
+    register_network_routes(app)
+
     # Central config
     app.router.add_get("/api/config", handle_get_config)
     # Variables API

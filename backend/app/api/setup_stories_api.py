@@ -393,6 +393,44 @@ STORIES = [
         ],
     },
     {
+        # Network routing per device (Fred, 2026-12-27): LAN-direct
+        # tunnel at home, Tailscale fallback away. One click probes
+        # both routes from this device; the step clears only when a
+        # peer answers on one of them. Server > Network shows it live.
+        "id": "network-routing",
+        "title": "Network — LAN first, Tailscale away",
+        "workspace": "wizard", "category": "system",
+        "requires": [
+            ("snackbar/marksmith/network/everland-routing-verified",
+             "marksmith",
+             "Prove everland reaches the other devices", "secret",
+             {"devices": ["everland"],
+              "detail": "One click probes the LAN tunnel and the "
+              "Tailscale fallback from everland. It clears when a "
+              "peer answers. See Server, Network tab.",
+              "action": "verify-network-routing",
+              "actionLabel": "Probe routes"}),
+            ("snackbar/marksmith/network/agentdigital-routing-verified",
+             "marksmith",
+             "Prove agentdigital reaches the other devices", "secret",
+             {"devices": ["agentdigital"],
+              "detail": "One click probes the LAN tunnel and the "
+              "Tailscale fallback from agentdigital. It clears when "
+              "a peer answers. See Server, Network tab.",
+              "action": "verify-network-routing",
+              "actionLabel": "Probe routes"}),
+            ("snackbar/marksmith/network/wonderland-routing-verified",
+             "marksmith",
+             "Prove wonderland reaches the other devices", "secret",
+             {"devices": ["wonderland"],
+              "detail": "One click probes the LAN tunnel and the "
+              "Tailscale fallback from wonderland. Away from home, "
+              "Tailscale alone clears it. See Server, Network tab.",
+              "action": "verify-network-routing",
+              "actionLabel": "Probe routes"}),
+        ],
+    },
+    {
         # Per-device secrets: each device holds its own copies.
         "id": "home-network-secrets",
         "title": "Secrets on this device",
@@ -1795,6 +1833,30 @@ def verify_tailscale_ssh() -> dict:
             "detail": "Tailscale SSH is on for this host."}
 
 
+def verify_network_routing() -> dict:
+    """Clear this device's Network step only on a live peer answer."""
+    from app.services import network_probe
+
+    report = network_probe.network_report(fresh=True)
+    device = _live_product_device()
+    peers = [row for row in report["devices"] if not row["is_self"]]
+    reachable = [row for row in peers
+                 if row["route"]["preferred"] != "unreachable"]
+    if not reachable:
+        raise RuntimeError(
+            "No peer answered from " + device + " on LAN or Tailscale. "
+            "Check Wi-Fi and the Tailscale app, then probe again. "
+            "Server, Network tab shows each route.")
+    _store_verified(
+        f"snackbar/marksmith/network/{device}-routing-verified",
+        "marksmith", "DONE")
+    routes = ", ".join(
+        f"{row['label']} via {row['route']['preferred']}"
+        for row in reachable)
+    return {"ok": True, "verified": True,
+            "detail": f"Routes proven from {device}: {routes}."}
+
+
 def _local_github_token() -> str:
     """Read a GitHub token from this host's gh login. Never print it."""
     gh = shutil.which("gh")
@@ -2047,6 +2109,7 @@ STORY_ACTIONS = {
     "imac-github-ssh": imac_github_ssh,
     "verify-github-ssh": verify_github_ssh,
     "verify-tailscale-ssh": verify_tailscale_ssh,
+    "verify-network-routing": verify_network_routing,
     "store-github-token": store_github_token,
     "encrypt-local-ssh-keys": encrypt_local_ssh_keys,
     "generate-mcp-token": generate_mcp_token,

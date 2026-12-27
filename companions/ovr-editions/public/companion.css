@@ -1,0 +1,60 @@
+/* ovr-editions companion extras. USX tokens only — layout, colour,
+   type and shape all come from canonical usx.css (USX 3.6.0, uico
+   0.12.0 base under USX tokens). No inline styling anywhere. */
+
+/* Catalogue cards align with the prose measure, not list indent. */
+.usx-prose .usx-catalogue {
+  padding-inline-start: 0;
+}
+
+.enquiry-form {
+  display: grid;
+  gap: var(--usx-spacing-md);
+  max-inline-size: var(--usx-prose-width, 42rem);
+  padding: var(--usx-card-padding);
+  background: var(--usx-color-surface);
+  border: var(--usx-card-border);
+  border-radius: var(--usx-card-radius);
+}
+
+.enquiry-form label {
+  display: block;
+  font-weight: 600;
+  margin-block-end: var(--usx-spacing-xs);
+}
+
+.enquiry-form input[type="text"],
+.enquiry-form input[type="email"],
+.enquiry-form textarea {
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: var(--usx-spacing-sm);
+  color: var(--usx-color-on-surface);
+  background: var(--usx-color-background);
+  border: var(--usx-card-border);
+  border-radius: var(--usx-radius-md, var(--usx-card-radius));
+  font: inherit;
+}
+
+.enquiry-form [data-description] {
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+  margin-block-start: var(--usx-spacing-xs);
+}
+
+.enquiry-form button {
+  justify-self: start;
+  min-block-size: var(--usx-btn-min-height);
+  padding: var(--usx-btn-padding-primary);
+  color: var(--usx-color-on-primary);
+  background: var(--usx-color-primary);
+  border: var(--usx-card-border);
+  border-radius: var(--usx-btn-radius);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.enquiry-form button:hover {
+  background: var(--usx-color-primary-hover);
+}

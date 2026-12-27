@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USX specimen — uico colour flip preview</title>
+<!-- Preview only: canonical bundle + specimen flip layer. The flip is
+     scoped to html[data-uico-flip="on"]; estate rendering is unchanged
+     until Fred/Codex approve flipping tokens-uico bridges. -->
+<link rel="stylesheet" href="../usx.css">
+<link rel="stylesheet" href="uico-flip.css">
+</head>
+<body class="usx-reader">
+<header class="topbar"><h1>USX specimen</h1></header>
+<div class="usx-reader-layout">
+  <aside class="usx-sidebar" aria-label="Specimen navigation">
+    <nav class="usx-sidebar__nav">
+      <a class="usx-nav-home usx-nav-home--active" href="#">Overview</a>
+      <section class="usx-sidebar__group">
+        <h2 class="usx-sidebar__group-title">Sections</h2>
+        <ul class="usx-nav-list">
+          <li><a class="usx-nav-link" href="#catalogue">Catalogue</a></li>
+          <li><a class="usx-nav-link" href="#article">Article</a></li>
+        </ul>
+      </section>
+    </nav>
+  </aside>
+  <main class="usx-reader-content">
+    <article class="usx-article usx-prose" id="article">
+    <div class="usx-reader-tools" role="toolbar" aria-label="Specimen controls">
+      <button type="button" data-specimen-flip aria-pressed="false">uico flip: off</button>
+      <button type="button" data-specimen-theme>Theme: light</button>
+      <drab-share><button type="button" data-trigger><span data-content>Share</span><template data-swap>Copied</template></button></drab-share>
+      <drab-fullscreen><button type="button" data-trigger>Fullscreen</button></drab-fullscreen>
+    </div>
+      <h1>uico colour flip specimen</h1>
+      <p class="lede" data-specimen-state>Current estate.</p>
+      <p>Same markup, same canonical <code>usx.css</code>. The toggle adds
+      one attribute; <code>uico-flip.css</code> re-seeds colour, border and
+      radius tokens from uico OKLCH variables and flips
+      <code>box-sizing</code> to border-box. Compare card padding, control
+      heights and heading colour in both states, light and dark.</p>
+      <h2 id="catalogue">Catalogue</h2>
+      <ul class="usx-catalogue">
+        <li><a class="usx-catalogue-card" href="#">
+          <span class="usx-catalogue-card__body">
+            <span class="usx-catalogue-card__title">Card title</span>
+            <span class="usx-catalogue-card__meta">Card meta</span>
+            <span class="usx-catalogue-card__hint">Read</span>
+          </span></a></li>
+        <li><a class="usx-catalogue-card" href="#">
+          <span class="usx-catalogue-card__body">
+            <span class="usx-catalogue-card__title">Second card</span>
+            <span class="usx-catalogue-card__meta">Muted meta text</span>
+            <span class="usx-catalogue-card__hint">Read</span>
+          </span></a></li>
+      </ul>
+      <h2>Table</h2>
+      <drab-tablesort>
+        <table>
+          <thead><tr>
+            <th data-trigger scope="col">Token</th>
+            <th data-trigger scope="col">Current</th>
+            <th data-trigger scope="col">Flipped</th>
+          </tr></thead>
+          <tbody data-content>
+            <tr><td>Background</td><td>USX hex</td><td>uico --background</td></tr>
+            <tr><td>Primary</td><td>USX blue</td><td>uico --accent</td></tr>
+            <tr><td>Box model</td><td>content-box</td><td>border-box</td></tr>
+          </tbody>
+        </table>
+      </drab-tablesort>
+      <details>
+        <summary>What approval would change</summary>
+        <p>Retire the tokens-uico bridges (canvas, heading seed, content-box),
+        let the layered token map win over hex pairs, gate + screenshot every
+        surface. This page changes none of that.</p>
+      </details>
+    </article>
+  </main>
+</div>
+<footer>USX specimen — preview only, no estate flip</footer>
+<script type="module" src="specimen.js"></script>
+<script type="module" src="../reader/reader-controls.js"></script>
+</body>
+</html>

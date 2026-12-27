@@ -1,0 +1,40 @@
+/* uico-flip.css — SPECIMEN ONLY. Preview of flipping the estate to
+   uico colours + border-box (Ross adoption continue, 2026-12-27).
+   Approved-by: Fred for the preview; the flip itself is NOT approved.
+
+   Everything is scoped under html[data-uico-flip="on"], so importing
+   this file changes nothing until the specimen toggle sets the
+   attribute. It re-seeds the --usx-* colour/shape tokens from the
+   uico variables exactly as tokens/tokens-uico.css maps them (there
+   layered + overridden by current USX hex; here unlayered so they
+   win), restores uico heading colour, and flips the box model the
+   tokens-uico bridge currently holds at content-box. Success/warning
+   have no uico equivalent and stay USX-owned, as in the token map. */
+
+html[data-uico-flip="on"] {
+  --usx-color-background: var(--background);
+  --usx-color-surface: var(--muted-background);
+  --usx-color-surface-variant: var(--secondary-background);
+  --usx-color-surface-hover: var(--secondary-background);
+  --usx-color-on-surface: var(--foreground);
+  --usx-color-on-surface-muted: var(--muted-foreground);
+  --usx-color-border: light-dark(var(--base-200), var(--base-700));
+  --usx-color-primary: var(--accent-background);
+  --usx-color-primary-hover: var(--accent);
+  --usx-color-on-primary: var(--accent-foreground);
+  --usx-color-primary-disabled: var(--muted-foreground);
+  --usx-color-danger: var(--destructive-background);
+  --usx-color-on-danger: var(--destructive-foreground);
+  --heading-foreground: light-dark(var(--base-900), var(--base-200));
+  --usx-radius-sm: var(--border-radius);
+  --usx-radius-md: calc(var(--border-radius) * 2);
+  --usx-radius-lg: calc(var(--border-radius) * 3);
+  --usx-radius-xl: calc(var(--border-radius) * 4);
+  --usx-card-radius: var(--usx-radius-lg);
+  --usx-control-radius: var(--usx-radius-md);
+  --usx-control-border: var(--border);
+  --usx-card-border: var(--border);
+}
+html[data-uico-flip="on"] *,
+html[data-uico-flip="on"] ::before,
+html[data-uico-flip="on"] ::after { box-sizing: border-box; }

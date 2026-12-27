@@ -11,6 +11,12 @@
    is the copy path. Native details/popover styled as reader refs.
    ═══════════════════════════════════════════════════════════════════ */
 
+/* Zoom (reader-controls.js sets --usx-reader-zoom): root scale so
+   rem-based USX tokens follow. Reader pages only (body.usx-reader). */
+html:has(> body.usx-reader) {
+  font-size: calc(100% * var(--usx-reader-zoom, 1));
+}
+
 @layer usx.components {
   /* No layout shift before definition; content readable without JS. */
   :where(drab-share, drab-fullscreen, drab-tablesort,
@@ -27,7 +33,8 @@
   }
   .usx-reader-tools :where(button, [data-trigger]) {
     min-height: var(--usx-control-height);
-    padding: var(--usx-btn-padding-secondary);
+    padding: var(--usx-spacing-xs) var(--usx-spacing-md);
+    font-family: var(--usx-font-family-sans);
     border: var(--usx-control-border);
     border-radius: var(--usx-control-radius);
     background: var(--usx-color-surface);
@@ -37,13 +44,27 @@
   .usx-reader-tools :where(button, [data-trigger]):hover {
     background: var(--usx-color-surface-hover);
   }
+  .usx-reader-tools :where(button, [data-trigger])[aria-pressed="true"] {
+    background: var(--usx-color-primary);
+    color: var(--usx-color-on-primary);
+  }
+  .usx-reader-tools :where(button, [data-trigger]):disabled {
+    color: var(--usx-color-on-surface-muted);
+    cursor: not-allowed;
+  }
   :where(drab-share, drab-fullscreen, drab-wakelock)
     :where(button, [data-trigger]):focus-visible {
     outline: var(--usx-focus-ring-width, 2px) solid var(--usx-color-primary);
     outline-offset: 2px;
   }
 
-  /* Fullscreen reading: surface tokens, prose measure preserved. */
+  /* Fullscreen reading: surface tokens, prose measure preserved.
+     No [data-content] = whole page (drab falls back to documentElement). */
+  body.usx-reader:fullscreen {
+    background: var(--usx-color-background);
+    color: var(--usx-color-on-surface);
+    overflow-y: auto;
+  }
   drab-fullscreen [data-content]:fullscreen {
     background: var(--usx-color-background);
     color: var(--usx-color-on-surface);

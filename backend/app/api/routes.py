@@ -720,4 +720,8 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Engineering Kanban routes not available: %s", e)
 
+    # Decision + Meal binder UIs (User Workflow, markdown-backed)
+    from .binder_uis_api import register_binder_uis_routes
+    register_binder_uis_routes(app)
+
     app.router.add_get("/api/health", handle_api_health)

@@ -26,6 +26,8 @@ class FakeSecrets:
 def isolated_marker_register(monkeypatch, tmp_path):
     monkeypatch.setenv("MARKSMITH_SETUP_MARKERS",
                        str(tmp_path / "setup-markers.json"))
+    monkeypatch.setenv("MARKSMITH_SETUP_PEERS",
+                       str(tmp_path / "setup-peers.json"))
     monkeypatch.setattr(api, "push_marker", lambda record: None)
     # Live ~/.ssh encryption state must not leak into unrelated stories.
     monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
@@ -810,11 +812,10 @@ def test_github_ssh_story_exact_keys_all_hosts(fake, monkeypatch):
         assert f"{device} github" in meta["detail"]
         assert meta["link"] == "https://github.com/settings/ssh/new"
         assert "Never paste" in meta["detail"]
-    assert steps["everland"][4]["copyText"] == EVERLAND_GITHUB_PUB
-    assert steps["wonderland"][4]["copyText"] == WONDERLAND_GITHUB_PUB
-    # agentdigital was offline when keys were collected: no embedded
-    # key, the step serves that host's exact local public key live.
-    assert "copyText" not in steps["agentdigital"][4]
+    # No key material in the git template: each device serves its
+    # own live public key locally when the step is shown.
+    for req in steps.values():
+        assert "copyText" not in req[4]
 
 
 def test_local_github_pubkey_follows_ssh_config_identity(tmp_path):
@@ -1045,3 +1046,92 @@ def test_everland_home_ssh_is_reconcile_only(monkeypatch, tmp_path):
         "Check every device can log in"]
     assert items["home-network-secrets"]["missingSteps"].count(
         "Encrypt everland's SSH keys") == 1
+
+
+def test_catalogue_fingerprint_is_template_only():
+    fp = api.catalogue_fingerprint()
+    assert len(fp) == 12 and fp == api.catalogue_fingerprint()
+    # No device state or key material in the git template.
+    import inspect
+    source = inspect.getsource(api)
+    assert "AAAAC3NzaC1lZDI1NTE5" not in source
+
+
+def test_device_state_counts_and_labels_only(monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    state = api.device_state()
+    assert state["device"] == "everland"
+    assert state["catalogue"] == api.catalogue_fingerprint()
+    assert state["steps"] == sum(
+        len(row["steps"]) for row in state["outstanding"])
+    blob = str(state)
+    assert "ssh-ed25519" not in blob and "cog_" not in blob
+
+
+def test_peer_state_sync_local_and_alignment(monkeypatch, tmp_path):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setenv("MARKSMITH_SETUP_PEERS",
+                       str(tmp_path / "setup-peers.json"))
+    # Unknown before first sync; self never listed as a peer.
+    summaries = {row["device"]: row for row in api.peer_summaries()}
+    assert set(summaries) == {"agentdigital", "wonderland"}
+    assert not any(row["known"] for row in summaries.values())
+    # Aligned peer (same template) and drifted peer (older template).
+    api.record_peer_state({
+        "device": "wonderland", "catalogue": api.catalogue_fingerprint(),
+        "stories": 0, "steps": 0, "outstanding": [],
+        "secretValue": "must-not-be-stored"})
+    api.record_peer_state({
+        "host": "agentdigital.local", "catalogue": "oldtemplate1",
+        "stories": 4, "steps": 5,
+        "outstanding": [{"id": "x", "title": "X", "steps": ["Do x"]}]})
+    summaries = {row["device"]: row for row in api.peer_summaries()}
+    assert summaries["wonderland"]["aligned"] is True
+    assert summaries["wonderland"]["steps"] == 0
+    assert summaries["agentdigital"]["aligned"] is False
+    assert summaries["agentdigital"]["steps"] == 5
+    stored = (tmp_path / "setup-peers.json").read_text()
+    assert "must-not-be-stored" not in stored
+    # Self / unknown devices are refused.
+    assert api.record_peer_state(
+        {"device": "everland", "stories": 1, "steps": 1}) is None
+    assert api.record_peer_state(
+        {"device": "elsewhere", "stories": 1, "steps": 1}) is None
+
+
+def test_sync_pulls_state_with_markers(monkeypatch, tmp_path):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setenv("MARKSMITH_SETUP_PEERS",
+                       str(tmp_path / "setup-peers.json"))
+    monkeypatch.setenv(
+        "MARKSMITH_MARKER_PEERS",
+        "https://wonderland.example:8443,https://agentdigital.example:8443")
+
+    def fetch(base):
+        if "wonderland" in base:
+            return {"markers": [], "state": {
+                "device": "wonderland",
+                "catalogue": api.catalogue_fingerprint(),
+                "stories": 1, "steps": 2, "outstanding": []}}
+        return []  # older build: bare marker list still accepted
+
+    result = api.sync_markers(fetch=fetch)
+    assert result["device"] == "everland"
+    peers = {row["device"]: row for row in result["peerState"]}
+    assert peers["wonderland"]["known"] and peers["wonderland"]["aligned"]
+    assert peers["wonderland"]["steps"] == 2
+    assert not peers["agentdigital"]["known"]
+
+
+def test_marker_peers_exclude_self_by_device(monkeypatch):
+    monkeypatch.delenv("MARKSMITH_MARKER_PEERS", raising=False)
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "agentdigital.local")
+    peers = api.marker_peers()
+    assert not any("agentdigital" in peer for peer in peers)
+    assert any("everland" in peer for peer in peers)
+    assert any("wonderland" in peer for peer in peers)
+    assert api.device_for_host("macbook") == "wonderland"
+    assert api.device_for_host("freddy-imac") == "agentdigital"
+    assert api.device_for_host("dell-mint") == "everland"

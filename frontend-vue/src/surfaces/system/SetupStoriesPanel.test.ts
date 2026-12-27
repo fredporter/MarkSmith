@@ -200,6 +200,10 @@ it('one-click step shows no Terminal command; jump menu lists every step', async
     ok: true,
     json: async () => ({
       device: 'everland',
+      peers: [
+        { device: 'wonderland', known: true, stories: 0, steps: 0, aligned: true },
+        { device: 'agentdigital', known: true, stories: 4, steps: 5, aligned: false },
+      ],
       parked: [{ id: 'exposed-keys-rotation', title: 'Exposed keys — replace them', category: 'system', parkedUntil: '2026-12-28', stepCount: 6 }],
       outstanding: [{
         id: 'home-ssh-mesh',
@@ -239,6 +243,7 @@ it('one-click step shows no Terminal command; jump menu lists every step', async
   expect(wrapper.text()).toContain('Home SSH · System · On everland')
   expect(wrapper.text()).not.toContain('setup_step.py')
   expect(wrapper.text()).toContain('Parked, not counted: Exposed keys — replace them (6) until 2026-12-28')
+  expect(wrapper.text()).toContain('Other devices — wonderland: done · agentdigital: 5 left · older setup list')
   expect(wrapper.find('input[type="password"]').exists()).toBe(false)
   const jump = wrapper.get('#setup-steps-jump')
   expect(jump.findAll('option').map(o => o.text())).toEqual([

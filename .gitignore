@@ -89,3 +89,10 @@ secrets.enc
 *.pem
 *.key
 secure.md
+
+# Setup state is local per device, synced over the tailnet only.
+# Git carries story templates/code, never state or secrets.
+setup-markers.json
+setup-peers.json
+collections-verified.json
+.udos/

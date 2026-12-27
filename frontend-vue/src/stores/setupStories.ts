@@ -47,6 +47,16 @@ export interface SetupStep {
   parkedNote?: string
 }
 
+export interface PeerState {
+  device: string
+  known: boolean
+  stories?: number
+  steps?: number
+  catalogue?: string
+  aligned?: boolean
+  syncedAt?: string
+}
+
 export interface ParkedStory {
   id: string
   title: string
@@ -77,6 +87,8 @@ export function stepTitle(label: string): string {
 export const useSetupStoriesStore = defineStore('setupStories', () => {
   const outstanding = ref<SetupStory[]>([])
   const parked = ref<ParkedStory[]>([])
+  const peers = ref<PeerState[]>([])
+  const catalogue = ref('')
   const device = ref('')
   const loaded = ref(false)
   const count = computed(() => outstanding.value.length)
@@ -136,6 +148,8 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
         ? data.outstanding
         : []
       parked.value = Array.isArray(data.parked) ? data.parked : []
+      peers.value = Array.isArray(data.peers) ? data.peers : []
+      catalogue.value = typeof data.catalogue === 'string' ? data.catalogue : ''
       device.value = typeof data.device === 'string' ? data.device : ''
       loaded.value = true
     } catch {
@@ -143,5 +157,5 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
     }
   }
 
-  return { outstanding, parked, device, loaded, count, steps, totalSteps, groups, categoryCounts, hasOutstanding, refresh }
+  return { outstanding, parked, peers, catalogue, device, loaded, count, steps, totalSteps, groups, categoryCounts, hasOutstanding, refresh }
 })

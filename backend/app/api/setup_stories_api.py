@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -337,7 +338,8 @@ STORIES = [
         # device re-registers its existing public key (no new keys).
         # The step shows only on that device and clears only when
         # GitHub accepts the login. Public keys below were collected
-        # live 27 Dec; the live local key wins when served.
+        # No key material in git: each device serves its own
+        # live public key locally when the step is shown.
         "id": "imac-github-ssh",
         "title": "GitHub SSH — this device",
         "workspace": "wizard", "category": "system",
@@ -358,7 +360,6 @@ STORIES = [
               "detail": "Copy the public key below. In GitHub, add "
               "it as a new SSH key titled everland github. Then "
               "tap Verify. Never paste a private key.",
-              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBV1mW6mM8Va7wQrkelxEJqccZksFCuaKBVRULpcV+P2 fredporter@linux",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
               "action": "verify-github-ssh",
@@ -369,7 +370,6 @@ STORIES = [
               "detail": "Copy the public key below. In GitHub, add "
               "it as a new SSH key titled wonderland github. Then "
               "tap Verify. Never paste a private key.",
-              "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGo9oPpLnRJW3l6eIAPJbHxu3xwnKuerUawWVHv20djF wonderland",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
               "action": "verify-github-ssh",
@@ -662,12 +662,21 @@ SHARED_MARKER_STEPS = {
     for req in story["requires"]
     if req[0] != "snackbar/marksmith/security/macbook-reaudit"
 }
-MARKER_PEER_HOSTS = ("macbook", "freddy-imac", "dell-mint")
-MARKER_PEER_TAILNET = {
-    "macbook": "wonderland",
-    "freddy-imac": "agentdigital",
-    "dell-mint": "everland",
+# Canonical device names everywhere; legacy host ids from older
+# builds are accepted on import and normalised to the device.
+DEVICES = ("everland", "agentdigital", "wonderland")
+LEGACY_HOST_DEVICE = {
+    "macbook": "wonderland", "wonderland.local": "wonderland",
+    "freddy-imac": "agentdigital", "agentdigital.local": "agentdigital",
+    "dell-mint": "everland", "linux": "everland",
 }
+
+
+def device_for_host(host: str) -> str:
+    host = str(host or "").strip().lower()
+    if host in DEVICES:
+        return host
+    return LEGACY_HOST_DEVICE.get(host, host or "unknown")
 
 
 def _live_product_device() -> str:
@@ -745,9 +754,11 @@ def _valid_marker(record) -> dict | None:
         except ValueError:
             return None
         ts = str(ts)
+    host = str(record.get("host") or record.get("device")
+               or "unknown")[:64]
     return {"namespace": namespace, "story": spec["story"],
             "kind": spec["kind"], "value": value,
-            "host": str(record.get("host") or "unknown")[:64],
+            "host": host, "device": device_for_host(host),
             "ts": ts,
             "evidence": str(record.get("evidence") or "peer-sync")[:64]}
 
@@ -857,41 +868,217 @@ def record_local_marker(namespace: str, value: str) -> dict | None:
     return record
 
 
+def catalogue_fingerprint() -> str:
+    """Fingerprint of the story template in code (not of any state).
+
+    Peers compare fingerprints over the tailnet: same fingerprint,
+    same setup list. A mismatch means that device runs an older
+    template; its steps still work, but alignment is flagged.
+    """
+    template = []
+    for story in STORIES:
+        steps = []
+        for req in story["requires"]:
+            meta = req[4] if len(req) > 4 else {}
+            steps.append([req[0], req[2], req[3],
+                          sorted(meta.get("devices") or [])])
+        template.append([story["id"], story["title"],
+                         story.get("category"), steps])
+    blob = json.dumps(template, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()[:12]
+
+
+def device_state(items: list[dict] | None = None) -> dict:
+    """This device's setup state for peers: counts and labels only.
+
+    Transported locally over the tailnet, stored locally by peers,
+    never in git. No secret values, no namespaces with values, no
+    key material: story titles and outstanding step labels only.
+    """
+    items = outstanding() if items is None else items
+    return {
+        "device": _live_product_device(),
+        "catalogue": catalogue_fingerprint(),
+        "stories": len(items),
+        "steps": sum(len(i["missingSteps"]) for i in items),
+        "parked": parked_stories(),
+        "outstanding": [{"id": i["id"], "title": i["title"],
+                         "steps": list(i["missingSteps"])}
+                        for i in items],
+    }
+
+
+def _peers_path() -> Path:
+    override = os.environ.get("MARKSMITH_SETUP_PEERS")
+    if override:
+        return Path(override).expanduser()
+    return Path.home() / "Code" / ".udos" / "runtime" / "setup-peers.json"
+
+
+def _read_peers() -> dict:
+    try:
+        data = json.loads(_peers_path().read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("peers"), dict):
+            return data
+    except Exception:
+        pass
+    return {"schema": 1, "peers": {}}
+
+
+def record_peer_state(state) -> dict | None:
+    """Store one peer's state snapshot locally; allowlisted fields only."""
+    if not isinstance(state, dict):
+        return None
+    device = device_for_host(str(state.get("device")
+                                 or state.get("host") or ""))
+    if device not in DEVICES or device == _live_product_device():
+        return None
+    try:
+        steps = int(state.get("steps"))
+        stories = int(state.get("stories"))
+    except (TypeError, ValueError):
+        return None
+    snapshot = {
+        "device": device,
+        "catalogue": str(state.get("catalogue") or "")[:32],
+        "stories": stories, "steps": steps,
+        "outstanding": [
+            {"id": str(row.get("id") or "")[:64],
+             "title": str(row.get("title") or "")[:120],
+             "steps": [str(label)[:120]
+                       for label in (row.get("steps") or [])[:20]]}
+            for row in (state.get("outstanding") or [])[:20]
+            if isinstance(row, dict)],
+        "syncedAt": datetime.now(UTC).isoformat(),
+    }
+    data = _read_peers()
+    data["peers"][device] = snapshot
+    path = _peers_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = tempfile.NamedTemporaryFile(
+        "w", dir=path.parent, delete=False, encoding="utf-8")
+    try:
+        handle.write(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        handle.close()
+        os.chmod(handle.name, 0o600)
+        os.replace(handle.name, path)
+    except Exception:
+        try:
+            os.unlink(handle.name)
+        except OSError:
+            pass
+        raise
+    return snapshot
+
+
+def peer_summaries() -> list[dict]:
+    """Last locally-synced state of the other devices, alignment flagged."""
+    mine = catalogue_fingerprint()
+    out = []
+    peers = _read_peers()["peers"]
+    for device in DEVICES:
+        if device == _live_product_device():
+            continue
+        snap = peers.get(device)
+        if not snap:
+            out.append({"device": device, "known": False})
+            continue
+        out.append({
+            "device": device, "known": True,
+            "stories": snap.get("stories"), "steps": snap.get("steps"),
+            "catalogue": snap.get("catalogue"),
+            "aligned": snap.get("catalogue") == mine,
+            "syncedAt": snap.get("syncedAt"),
+            "outstanding": snap.get("outstanding") or [],
+        })
+    return out
+
+
 def marker_peers() -> list[str]:
     override = os.environ.get("MARKSMITH_MARKER_PEERS", "").strip()
     if override:
         return [p.strip().rstrip("/") for p in override.split(",")
                 if p.strip()]
-    return [f"https://{MARKER_PEER_TAILNET.get(host, host)}.tailc7bdeb.ts.net:8443"
-            for host in MARKER_PEER_HOSTS if host != _host_id()]
+    return [f"https://{device}.tailc7bdeb.ts.net:8443"
+            for device in DEVICES if device != _live_product_device()]
 
 
-def _fetch_peer_markers(base: str) -> list[dict]:
+def _fetch_peer(base: str) -> dict:
+    """One local tailnet pull: shared markers + device state summary."""
     request = urllib.request.Request(
         base + "/api/setup-stories/markers",
         headers={"Accept": "application/json"})
     with urllib.request.urlopen(request, timeout=5) as response:
         payload = json.loads(response.read().decode("utf-8"))
-    markers = payload.get("markers")
-    if not isinstance(markers, list):
+    if not isinstance(payload.get("markers"), list):
         raise ValueError("peer returned no marker list")
-    return markers
+    if not payload.get("state"):
+        # Older build: no state in the sync payload. Read its setup
+        # counts locally so drift is visible before it updates;
+        # catalogue stays empty, so alignment reads as older list.
+        try:
+            request = urllib.request.Request(
+                base + "/api/setup-stories",
+                headers={"Accept": "application/json"})
+            with urllib.request.urlopen(request, timeout=5) as response:
+                setup = json.loads(response.read().decode("utf-8"))
+            host = urllib.parse.urlparse(base).hostname or ""
+            payload["state"] = {
+                "device": setup.get("device") or host.split(".")[0],
+                "catalogue": setup.get("catalogue") or "",
+                "stories": setup.get("count"),
+                "steps": setup.get("stepCount"),
+                "outstanding": [
+                    {"id": row.get("id"), "title": row.get("title"),
+                     "steps": row.get("missingSteps") or []}
+                    for row in setup.get("outstanding") or []],
+            }
+        except Exception:
+            pass  # markers already pulled; state catches up later
+    return payload
+
+
+def _fetch_peer_markers(base: str) -> list[dict]:
+    return _fetch_peer(base)["markers"]
 
 
 def sync_markers(fetch=None) -> dict:
-    """Pull shared markers from every peer; offline peers queue silently."""
-    fetch = fetch or _fetch_peer_markers
+    """Pull markers + state from every peer over the local tailnet.
+
+    Nothing here travels via git: shared markers and per-device
+    state summaries move device-to-device and are stored locally.
+    Offline peers queue silently and catch up on their next sync.
+    A fetch returning a bare marker list (older builds, tests) is
+    still accepted; state is recorded when the peer sends it.
+    """
+    fetch = fetch or _fetch_peer
     peers, applied, conflicts = {}, [], []
     for base in marker_peers():
         try:
-            result = merge_markers(fetch(base))
+            payload = fetch(base)
+            if isinstance(payload, dict):
+                markers = payload.get("markers") or []
+                state = payload.get("state")
+                if not state and payload.get("device"):
+                    state = payload
+            else:
+                markers, state = payload, None
+            result = merge_markers(markers)
+            snapshot = record_peer_state(state) if state else None
             peers[base] = {"ok": True, "applied": len(result["applied"]),
-                           "rejected": result["rejected"]}
+                           "rejected": result["rejected"],
+                           "device": (snapshot or {}).get("device"),
+                           "aligned": bool(snapshot) and
+                           snapshot.get("catalogue")
+                           == catalogue_fingerprint()}
             applied += result["applied"]
             conflicts += result["conflicts"]
         except Exception as exc:  # offline host catches up next sync
             peers[base] = {"ok": False, "error": type(exc).__name__}
-    return {"ok": True, "host": _host_id(), "peers": peers,
+    return {"ok": True, "host": _host_id(),
+            "device": _live_product_device(),
+            "catalogue": catalogue_fingerprint(),
+            "peers": peers, "peerState": peer_summaries(),
             "applied": applied, "conflicts": conflicts,
             "markers": local_markers()}
 
@@ -1430,6 +1617,8 @@ async def handle_setup_stories(request):
     groups = grouped(items)
     return web.json_response({
         "device": _live_product_device(),
+        "catalogue": catalogue_fingerprint(),
+        "peers": peer_summaries(),
         "outstanding": items, "count": len(items),
         "stepCount": sum(len(i["missingSteps"]) for i in items),
         "parked": parked_stories(),
@@ -2093,11 +2282,19 @@ async def handle_story_action(request):
 
 
 async def handle_markers(request):
-    """Shared markers only: namespaces, canonical values, provenance."""
+    """Local tailnet sync payload: shared markers + device state.
+
+    Markers carry namespaces and canonical decision values only;
+    state carries counts and step labels only. No secret values,
+    no key material, nothing that belongs in git.
+    """
     import asyncio
     markers = await asyncio.to_thread(local_markers)
+    state = await asyncio.to_thread(device_state)
     return web.json_response({"ok": True, "host": _host_id(),
-                              "markers": markers})
+                              "device": _live_product_device(),
+                              "catalogue": catalogue_fingerprint(),
+                              "state": state, "markers": markers})
 
 
 async def handle_markers_import(request):

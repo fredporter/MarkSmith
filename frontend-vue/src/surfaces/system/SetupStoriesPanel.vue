@@ -37,6 +37,7 @@
         <UIcon name="close" />Exit
       </button>
     </div>
+    <p v-if="peerLine" class="setup-steps__parked-line" role="status">{{ peerLine }}</p>
     <p v-if="store.parked.length" class="setup-steps__parked-line" role="status">
       Parked, not counted:
       {{ store.parked.map(item => `${item.title} (${item.stepCount}) until ${item.parkedUntil}`).join('; ') }}
@@ -291,6 +292,15 @@ const jumpGroups = computed(() => {
     group.items.push({ index, label: step.label })
   })
   return groups
+})
+const peerLine = computed(() => {
+  if (!store.peers.length) return ''
+  const parts = store.peers.map(peer => {
+    if (!peer.known) return `${peer.device}: not synced yet`
+    const left = peer.steps === 0 ? 'done' : `${peer.steps} left`
+    return peer.aligned ? `${peer.device}: ${left}` : `${peer.device}: ${left} · older setup list`
+  })
+  return `Other devices — ${parts.join(' · ')}`
 })
 function jumpTo(event: Event) {
   current.value = Number((event.target as HTMLSelectElement).value)

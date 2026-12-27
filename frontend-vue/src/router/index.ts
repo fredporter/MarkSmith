@@ -283,6 +283,18 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Engineering Assistant", layout: "standalone" },
   },
   {
+    path: "/decisions/:pathMatch(.*)*",
+    name: "decisions",
+    component: () => import("../surfaces/binders/DecisionSurface.vue"),
+    meta: { title: "Decisions", icon: "balance", userOnly: true },
+  },
+  {
+    path: "/meals/:pathMatch(.*)*",
+    name: "meals",
+    component: () => import("../surfaces/binders/MealSurface.vue"),
+    meta: { title: "Meals", icon: "restaurant", userOnly: true },
+  },
+  {
     path: "/:pathMatch(.*)*",
     name: "not-found",
     component: RecoverySurface,

@@ -19,22 +19,22 @@
       </div>
     </Transition>
 
-    <UsxTopRow :title="settings.advancedView ? 'Developer Queue' : 'Workflow Queue'" v-model:view="viewMode" view-label="Queue list or card view">
+    <UsxTopRow :kicker="settings.advancedView ? 'Developer' : 'User Workflow'" :title="settings.advancedView ? 'Developer Queue' : 'Workflow Queue'" v-model:view="viewMode" view-label="Queue list or card view">
       <template #actions>
         <button type="button" class="usx-btn" :disabled="refreshing" title="Refresh queue" aria-label="Refresh queue" @click="refresh">
           <UIcon name="refresh" aria-hidden="true" />
         </button>
       </template>
     </UsxTopRow>
-    <nav aria-label="Related Snackbar workflows">
+    <nav v-if="!settings.advancedView" aria-label="Related Snackbar workflows">
       <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'feeds', binder: wf.activeBinderId || undefined, mission: wf.activeMissionId || undefined } }">Feeds</RouterLink>
       <RouterLink class="usx-btn" to="/snackbar?tab=automation">Routines</RouterLink>
       <RouterLink class="usx-btn" to="/snackbar?tab=snacks">Snacks</RouterLink>
       <RouterLink class="usx-btn" to="/workflow?tab=skills">Skills</RouterLink>
     </nav>
-    <section v-if="wf.currentTaskList" class="queue-section" aria-label="Mission task queue">
-      <h3>{{ wf.taskListEntries.find(entry => entry.id === wf.currentTaskList)?.title }}</h3>
-      <p v-if="!queuedTasks.length" class="wf-state wf-state--empty">No queued tasks for this mission.</p>
+    <section v-if="currentEntry" class="queue-section" aria-label="Mission task queue">
+      <h3>{{ currentEntry.title }}</h3>
+      <p v-if="!queuedTasks.length" class="wf-state wf-state--empty">No queued {{ settings.advancedView ? 'developer' : 'user' }} tasks for this mission.</p>
       <button type="button" v-for="task in queuedTasks" :key="task.id" class="usx-btn wf-row queue-run" @click="wf.readTask(task)">
         <UIcon name="play_circle" aria-hidden="true" />
         <span class="wf-row__copy">
@@ -77,7 +77,7 @@
     </section>
     <section class="queue-section" aria-label="Workflow runs">
       <h3>Workflow runs</h3>
-      <p v-if="!wf.workflowRuns.length" class="wf-state wf-state--empty">No workflow runs yet.</p>
+      <p v-if="!wf.visibleWorkflowRuns.length" class="wf-state wf-state--empty">No {{ settings.advancedView ? 'developer' : 'user' }} workflow runs yet.</p>
       <div v-else class="run-board">
         <section v-for="column in runColumns" :key="column.label" class="run-board__column" :aria-label="column.label">
           <h4>{{ column.label }} <span>{{ column.runs.length }}</span></h4>
@@ -145,7 +145,7 @@
           <span>Workflow</span>
           <select v-model="draft.workflow_id" required>
             <option value="" disabled>Choose a workflow</option>
-            <option v-for="workflow in wf.workflowDefinitions" :key="workflow.id" :value="workflow.id">
+            <option v-for="workflow in wf.visibleWorkflowDefinitions" :key="workflow.id" :value="workflow.id">
               {{ workflow.name || workflow.id }}
             </option>
           </select>
@@ -184,8 +184,8 @@
         </div>
       </form>
 
-      <p v-if="!wf.schedules.length && !draft" class="wf-state wf-state--empty">No reviewed schedules.</p>
-      <article v-for="schedule in wf.schedules" :key="schedule.schedule_id" class="wf-row queue-run queue-run--schedule">
+      <p v-if="!wf.visibleSchedules.length && !draft" class="wf-state wf-state--empty">No reviewed {{ settings.advancedView ? 'developer' : 'user' }} schedules.</p>
+      <article v-for="schedule in wf.visibleSchedules" :key="schedule.schedule_id" class="wf-row queue-run queue-run--schedule">
         <UIcon name="schedule" aria-hidden="true" />
         <div class="wf-row__copy">
           <strong>{{ schedule.schedule_id }}</strong>
@@ -223,7 +223,7 @@
         </div>
       </article>
     </section>
-    <BrowserUISurface ref="researchQueue" embedded queue-only :binder-id="wf.activeBinderId || undefined" :mission-id="wf.activeMissionId || undefined" :key="wf.activeBinderId" />
+    <BrowserUISurface v-if="showResearchQueue" ref="researchQueue" embedded queue-only :binder-id="wf.activeBinderId || undefined" :mission-id="wf.activeMissionId || undefined" :key="wf.activeBinderId" />
   </section>
 </template>
 
@@ -238,6 +238,7 @@ import UIcon from '../../../skills/atoms/UIcon.vue';
 import { useToast } from '../../../composables/useToast';
 import { useOverlay } from '../../../composables/useOverlay';
 import { usePanelView } from '../../../composables/usePanelView';
+import { entryVisibleInMode } from '../../../stores/mode';
 
 const wf = useWorkflowStore();
 const settings = useSettingsStore();
@@ -257,7 +258,7 @@ const curtainDismissed = ref(false);
 // Curtain reflects the loaded runs, not a mount-time snapshot: recompute
 // whenever the runs change so a burst of failures added (or cleared) after
 // mount is shown (or hidden) without remounting the panel.
-watch(() => wf.workflowRuns, (runs) => {
+watch(() => wf.visibleWorkflowRuns, (runs) => {
   if (curtainDismissed.value) return;
   const failedRuns = runs.filter(r => r.status === 'failed' || r.status === 'error');
   curtainAlert.value = failedRuns.length > 0
@@ -297,7 +298,14 @@ function severityIcon(severity: string): string {
   }
 }
 
-const backgroundJobs = computed(() => wf.queueReceipts);
+const backgroundJobs = computed(() => wf.visibleQueueReceipts);
+// The mission task queue shows only when the selected list is in this lane.
+const currentEntry = computed(() => wf.taskListEntries.find(entry => entry.id === wf.currentTaskList));
+// Research queue is user work unless its binder/mission is a developer one.
+const showResearchQueue = computed(() => entryVisibleInMode(
+  { binder: wf.activeBinderId, mission: wf.missions.find(m => m.id === wf.activeMissionId)?.title || wf.activeMissionId },
+  settings.advancedView,
+));
 
 // Explicit-mission badge: prefer the mission title, fall back to the raw ID
 // when the mission is not in the loaded list (F10 polish).
@@ -306,7 +314,7 @@ function missionLabel(id: string): string {
 }
 
 const jobColumns = computed(() => {
-  const jobs = wf.queueReceipts;
+  const jobs = wf.visibleQueueReceipts;
   return [
     { label: 'Queued', jobs: jobs.filter(job => job.bucket === 'queued') },
     { label: 'Executing', jobs: jobs.filter(job => job.bucket === 'executing') },
@@ -316,7 +324,7 @@ const jobColumns = computed(() => {
 });
 
 const runColumns = computed(() => {
-  const runs = wf.workflowRuns;
+  const runs = wf.visibleWorkflowRuns;
   const active = new Set(['queued', 'pending', 'running', 'completed', 'success']);
   return [
     { label: 'Ready', runs: runs.filter(run => run.status === 'queued' || run.status === 'pending') },
@@ -372,7 +380,7 @@ const confirmDelete = ref("");
 function emptyDraft(): Draft {
   return {
     schedule_id: "",
-    workflow_id: wf.workflowDefinitions[0]?.id ?? "",
+    workflow_id: wf.visibleWorkflowDefinitions[0]?.id ?? "",
     kind: "calendar",
     local_time: "20:00",
     delay_seconds: 300,
@@ -465,6 +473,8 @@ onMounted(() => {
   if (!wf.workflowDefinitions.length) void wf.fetchWorkflowDefinitions();
   void wf.fetchQueue();
 });
+// Toggling Developer Mode re-scopes the queue fetch (mission filter is lane-bound).
+watch(() => settings.advancedView, () => { void wf.fetchQueue(); });
 
 const queuedTasks = computed(() => wf.scopedTasks.filter(
   task => !['completed', 'archived', 'cancelled', 'superseded'].includes(task.status),

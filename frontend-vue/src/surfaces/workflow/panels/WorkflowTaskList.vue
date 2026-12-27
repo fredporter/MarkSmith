@@ -1,6 +1,6 @@
 <template>
   <section class="task-list-catalogue" aria-label="Tasks">
-    <UsxTopRow :title="heading" kanban :view="view" view-label="Task display"
+    <UsxTopRow :kicker="settings.advancedView ? 'Developer' : 'User Workflow'" :title="heading" kanban :view="view" view-label="Task display"
       @update:view="switchView" @show-kanban="emit('navigate', 'kanban')">
       <template #actions>
         <select v-if="view === 'kanban' && !settings.advancedView" aria-label="Mission" :value="wf.currentTaskList"
@@ -12,7 +12,7 @@
       </template>
     </UsxTopRow>
     <p v-if="view === 'kanban' && !wf.currentTaskList" role="status">
-      {{ wf.loading ? 'Loading missions…' : 'Create a mission to start a board.' }}
+      {{ wf.loading ? 'Loading…' : settings.advancedView ? 'No developer task lists yet.' : 'Create a mission to start a board.' }}
     </p>
     <template v-else-if="view === 'kanban'">
       <input v-model="query" type="search" class="usx-input" aria-label="Filter tasks" placeholder="Filter tasks..." />
@@ -51,7 +51,7 @@ function switchView(mode: "list" | "cards") {
 }
 const props = defineProps<{ creating: boolean }>();
 function openReader(id: string) {
-  const task = wf.orderedContextTasks.find(item => item.id === id) || wf.tasks.find(item => item.id === id);
+  const task = wf.orderedContextTasks.find(item => item.id === id) || wf.visibleTasks.find(item => item.id === id);
   if (task) wf.readTask(task);
 }
 watch([() => props.creating, () => wf.activeTab], () => { wf.closeTaskReader(); });

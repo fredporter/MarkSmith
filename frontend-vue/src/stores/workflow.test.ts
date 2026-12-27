@@ -2,6 +2,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useWorkflowStore } from './workflow';
+import { useSettingsStore } from './settings';
 
 vi.mock('@/api/preflight', () => ({
   ensureCapabilityReady: vi.fn(async (capability: string) => ({ capability, ready: true, repair: [] })),
@@ -325,5 +326,62 @@ describe('Binder rename', () => {
     await expect(store.renameBinder('garden', 'Spring garden')).rejects.toThrow('Binder store unavailable');
     expect(store.binders[0].title).toBe('Garden');
     expect(store.binderChoices[0].title).toBe('Garden');
+  });
+});
+
+describe('Developer Mode lane filtering', () => {
+  it('mutually hides user and developer tasks, lists and queue work', () => {
+    const store = useWorkflowStore();
+    const settings = useSettingsStore();
+    const task = (id: string, title: string, binder: string) => ({
+      id, title, status: 'todo', priority: 'medium' as const, board: 'inbox',
+      tags: [], description: '', binder,
+    });
+    store.binders = [
+      { id: 'fst', title: 'Fitzroy St Theatre' },
+      { id: 'wizard', title: 'Wizard' },
+    ] as never;
+    store.tasks = [
+      task('user-1', 'Book venue', 'fst'),
+      task('dev-1', 'Fix MarkSmith queue', 'wizard'),
+    ] as never;
+    const receipt = (kind: string, source_id: string, title: string) => ({
+      kind, source_id, title, mission_id: null, raw_state: 'queued', bucket: 'queued',
+      progress_pct: null, error: null, attempts: null, retry_safe: false,
+      auto_retry: false, next_retry_at: null, result_ref: null, created_at: null,
+      started_at: null, updated_at: null, completed_at: null, detail_url: null,
+    });
+    store.queueReceipts = [
+      receipt('research', 'job-1', 'https://example.com'),
+      receipt('sync', 'vault_sync', 'vault_sync'),
+    ] as never;
+    store.workflowRuns = [
+      { run_id: 'run-user', workflow_id: 'archive', workflow_name: 'Archive', started_at: '', finished_at: '', status: 'queued', steps: [] },
+      { run_id: 'run-dev', workflow_id: 'marksmith-nightly', workflow_name: 'MarkSmith nightly', started_at: '', finished_at: '', status: 'queued', steps: [] },
+    ] as never;
+    store.schedules = [
+      { schedule_id: 'sched-user', workflow_id: 'archive', kind: 'calendar', revision: 1, timezone: 'UTC', local_time: '20:00', delay_seconds: 0, enabled: true, planned: true, occurrences: [] },
+      { schedule_id: 'sched-dev', workflow_id: 'marksmith-nightly', kind: 'calendar', revision: 1, timezone: 'UTC', local_time: '20:00', delay_seconds: 0, enabled: true, planned: true, occurrences: [] },
+    ] as never;
+
+    // Developer Mode OFF: user only.
+    settings.setAdvancedView(false);
+    expect(store.visibleTasks.map(t => t.id)).toEqual(['user-1']);
+    expect(store.scopedTasks.map(t => t.id)).toEqual(['user-1']);
+    expect(store.taskListEntries.map(e => e.id)).toContain('binder:fst');
+    expect(store.taskListEntries.map(e => e.id)).not.toContain('binder:wizard');
+    expect(store.visibleQueueReceipts.map(j => j.source_id)).toEqual(['job-1']);
+    expect(store.visibleWorkflowRuns.map(r => r.run_id)).toEqual(['run-user']);
+    expect(store.visibleSchedules.map(s2 => s2.schedule_id)).toEqual(['sched-user']);
+
+    // Developer Mode ON: developer only — no User Workflow queue/tasks.
+    settings.setAdvancedView(true);
+    expect(store.visibleTasks.map(t => t.id)).toEqual(['dev-1']);
+    expect(store.scopedTasks.map(t => t.id)).toEqual(['dev-1']);
+    expect(store.taskListEntries.map(e => e.id)).toContain('binder:wizard');
+    expect(store.taskListEntries.map(e => e.id)).not.toContain('binder:fst');
+    expect(store.visibleQueueReceipts.map(j => j.source_id)).toEqual(['vault_sync']);
+    expect(store.visibleWorkflowRuns.map(r => r.run_id)).toEqual(['run-dev']);
+    expect(store.visibleSchedules.map(s2 => s2.schedule_id)).toEqual(['sched-dev']);
   });
 });

@@ -13,6 +13,11 @@ DASHBOARD_STORE_KEY = web.AppKey("_dashboard_store", object)
 log = logging.getLogger("ucore")
 
 
+async def handle_api_health(request: web.Request) -> web.Response:
+    """GET /api/health — liveness probe used by hosts, probes and installers."""
+    return web.json_response({"status": "ok"})
+
+
 def register_routes(app: web.Application) -> None:
     """Register all non-core API routes and surface extensions."""
 
@@ -711,8 +716,4 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Engineering Kanban routes not available: %s", e)
 
-    try:
-        from .markup_api import register_markup_routes
-        register_markup_routes(app)
-    except ImportError as e:
-        log.debug("Markup routes not available: %s", e)
+    app.router.add_get("/api/health", handle_api_health)

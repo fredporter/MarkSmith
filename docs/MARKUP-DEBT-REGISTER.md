@@ -25,7 +25,7 @@ Rule: v-html only for sanitised markdown/diagram rendering; new uses must be add
 | frontend-vue/src/surfaces/intelligence/IntelligenceSurface.vue | 2 |
 | frontend-vue/src/tasks/bangle-upgrade.tasks.ts | 1 |
 
-## M3 :style allowlist — 31 hits, 20 files
+## M3 :style allowlist — 30 hits, 19 files
 
 Rule: dynamic geometry only (width/height/transform/position from data); typography/colour via --usx-* tokens and classes. UserSetupSurface px-fontSize is the known offender to convert next.
 
@@ -39,7 +39,6 @@ Rule: dynamic geometry only (width/height/transform/position from data); typogra
 | frontend-vue/src/skills/molecules/WorkspaceBrowserNode.vue | 1 |
 | frontend-vue/src/skills/molecules/editor/UCodeEditor.vue | 1 |
 | frontend-vue/src/skills/molecules/editor/WorkspaceTreeNode.vue | 4 |
-| frontend-vue/src/skills/organisms/MarkupNote.vue | 1 |
 | frontend-vue/src/skills/organisms/StoriesOverlay.vue | 1 |
 | frontend-vue/src/skills/organisms/StoryWizard.vue | 1 |
 | frontend-vue/src/surfaces/browserui/panels/BananaStudio.vue | 1 |

@@ -106,9 +106,6 @@ importers:
       '@udos/usx-tokens':
         specifier: workspace:*
         version: link:../packages/usx-tokens
-      '@zumer/snapdom':
-        specifier: ^3.11.1
-        version: 3.11.1
       codemirror:
         specifier: ^6.0.2
         version: 6.0.2
@@ -1777,9 +1774,6 @@ packages:
   '@xmldom/xmldom@0.9.10':
     resolution: {integrity: sha512-A9gOqLdi6cV4ibazAjcQufGj0B1y/vDqYrcuP6d/6x8P27gRS8643Dj9o1dEKtB6O7fwxb2FgBmJS2mX7gpvdw==}
     engines: {node: '>=14.6'}
-
-  '@zumer/snapdom@3.11.1':
-    resolution: {integrity: sha512-/IcJZ8kaY7cxIz9rUZJY8owekn5I9RE/Dmq7qKMUfG9sNovKIwkNPLb+mGIJE40LXwJnEPCibOExya6HJMAPWQ==}
 
   abbrev@2.0.0:
     resolution: {integrity: sha512-6/mh1E2u2YgEsCHdY0Yx5oW+61gZU+1vXaoiHHrpKeuRNNgFvS+/jrwHiQhB5apAf5oB7UB7E19ol2R2LKH8hQ==}
@@ -6032,8 +6026,6 @@ snapshots:
       '@vue/server-renderer': 3.5.39(vue@3.5.39(typescript@5.9.3))
 
   '@xmldom/xmldom@0.9.10': {}
-
-  '@zumer/snapdom@3.11.1': {}
 
   abbrev@2.0.0: {}
 

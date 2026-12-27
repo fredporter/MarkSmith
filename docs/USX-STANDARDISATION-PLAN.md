@@ -287,9 +287,10 @@ Recorded in the cronova queue file, mirrored here so they are not lost:
 1. Whether USX Standardisation accelerates by converting the existing
    USX Lint / USX Layout roster slots (#1/#2) into standardisation slots,
    or runs as its own #9 rotation alongside them.
-2. The canonical home for markup notes (the markup-notes inbox: found on
-   the iMac, absent on Dell at baseline) — one home, mirrored, so Markup
-   Triage and standardisation batches read the same notes.
+2. ~~The canonical home for markup notes~~ — resolved 2026-12-27: the
+   in-browser markup feedback tool was removed at Fred's direction; the
+   archived notes (`~/Documents/Vault/index/markup-notes.md` per host)
+   are preserved untouched as history, not a live inbox.
 
 ## 14. Definition of done, per surface
 

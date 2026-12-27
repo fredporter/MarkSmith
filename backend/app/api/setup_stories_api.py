@@ -244,6 +244,8 @@ STORIES = [
         "title": "Google Photos — reclaim space",
         "workspace": "wizard", "category": "maintenance",
         "hosts": ["Linux"],
+        "parkedUntil": "2026-12-28",
+        "parkedNote": "Fred will do this tomorrow (28 Dec).",
         "requires": [
             ("snackbar/homenook/photos-takeout/export-created", "homenook",
              "Start the Photos export", "secret",

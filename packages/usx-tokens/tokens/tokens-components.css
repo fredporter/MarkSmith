@@ -4,10 +4,11 @@
 
 :root {
   /* ===== BORDER RADIUS ===== */
-  --usx-radius-sm: 0.25rem;
-  --usx-radius-md: 0.5rem;
-  --usx-radius-lg: 0.75rem;
-  --usx-radius-xl: 1rem;
+  /* uico flip 2026-12-27: radius scale seeds from --border-radius */
+  --usx-radius-sm: var(--border-radius);
+  --usx-radius-md: calc(var(--border-radius) * 2);
+  --usx-radius-lg: calc(var(--border-radius) * 3);
+  --usx-radius-xl: calc(var(--border-radius) * 4);
   --usx-radius-2xl: 1.5rem;
   --usx-radius-full: 9999px;
 
@@ -26,7 +27,7 @@
   /* ===== CARD ===== */
   --usx-card-padding: var(--usx-page-card-padding);
   --usx-card-radius: var(--usx-radius-lg);
-  --usx-card-border: var(--usx-border-width) solid var(--usx-color-border);
+  --usx-card-border: var(--border);
 
   /* ===== SIDEBAR ===== */
   --usx-sidebar-width: 280px;

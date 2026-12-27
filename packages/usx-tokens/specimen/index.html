@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>USX specimen — uico colour flip preview</title>
-<!-- Preview only: canonical bundle + specimen flip layer. The flip is
-     scoped to html[data-uico-flip="on"]; estate rendering is unchanged
-     until Fred/Codex approve flipping tokens-uico bridges. -->
+<title>USX specimen — uico colour flip (landed)</title>
+<!-- Canonical bundle + specimen flip layer. The flip landed estate-
+     wide 2026-12-27 (Fred approved); the scoped layer now re-applies
+     the same values, so both toggle states render identically. -->
 <link rel="stylesheet" href="../usx.css">
 <link rel="stylesheet" href="uico-flip.css">
 </head>
@@ -35,11 +35,11 @@
     </div>
       <h1>uico colour flip specimen</h1>
       <p class="lede" data-specimen-state>Current estate.</p>
-      <p>Same markup, same canonical <code>usx.css</code>. The toggle adds
-      one attribute; <code>uico-flip.css</code> re-seeds colour, border and
-      radius tokens from uico OKLCH variables and flips
-      <code>box-sizing</code> to border-box. Compare card padding, control
-      heights and heading colour in both states, light and dark.</p>
+      <p>Same markup, same canonical <code>usx.css</code>. This page
+      previewed the flip; Fred approved and the estate flipped
+      2026-12-27, so the toggle now re-applies the same uico colour,
+      border and radius seeds and border-box the bundle already ships.
+      Both states should render identically, light and dark.</p>
       <h2 id="catalogue">Catalogue</h2>
       <ul class="usx-catalogue">
         <li><a class="usx-catalogue-card" href="#">
@@ -64,17 +64,18 @@
             <th data-trigger scope="col">Flipped</th>
           </tr></thead>
           <tbody data-content>
-            <tr><td>Background</td><td>USX hex</td><td>uico --background</td></tr>
-            <tr><td>Primary</td><td>USX blue</td><td>uico --accent</td></tr>
-            <tr><td>Box model</td><td>content-box</td><td>border-box</td></tr>
+            <tr><td>Background</td><td>uico --background</td><td>uico --background</td></tr>
+            <tr><td>Primary</td><td>uico --accent</td><td>uico --accent</td></tr>
+            <tr><td>Box model</td><td>border-box</td><td>border-box</td></tr>
           </tbody>
         </table>
       </drab-tablesort>
       <details>
-        <summary>What approval would change</summary>
-        <p>Retire the tokens-uico bridges (canvas, heading seed, content-box),
-        let the layered token map win over hex pairs, gate + screenshot every
-        surface. This page changes none of that.</p>
+        <summary>What approval changed</summary>
+        <p>Fred approved 2026-12-27: flipped roles seed from uico vars in
+        the canonical tokens, dark overrides for them retired
+        (light-dark() pairs), border-box estate-wide, USX 3.6.0.
+        Secondary/success/warning/info/accent keep Bootstrap 6 stops.</p>
       </details>
     </article>
   </main>

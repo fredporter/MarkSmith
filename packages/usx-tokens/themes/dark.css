@@ -3,43 +3,31 @@
    ═══════════════════════════════════════════════════════════════════
    Import after tokens-color.css to override light defaults.
    Works with PicoCSS dark mode natively.
+
+   Since the uico colour flip (2026-12-27, Fred approved) the
+   background/surface/primary/danger/border roles are light-dark()
+   pairs seeded from uico vars in tokens-color.css, so they need no
+   dark override here. This file only swaps the USX-owned roles
+   (secondary/success/warning/info) and unflipped variants to their
+   Bootstrap 6 dark stops: 400 foreground/fill, 900 contrast.
    ═══════════════════════════════════════════════════════════════════ */
 
 [data-theme="dark"],
 :root.dark,
 .dark {
-  /* ===== SURFACE ===== */
-  --usx-color-surface: #1e1e1e;
-  --usx-color-surface-hover: #2a2a2a;
+  /* ===== UNFLIPPED SURFACE VARIANTS ===== */
   --usx-color-surface-active: #333333;
   --usx-color-surface-disabled: #2a2a2a;
-  --usx-color-surface-variant: #252525;
-  --usx-color-on-surface: #e0e0e0;
-  --usx-color-on-surface-muted: #999999;
-
-  /* ===== BACKGROUND ===== */
-  --usx-color-background: #121212;
   --usx-color-background-alt: #1a1a1a;
-
-  /* ===== BORDER ===== */
-  --usx-color-border: #333333;
   --usx-color-border-light: #2a2a2a;
   --usx-color-border-dark: #444444;
 
-  /* ===== PRIMARY (slightly brighter for dark) ===== */
-  --usx-color-primary: #4d94ff;
-
-  /* ===== BOOTSTRAP 6 DARK STOPS =====
-     Dark mode swaps to the 400 stop for foreground/fill and the 900 stop for
-     contrast, so each role stays readable in both directions. */
-  --usx-color-primary: var(--usx-color-blue-400);
-  --usx-color-primary-hover: var(--usx-color-blue-300);
+  /* ===== PRIMARY VARIANTS (role itself is uico --accent) ===== */
   --usx-color-primary-active: var(--usx-color-blue-200);
-  --usx-color-primary-disabled: var(--usx-color-blue-800);
   --usx-color-primary-surface: var(--usx-color-blue-900);
   --usx-color-primary-border: var(--usx-color-blue-700);
-  --usx-color-on-primary: var(--usx-color-blue-900);
 
+  /* ===== USX-OWNED ROLES: BOOTSTRAP 6 DARK STOPS ===== */
   --usx-color-secondary: var(--usx-color-gray-400);
   --usx-color-secondary-hover: var(--usx-color-gray-300);
   --usx-color-secondary-active: var(--usx-color-gray-200);
@@ -60,11 +48,9 @@
   --usx-color-warning-border: var(--usx-color-amber-700);
   --usx-color-on-warning: var(--usx-color-amber-900);
 
-  --usx-color-danger: var(--usx-color-red-400);
   --usx-color-danger-hover: var(--usx-color-red-300);
   --usx-color-danger-surface: var(--usx-color-red-900);
   --usx-color-danger-border: var(--usx-color-red-700);
-  --usx-color-on-danger: var(--usx-color-red-900);
 
   --usx-color-info: var(--usx-color-cyan-400);
   --usx-color-info-hover: var(--usx-color-cyan-300);

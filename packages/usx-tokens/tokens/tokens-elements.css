@@ -24,7 +24,7 @@
   --usx-control-padding: var(--usx-control-padding-block)
     var(--usx-control-padding-inline);
   --usx-control-radius: var(--usx-radius-md);
-  --usx-control-border: var(--usx-border-width) solid var(--usx-color-border);
+  --usx-control-border: var(--border);
 
   /* ===== PICKER (select) CHEVRON-IN-BOX ===== */
   /* The chevron sits in its own boxed segment at the inline end of

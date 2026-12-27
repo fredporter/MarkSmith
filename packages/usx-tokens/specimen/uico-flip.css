@@ -1,6 +1,8 @@
-/* uico-flip.css — SPECIMEN ONLY. Preview of flipping the estate to
-   uico colours + border-box (Ross adoption continue, 2026-12-27).
-   Approved-by: Fred for the preview; the flip itself is NOT approved.
+/* uico-flip.css — SPECIMEN ONLY. Previewed flipping the estate to
+   uico colours + border-box (Ross adoption continue, 2026-12-27);
+   Fred approved and the flip landed estate-wide the same day, so the
+   toggle now re-applies the same values the bundle already ships.
+   Kept as the specimen record of exactly what was approved.
 
    Everything is scoped under html[data-uico-flip="on"], so importing
    this file changes nothing until the specimen toggle sets the

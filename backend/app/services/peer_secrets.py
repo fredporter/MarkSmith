@@ -259,6 +259,11 @@ def _story_allowlist() -> dict[str, str]:
                 continue
             if namespace in STEP_VALUES:  # decision marker, not a secret
                 continue
+            meta = req[4] if len(req) > 4 else {}
+            action = str(meta.get("action") or "")
+            if kind == "secret" and action and action not in (
+                    "peer-fetch-secret", "store-github-token"):
+                continue  # proof/DONE-marker step, not a transferable secret
             allowed[namespace] = client
     return allowed
 

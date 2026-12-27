@@ -95,6 +95,9 @@ def test_allowlist_from_stories_and_providers_excludes_per_device():
     assert not any(ns.startswith("snackbar/ssh/") for ns in allowed)
     assert "snackbar/marksmith/security/ecosystem-decision" not in allowed
     assert "snackbar/homenook/samba/wizard-password-set" not in allowed
+    assert "snackbar/marksmith/network/everland-routing-verified" \
+        not in allowed
+    assert "snackbar/marksmith/github/imac-ssh-verified" not in allowed
 
 
 # ----------------------------------------------------------------- serve

@@ -9,12 +9,12 @@ const story = {
   title: 'Feedmachine / CogSend — Fitzroy St Theatre',
   workspace: 'fitzroysttheatre',
   missingSteps: [
-    'Migrate encryption key to Snackbar',
-    'CogSend API key into Snackbar',
+    'Move the encryption key into Snackbar',
+    'Add the CogSend API key',
   ],
   steps: [
-    { label: 'Migrate encryption key to Snackbar', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
-    { label: 'CogSend API key into Snackbar', kind: 'cogsend-api-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/api-token' },
+    { label: 'Move the encryption key into Snackbar', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
+    { label: 'Add the CogSend API key', kind: 'cogsend-api-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/api-token' },
   ],
 }
 
@@ -43,10 +43,14 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   // Setup Steps title and count live in the panel footer.
   expect(wrapper.find('#setup-steps-heading').exists()).toBe(false)
   expect(wrapper.find('.setup-steps__categories').exists()).toBe(false)
-  expect(wrapper.text()).toContain('Setup Steps · Step 1 of 2 to complete')
-  expect(wrapper.text()).toContain('Exit setup')
-  expect(wrapper.text()).toContain('Migrate encryption key to Snackbar')
-  expect(wrapper.text()).not.toContain('CogSend API key into Snackbar')
+  expect(wrapper.text()).toContain('Step 1 of 2')
+  expect(wrapper.text()).toContain('Exit')
+  expect(wrapper.text()).toContain('Move the encryption key into Snackbar')
+  // Second step is in the jump menu, not on the slide yet.
+  expect(wrapper.get('#setup-steps-jump').findAll('option').map(o => o.text()))
+    .toEqual(['Move the encryption key into Snackbar', 'Add the CogSend API key'])
+  expect(wrapper.find('.story-wizard__title').text())
+    .toBe('Move the encryption key into Snackbar')
   expect(wrapper.text()).not.toMatch(/Step \d+:/)
   expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
   expect(wrapper.find('iframe').exists()).toBe(false)
@@ -58,19 +62,19 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
     wrapper.findAll('button').find(b => b.text().includes(label))!
   await button('Next').trigger('click')
   await flushPromises()
-  expect(wrapper.text()).toContain('CogSend API key into Snackbar')
-  expect(wrapper.text()).toContain('Step 2 of 2 to complete')
+  expect(wrapper.text()).toContain('Add the CogSend API key')
+  expect(wrapper.text()).toContain('Step 2 of 2')
   await button('Previous').trigger('click')
   await flushPromises()
-  expect(wrapper.text()).toContain('Migrate encryption key to Snackbar')
-  expect(wrapper.text()).toContain('Step 1 of 2 to complete')
+  expect(wrapper.text()).toContain('Move the encryption key into Snackbar')
+  expect(wrapper.text()).toContain('Step 1 of 2')
   await button('Next').trigger('click')
   await flushPromises()
-  expect(wrapper.text()).toContain('CogSend API key into Snackbar')
+  expect(wrapper.text()).toContain('Add the CogSend API key')
   await button('Previous').trigger('click')
   await flushPromises()
 
-  const migrate = button('Migrate to Snackbar')
+  const migrate = button('Move key to Snackbar')
   await migrate.trigger('click')
   await flushPromises()
   expect(fetchMock.mock.calls.some(([url]) =>
@@ -78,10 +82,10 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   expect(wrapper.text()).toContain('migrated to Snackbar and verified')
   // Completed step drops out and the rest renumber: the CogSend step
   // is now step 1 of 1, shown immediately, title carries no number.
-  expect(wrapper.text()).toContain('CogSend API key into Snackbar')
-  expect(wrapper.text()).toContain('Step 1 of 1 to complete')
+  expect(wrapper.text()).toContain('Add the CogSend API key')
+  expect(wrapper.text()).toContain('Step 1 of 1')
   expect(wrapper.text()).not.toMatch(/Step \d+:/)
-  expect(wrapper.findAll('button').some(b => b.text().includes('Migrate to Snackbar'))).toBe(false)
+  expect(wrapper.findAll('button').some(b => b.text().includes('Move key to Snackbar'))).toBe(false)
   await wrapper.get('input[type="password"]').setValue('cog_test')
   const save = wrapper.findAll('button').find(b => b.text().includes('Save to Snackbar'))!
   await save.trigger('click')
@@ -136,7 +140,7 @@ it('saves the direct Gemini key through its Setup story', async () => {
     global: { plugins: [createPinia()] },
   })
   await flushPromises()
-  expect(wrapper.text()).toContain('Copilot models — Direct Gemini · system')
+  expect(wrapper.text()).toContain('Copilot models — Direct Gemini · System')
   await wrapper.get('input[type="password"]').setValue(secret)
   const save = wrapper.findAll('button').find(b => b.text().includes('Save to Snackbar'))!
   await save.trigger('click')
@@ -170,7 +174,7 @@ it('collections story: disposable FST steps verify in-page, then enable', async 
   vi.stubGlobal('fetch', fetchMock)
   const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
   await flushPromises()
-  expect(wrapper.text()).toContain('Setup Steps · Step 1 of 4 to complete')
+  expect(wrapper.text()).toContain('Step 1 of 4')
   expect(wrapper.text()).toContain('Create the FST Reminders list')
   expect(wrapper.text()).toContain('K04 pilot test — delete me')
   const button = (label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
@@ -184,31 +188,90 @@ it('collections story: disposable FST steps verify in-page, then enable', async 
   await flushPromises()
   expect(wrapper.text()).toContain('Enable the FST collection')
   expect(wrapper.text()).toContain('Baby Shark and Barrel Well stay off')
-  await button('Verify all and enable FST').trigger('click')
+  await button('Check all and turn on').trigger('click')
   await flushPromises()
   expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/collections-fst/enable'))).toBe(true)
   expect(wrapper.text()).toContain('All setup steps complete')
   wrapper.unmount()
 })
 
-it('outstanding step shows its local Terminal command beside the action button', async () => {
-  const command = 'python3 "$HOME/Code/MarkSmith/scripts/setup_step.py" home-ssh-mesh snackbar/marksmith/ssh/home-authorized'
+it('one-click step shows no Terminal command; jump menu lists every step', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => ({
     ok: true,
     json: async () => ({
+      device: 'everland',
+      parked: [{ id: 'exposed-keys-rotation', title: 'Exposed keys — replace them', category: 'system', parkedUntil: '2026-12-28', stepCount: 6 }],
       outstanding: [{
         id: 'home-ssh-mesh',
         title: 'Home SSH',
         workspace: 'wizard',
         category: 'system',
-        missingSteps: ['Authorize home-network SSH on this device'],
+        missingSteps: ['Check every device can log in', 'Second step'],
+        steps: [
+          {
+            label: 'Check every device can log in',
+            kind: 'secret',
+            namespace: 'snackbar/marksmith/ssh/home-mesh-verified',
+            action: 'reconcile-home-ssh',
+            actionLabel: 'Check home logins',
+            mode: 'one-click',
+            device: 'everland',
+            detail: 'One click. everland proves login to each Mac.',
+          },
+          {
+            label: 'Second step',
+            kind: 'secret',
+            namespace: 'snackbar/x',
+            mode: 'paste',
+            device: 'everland',
+          },
+        ],
+      }],
+      count: 1,
+      stepCount: 2,
+    }),
+  })))
+  const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
+  await flushPromises()
+  expect(wrapper.text()).toContain('Check home logins')
+  expect(wrapper.text()).toContain('One click — done here')
+  expect(wrapper.text()).toContain('2 to do · everland')
+  expect(wrapper.text()).toContain('Home SSH · System · On everland')
+  expect(wrapper.text()).not.toContain('setup_step.py')
+  expect(wrapper.text()).toContain('Parked, not counted: Exposed keys — replace them (6) until 2026-12-28')
+  expect(wrapper.find('input[type="password"]').exists()).toBe(false)
+  const jump = wrapper.get('#setup-steps-jump')
+  expect(jump.findAll('option').map(o => o.text())).toEqual([
+    'Check every device can log in', 'Second step',
+  ])
+  await jump.setValue('1')
+  await flushPromises()
+  expect(wrapper.text()).toContain('Second step')
+  expect(wrapper.text()).toContain('Paste a value')
+  wrapper.unmount()
+})
+
+it('manual step shows its copyable Terminal command and Mark done', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      device: 'everland',
+      outstanding: [{
+        id: 'homenook-samba-kodak',
+        title: 'KODAK Share — set up access',
+        workspace: 'wizard',
+        category: 'system',
+        missingSteps: ['Set the Share password on everland'],
         steps: [{
-          label: 'Authorize home-network SSH on this device',
+          label: 'Set the Share password on everland',
           kind: 'secret',
-          namespace: 'snackbar/marksmith/ssh/home-authorized',
-          action: 'authorize-home-ssh',
-          actionLabel: 'Authorize home-network SSH',
-          command,
+          namespace: 'snackbar/homenook/samba/wizard-password-set',
+          detail: 'Copy the command into Terminal on everland.',
+          copyText: 'sudo smbpasswd -a wizard',
+          doneOnly: true,
+          actionLabel: 'Mark done',
+          mode: 'manual',
+          device: 'everland',
         }],
       }],
       count: 1,
@@ -217,9 +280,10 @@ it('outstanding step shows its local Terminal command beside the action button',
   })))
   const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
   await flushPromises()
-  expect(wrapper.text()).toContain('Authorize home-network SSH')
-  expect(wrapper.text()).toContain(command)
-  expect(wrapper.text()).toContain('never print the value')
+  expect(wrapper.text()).toContain('Manual — do it, then mark done')
+  expect(wrapper.text()).toContain('sudo smbpasswd -a wizard')
+  expect(wrapper.text()).toContain('Copy this into Terminal on everland')
+  expect(wrapper.text()).toContain('Mark done')
   expect(wrapper.find('input[type="password"]').exists()).toBe(false)
   wrapper.unmount()
 })
@@ -248,7 +312,8 @@ it('DONE marker steps offer Mark done instead of a password field', async () => 
             namespace: 'snackbar/marksmith/github/macbook-ssh-verified',
             doneOnly: true,
             actionLabel: 'Mark done',
-            command: 'python3 "$HOME/Code/MarkSmith/scripts/setup_step.py" imac-github-ssh snackbar/marksmith/github/macbook-ssh-verified',
+            mode: 'manual',
+            device: 'wonderland',
           }],
         }],
         count: 1,
@@ -293,7 +358,7 @@ it('public-key copy is not labelled as a Terminal command', async () => {
   vi.stubGlobal('navigator', { clipboard: { writeText } })
   const wrapper = mount(SetupStoriesPanel, { global: { plugins: [createPinia()] } })
   await flushPromises()
-  expect(wrapper.text()).toContain('This is a public key, not a Terminal command')
+  expect(wrapper.text()).toContain('Public key — paste it only where a settings page asks for it, not in Terminal')
   expect(wrapper.find('.setup-steps__copy-btn').attributes('title')).toBe('Copy public key')
   await wrapper.find('.setup-steps__copy-btn').trigger('click')
   await flushPromises()
@@ -316,12 +381,12 @@ it('story mode: no category nav above panel, category in slide subtitle', async 
   await flushPromises()
   expect(wrapper.find('.setup-steps__categories').exists()).toBe(false)
   expect(wrapper.find('.setup-steps__group').exists()).toBe(false)
-  expect(wrapper.text()).toContain('Exposed keys · system')
-  expect(wrapper.text()).toContain('Setup Steps · Step 1 of 2 to complete')
+  expect(wrapper.text()).toContain('Exposed keys · System')
+  expect(wrapper.text()).toContain('Step 1 of 2')
   const button = (label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
   await button('Next').trigger('click')
   await flushPromises()
-  expect(wrapper.text()).toContain('Google Photos — Takeout reclaim · maintenance')
+  expect(wrapper.text()).toContain('Google Photos — Takeout reclaim · Maintenance')
   wrapper.unmount()
 })
 
@@ -356,7 +421,6 @@ it('decision and action steps clear in-slide; parked note inside panel', async (
   expect(wrapper.find('.setup-steps__group').exists()).toBe(false)
   expect(wrapper.find('#setup-steps-heading').exists()).toBe(false)
   expect(wrapper.text()).toContain('Parked by Fred until Mon 28 Dec 2026')
-  expect(wrapper.text()).toContain('parked until 2026-12-28')
   expect(wrapper.find('input[type="password"]').exists()).toBe(false)
   const button = (label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
   await button('No such app').trigger('click')

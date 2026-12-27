@@ -177,9 +177,9 @@ def test_exposed_keys_story_outstanding_until_rotated(fake, monkeypatch):
                    for s in story["steps"])
     pat = next(s for s in story["steps"]
                if s["namespace"] == "snackbar/marksmith/github/token")
-    for phrase in ("fine-grained", "selected family repositories",
+    for phrase in ("fine-grained", "family repos",
                    "Contents", "Pull requests", "Issues", "Metadata",
-                   "90-day expiry", "21 scopes", "gh auth status"):
+                   "90-day expiry", "21 scopes"):
         assert phrase in pat["detail"]
     result = api.save_story_secret(
         "exposed-keys-rotation",
@@ -214,7 +214,11 @@ def test_samba_kodak_story_markers_only(fake, monkeypatch):
     assert [s["namespace"] for s in story["steps"]] == [
         "snackbar/homenook/samba/wizard-password-set",
         "snackbar/homenook/samba/share-verified"]
-    assert all("smbpasswd" in s["detail"] or "smbclient" in s["detail"]
+    # Manual steps carry the exact command to copy, not prose.
+    assert [s["copyText"] for s in story["steps"]] == [
+        "sudo smbpasswd -a wizard",
+        "smbclient //localhost/Share -U wizard -c 'ls'"]
+    assert all(s["mode"] == "manual" and s["doneOnly"]
                for s in story["steps"])
     # The Share is hosted on everland. Macs do not get a Finder card.
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
@@ -246,10 +250,8 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                 "publishsmith-wordpress": "user",
                 "exposed-keys-rotation": "system",
                 "marksmith-direct-gemini": "system",
-                "agent-shells": "system",
                 "homenook-samba-kodak": "system",
                 "photos-takeout": "maintenance",
-                "cmmint-usb-restart-test": "system",
                 "linux-desktop-apps": "system",
                 "cmmint-installer": "system",
                     "imac-github-ssh": "system",
@@ -287,15 +289,14 @@ def test_agentdigital_setup_offers_ssh_approval(monkeypatch):
     monkeypatch.setattr(api.platform, "node", lambda: "FreddyiMac.local")
     stories = {s["id"]: s for s in api.outstanding()}
     step = stories["home-ssh-mesh"]["steps"][0]
-    assert step["label"] == "Authorize home-network SSH on this device"
+    assert step["label"] == "Let the other devices log in here"
     assert step["action"] == "authorize-home-ssh"
+    assert step["mode"] == "one-click"
     assert "copyText" not in step
-    assert "Do not paste a public key into Terminal" in step["detail"]
-    assert "published peer keys" in step["detail"]
     verify = [s for s in stories["home-ssh-mesh"]["steps"]
               if s.get("action") == "verify-home-ssh"]
     assert verify and verify[0]["label"] == (
-        "Verify login SSH from this Mac to the other Mac")
+        "Check this Mac can log in to the other Mac")
 
 
 def test_approve_wonderland_login_ssh_writes_public_key(monkeypatch, tmp_path):
@@ -443,19 +444,18 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
     stories = {s["id"]: s for s in api.outstanding()}
     labels = stories["home-network-secrets"]["missingSteps"]
-    assert any("wonderland login key" in label for label in labels)
+    assert "Encrypt wonderland's SSH keys" in labels
     assert any("bridge token" in label for label in labels)
     assert not any("everland" in label or "agentdigital" in label for label in labels)
     login = stories["home-ssh-mesh"]["missingSteps"]
-    assert "Authorize home-network SSH on this device" in login
-    assert "Verify login SSH from this Mac to the other Mac" in login
-    assert "Reconcile home SSH from everland" not in login
+    assert "Let the other devices log in here" in login
+    assert "Check this Mac can log in to the other Mac" in login
+    assert "Check every device can log in" not in login
     grok = stories["grok-shell"]
-    assert grok["missingSteps"] == ["Sign in to Grok and verify inspect"]
+    assert grok["missingSteps"] == ["Sign in to Grok"]
     assert grok["steps"][0]["action"] == "verify-grok-ready"
     assert grok["steps"][0]["copyText"] == "grok login"
-    assert grok["steps"][0]["command"].endswith(
-        "grok-shell snackbar/marksmith/agent-shells/grok-ready")
+    assert "command" not in grok["steps"][0]
     token = next(s for s in stories["home-network-secrets"]["steps"]
                  if s["namespace"] == "snackbar/marksmith/github/token")
     assert token["action"] == "store-github-token"
@@ -464,12 +464,13 @@ def test_home_network_secret_steps_stay_on_this_device(monkeypatch, tmp_path):
     assert "agentdigital" in bridge["detail"]
     assert "Keychain Access" in bridge["detail"]
     assert "snackbar/snackbar/bridge/token" in bridge["detail"]
-    assert "never shows the value" in bridge["detail"]
-    assert "setup_step.py" in bridge["command"]
+    assert bridge["mode"] == "paste"
+    # One way per step: no every-step Terminal command block.
     for story in stories.values():
         for step in story["steps"]:
-            assert "setup_step.py" in step["command"]
-            assert step["namespace"] in step["command"] or step["kind"] in step["command"]
+            assert "command" not in step
+            assert step["mode"] in ("one-click", "paste", "manual")
+            assert step["device"] == "wonderland"
 
 
 def test_encrypt_step_stays_until_live_key_is_encrypted(monkeypatch, tmp_path):
@@ -491,8 +492,8 @@ def test_encrypt_step_stays_until_live_key_is_encrypted(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "_present", lambda ns, client: True)
     stories = {s["id"]: s for s in api.outstanding()}
     labels = stories["home-network-secrets"]["missingSteps"]
-    assert any("wonderland login key" in label for label in labels)
-    assert any("wonderland GitHub key" in label for label in labels)
+    # One merged step covers both keys.
+    assert labels.count("Encrypt wonderland's SSH keys") == 1
 
 
 def test_grok_setup_stays_off_linux_and_agentdigital(monkeypatch):
@@ -525,23 +526,52 @@ def test_verify_grok_ready_refuses_unsigned_session(monkeypatch):
         assert "grok login" in str(exc)
 
 
-def test_cmmint_usb_and_linux_desktop_stories_system_category(monkeypatch):
+def test_cmmint_merged_and_linux_desktop_one_click(monkeypatch):
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
     catalog = {s["id"]: s for s in api.STORIES}
-    usb = catalog["cmmint-usb-restart-test"]
-    assert usb["category"] == "system" and usb.get("later") is True
-    assert len(usb["requires"]) == 5
-    assert "150101v01" in usb["requires"][0][4]["detail"]
-    assert "F12" in usb["requires"][2][4]["detail"]
+    # Retired duplicates stay retired.
+    assert "cmmint-usb-restart-test" not in catalog
+    assert "agent-shells" not in catalog
+    cmmint = catalog["cmmint-installer"]
+    assert cmmint["category"] == "system" and cmmint.get("later") is True
+    assert len(cmmint["requires"]) == 5
+    assert "150101v01" in cmmint["requires"][0][4]["detail"]
+    assert "F12" in cmmint["requires"][0][4]["detail"]
     stories = {s["id"]: s for s in api.outstanding()}
-    assert "cmmint-usb-restart-test" not in stories
+    assert "cmmint-installer" not in stories  # later, not nagging
     desk = stories["linux-desktop-apps"]
     assert desk["category"] == "system"
     assert len(desk["steps"]) == 4
-    mail = next(s for s in desk["steps"]
-                if s["namespace"].endswith("betterbird-accounts"))
-    assert "Betterbird" in mail["label"]
+    checks = [s for s in desk["steps"]
+              if s.get("action") == "verify-linux-desktop"]
+    assert len(checks) == 3
+    assert all(s["mode"] == "one-click" for s in checks)
+
+
+def test_verify_linux_desktop_records_only_proven(fake, monkeypatch, tmp_path):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    (tmp_path / ".steam/steam/config").mkdir(parents=True)
+    (tmp_path / ".steam/steam/config/loginusers.vdf").write_text("x")
+    (tmp_path / ".thunderbird").mkdir()
+
+    class Result:
+        stdout = "google-chrome.desktop\n"
+        stderr = ""
+        returncode = 0
+    monkeypatch.setattr(api.subprocess, "run", lambda *a, **k: Result())
+    result = api.verify_linux_desktop()
+    assert result["verified"] and "google-chrome" in result["detail"]
+    for ns in ("steam-connected", "betterbird-accounts", "browser-default"):
+        assert fake.data[(f"snackbar/linux-desktop/{ns}", "homenook")] == "DONE"
+    # Missing proof is named, never faked.
+    (tmp_path / ".steam/steam/config/loginusers.vdf").unlink()
+    try:
+        api.verify_linux_desktop()
+        raise AssertionError("missing Steam proof must not clear")
+    except RuntimeError as exc:
+        assert "steam-connected" in str(exc)
 
 
 def test_legacy_thunderbird_marker_clears_betterbird_step(fake, monkeypatch):
@@ -560,8 +590,8 @@ def test_legacy_thunderbird_marker_clears_betterbird_step(fake, monkeypatch):
 def test_usb_desktop_markers_done_only(fake):
     with pytest.raises(ValueError):
         api.save_story_secret(
-            "cmmint-usb-restart-test",
-            "snackbar/cmmint/usb-test/reliable-stick", "yes")
+            "cmmint-installer",
+            "snackbar/cmmint/installer/boot-hero", "yes")
     result = api.save_story_secret(
         "linux-desktop-apps",
         "snackbar/linux-desktop/steam-connected", "DONE")
@@ -573,13 +603,13 @@ def test_cmmint_installer_story_try_install_first_run(monkeypatch, fake):
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
     story = {s["id"]: s for s in api.STORIES}["cmmint-installer"]
     assert story["category"] == "system" and story.get("later") is True
-    assert len(story["requires"]) == 7
+    assert len(story["requires"]) == 5
     labels = [req[2] for req in story["requires"]]
-    assert labels[0].startswith("Boot the GridCore")
+    assert labels[0] == "Boot the USB stick"
     assert "Try the desktop" in labels[1]
-    assert "Install on the target" in labels[3]
-    assert "First run" in labels[5]
-    assert "apply-installer-hero.sh" in story["requires"][5][4]["detail"]
+    assert "Install" in labels[3]
+    assert "First run" in labels[4]
+    assert "INSTALL.sh" in story["requires"][4][4]["copyText"]
     assert "cmmint-installer" not in {s["id"] for s in api.outstanding()}
     # Theme pack is a choice (any case, stored canonical);
     # everything else DONE only.
@@ -943,11 +973,11 @@ def test_github_token_card_follows_this_device_secret_store(fake, monkeypatch):
     }])
     labels = next(s for s in api.outstanding()
                   if s["id"] == "home-network-secrets")["missingSteps"]
-    assert "Store the GitHub token in this device's Secret Store" in labels
+    assert "Copy the GitHub token onto this device" in labels
     fake.store("snackbar/marksmith/github/token", "marksmith", "ghp_local_only")
     labels = next(s for s in api.outstanding()
                   if s["id"] == "home-network-secrets")["missingSteps"]
-    assert "Store the GitHub token in this device's Secret Store" not in labels
+    assert "Copy the GitHub token onto this device" not in labels
 
 
 def test_store_github_token_uses_local_gh_and_hides_value(fake, monkeypatch):
@@ -967,3 +997,51 @@ def test_clearing_shared_step_records_marker_without_secret(fake):
     record = register["markers"]["snackbar/marksmith/env/deepseek-api-key"]
     assert record["value"] == "rotated" and record["ts"]
     assert "new-secret-value" not in str(register)
+
+
+def test_catalogue_is_small_plain_and_per_device():
+    # Fred, 2026-12-27: bloated/confusing. Guard the simplified shape.
+    assert len(api.STORIES) == 14
+    steps = [(story, req) for story in api.STORIES
+             for req in story["requires"]]
+    assert len(steps) == 42
+    for story, req in steps:
+        meta = req[4] if len(req) > 4 else {}
+        assert meta.get("devices"), (story["id"], req[2])
+        assert set(meta["devices"]) <= {
+            "everland", "agentdigital", "wonderland"}
+        detail = meta.get("detail", "")
+        assert detail and len(detail) <= 220, (story["id"], req[2], detail)
+        assert "Snackbar Secret Store" not in detail
+        assert "dell-mint" not in detail and "Dell" not in detail
+    # Only deliberate duplicate namespace: GitHub token rotation
+    # (shared) vs copy onto this device (per-device store).
+    from collections import Counter
+    dupes = [ns for ns, n in Counter(req[0] for _, req in steps).items()
+             if n > 1]
+    assert dupes == ["snackbar/marksmith/github/token"]
+
+
+def test_parked_story_named_not_counted(monkeypatch):
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api, "_story_parked",
+                        lambda story: story["id"] == "exposed-keys-rotation")
+    parked = api.parked_stories()
+    assert [(p["id"], p["stepCount"]) for p in parked] == [
+        ("exposed-keys-rotation", 6)]  # wonderland re-audit excluded
+    assert parked[0]["parkedUntil"] == "2026-12-28"
+
+
+def test_everland_home_ssh_is_reconcile_only(monkeypatch, tmp_path):
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    (ssh_dir / "id_rsa").write_text("")
+    (ssh_dir / "github_ed25519").write_text("")
+    monkeypatch.setattr(api.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(api.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(api, "_present", lambda ns, client: False)
+    items = {s["id"]: s for s in api.outstanding()}
+    assert items["home-ssh-mesh"]["missingSteps"] == [
+        "Check every device can log in"]
+    assert items["home-network-secrets"]["missingSteps"].count(
+        "Encrypt everland's SSH keys") == 1

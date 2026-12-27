@@ -20,8 +20,13 @@ export function categoryLabel(category: SetupCategory): string {
   return SETUP_CATEGORIES.find(c => c.id === category)?.label ?? 'User'
 }
 
+export type SetupMode = 'one-click' | 'paste' | 'manual'
+
 export interface SetupStep {
   id: string
+  mode?: SetupMode
+  device?: string
+  devices?: string[]
   label: string
   kind: string
   namespace: string
@@ -36,11 +41,19 @@ export interface SetupStep {
   action?: string
   actionLabel?: string
   copyText?: string
-  command?: string
   doneOnly?: boolean
   secretFallback?: boolean
   parkedUntil?: string
   parkedNote?: string
+}
+
+export interface ParkedStory {
+  id: string
+  title: string
+  category?: SetupCategory
+  parkedUntil?: string
+  parkedNote?: string
+  stepCount: number
 }
 
 export interface SetupStory {
@@ -51,7 +64,7 @@ export interface SetupStory {
   missingSteps: string[]
   parkedUntil?: string
   parkedNote?: string
-  steps?: Array<{ label: string; kind: string; namespace: string; detail?: string; link?: string; linkLabel?: string; choices?: Array<{ value: string; label: string }>; action?: string; actionLabel?: string; copyText?: string; command?: string; doneOnly?: boolean; secretFallback?: boolean }>
+  steps?: Array<{ label: string; kind: string; namespace: string; detail?: string; link?: string; linkLabel?: string; choices?: Array<{ value: string; label: string }>; action?: string; actionLabel?: string; copyText?: string; doneOnly?: boolean; secretFallback?: boolean; mode?: SetupMode; device?: string; devices?: string[] }>
 }
 
 // Step titles renumber as steps complete; strip any baked-in
@@ -63,13 +76,15 @@ export function stepTitle(label: string): string {
 
 export const useSetupStoriesStore = defineStore('setupStories', () => {
   const outstanding = ref<SetupStory[]>([])
+  const parked = ref<ParkedStory[]>([])
+  const device = ref('')
   const loaded = ref(false)
   const count = computed(() => outstanding.value.length)
   const steps = computed<SetupStep[]>(() =>
     outstanding.value.flatMap(story =>
       (story.steps?.length
         ? story.steps
-        : story.missingSteps.map(label => ({ label, kind: 'secret', namespace: '', detail: undefined, link: undefined, linkLabel: undefined, choices: undefined, action: undefined, actionLabel: undefined, copyText: undefined, command: undefined, doneOnly: undefined, secretFallback: undefined }))
+        : story.missingSteps.map(label => ({ label, kind: 'secret', namespace: '', detail: undefined, link: undefined, linkLabel: undefined, choices: undefined, action: undefined, actionLabel: undefined, copyText: undefined, doneOnly: undefined, secretFallback: undefined, mode: undefined, device: undefined, devices: undefined }))
       ).map(step => ({
         // Stable identity across renumbering: a remaining step keeps
         // its id when an earlier step completes and it moves up.
@@ -88,7 +103,9 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
         action: step.action,
         actionLabel: step.actionLabel,
         copyText: step.copyText,
-        command: step.command,
+        mode: step.mode,
+        device: step.device ?? device.value,
+        devices: step.devices,
         doneOnly: step.doneOnly,
         secretFallback: step.secretFallback,
         parkedUntil: story.parkedUntil,
@@ -118,11 +135,13 @@ export const useSetupStoriesStore = defineStore('setupStories', () => {
       outstanding.value = Array.isArray(data.outstanding)
         ? data.outstanding
         : []
+      parked.value = Array.isArray(data.parked) ? data.parked : []
+      device.value = typeof data.device === 'string' ? data.device : ''
       loaded.value = true
     } catch {
       // Backend offline: keep last known count, badge simply stays.
     }
   }
 
-  return { outstanding, loaded, count, steps, totalSteps, groups, categoryCounts, hasOutstanding, refresh }
+  return { outstanding, parked, device, loaded, count, steps, totalSteps, groups, categoryCounts, hasOutstanding, refresh }
 })

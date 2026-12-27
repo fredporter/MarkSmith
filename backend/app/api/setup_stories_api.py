@@ -1,16 +1,10 @@
-"""Outstanding Setup Steps, completed in-page; secrets in Snackbar.
+"""Setup Steps: one short step at a time, done in this page.
 
-A step is outstanding while its required Snackbar Secret Store namespace
-is absent. Presence is metadata only; values are never returned. SSH
-encrypt steps stay outstanding while the live private key is still
-unencrypted, even if a previous failed encrypt already stored a
-passphrase. The
-Feedmachine/CogSend steps run natively here: migrate the existing
-encryption key from its legacy MarkSmith namespace into the canonical
-Feedmachine namespace (hash-verified, original kept, never rotated), and
-save a CogSend API key entered in the page. Each outstanding step also
-offers one local Terminal command that talks to this host only and never
-prints a secret value. Secrets live in Snackbar; setups run as Stories.
+A step shows only on the device that must do it, and only while it is
+not done. Three kinds, labelled in the page: one click (the backend
+does or checks it), paste a value (straight to the Snackbar Secret
+Store, never shown back), or manual (copy the Terminal command, do
+it, mark done). No step offers two ways to do the same thing.
 """
 from __future__ import annotations
 
@@ -39,518 +33,331 @@ CATEGORY_LABELS = {"system": "System", "vault": "Vault",
 
 # id, title, workspace, category, required namespaces as
 # (namespace, client, step label when missing, step kind).
+# Simplified 2026-12-27 (Fred: bloated/confusing): 16 stories / 56
+# steps -> 14 / 42. Retired agent-shells (installed and proven; its
+# Grok step duplicated grok-shell) and cmmint-usb-restart-test
+# (gate-1 passed; boot/try now lives in cmmint-installer). Merged
+# each device's two SSH-encrypt steps into one (the action always
+# encrypted both keys). everland no longer gets a home-SSH authorize
+# step: reconcile authorizes everland itself. Details are one or two
+# plain sentences; namespaces/clients are unchanged so completed
+# steps stay completed.
 STORIES = [
     {
         "id": "feedmachine-fitzroysttheatre",
-        "title": "Feedmachine / CogSend — agentdigital Space",
-        "workspace": "fitzroysttheatre", "category": "user", "hosts": ["Linux"],
+        "title": "Feedmachine — Fitzroy St Theatre Space",
+        "workspace": "fitzroysttheatre", "category": "user",
+        "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fitzroysttheatre/app-encryption-key",
-             "feedmachine", "Migrate encryption key to Snackbar",
-             "migrate-encryption-key"),
+             "feedmachine", "Move the encryption key into Snackbar",
+             "migrate-encryption-key",
+             {"devices": ["everland"],
+              "detail": "One click. Copies the existing key into "
+              "Snackbar on everland, checked by hash. Nothing is "
+              "rotated, so social accounts stay connected."}),
             ("snackbar/feedmachine/fitzroysttheatre/api-token",
-             "feedmachine", "CogSend API key into Snackbar",
-             "cogsend-api-key"),
+             "feedmachine", "Add the CogSend API key",
+             "cogsend-api-key",
+             {"devices": ["everland"],
+              "detail": "In CogSend, Settings, API & MCP: make a "
+              "Read + write key, then paste it here. It starts "
+              "with cog_ and is shown once."}),
         ],
     },
     {
         "id": "feedmachine-fredporter",
-        "title": "Feedmachine / CogSend — wonderland Space",
-        "workspace": "fredporter", "category": "user", "hosts": ["Linux"],
+        "title": "Feedmachine — Fred Porter Space",
+        "workspace": "fredporter", "category": "user",
+        "hosts": ["Linux"],
         "requires": [
             ("snackbar/feedmachine/fredporter/app-encryption-key",
-             "feedmachine", "Migrate encryption key to Snackbar (Dell)",
-             "migrate-encryption-key"),
+             "feedmachine", "Move the encryption key into Snackbar",
+             "migrate-encryption-key",
+             {"devices": ["everland"],
+              "detail": "One click. Copies the existing key into "
+              "Snackbar on everland, checked by hash. Nothing is "
+              "rotated, so social accounts stay connected."}),
             ("snackbar/feedmachine/fredporter/api-token",
-             "feedmachine", "CogSend API key into Snackbar (Dell)",
-             "cogsend-api-key"),
+             "feedmachine", "Add the CogSend API key",
+             "cogsend-api-key",
+             {"devices": ["everland"],
+              "detail": "In CogSend, Settings, API & MCP: make a "
+              "Read + write key, then paste it here. It starts "
+              "with cog_ and is shown once."}),
         ],
     },
     {
         "id": "publishsmith-wordpress",
         "title": "PublishSmith — WordPress",
-        "workspace": "wizard", "category": "user",
-        # WordPress is hosted on everland, the always-on Linux machine.
-        # Macs, including agentdigital, do not collect these credentials.
-        "hosts": ["Linux"],
+        "workspace": "wizard", "category": "user", "hosts": ["Linux"],
         "requires": [
             ("snackbar/publishsmith/media-studio/user",
-             "publishsmith", "WordPress username", "secret"),
+             "publishsmith", "WordPress username", "secret",
+             {"devices": ["everland"],
+              "detail": "Paste the WordPress username for the "
+              "media library. It goes straight to Snackbar."}),
             ("snackbar/publishsmith/media-studio/app-password",
-             "publishsmith", "WordPress application password", "secret"),
+             "publishsmith", "WordPress application password", "secret",
+             {"devices": ["everland"],
+              "detail": "In WordPress, Users, Profile, Application "
+              "Passwords: create one for PublishSmith, paste it "
+              "here. Not your login password."}),
         ],
     },
     {
-        # Secret Auditor 2026-12-24 (S1/S3): live-shaped keys tracked and
-        # pushed outside the Secret Store — iMac ecosystem secure.md +
-        # config/openrouter.env + .continue/config.json, same in Dell
-        # DevStudio history, GitHub OAuth client_secret in wpmudev-remote.
-        # Providers identified by label/model metadata only, never values.
-        # Rotation steps stay outstanding until a rotated-marker exists,
-        # because an old copy may already sit in the canonical namespace
-        # (MacBook); entering the NEW key stores it canonically and sets
-        # the marker. Presence-only verification throughout.
+        # Exposed keys (auditor 2026-12-24): revoke the old key at the
+        # provider, paste the new one here. Parked by Fred until
+        # Mon 28 Dec 2026; listed as parked, not counted, until then.
         "id": "exposed-keys-rotation",
-        "title": "Exposed keys — rotate into Snackbar",
+        "title": "Exposed keys — replace them",
         "workspace": "wizard", "category": "system",
-        # Fred deferred rotation to Mon 28 Dec 2026; steps stay
-        # clearable any time but read as parked, not broken.
         "parkedUntil": "2026-12-28",
-        "parkedNote": "Parked by Fred until Mon 28 Dec 2026 — "
-                      "clear any step early if you like.",
+        "parkedNote": "Parked until Mon 28 Dec 2026.",
         "requires": [
             ("snackbar/marksmith/env/openrouter-api-key", "marksmith",
-             "Rotate OpenRouter key into Snackbar", "rotate-secret",
-             {"detail": "Exposed in ecosystem secure.md (Open Router API "
-              "Hivemind), config/openrouter.env and .continue/config.json, "
-              "and DevStudio history. In OpenRouter Keys, delete the old "
-              "key, create a new one, paste it here — it stores to "
-              "snackbar/marksmith/env/openrouter-api-key. Deleting the "
-              "files does not unpublish the old key; revoking does.",
+             "Replace the OpenRouter key", "rotate-secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "The old key was in shared files. Delete it "
+              "in OpenRouter, make a new one, paste it here.",
               "linkLabel": "Open OpenRouter Keys",
               "link": "https://openrouter.ai/settings/keys"}),
             ("snackbar/marksmith/env/deepseek-api-key", "marksmith",
-             "Rotate DeepSeek key into Snackbar", "rotate-secret",
-             {"detail": "Exposed in ecosystem secure.md (Deep Seek API: "
-              "DevStudio Wizard) and .continue/config.json (DeepSeek "
-              "Chat). In DeepSeek API keys, delete the old key, create a "
-              "new one, paste it here — it stores to "
-              "snackbar/marksmith/env/deepseek-api-key.",
+             "Replace the DeepSeek key", "rotate-secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "The old key was in shared files. Delete it "
+              "in DeepSeek, make a new one, paste it here.",
               "linkLabel": "Open DeepSeek API keys",
               "link": "https://platform.deepseek.com/api_keys"}),
             ("snackbar/marksmith/env/mistral-api-key", "marksmith",
-             "Rotate Mistral key into Snackbar", "rotate-secret",
-             {"detail": "Exposed in ecosystem secure.md (Mistral API) and "
-              ".continue/config.json (Mistral). In Mistral API keys, "
-              "delete the old key, create a new one, paste it here — it "
-              "stores to snackbar/marksmith/env/mistral-api-key.",
+             "Replace the Mistral key", "rotate-secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "The old key was in shared files. Delete it "
+              "in Mistral, make a new one, paste it here.",
               "linkLabel": "Open Mistral API keys",
               "link": "https://console.mistral.ai/api-keys/"}),
             ("snackbar/marksmith/github/token", "marksmith",
-             "Rotate GitHub PAT into Snackbar", "rotate-secret",
-             {"detail": "Exposed in ecosystem secure.md (Updated PAT full "
-              "permissions); Dell gh audit 2026-12-24 found a classic "
-              "PAT with 21 scopes, no expiry. In GitHub token settings, "
-              "revoke/delete that old classic PAT. Create a fine-grained "
-              "PAT for selected family repositories only: Contents "
-              "read/write, Pull requests read/write, Issues read/write, "
-              "Metadata read-only, Workflows read/write only if Actions "
-              "edits are needed; 90-day expiry. Paste it here — it "
-              "stores to snackbar/marksmith/github/token. Then replace "
-              "the Dell gh keyring entry with it; iMac/MacBook stay "
-              "read-only or no stored token (git uses SSH). Verify with "
-              "gh auth status on each host that scopes are the "
-              "fine-grained set, not the old 21.",
+             "Replace the GitHub token", "rotate-secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "Delete the old classic token (21 scopes, "
+              "no expiry). New fine-grained token, family repos "
+              "only: Contents, Pull requests, Issues read/write; "
+              "Metadata read-only; 90-day expiry. Paste it here.",
               "linkLabel": "Open GitHub token settings",
               "link": "https://github.com/settings/tokens"}),
-            # Traced 2026-12-25: the flagged pair sits in a Nov 2024
-            # Code Snippets export (wpmudev-remote, iMac) for a
-            # half-built "Log in with GitHub" on agentdigital.co, but
-            # the client_id is 7 numeric digits (real GitHub IDs are
-            # 20 chars) and the secret is not 40-hex, and nothing in
-            # the estate consumes it. There is probably no GitHub
-            # OAuth app to rotate, so this is a decision step Fred
-            # can clear truthfully either way, not a rotation.
             ("snackbar/wp-operations/github-oauth/decision",
              "wp-operations",
              "Check for a GitHub OAuth app for agentdigital.co",
              "secret",
-             {"detail": "A 2024 WordPress snippet in wpmudev-remote "
-              "holds a hardcoded GitHub client_id/secret for callback "
-              "https://agentdigital.co/callback, but the values do "
-              "not match GitHub credential formats and nothing uses "
-              "them, so there may be no app at all. Open GitHub "
-              "Developer settings, choose OAuth Apps in the left "
-              "sidebar (also glance at GitHub Apps, and any "
-              "organisations: profile menu, Your organizations, "
-              "Settings, Developer settings, OAuth Apps). Look for "
-              "an app whose Authorization callback URL is "
-              "https://agentdigital.co/callback. If one exists, "
-              "delete it (app page, Advanced, Delete application) "
-              "— nothing consumes it, so deleting beats rotating — "
-              "then choose Deleted the app below. If no such app "
-              "exists anywhere, choose No such app. Either way, "
-              "deactivate the two GitHub OAuth snippets in Code "
-              "Snippets on agentdigital.co if still active there. "
-              "Safe to redo: choosing again overwrites the record.",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "Look for an app with callback "
+              "https://agentdigital.co/callback. Delete it if it "
+              "exists; nothing uses it. Then pick an answer below.",
               "linkLabel": "Open GitHub Developer settings",
               "link": "https://github.com/settings/developers",
               "choices": [
-                  {"value": "DELETED",
-                   "label": "Deleted the app"},
-                  {"value": "NONE-FOUND",
-                   "label": "No such app — record confirm-none"},
+                  {"value": "DELETED", "label": "Deleted the app"},
+                  {"value": "NONE-FOUND", "label": "No such app"},
               ]}),
             ("snackbar/marksmith/security/ecosystem-decision", "marksmith",
-             "Decide ecosystem and Apps: retire or purge history", "secret",
-             {"detail": "Choose RETIRE to retire the iMac ecosystem "
-              "and Apps clones (superseded by DevStudio, MarkSmith, "
-              "Snackbar), or PURGE to keep them and purge secure.md, "
-              "openrouter.env and .continue from history with "
-              "filter-repo. Either way the old keys stay revoked. "
-              "Choosing only records the decision here; nothing is "
-              "deleted or rewritten until Agent Digital runs it "
-              "with your approval. Safe to redo before then: "
-              "choosing again overwrites the record.",
-              "linkLabel": "", "link": "",
+             "Old ecosystem folders: retire or purge?", "secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "Retire the old ecosystem and Apps folders, "
+              "or keep them and purge the secret files from "
+              "history. Picking only records the choice.",
               "choices": [
-                  {"value": "RETIRE", "label": "Retire ecosystem and Apps"},
-                  {"value": "PURGE", "label": "Keep and purge history"},
+                  {"value": "RETIRE", "label": "Retire them"},
+                  {"value": "PURGE", "label": "Keep, purge history"},
               ]}),
             ("snackbar/marksmith/security/macbook-reaudit", "marksmith",
-             "Confirm MacBook secret re-audit", "secret",
+             "Re-check wonderland for exposed secrets", "secret",
              {"devices": ["wonderland"],
-              "detail": "The MacBook was offline for the 2026-12-24 "
-              "Secret Auditor and held the historic .udos secrets "
-              "material. Run the re-audit from here: it scans this "
-              "MacBook metadata-only (file names, permissions, "
-              "tracked + untracked + Vault pattern counts, remotes " "and permissions — never secret values) "
-              "and reports inside this step. The step clears only "
-              "if the scan finds no live-shaped secrets or loose " "secret-adjacent permissions; "
-              "findings are listed by path so they can be rotated "
-              "the same way. Safe to redo any time.",
-              "linkLabel": "", "link": "",
+              "detail": "One click. Scans this Mac for exposed "
+              "secrets and loose permissions. Names only, never "
+              "values. Safe to redo.",
               "action": "macbook-reaudit",
-              "actionLabel": "Run MacBook secret re-audit"}),
+              "actionLabel": "Run the check"}),
         ],
     },
     {
         "id": "marksmith-direct-gemini",
-        "title": "Copilot models — Direct Gemini",
+        "title": "Copilot — direct Gemini key",
         "workspace": "wizard", "category": "system",
         "hosts": ["Darwin"],
         "requires": [
             ("snackbar/marksmith/env/gemini-api-key", "marksmith",
-             "Add a direct Gemini API key for Copilot",
-             "secret",
-             {"detail": "Create an API key in Google AI Studio and enter "
-              "it below. It will be stored in the Snackbar Secret Store "
-              "for direct Gemini models; Gemini through OpenRouter "
-              "continues to work without this key.",
+             "Add a direct Gemini API key for Copilot", "secret",
+             {"devices": ["wonderland", "agentdigital"],
+              "detail": "Make a key in Google AI Studio and paste "
+              "it here. Optional: Gemini via OpenRouter already "
+              "works without it.",
               "linkLabel": "Open Google AI Studio",
               "link": "https://aistudio.google.com/app/apikey"}),
         ],
     },
     {
-        # KODAK Share (Samba audit 2026-12-24): authenticated drop on
-        # dell-mint, wizard-only ACL, guest denied. Fred sets the Samba
-        # password himself in a Dell GUI terminal; it lives only in the
-        # Samba passdb, never in chat/logs/Snackbar. Steps store DONE
-        # markers only (presence), never the password.
+        # Samba password lives only in Samba on everland, never in
+        # Snackbar or chat; these steps record DONE markers only.
         "id": "homenook-samba-kodak",
-        "title": "HomeNook — KODAK Share (Samba)",
+        "title": "KODAK Share — set up access",
         "workspace": "wizard", "category": "system",
         "requires": [
             ("snackbar/homenook/samba/wizard-password-set", "homenook",
-             "Set the Samba password for wizard on dell-mint", "secret",
+             "Set the Share password on everland", "secret",
              {"devices": ["everland"],
-              "detail": "In Terminal on dell-mint (GUI session) run: "
-              "sudo smbpasswd -a wizard — type a new Samba password "
-              "twice; typing is hidden and nothing is echoed. It can "
-              "differ from the login password. Redoing this is safe: "
-              "it just replaces the Samba password. The password lives "
-              "only in Samba on dell-mint, never in Snackbar or chat. "
-              "Then type DONE here.",
-              "linkLabel": "", "link": ""}),
+              "detail": "Copy the command into Terminal on "
+              "everland and type a new Share password twice. "
+              "Typing stays hidden. Then mark done.",
+              "copyText": "sudo smbpasswd -a wizard"}),
             ("snackbar/homenook/samba/share-verified", "homenook",
-             "Verify the authenticated Share listing", "secret",
+             "Check the Share opens", "secret",
              {"devices": ["everland"],
-              "detail": "The KODAK Share lives on everland, not on "
-              "the Macs. In Terminal on everland run: smbclient "
-              "//localhost/Share -U wizard -c 'ls' — enter the Samba "
-              "password when asked. Success is a directory listing, "
-              "not NT_STATUS_ACCESS_DENIED (guest access stays "
-              "denied). Then type DONE here.",
-              "linkLabel": "", "link": ""}),
+              "detail": "Copy the command into Terminal on "
+              "everland and enter the Share password. A file "
+              "listing means it works. Then mark done.",
+              "copyText": "smbclient //localhost/Share -U wizard -c 'ls'"}),
         ],
     },
     {
-        # Photos reclaim (Fred, 2026-12-24): Photos is ~277-297GB of the
-        # hello@ quota with no full-library API; Takeout is the only route.
-        # Steps store DONE markers only; export/scan/delete happen outside.
         "id": "photos-takeout",
-        "title": "Google Photos — Takeout reclaim",
-        "workspace": "wizard", "category": "maintenance", "hosts": ["Linux"],
+        "title": "Google Photos — reclaim space",
+        "workspace": "wizard", "category": "maintenance",
+        "hosts": ["Linux"],
         "requires": [
             ("snackbar/homenook/photos-takeout/export-created", "homenook",
-             "Create the Photos-only Takeout export", "secret",
-             {"detail": "Open takeout.google.com signed in as "
-              "hello@agentdigital.com.au. Deselect all, then tick "
-              "Google Photos only. Next step: export to Drive (or "
-              "download link), file type .zip, size 50GB parts. "
-              "Create export — Google emails when ready, it can take "
-              "hours. Then type DONE here.",
+             "Start the Photos export", "secret",
+             {"devices": ["everland"],
+              "detail": "Open Takeout as hello@agentdigital.com.au. "
+              "Tick Google Photos only, export to Drive as 50GB "
+              "zip parts. Google emails when ready.",
               "linkLabel": "Open Google Takeout",
               "link": "https://takeout.google.com/"}),
             ("snackbar/homenook/photos-takeout/export-on-dell", "homenook",
-             "Tell Agent Digital the export is ready", "secret",
-             {"detail": "When the Takeout email arrives, tell Agent "
-              "Digital \"takeout ready\". The parts land on dell-mint "
-              "(rclone from Drive, or download), hashes verified, "
-              "then HomeNook photos_takeout scans: large videos, "
-              "duplicates, screenshots — plan only, nothing deleted. "
-              "Then type DONE here.",
-              "linkLabel": "", "link": ""}),
+             "Tell Agent Digital it is ready", "secret",
+             {"devices": ["everland"],
+              "detail": "When the email arrives, say \"takeout "
+              "ready\". The copy on everland is checked by hash "
+              "before anything is deleted."}),
             ("snackbar/homenook/photos-takeout/tranche-deleted", "homenook",
-             "Delete the first tranche in Photos", "secret",
-             {"detail": "Agent Digital gives you a tranche list only "
-              "after the Dell archive copy is hash-verified. Delete "
-              "those items yourself in the Google Photos UI — they "
-              "sit in Photos trash 60 days, recoverable. Never "
-              "delete anything not on the verified list. Then type "
-              "DONE here.",
+             "Delete the first checked batch", "secret",
+             {"devices": ["everland"],
+              "detail": "Delete only the list Agent Digital gives "
+              "you, in Google Photos. Deleted items stay in "
+              "Photos trash for 60 days.",
               "linkLabel": "Open Google Photos",
               "link": "https://photos.google.com/"}),
         ],
     },
     {
-        # CmMint gate-1 USB boot test (Fred, 2026-12-25): the MXT
-        # microSD/reader (serial 150101v01) corrupted the ISO twice
-        # (hash mismatch each copy) — never boot from it. This story is
-        # the restart test Fred runs once a reliable stick is written
-        # and hash-verified. DONE markers only.
-        "id": "cmmint-usb-restart-test",
-        "title": "CmMint — USB restart test",
-        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
-        "later": True,
-        "requires": [
-            ("snackbar/cmmint/usb-test/reliable-stick", "cmmint",
-             "Plug in a reliable blank USB stick", "secret",
-             {"detail": "Do NOT boot the MXT microSD stick (serial "
-              "150101v01, still /dev/sdc): it corrupted the Mint ISO "
-              "twice, different wrong hash each copy. Plug in a "
-              "quality blank stick, 8GB minimum, 128GB for the "
-              "reference layout. Tell Agent Digital \"stick in\" — "
-              "it identifies the device by size/model/serial, "
-              "distinct from the internal SSD and the KODAK HDD, and "
-              "you confirm the exact wipe phrase before anything is "
-              "written. Then type DONE here.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/cmmint/usb-test/write-verified", "cmmint",
-             "Ventoy write hash-verified on-stick", "secret",
-             {"detail": "Agent Digital writes Ventoy 1.1.19 + Mint "
-              "22.3 ISO + CmMint capsule + GridCore Bootstrap theme, "
-              "then reads the ISO back off the stick: sha256 must "
-              "match a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3"
-              "f1a1b88097c459bd4 exactly. Any mismatch means stop — "
-              "do not boot, the stick is faulty. Type DONE only "
-              "after Agent Digital reports the on-stick hash "
-              "verified.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/cmmint/usb-test/boot-menu", "cmmint",
-             "Restart and pick the USB in the boot menu", "secret",
-             {"detail": "Save your work, restart the Dell, and tap "
-              "F12 repeatedly as it powers on for the Dell boot "
-              "menu. Choose the UEFI USB entry for the stick (not "
-              "the internal SSD, not KODAK). Success is the "
-              "GridCore Ventoy menu: teletext grid, PressStart2P "
-              "font, Bootstrap colours. If Mint boots from the "
-              "internal disk instead, nothing is harmed — restart "
-              "and tap F12 earlier. Then type DONE here.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/cmmint/usb-test/try-inspect", "cmmint",
-             "Try Mint and inspect — do not install", "secret",
-             {"detail": "In the Ventoy menu pick the Classic Modern "
-              "Mint entry (TRY / INSTALL / INSPECT). In Mint's own "
-              "boot menu choose Start Linux Mint — that is Try "
-              "mode. Do NOT choose Install: the Dell already runs "
-              "Mint 22.3 and is the always-on host. Check the "
-              "desktop loads, display and Wi-Fi work, and Files can "
-              "see the internal disk untouched. Note anything odd. "
-              "Then type DONE here.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/cmmint/usb-test/return-report", "cmmint",
-             "Shut down, return, and report the result", "secret",
-             {"detail": "Shut down from the Try desktop, remove the "
-              "stick, and power on — the Dell boots its internal "
-              "Mint as normal, services and all. Tell Agent "
-              "Digital what you saw (menu, Try desktop, any "
-              "errors); that records the gate-1 verdict for Sonic "
-              "0.1.0. Then type DONE here.",
-              "linkLabel": "", "link": ""}),
-        ],
-    },
-    {
-        # Standard Linux desktop (Fred, 2026-12-25): Steam connected
-        # and Thunderbird accounts live on dell-mint; browser roles
-        # and the office/media gaps are Fred's calls. DONE markers.
+        # One click checks what is already true on everland and
+        # records it; only the office/media choice needs Fred.
         "id": "linux-desktop-apps",
-        "title": "Linux desktop — standard apps",
+        "title": "everland desktop — standard apps",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
         "requires": [
             ("snackbar/linux-desktop/steam-connected", "homenook",
-             "Steam connected on Linux", "secret",
-             {"detail": "Steam is installed (/usr/games/steam), "
-              "running, and signed in on dell-mint (loginusers "
-              "present, verified 2026-12-25). Type DONE to record "
-              "it; redoing is safe.",
-              "linkLabel": "", "link": ""}),
+             "Steam signed in", "secret",
+             {"devices": ["everland"],
+              "detail": "One click checks Steam is signed in on "
+              "everland and records it.",
+              "action": "verify-linux-desktop",
+              "actionLabel": "Check this device"}),
             ("snackbar/linux-desktop/betterbird-accounts", "homenook",
-             "Betterbird accounts live on Linux", "secret",
-             {"detail": "Betterbird is the Linux mail and newsreader. "
-              "Install it, make it the default mail handler, and "
-              "confirm the Gmail and news accounts. Type DONE to "
-              "record it; redoing is safe. An older Thunderbird "
-              "DONE marker still clears this step.",
-              "linkLabel": "", "link": ""}),
+             "Mail accounts set up", "secret",
+             {"devices": ["everland"],
+              "detail": "One click checks a mail profile exists on "
+              "everland and records it.",
+              "action": "verify-linux-desktop",
+              "actionLabel": "Check this device"}),
             ("snackbar/linux-desktop/browser-default", "homenook",
-             "Confirm the browser split for daily ops", "secret",
-             {"detail": "Recommended split, already the live "
-              "default: Chrome 159 is the daily-ops default "
-              "(xdg default-web-browser, Muse extension, Google "
-              "services); Firefox 162 from the Mint repo (never "
-              "snap) stays pinned as secondary for Feedmachine "
-              "newsgroup parsing and fallback; Zen is the CmMint "
-              "capsule browser, optional, not default. Type DONE "
-              "to accept Chrome-default, or tell Agent Digital to "
-              "make Firefox the default instead.",
-              "linkLabel": "", "link": ""}),
+             "Default browser set", "secret",
+             {"devices": ["everland"],
+              "detail": "One click checks the default browser "
+              "(Chrome for daily use, Firefox as backup) and "
+              "records it.",
+              "action": "verify-linux-desktop",
+              "actionLabel": "Check this device"}),
             ("snackbar/linux-desktop/office-media", "homenook",
-             "Decide the office and media gaps", "secret",
-             {"detail": "Installed standard set: Nemo files, "
-              "GNOME Terminal, Xed editor, Celluloid media, "
-              "Obsidian, Steam, Betterbird, Chrome + Firefox. "
-              "Missing: LibreOffice, VLC, GIMP, VS Code — all "
-              "available from apt (LibreOffice 24.2.7, VLC 3.0.20, "
-              "GIMP 2.10.36). Tell Agent Digital which to install "
-              "(or none — the Macs cover office), then type DONE.",
-              "linkLabel": "", "link": ""}),
+             "Office and media apps: install or skip?", "secret",
+             {"devices": ["everland"],
+              "detail": "LibreOffice, VLC, GIMP and VS Code are not "
+              "installed. Tell Agent Digital which you want, or "
+              "skip them; the Macs cover office work.",
+              "choices": [
+                  {"value": "DONE", "label": "Sorted — mark done"},
+              ]}),
         ],
     },
     {
-        # Installer hero (Fred, 2026-12-25): CmMint branding is the
-        # hero through Try -> Install -> first run, GridCore block
-        # styling like the Sonic/Ventoy skin. Assets in Sonic payload
-        # src/installer-hero/ (wallpaper/splash/panels, Plymouth +
-        # Ubiquity slideshow staged); stock ISO never modified.
-        # DONE markers + exact CLASSIC/FLAT theme-pack choice.
+        # CmMint USB + installer, merged. Hidden (later) until Fred
+        # runs the bare-metal retest; never install over everland.
         "id": "cmmint-installer",
-        "title": "CmMint — installer hero (Try → Install → first run)",
+        "title": "CmMint — USB try and install",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
         "later": True,
         "requires": [
             ("snackbar/cmmint/installer/boot-hero", "cmmint",
-             "Boot the GridCore hero menu", "secret",
-             {"detail": "Tap F12 at power-on and pick the UEFI USB "
-              "entry for the CmMint stick. Success is the GridCore "
-              "Ventoy hero: teletext grid, Bootstrap colours, "
-              "PressStart2P readable at 10 feet, alias TRY / INSTALL "
-              "/ INSPECT — CLASSIC MODERN MINT. If the internal disk "
-              "boots instead, nothing is harmed — restart and tap F12 "
-              "earlier. Then type DONE here.",
-              "linkLabel": "", "link": ""}),
+             "Boot the USB stick", "secret",
+             {"devices": ["everland"],
+              "detail": "Restart, tap F12, pick the UEFI USB entry. "
+              "Never boot the MXT microSD (serial 150101v01); it "
+              "corrupts the image. Success: the CmMint menu."}),
             ("snackbar/cmmint/installer/try-desktop", "cmmint",
-             "Try the desktop — install nothing yet", "secret",
-             {"detail": "Pick the Classic Modern Mint entry, then "
-              "Start Linux Mint. Success: the Try desktop loads with "
-              "the CmMint hero wallpaper and panel, display and "
-              "Wi-Fi work, and Files sees internal disks untouched. "
-              "On the Dell always-on host stop here — never install "
-              "over it. Note anything odd, then type DONE here.",
-              "linkLabel": "", "link": ""}),
+             "Try the desktop — install nothing", "secret",
+             {"devices": ["everland"],
+              "detail": "Pick Classic Modern Mint, then Start Linux "
+              "Mint. Check display, Wi-Fi and Files. On everland "
+              "stop here; never install over it."}),
             ("snackbar/cmmint/installer/theme-pack", "cmmint",
-             "Choose the theme pack", "secret",
-             {"detail": "Choose CLASSIC for Classic Modern "
-              "(System 7, the default hero) or FLAT for Flat Modern "
-              "(opt-in alternative). This choice must match the "
-              "--theme-pack / --pack value used at first run. Safe "
-              "to redo before first run.",
-              "linkLabel": "", "link": "",
+             "Choose the theme", "secret",
+             {"devices": ["everland"],
+              "detail": "Classic Modern (System 7 look) is the "
+              "default. Flat Modern is the plain alternative.",
               "choices": [
                   {"value": "CLASSIC", "label": "Classic Modern"},
                   {"value": "FLAT", "label": "Flat Modern"},
               ]}),
             ("snackbar/cmmint/installer/install-target", "cmmint",
-             "Install on the target machine only", "secret",
-             {"detail": "Target machine only, backup first — this "
-              "is the destructive step. In the installer enter: "
-              "language English, your keyboard layout, tick "
-              "multimedia codecs, choose the disk layout "
-              "deliberately (erase only a disk you mean to erase), "
-              "then your name, computer name, username and "
-              "password. Success: install completes and offers "
-              "restart. Then type DONE here.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/cmmint/installer/hero-panels", "cmmint",
-             "Installer hero panels on screen", "secret",
-             {"detail": "Success: GridCore Try / Install / First "
-              "run panels in the installer slideshow. If stock Mint "
-              "slides showed instead, the live overlay did not "
-              "stage ubiquity-slideshow/ before install — tell "
-              "Agent Digital which you saw; the capsule still "
-              "carries the branding and first run applies it. Then "
-              "type DONE here.",
-              "linkLabel": "", "link": ""}),
+             "Install — target machine only", "secret",
+             {"devices": ["everland"],
+              "detail": "Target machine only, backup first. This "
+              "erases the disk you pick, so pick deliberately. "
+              "Success: install finishes and offers restart."}),
             ("snackbar/cmmint/installer/first-run", "cmmint",
-             "First run from the capsule", "secret",
-             {"detail": "From the unpacked capsule enter exactly: "
-              "bash INSTALL.sh --apply --theme-pack classic (or "
-              "flat, matching your choice), then bash "
-              "scripts/apply-installer-hero.sh --apply --pack "
-              "classic. Success: backup taken first, hero wallpaper "
-              "set, Diamond dashboard and Popcorn panel present, "
-              "Plymouth and slideshow staged user-local. Dry-run is "
-              "the default and --apply is idempotent, so redoing is "
-              "safe. Then type DONE here.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/cmmint/installer/proof", "cmmint",
-             "Proof — hero live, Diamond and Popcorn ready", "secret",
-             {"detail": "Enter exactly: gsettings get "
-              "org.cinnamon.desktop.background picture-uri and ls "
-              "~/.local/share/cmmint/installer-hero. Success: "
-              "picture-uri names cmmint-hero-classic.png (or "
-              "-flat), plymouth/ubiquity-slideshow/panels are "
-              "staged, and Diamond opens as a large-icon dashboard "
-              "with no sidebar. The system Plymouth splash stays "
-              "the printed manual sudo step, never silent. Then "
-              "type DONE here.",
-              "linkLabel": "", "link": ""}),
+             "First run, then check it worked", "secret",
+             {"devices": ["everland"],
+              "detail": "Copy the command into Terminal in the "
+              "unpacked capsule (use flat if you chose Flat). "
+              "Success: hero wallpaper, Diamond and Popcorn ready.",
+              "copyText": "bash INSTALL.sh --apply --theme-pack classic"}),
         ],
     },
     {
-        # Markup commit lane 2026-12-25: iMac GitHub SSH key refused
-        # (Permission denied (publickey)) though it authenticated
-        # 24 Dec; iMac synced via HTTPS fetch, remote unchanged.
-        # 2026-12-27: Fred deleted every GitHub SSH key on 25 Dec, so
-        # all three hosts re-register their existing public keys (no
-        # regeneration). everland + wonderland public keys collected
-        # live 27 Dec and embedded below ready to copy; agentdigital
-        # was offline (last seen ~15h), so its step serves that host's
-        # exact local public key as the copy text when it wakes.
-        # Steps verify live per device; they never generate, replace
-        # or delete keys — that needs Fred's approval.
+        # Fred deleted every GitHub SSH key on 25 Dec 2026, so each
+        # device re-registers its existing public key (no new keys).
+        # The step shows only on that device and clears only when
+        # GitHub accepts the login. Public keys below were collected
+        # live 27 Dec; the live local key wins when served.
         "id": "imac-github-ssh",
-        "title": "GitHub SSH — prove login on this device",
+        "title": "GitHub SSH — this device",
         "workspace": "wizard", "category": "system",
         "requires": [
             ("snackbar/marksmith/github/imac-ssh-verified", "marksmith",
              "Re-register the agentdigital GitHub SSH key", "secret",
-             {"devices": ["agentdigital"],
-              "proof": "github-ssh",
-              "detail": "Fred deleted every GitHub SSH key on 25 Dec, "
-              "so this iMac cannot log in to GitHub over SSH. Copy "
-              "the public key below (this device's exact "
-              "github.com key, read live), open GitHub new SSH key, "
-              "title it agentdigital github, paste, save. Then tap "
-              "Verify. The card stays until GitHub accepts that "
-              "login. Never paste a private key. The passphrase, "
-              "when the key has one, stays in the Secret Store as "
-              "snackbar://ssh/freddy-imac/github-passphrase. Safe to redo.",
+             {"devices": ["agentdigital"], "proof": "github-ssh",
+              "detail": "Copy the public key below. In GitHub, add "
+              "it as a new SSH key titled agentdigital github. "
+              "Then tap Verify. Never paste a private key.",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
               "action": "verify-github-ssh",
               "actionLabel": "Verify GitHub SSH"}),
             ("snackbar/marksmith/github/dell-ssh-verified", "marksmith",
              "Re-register the everland GitHub SSH key", "secret",
-             {"devices": ["everland"],
-              "proof": "github-ssh",
-              "detail": "Fred deleted every GitHub SSH key on 25 Dec. "
-              "On everland, copy the public key below, open GitHub new "
-              "SSH key, title it everland github, paste, save. "
-              "Fingerprint SHA256:V73bw5iViYKsoPCsL7zFBakb3QKD3pqGXCOei9xPmCk "
-              "(~/.ssh/github_ed25519.pub). Then tap Verify — GitHub "
-              "SSH must answer Hi fredporter. The private key stays "
-              "on everland. Never paste it. Safe to redo.",
+             {"devices": ["everland"], "proof": "github-ssh",
+              "detail": "Copy the public key below. In GitHub, add "
+              "it as a new SSH key titled everland github. Then "
+              "tap Verify. Never paste a private key.",
               "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBV1mW6mM8Va7wQrkelxEJqccZksFCuaKBVRULpcV+P2 fredporter@linux",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
@@ -558,17 +365,10 @@ STORIES = [
               "actionLabel": "Verify GitHub SSH"}),
             ("snackbar/marksmith/github/macbook-ssh-verified", "marksmith",
              "Re-register the wonderland GitHub SSH key", "secret",
-             {"devices": ["wonderland"],
-              "proof": "github-ssh",
-              "detail": "Fred deleted every GitHub SSH key on 25 Dec. "
-              "On wonderland, copy the public key below, open GitHub "
-              "new SSH key, title it wonderland github, paste, save. "
-              "Fingerprint SHA256:Y1RsMVWoS+vcHVowMJvqJv6uvVJeOdOXstfH2HGF6fA "
-              "(~/.ssh/wonderland_ed25519.pub — the github.com "
-              "IdentityFile in ~/.ssh/config, not github_ed25519). "
-              "Then tap Verify — GitHub SSH must answer Hi "
-              "fredporter. The private key stays on wonderland. "
-              "Never paste it. Safe to redo.",
+             {"devices": ["wonderland"], "proof": "github-ssh",
+              "detail": "Copy the public key below. In GitHub, add "
+              "it as a new SSH key titled wonderland github. Then "
+              "tap Verify. Never paste a private key.",
               "copyText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGo9oPpLnRJW3l6eIAPJbHxu3xwnKuerUawWVHv20djF wonderland",
               "linkLabel": "Open GitHub new SSH key",
               "link": "https://github.com/settings/ssh/new",
@@ -578,223 +378,127 @@ STORIES = [
     },
     {
         "id": "tailscale-ssh",
-        "title": "Tailscale SSH — let the home Macs reach this Linux host",
+        "title": "Tailscale SSH — everland",
         "workspace": "wizard", "category": "system", "hosts": ["Linux"],
         "requires": [
             ("snackbar/marksmith/ssh/tailscale-ssh", "marksmith",
-             "Turn on Tailscale SSH on this Linux host", "secret",
-             {"devices": ["everland"],
-              "proof": "tailscale-ssh",
-              "detail": "everland is on the tailnet, but Tailscale SSH "
-              "is off, so the Macs cannot open a login session. On "
-              "this Linux host run the copied command, approve sudo "
-              "if asked, then tap Verify. Safe to redo.",
+             "Turn on Tailscale SSH on everland", "secret",
+             {"devices": ["everland"], "proof": "tailscale-ssh",
+              "detail": "Copy the command into Terminal on "
+              "everland, approve sudo if asked, then tap Verify. "
+              "This lets the Macs log in over Tailscale.",
               "copyText": "sudo tailscale set --ssh",
               "action": "verify-tailscale-ssh",
               "actionLabel": "Verify Tailscale SSH"}),
         ],
     },
     {
-        "id": "agent-shells",
-        "title": "Agent shells — Universal (Codex/Gemini/Grok/wizolt)",
-        "workspace": "wizard", "category": "system", "hosts": ["Linux"],
-        "later": True,
-        "requires": [
-            ("snackbar/marksmith/agent-shells/codex-ready", "marksmith",
-             "Codex shell ready", "secret",
-             {"detail": "Codex installed user-local. Sign in or store OpenRouter/DeepSeek key via exposed-keys story, then run codex mcp list and confirm marksmith. Type DONE.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/marksmith/agent-shells/gemini-ready", "marksmith",
-             "Gemini shell ready", "secret",
-             {"detail": "Gemini installed. Paid Code Assist/API only (free tier ended 2026-06-18). Authenticate, confirm GEMINI.md + marksmith MCP, type DONE.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/marksmith/agent-shells/grok-ready", "marksmith",
-             "Grok shell ready", "secret",
-             {"detail": "Grok installed. Sign in, run grok inspect, confirm AGENTS.md + marksmith MCP loaded, type DONE.",
-              "linkLabel": "", "link": ""}),
-            ("snackbar/marksmith/agent-shells/wizolt-ready", "marksmith",
-             "wizolt shell ready (no sandbox)", "secret",
-             {"detail": "wizolt installed, NO sandbox: read-only/container tasks only. DeepSeek/OpenRouter key from Snackbar, confirm marksmith MCP, type DONE.",
-              "linkLabel": "", "link": ""}),
-        ],
-    },
-    {
-        # Missing Secret Store namespaces. Values are entered or generated
-        # on this host only. Passphrases are generated in-process when the
-        # local keys are still unencrypted. The bridge token is the same
-        # value on every device; agentdigital already holds it.
+        # Per-device secrets: each device holds its own copies.
         "id": "home-network-secrets",
-        "title": "Home network secrets — store them on this device",
+        "title": "Secrets on this device",
         "workspace": "wizard", "category": "system",
         "requires": [
             ("snackbar/ssh/macbook/id-passphrase", "ssh",
-             "Encrypt the wonderland login key and store its passphrase",
-             "secret",
-             {"devices": ["wonderland"], "key": ".ssh/id_ed25519",
-              "detail": "The wonderland login key is still unencrypted. "
-              "Tap Encrypt: the passphrase is written to "
-              "snackbar/ssh/macbook/id-passphrase if it is missing, or the "
-              "existing passphrase is reused if a previous encrypt left "
-              "the key unlocked. The private key is then encrypted in "
-              "place. The passphrase is never shown. Safe to redo once "
-              "the key is already encrypted.",
+             "Encrypt wonderland's SSH keys", "secret",
+             {"devices": ["wonderland"],
+              "keys": [".ssh/id_ed25519", ".ssh/github_ed25519"],
+              "alsoNamespaces": ["snackbar/ssh/macbook/github-passphrase"],
+              "detail": "One click encrypts both SSH keys on "
+              "wonderland. Passphrases go to Snackbar and are "
+              "never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
-              "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/macbook/github-passphrase", "ssh",
-             "Encrypt the wonderland GitHub key and store its passphrase",
-             "secret",
-             {"devices": ["wonderland"], "key": ".ssh/github_ed25519",
-              "detail": "The wonderland GitHub key is still unencrypted. "
-              "Tap Encrypt on this step or the login-key step: both local "
-              "keys are encrypted together, and each passphrase stays in "
-              "the Secret Store. Never paste a private key.",
-              "action": "encrypt-local-ssh-keys",
-              "actionLabel": "Encrypt local SSH keys"}),
+              "actionLabel": "Encrypt SSH keys"}),
             ("snackbar/ssh/freddy-imac/id-passphrase", "ssh",
-             "Encrypt the agentdigital login key and store its passphrase",
-             "secret",
-             {"devices": ["agentdigital"], "key": ".ssh/id_ed25519",
-              "detail": "On agentdigital, tap Encrypt. The passphrase is "
-              "generated on this iMac and stored as "
-              "snackbar/ssh/freddy-imac/id-passphrase. It is never shown.",
+             "Encrypt agentdigital's SSH keys", "secret",
+             {"devices": ["agentdigital"],
+              "keys": [".ssh/id_ed25519", ".ssh/github_ed25519"],
+              "alsoNamespaces": ["snackbar/ssh/freddy-imac/github-passphrase"],
+              "detail": "One click encrypts both SSH keys on "
+              "agentdigital. Passphrases go to Snackbar and are "
+              "never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
-              "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/freddy-imac/github-passphrase", "ssh",
-             "Encrypt the agentdigital GitHub key and store its passphrase",
-             "secret",
-             {"devices": ["agentdigital"], "key": ".ssh/github_ed25519",
-              "detail": "On agentdigital, tap Encrypt so the GitHub key "
-              "passphrase is stored as "
-              "snackbar/ssh/freddy-imac/github-passphrase.",
-              "action": "encrypt-local-ssh-keys",
-              "actionLabel": "Encrypt local SSH keys"}),
+              "actionLabel": "Encrypt SSH keys"}),
             ("snackbar/ssh/dell-mint/id-passphrase", "ssh",
-             "Encrypt the everland login key and store its passphrase",
-             "secret",
-             {"devices": ["everland"], "key": ".ssh/id_rsa",
-              "detail": "On everland, tap Encrypt. The login-key passphrase "
-              "is stored as snackbar/ssh/dell-mint/id-passphrase and is "
-              "never shown.",
+             "Encrypt everland's SSH keys", "secret",
+             {"devices": ["everland"],
+              "keys": [".ssh/id_rsa", ".ssh/github_ed25519"],
+              "alsoNamespaces": ["snackbar/ssh/dell-mint/github-passphrase"],
+              "detail": "One click encrypts both SSH keys on "
+              "everland. Passphrases go to Snackbar and are never "
+              "shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
-              "actionLabel": "Encrypt local SSH keys"}),
-            ("snackbar/ssh/dell-mint/github-passphrase", "ssh",
-             "Encrypt the everland GitHub key and store its passphrase",
-             "secret",
-             {"devices": ["everland"], "key": ".ssh/github_ed25519",
-              "detail": "On everland, tap Encrypt so the GitHub key "
-              "passphrase is stored as "
-              "snackbar/ssh/dell-mint/github-passphrase.",
-              "action": "encrypt-local-ssh-keys",
-              "actionLabel": "Encrypt local SSH keys"}),
+              "actionLabel": "Encrypt SSH keys"}),
             ("snackbar/marksmith/mcp/token", "marksmith",
-             "Create this device's MCP token in the Secret Store",
-             "secret",
-             {"detail": "HTTP MCP on this device needs its own token at "
-              "snackbar/marksmith/mcp/token. Tap Create: the token is "
-              "generated here and stored. It is never shown. Restart the "
-              "MCP HTTP listener afterwards so it reads the new token. "
-              "Safe to redo: a new token replaces the old one.",
+             "Create this device's MCP token", "secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "One click creates the token on this "
+              "device and stores it in Snackbar. It is never "
+              "shown. Restart the MCP listener afterwards.",
               "action": "generate-mcp-token",
               "actionLabel": "Create MCP token"}),
             ("snackbar/marksmith/github/token", "marksmith",
-             "Store the GitHub token in this device's Secret Store",
-             "secret",
-             {"detail": "This device's Secret Store has no "
-              "snackbar/marksmith/github/token. A rotation marker from "
-              "another machine does not fill this store. Tap Use Secret "
-              "Store: if this host already has a gh login, the token is "
-              "copied into Snackbar and never shown. If that login is "
-              "missing, paste the token into the field here. Do not "
-              "paste it into chat. Safe to redo.",
+             "Copy the GitHub token onto this device", "secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "One click copies the token from this "
+              "device's GitHub login into Snackbar, never shown. "
+              "No login here? Paste the token instead.",
               "linkLabel": "Open GitHub token settings",
               "link": "https://github.com/settings/tokens",
               "action": "store-github-token",
-              "actionLabel": "Use Secret Store",
+              "actionLabel": "Copy from GitHub login",
               "secretFallback": True}),
             ("snackbar/snackbar/bridge/token", "snackbar",
-             "Store the Snackbar bridge token on this device",
-             "secret",
-             {"detail": "This Mac does not have the bridge token yet. The "
-              "existing copy is on agentdigital, in that iMac login "
-              "Keychain: service snackbar/snackbar/bridge/token, account "
-              "snackbar. On agentdigital, open Keychain Access, search "
-              "that service name, open the item, tick Show password, and "
-              "copy the password. Then paste it into the field on this "
-              "Setup step. The Secret Store page lists names only and "
-              "never shows the value. Use the same token on every device. "
-              "Do not paste it into chat or Terminal history. Safe to redo.",
-              "linkLabel": "", "link": ""}),
+             "Add the Snackbar bridge token here", "secret",
+             {"devices": ["everland", "agentdigital", "wonderland"],
+              "detail": "Copy it from agentdigital: Keychain "
+              "Access, search snackbar/snackbar/bridge/token, "
+              "Show password. Paste it here, not into chat."}),
         ],
     },
     {
+        # Macs authorize once; everland reconciles the mesh itself,
+        # so everland gets only the reconcile step.
         "id": "home-ssh-mesh",
-        "title": "Home SSH — publish keys and let everland reconcile",
+        "title": "Home SSH — devices log in to each other",
         "workspace": "wizard", "category": "system",
         "requires": [
-            ("snackbar/marksmith/ssh/home-authorized",
-             "marksmith",
-             "Authorize home-network SSH on this device",
-             "secret",
-             {"devices": ["wonderland", "agentdigital", "everland"],
-              "detail": "The Settings badge stays until this device tap "
-              "is done. Tap Authorize. This device publishes its login "
-              "public key and writes the published peer keys into "
-              "this account's authorized_keys. Do not paste a public key "
-              "into Terminal: zsh will try to run it as a command. Private "
-              "keys never leave the machine that owns them. everland "
-              "cannot do this tap for a Mac. If everland still runs older "
-              "MarkSmith, that wait belongs to Setup on everland. Safe to "
-              "redo.",
+            ("snackbar/marksmith/ssh/home-authorized", "marksmith",
+             "Let the other devices log in here", "secret",
+             {"devices": ["wonderland", "agentdigital"],
+              "detail": "One click. This Mac accepts the other "
+              "devices' login keys. Private keys never leave "
+              "their own machine. Safe to redo.",
               "action": "authorize-home-ssh",
-              "actionLabel": "Authorize home-network SSH"}),
-            ("snackbar/marksmith/ssh/home-mesh-verified",
-             "marksmith",
-             "Reconcile home SSH from everland",
-             "secret",
+              "actionLabel": "Allow home logins"}),
+            ("snackbar/marksmith/ssh/home-mesh-verified", "marksmith",
+             "Check every device can log in", "secret",
              {"devices": ["everland"],
-              "detail": "everland reconciles on its own when this step "
-              "is tapped, and Linux may run the same reconcile without "
-              "a Mac. It reads each published public key, authorizes "
-              "those keys on everland, creates the everland MCP token "
-              "if that token is missing, then proves login SSH. It does "
-              "not write authorized_keys on wonderland or agentdigital. "
-              "The step clears only when those logins succeed.",
+              "detail": "One click. everland sets up its side and "
+              "proves login to each Mac. The step clears only "
+              "when those logins work.",
               "action": "reconcile-home-ssh",
-              "actionLabel": "Reconcile home SSH"}),
+              "actionLabel": "Check home logins"}),
             ("snackbar/marksmith/ssh/agentdigital-login-verified",
              "marksmith",
-             "Verify login SSH from this Mac to the other Mac",
-             "secret",
+             "Check this Mac can log in to the other Mac", "secret",
              {"devices": ["wonderland", "agentdigital"],
-              "detail": "Tap Verify. This Mac logs in to the other Mac "
-              "with the live unix user from that published identity. "
-              "The step clears only when that login succeeds. everland "
-              "login is proved from Setup on everland after that machine "
-              "is running this MarkSmith build. A public key is not a "
-              "secret.",
+              "detail": "One click. This Mac logs in to the other "
+              "Mac to prove it works. Safe to redo.",
               "action": "verify-home-ssh",
-              "actionLabel": "Verify home SSH"}),
+              "actionLabel": "Check the login"}),
         ],
     },
     {
-        # COD-2: Grok CLI is installed on wonderland, skills are mapped,
-        # and inspect sees AGENTS.md + marksmith MCP. The remaining hands
-        # step is grok login. agent-shells stays Linux-only so this Mac
-        # is not asked for Codex/Gemini/wizolt.
         "id": "grok-shell",
-        "title": "Grok shell — sign in on this Mac",
+        "title": "Grok — sign in on wonderland",
         "workspace": "wizard", "category": "system", "hosts": ["Darwin"],
         "requires": [
             ("snackbar/marksmith/agent-shells/grok-ready", "marksmith",
-             "Sign in to Grok and verify inspect",
-             "secret",
+             "Sign in to Grok", "secret",
              {"devices": ["wonderland"],
-              "detail": "Grok CLI is installed on wonderland. In Terminal "
-              "on this Mac run grok login, finish the browser sign-in, "
-              "then tap Verify. The check confirms Grok is authenticated "
-              "and that grok inspect from MarkSmith sees AGENTS.md, the "
-              "family skills, and the marksmith MCP server. Do not paste "
-              "an API key into chat. Safe to redo.",
+              "detail": "Copy the command into Terminal on "
+              "wonderland and finish the browser sign-in. Then "
+              "tap Verify.",
               "copyText": "grok login",
               "action": "verify-grok-ready",
               "actionLabel": "Verify Grok sign-in"}),
@@ -811,10 +515,7 @@ def _marker(namespace: str) -> str:
 # In-page decision steps accept only these exact entries.
 STEP_VALUES = {
     "snackbar/wp-operations/github-oauth/decision": {"DELETED", "NONE-FOUND"},
-    "snackbar/marksmith/agent-shells/wizolt-ready": {"DONE"},
     "snackbar/marksmith/agent-shells/grok-ready": {"DONE"},
-    "snackbar/marksmith/agent-shells/gemini-ready": {"DONE"},
-    "snackbar/marksmith/agent-shells/codex-ready": {"DONE"},
     "snackbar/marksmith/security/ecosystem-decision": {"RETIRE", "PURGE"},
     "snackbar/marksmith/security/macbook-reaudit": {"DONE"},
     # Samba story markers: DONE only, the password itself is never entered.
@@ -833,12 +534,7 @@ STEP_VALUES = {
     "snackbar/homenook/photos-takeout/export-on-dell": {"DONE"},
     "snackbar/homenook/photos-takeout/tranche-deleted": {"DONE"},
 
-    # CmMint USB restart test + Linux desktop markers: DONE only.
-    "snackbar/cmmint/usb-test/reliable-stick": {"DONE"},
-    "snackbar/cmmint/usb-test/write-verified": {"DONE"},
-    "snackbar/cmmint/usb-test/boot-menu": {"DONE"},
-    "snackbar/cmmint/usb-test/try-inspect": {"DONE"},
-    "snackbar/cmmint/usb-test/return-report": {"DONE"},
+    # Linux desktop markers: DONE only.
     "snackbar/linux-desktop/steam-connected": {"DONE"},
     "snackbar/linux-desktop/betterbird-accounts": {"DONE"},
     "snackbar/linux-desktop/thunderbird-accounts": {"DONE"},
@@ -849,9 +545,7 @@ STEP_VALUES = {
     "snackbar/cmmint/installer/try-desktop": {"DONE"},
     "snackbar/cmmint/installer/theme-pack": {"CLASSIC", "FLAT"},
     "snackbar/cmmint/installer/install-target": {"DONE"},
-    "snackbar/cmmint/installer/hero-panels": {"DONE"},
     "snackbar/cmmint/installer/first-run": {"DONE"},
-    "snackbar/cmmint/installer/proof": {"DONE"},
 }
 
 
@@ -1263,8 +957,27 @@ def _local_github_pubkey() -> str:
     return ""
 
 
+def step_mode(step: dict) -> str:
+    """How Fred does this step: one-click, paste, or manual.
+
+    Exactly one way per step. A Terminal command block appears only
+    for manual steps (copyText); one-click and paste steps happen
+    in the page and show no command.
+    """
+    if step.get("action") or step.get("choices"):
+        return "one-click"
+    if step.get("doneOnly"):
+        return "manual"
+    if step.get("kind") in ("migrate-encryption-key",) or str(
+            step.get("kind", "")).startswith("collections-"):
+        return "one-click"
+    if step.get("copyText"):
+        return "manual"
+    return "paste"
+
+
 def decorate_setup_step(story_id: str, step: dict) -> dict:
-    """Attach the local command and a one-tap path when the step has none."""
+    """Label the step with its device and its one way to do it."""
     out = dict(step)
     namespace = str(out.get("namespace") or "")
     allowed = STEP_VALUES.get(namespace) or set()
@@ -1277,13 +990,26 @@ def decorate_setup_step(story_id: str, step: dict) -> dict:
                 {"value": value, "label": value}
                 for value in sorted(allowed)
             ]
+    # A single DONE choice is just Mark done, not a choice list.
+    choices = out.get("choices") or []
+    if len(choices) == 1 and choices[0].get("value") == "DONE" \
+            and not out.get("action"):
+        out["doneOnly"] = True
+        out["actionLabel"] = choices[0].get("label") or "Mark done"
+        out.pop("choices", None)
     if out.get("proof") == "github-ssh":
         # Live local public key wins over the embedded collected
         # copy, so a future key rotation never serves a stale key.
         pubkey = _local_github_pubkey()
         if pubkey:
             out["copyText"] = pubkey
-    out["command"] = setup_step_command(story_id, out)
+    out.setdefault("devices", [_live_product_device()])
+    out["device"] = _live_product_device()
+    out["mode"] = step_mode(out)
+    # Manual steps carry their exact command as copyText. The old
+    # every-step setup_step.py block is gone from the page; the CLI
+    # itself still works for anyone who wants it.
+    out.pop("command", None)
     return out
 
 
@@ -1293,6 +1019,27 @@ def _story_parked(story: dict) -> bool:
         return False
     today = datetime.now(UTC).date().isoformat()
     return today < until
+
+
+def parked_stories() -> list[dict]:
+    """Parked stories for this device: named, not counted, not nagging."""
+    out = []
+    for story in STORIES:
+        if not _story_parked(story) or story.get("later"):
+            continue
+        if story.get("hosts") and platform.system() not in story["hosts"]:
+            continue
+        local = _live_product_device()
+        steps = [req for req in story["requires"]
+                 if not (req[4].get("devices") if len(req) > 4 else None)
+                 or local in req[4]["devices"]]
+        if steps:
+            out.append({"id": story["id"], "title": story["title"],
+                        "category": story.get("category"),
+                        "parkedUntil": story.get("parkedUntil"),
+                        "parkedNote": story.get("parkedNote"),
+                        "stepCount": len(steps)})
+    return out
 
 
 def outstanding() -> list[dict]:
@@ -1319,9 +1066,11 @@ def outstanding() -> list[dict]:
             wanted = meta.get("devices")
             if wanted and local_device not in wanted:
                 continue
-            key_rel = meta.get("key")
-            key_path = _local_ssh_key_for_step(key_rel) if key_rel else None
-            if key_rel and key_path is None:
+            key_rels = meta.get("keys") or (
+                [meta["key"]] if meta.get("key") else [])
+            key_paths = [path for rel in key_rels
+                         if (path := _local_ssh_key_for_step(rel))]
+            if key_rels and not key_paths:
                 continue
             # Shared decision/rotation markers cleared on any host
             # clear here too; device-bound steps need local presence.
@@ -1336,7 +1085,11 @@ def outstanding() -> list[dict]:
                         and _LEGACY_STEP_NAMESPACES.get(ns) not in synced \
                         and not _present(
                         _marker(ns) if kind == "rotate-secret" else ns, client)
-            unencrypted = bool(key_path and _ssh_private_unencrypted(key_path))
+            also = meta.get("alsoNamespaces") or []
+            if also and any(not _present(ns2, client) for ns2 in also):
+                missing_secret = True
+            unencrypted = any(_ssh_private_unencrypted(path)
+                              for path in key_paths)
             proof = meta.get("proof")
             live_unproven = (
                 (proof == "github-ssh" and not _github_ssh_ok())
@@ -1372,7 +1125,7 @@ def outstanding() -> list[dict]:
                 and not _present(FEEDMACHINE_MIGRATED_MARKER, "feedmachine"):
             label = "Migrate Feedmachine secrets to dell-mint"
             out.append({"id": "feedmachine-on-dell-mint",
-                        "title": "Feedmachine — hosted on dell-mint",
+                        "title": "Feedmachine — hosted on everland",
                         "workspace": "fitzroysttheatre",
                         "category": "system",
                         "missingSteps": [label],
@@ -1381,15 +1134,11 @@ def outstanding() -> list[dict]:
                                    {"label": label, "kind": "host-action",
                                     "namespace": "",
                                     "action": "feedmachine-migrate-to-dell",
-                                    "actionLabel": "Run migration to dell-mint",
-                                    "detail": "Feedmachine runs on dell-mint; "
-                                    "this MacBook still holds secret copies "
-                                    "it needs. Run the migration from here: "
-                                    "copies are hash-verified into the Dell "
-                                    "age store, MacBook originals are kept, "
-                                    "nothing is rotated or deleted. Safe to "
-                                    "redo. Afterwards finish any Feedmachine "
-                                    "steps in Setup on dell-mint."})]})
+                                    "actionLabel": "Move secrets to everland",
+                                    "detail": "One click copies the "
+                                    "Feedmachine secrets from this Mac to "
+                                    "everland, checked by hash. Originals "
+                                    "stay here. Safe to redo."})]})
     return out
 
 
@@ -1456,7 +1205,7 @@ def collections_story() -> dict | None:
                 {"label": label, "kind": kind, "namespace": ""})
              for label, kind in COLLECTIONS_STEPS if kind not in done]
     return {"id": "collections-fst",
-            "title": "Collections — FST disposable pilot",
+            "title": "FST lists — Reminders, Contacts, Notes",
             "workspace": "fitzroysttheatre", "category": "vault",
             "missingSteps": [s["label"] for s in steps], "steps": steps}
 
@@ -1666,8 +1415,10 @@ async def handle_setup_stories(request):
     items = outstanding()
     groups = grouped(items)
     return web.json_response({
+        "device": _live_product_device(),
         "outstanding": items, "count": len(items),
         "stepCount": sum(len(i["missingSteps"]) for i in items),
+        "parked": parked_stories(),
         "categories": list(CATEGORIES), "groups": groups,
         "categoryCounts": {c: g["stepCount"] for c, g in groups.items()}})
 
@@ -2247,6 +1998,49 @@ def agentdigital_login_ssh() -> dict:
     return verify_home_ssh()
 
 
+def verify_linux_desktop() -> dict:
+    """Check everland desktop basics live; record what already works.
+
+    Read-only: Steam signed in (loginusers file), a mail profile
+    (Betterbird or Thunderbird), and a default browser. Each proof
+    stores its DONE marker; anything missing is named, not faked.
+    """
+    if platform.system() != "Linux":
+        raise RuntimeError("This check runs on everland.")
+    home = Path.home()
+    checks = {
+        "snackbar/linux-desktop/steam-connected": any(
+            (home / rel).is_file() for rel in (
+                ".steam/steam/config/loginusers.vdf",
+                ".local/share/Steam/config/loginusers.vdf")),
+        "snackbar/linux-desktop/betterbird-accounts": any(
+            (home / rel).is_dir() for rel in (".betterbird", ".thunderbird")),
+    }
+    browser = ""
+    try:
+        result = subprocess.run(
+            ["xdg-settings", "get", "default-web-browser"],
+            capture_output=True, text=True, timeout=8, check=False)
+        browser = (result.stdout or "").strip()
+    except Exception:
+        browser = ""
+    checks["snackbar/linux-desktop/browser-default"] = bool(browser)
+    done, missing = [], []
+    for namespace, ok in checks.items():
+        if ok:
+            _store_verified(namespace, "homenook", "DONE")
+            done.append(namespace.rsplit("/", 1)[-1])
+        else:
+            missing.append(namespace.rsplit("/", 1)[-1])
+    if missing:
+        raise RuntimeError(
+            "Not ready yet: " + ", ".join(missing)
+            + ". Set that up on everland, then check again.")
+    return {"ok": True, "verified": True,
+            "detail": f"Steam signed in, mail profile found, "
+                      f"default browser is {browser}."}
+
+
 STORY_ACTIONS = {
     "macbook-reaudit": macbook_reaudit,
     "feedmachine-migrate-to-dell": feedmachine_migrate_to_dell,
@@ -2262,6 +2056,7 @@ STORY_ACTIONS = {
     "reconcile-home-ssh": reconcile_home_ssh,
     "verify-home-ssh": verify_home_ssh,
     "verify-grok-ready": verify_grok_ready,
+    "verify-linux-desktop": verify_linux_desktop,
 }
 
 

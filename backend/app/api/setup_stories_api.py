@@ -398,31 +398,31 @@ STORIES = [
         "title": "Secrets on this device",
         "workspace": "wizard", "category": "system",
         "requires": [
-            ("snackbar/ssh/macbook/id-passphrase", "ssh",
+            ("snackbar/ssh/wonderland/id-passphrase", "ssh",
              "Encrypt wonderland's SSH keys", "secret",
              {"devices": ["wonderland"],
               "keys": [".ssh/id_ed25519", ".ssh/github_ed25519"],
-              "alsoNamespaces": ["snackbar/ssh/macbook/github-passphrase"],
+              "alsoNamespaces": ["snackbar/ssh/wonderland/github-passphrase"],
               "detail": "One click encrypts both SSH keys on "
               "wonderland. Passphrases go to Snackbar and are "
               "never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt SSH keys"}),
-            ("snackbar/ssh/freddy-imac/id-passphrase", "ssh",
+            ("snackbar/ssh/agentdigital/id-passphrase", "ssh",
              "Encrypt agentdigital's SSH keys", "secret",
              {"devices": ["agentdigital"],
               "keys": [".ssh/id_ed25519", ".ssh/github_ed25519"],
-              "alsoNamespaces": ["snackbar/ssh/freddy-imac/github-passphrase"],
+              "alsoNamespaces": ["snackbar/ssh/agentdigital/github-passphrase"],
               "detail": "One click encrypts both SSH keys on "
               "agentdigital. Passphrases go to Snackbar and are "
               "never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt SSH keys"}),
-            ("snackbar/ssh/dell-mint/id-passphrase", "ssh",
+            ("snackbar/ssh/everland/id-passphrase", "ssh",
              "Encrypt everland's SSH keys", "secret",
              {"devices": ["everland"],
               "keys": [".ssh/id_rsa", ".ssh/github_ed25519"],
-              "alsoNamespaces": ["snackbar/ssh/dell-mint/github-passphrase"],
+              "alsoNamespaces": ["snackbar/ssh/everland/github-passphrase"],
               "detail": "One click encrypts both SSH keys on "
               "everland. Passphrases go to Snackbar and are never "
               "shown. Safe to redo.",
@@ -575,6 +575,20 @@ def _secrets():
 _LEGACY_STEP_NAMESPACES = {
     "snackbar/linux-desktop/betterbird-accounts":
         "snackbar/linux-desktop/thunderbird-accounts",
+    # Land rename 2026-12-25: existing passphrases under the old host
+    # names count as complete; never orphan/rotate them for a rename.
+    "snackbar/ssh/agentdigital/id-passphrase":
+        "snackbar/ssh/freddy-imac/id-passphrase",
+    "snackbar/ssh/agentdigital/github-passphrase":
+        "snackbar/ssh/freddy-imac/github-passphrase",
+    "snackbar/ssh/wonderland/id-passphrase":
+        "snackbar/ssh/macbook/id-passphrase",
+    "snackbar/ssh/wonderland/github-passphrase":
+        "snackbar/ssh/macbook/github-passphrase",
+    "snackbar/ssh/everland/id-passphrase":
+        "snackbar/ssh/dell-mint/id-passphrase",
+    "snackbar/ssh/everland/github-passphrase":
+        "snackbar/ssh/dell-mint/github-passphrase",
 }
 
 
@@ -1832,8 +1846,9 @@ def encrypt_local_ssh_keys() -> dict:
     from snackbar import ssh_keys
 
     device = _live_product_device()
-    host = {"wonderland": "macbook", "agentdigital": "freddy-imac",
-            "everland": "dell-mint"}[device]
+    # Land name is canonical; Snackbar reuses a legacy-namespace
+    # passphrase when one already exists (existing = complete).
+    host = device
     home = Path.home()
     jobs = []
     login = home / ".ssh" / "id_ed25519"

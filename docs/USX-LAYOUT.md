@@ -9,7 +9,7 @@ date: 2026-12-24
 # USX layout and element standard
 
 Fred, 2026-12-24. Implements §8 (layout) of the
-[USX standardisation plan](USX-STANDARDISATION-PLAN.md) and the element
+[USX standardisation plan](developer-notes/USX-STANDARDISATION-PLAN.md) and the element
 addendum of the same evening. Tokens live in `@udos/usx-tokens`
 (`packages/usx-tokens/tokens/tokens-layout.css` and
 `tokens-elements.css`); shell and element classes live in

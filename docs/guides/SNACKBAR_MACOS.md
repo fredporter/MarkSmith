@@ -29,7 +29,7 @@ The Popcorn menu LaunchAgent starts at login. To remove it, run
 ## Safari web app
 
 On macOS Sonoma or later, with frontend dependencies installed and the
-[local certificate prerequisites](../ENGINEERING_TOOLCHAIN.md#standalone-web-app-safari-add-to-dock) met, run:
+[local certificate prerequisites](../developer-notes/ENGINEERING_TOOLCHAIN.md#standalone-web-app-safari-add-to-dock) met, run:
 
 ```sh
 bash scripts/enable-engineering-https.sh install

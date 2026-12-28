@@ -2,23 +2,23 @@
 
 The user has replaced the internal IDE/Dev Mode direction with external Antigravity development and independently releasable products. This is a documentation archive, not deletion of the implementation or its useful features.
 
-Start with the [current Gemini handover](../../HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md) and [product refactor plan](../../UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md). Preserve current UI identity, product features and review/safety controls. Groovebox is a music production suite; uCode+ is an image generation/standardisation product; HomeNest may expose existing Home Assistant controls.
+Start with the [current Gemini handover](../../developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md) and [product refactor plan](../../developer-notes/UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md). Preserve current UI identity, product features and review/safety controls. Groovebox is a music production suite; uCode+ is an image generation/standardisation product; HomeNest may expose existing Home Assistant controls.
 
 ## Preserved documents
 
 | Historical document | Original path with supersession redirect |
 | --- | --- |
-| [HANDOVER_GEMINI_ANTIGRAVITY_2026-09-09.md](HANDOVER_GEMINI_ANTIGRAVITY_2026-09-09.md) | [Replacement entry](../../HANDOVER_GEMINI_ANTIGRAVITY_2026-09-09.md) |
-| [INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md](INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md) | [Replacement entry](../../INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md) |
-| [DEV_MODE_LONG_SPRINTS_2026-09.md](DEV_MODE_LONG_SPRINTS_2026-09.md) | [Replacement entry](../../DEV_MODE_LONG_SPRINTS_2026-09.md) |
-| [DEV_MODE_READINESS_2026-08-31.md](DEV_MODE_READINESS_2026-08-31.md) | [Replacement entry](../../DEV_MODE_READINESS_2026-08-31.md) |
-| [DEV_CHAT_SPECIAL_SPRINT_PROPOSAL_2026-09.md](DEV_CHAT_SPECIAL_SPRINT_PROPOSAL_2026-09.md) | [Replacement entry](../../DEV_CHAT_SPECIAL_SPRINT_PROPOSAL_2026-09.md) |
-| [NEXT_SPRINT_AND_BACKLOG_2026-09-07.md](NEXT_SPRINT_AND_BACKLOG_2026-09-07.md) | [Replacement entry](../../NEXT_SPRINT_AND_BACKLOG_2026-09-07.md) |
-| [LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md](LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md) | [Replacement entry](../../LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md) |
-| [ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md](ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md) | [Replacement entry](../../ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md) |
+| [HANDOVER_GEMINI_ANTIGRAVITY_2026-09-09.md](HANDOVER_GEMINI_ANTIGRAVITY_2026-09-09.md) | [Replacement entry](../../developer-notes/HANDOVER_GEMINI_ANTIGRAVITY_2026-09-09.md) |
+| [INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md](INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md) | [Replacement entry](../../developer-notes/INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md) |
+| [DEV_MODE_LONG_SPRINTS_2026-09.md](DEV_MODE_LONG_SPRINTS_2026-09.md) | [Replacement entry](../../developer-notes/DEV_MODE_LONG_SPRINTS_2026-09.md) |
+| [DEV_MODE_READINESS_2026-08-31.md](DEV_MODE_READINESS_2026-08-31.md) | [Replacement entry](../../developer-notes/DEV_MODE_READINESS_2026-08-31.md) |
+| [DEV_CHAT_SPECIAL_SPRINT_PROPOSAL_2026-09.md](DEV_CHAT_SPECIAL_SPRINT_PROPOSAL_2026-09.md) | [Replacement entry](../../developer-notes/DEV_CHAT_SPECIAL_SPRINT_PROPOSAL_2026-09.md) |
+| [NEXT_SPRINT_AND_BACKLOG_2026-09-07.md](NEXT_SPRINT_AND_BACKLOG_2026-09-07.md) | [Replacement entry](../../developer-notes/NEXT_SPRINT_AND_BACKLOG_2026-09-07.md) |
+| [LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md](LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md) | [Replacement entry](../../developer-notes/LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md) |
+| [ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md](ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md) | [Replacement entry](../../developer-notes/ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md) |
 | [specs/NANOCODER_VENDOR_INTEGRATION_PLAN_2026-08.md](specs/NANOCODER_VENDOR_INTEGRATION_PLAN_2026-08.md) | [Replacement entry](../../specs/NANOCODER_VENDOR_INTEGRATION_PLAN_2026-08.md) |
 | [FEATURE_SPEC_ASSISTUI_DEVELOPER_CHAT_LANE_SEPARATION.md](FEATURE_SPEC_ASSISTUI_DEVELOPER_CHAT_LANE_SEPARATION.md) | [Replacement entry](../../FEATURE_SPEC_ASSISTUI_DEVELOPER_CHAT_LANE_SEPARATION.md) |
-| [SPRINT6_RELEASE_NOTES.md](SPRINT6_RELEASE_NOTES.md) | [Replacement entry](../../SPRINT6_RELEASE_NOTES.md) |
+| [SPRINT6_RELEASE_NOTES.md](SPRINT6_RELEASE_NOTES.md) | [Replacement entry](../../developer-notes/SPRINT6_RELEASE_NOTES.md) |
 
 ## Preservation and limits
 

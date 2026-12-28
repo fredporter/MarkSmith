@@ -1,4 +1,4 @@
-> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
+> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
 
 # Sprint 6 Release Notes — Dev Mode & Sovereign Workbench Program
 
@@ -18,7 +18,7 @@ All code has been merged into `main` (PR #18), passing all CI checks, local veri
 
 ## 2. Exit Gate Compliance Record
 
-The exit gates defined in [`docs/DEV_MODE_LONG_SPRINTS_2026-09.md`](../../DEV_MODE_LONG_SPRINTS_2026-09.md) have been satisfied:
+The exit gates defined in [`docs/DEV_MODE_LONG_SPRINTS_2026-09.md`](../../developer-notes/DEV_MODE_LONG_SPRINTS_2026-09.md) have been satisfied:
 
 ### Gate 1: Major Lane Runtime, Command, and Test Proof
 - **USX Design System & Recipe Hierarchy**: Delivered authentic USX patterns (`AuthoringRecipeView`, `RecipeGallerySurface`, cards, status tables, alert notifications). Separate showroom lanes for USX and GridCore.
@@ -63,6 +63,6 @@ The exit gates defined in [`docs/DEV_MODE_LONG_SPRINTS_2026-09.md`](../../DEV_MO
 
 - **User Guide**: [`docs/BANGLE_EDITOR_USER_GUIDE.md`](../../BANGLE_EDITOR_USER_GUIDE.md)
 - **Architecture Guide**: [`docs/COMPONENT_ARCHITECTURE_GUIDE.md`](../../COMPONENT_ARCHITECTURE_GUIDE.md)
-- **Dev Mode Sequence**: [`docs/DEV_MODE_LONG_SPRINTS_2026-09.md`](../../DEV_MODE_LONG_SPRINTS_2026-09.md)
+- **Dev Mode Sequence**: [`docs/DEV_MODE_LONG_SPRINTS_2026-09.md`](../../developer-notes/DEV_MODE_LONG_SPRINTS_2026-09.md)
 - **Post-Program Pathway**: [`docs/DISTRIBUTION_AND_SONIC_PATHWAY.md`](../../DISTRIBUTION_AND_SONIC_PATHWAY.md)
 - **Canonical Overview**: [`docs/README.md`](../../README.md)

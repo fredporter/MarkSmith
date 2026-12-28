@@ -1,4 +1,4 @@
-> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
+> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
 
 # Local-first execution lanes — implementation brief
 
@@ -49,7 +49,7 @@ extension is development. Complexity alone must not silently promote either task
 
 ## Predictability contract
 
-The [ecosystem execution contract](../../ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md)
+The [ecosystem execution contract](../../developer-notes/ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md)
 defines the required harness, USX recipe constraints, publishing promotion flow,
 Action permissions and Developer-to-normal release gates. Skills alone are not
 enforcement; routine models select approved operations rather than invent tooling.

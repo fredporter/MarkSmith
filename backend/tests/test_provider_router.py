@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import aiohttp
+import httpx
 import pytest
 
 from app.services.chat_cache import ChatCache
@@ -363,17 +363,12 @@ async def test_chat_http_uses_ollama_api_chat_endpoint(monkeypatch):
     captured: dict[str, object] = {}
 
     class FakeResponse:
-        status = 200
-        async def __aenter__(self):
-            return self
+        status_code = 200
 
-        async def __aexit__(self, exc_type, exc, tb):
-            return False
-
-        async def json(self):
+        def json(self):
             return {"message": {"content": "ok"}}
 
-    class FakeSession:
+    class FakeClient:
         def __init__(self, *args, **kwargs):
             pass
 
@@ -383,13 +378,13 @@ async def test_chat_http_uses_ollama_api_chat_endpoint(monkeypatch):
         async def __aexit__(self, exc_type, exc, tb):
             return False
 
-        def post(self, url, json=None, headers=None):
+        async def post(self, url, json=None, headers=None):
             captured["url"] = url
             captured["json"] = json
             captured["headers"] = headers
             return FakeResponse()
 
-    monkeypatch.setattr(aiohttp, "ClientSession", FakeSession)
+    monkeypatch.setattr(httpx, "AsyncClient", FakeClient)
 
     result = await router._chat_http(
         messages=[{"role": "user", "content": "hello"}],
@@ -449,28 +444,72 @@ async def test_named_cloud_provider_uses_its_transport_and_credentials(monkeypat
     router = ProviderRouter()
     router.providers = {"openrouter-free": ProviderConfig(
         name="openrouter-free", type="openrouter", base_url="https://example.test/v1",
-        api_key="fixture-key", default_model=model,
+        api_key="example-key", default_model=model,
     )}
     captured = {}
 
     class Response:
-        status = 200
-        async def __aenter__(self): return self
-        async def __aexit__(self, *args): return False
-        async def json(self):
+        status_code = 200
+        def json(self):
             return {"choices": [{"message": {"content": "ok"}}]}
 
-    class Session:
+    class Client:
         def __init__(self, **kwargs): pass
         async def __aenter__(self): return self
         async def __aexit__(self, *args): return False
-        def post(self, url, **kwargs):
+        async def post(self, url, **kwargs):
             captured.update(url=url, **kwargs)
             return Response()
 
-    monkeypatch.setattr(aiohttp, "ClientSession", Session)
+    monkeypatch.setattr(httpx, "AsyncClient", Client)
     result = await router._chat_http([], model, provider="openrouter-free")
     assert result["content"] == "ok"
     assert captured["url"] == "https://example.test/v1/chat/completions"
-    assert captured["headers"]["Authorization"] == "Bearer fixture-key"
+    assert captured["headers"]["Authorization"] == "Bearer example-key"
     assert captured["json"]["model"] == model
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_openai_compatible_sse(monkeypatch):
+    router = ProviderRouter()
+    router.providers = {"openrouter": ProviderConfig(
+        name="openrouter", type="openrouter",
+        base_url="https://example.test/v1", default_model="vendor/model",
+        api_key="example-key",
+    )}
+    body = (
+        'data: {"choices": [{"delta": {"content": "hel"}}]}\n\n'
+        'data: {"choices": [{"delta": {"content": "lo"}}]}\n\n'
+        "data: [DONE]\n\n"
+    )
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, text=body))
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient",
+        lambda **kwargs: real_client(transport=transport, **kwargs))
+    chunks = [c async for c in router.chat_stream(
+        [{"role": "user", "content": "hi"}], provider="openrouter")]
+    assert chunks == ["hel", "lo"]
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_ollama_ndjson(monkeypatch):
+    router = ProviderRouter()
+    router.providers = {"ollama": ProviderConfig(
+        name="ollama", type="ollama", base_url="http://localhost:11434",
+        default_model="qwen2.5-coder:3b",
+    )}
+    body = (
+        '{"message": {"content": "hel"}, "done": false}\n'
+        '{"message": {"content": "lo"}, "done": true}\n'
+    )
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, text=body))
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient",
+        lambda **kwargs: real_client(transport=transport, **kwargs))
+    chunks = [c async for c in router.chat_stream(
+        [{"role": "user", "content": "hi"}], provider="ollama")]
+    assert chunks == ["hel", "lo"]

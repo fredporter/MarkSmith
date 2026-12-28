@@ -10,7 +10,7 @@ The [Global Knowledge and User Vault completion sprint](docs/plans/KNOWLEDGE_COM
 
 Canonical tasks and run state remain owned by uFlow within the existing host contracts. This file is an index, not a competing task database. Sprint preparation does not seed maintainer tasks into personal user lists.
 
-Historical implementation evidence remains available in [the September product refactor plan](docs/UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md) and the archived plans it references. Internal IDE, development-agent teams and general repository coding are retired product priorities. Preserve useful runtime capabilities, user data and prior evidence while moving them to their proper owners.
+Historical implementation evidence remains available in [the September product refactor plan](docs/developer-notes/UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md) and the archived plans it references. Internal IDE, development-agent teams and general repository coding are retired product priorities. Preserve useful runtime capabilities, user data and prior evidence while moving them to their proper owners.
 
 
 The 2026-11-10 extension adds content-curation skills, reviewed seed-vault distribution, Wizard/Sorceror/Knight human authority, separate Crypt/Drone/Tomb device profiles and preservation of useful Advanced Google/engineering/surface recipes. Sonic Screwdriver belongs in normal navigation. Advanced visibility never grants authority; external IDE development and immutable installed canon remain the boundary. See K09–K14 in the current sprint plan.

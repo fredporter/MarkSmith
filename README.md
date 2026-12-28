@@ -106,3 +106,18 @@ Fail-closed governance: capabilities are registered explicitly and fail closed; 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Vision (2026-12-28)
+
+MarkSmith is the markdown librarian and orchestrator of the family: binders, missions and the Documentation reader over your vaults.
+
+Part of the Swiss-army library: Skills, Snacks and markdown (memory) that
+users arrange their way; break-off modules that just work standalone,
+including cut-down installs on older machines; offline-first with the
+user and home network at the centre; Sonic Screwdriver for Terminal
+ops, CmMint for Desktop, Macs first-class; Depot-pinned third-party
+software so outsourced pieces are no maintenance; rid proprietary where
+a lean open replacement does the job. Canonical statement:
+`~/Code/MarkSmith/docs/VISION.md` (github.com/fredporter/MarkSmith,
+`docs/VISION.md`). Developer notes live in `docs/developer-notes/`,
+separated from general docs and specs — see the docs index.

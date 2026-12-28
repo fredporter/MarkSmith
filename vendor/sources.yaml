@@ -64,18 +64,6 @@ sources:
     ref: main
     description: uPlace spatial/place runtime module
 
-  litellm:
-    type: pip
-    url: https://github.com/BerriAI/litellm.git
-    ref: main
-    description: Multi-provider LLM routing (replaces provider_router)
-
-  langgraph:
-    type: pip
-    url: https://github.com/langchain-ai/langgraph.git
-    ref: main
-    description: Multi-agent orchestration (replaces Hivemind agent execution)
-
   ucore-vendor:
     type: github
     url: https://github.com/uDosGo/uCore.git

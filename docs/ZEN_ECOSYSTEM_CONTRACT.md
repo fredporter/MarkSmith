@@ -1,4 +1,4 @@
-> Direction update — 12 September 2026: the [product refactor plan](UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md) and [Gemini handover](HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md) govern future work. Preserve useful features, UI and historical evidence below. Internal IDE/Dev Mode priorities and requirements to finish that program before independent product releases are superseded; current implementation descriptions are not target architecture or new release certification.
+> Direction update — 12 September 2026: the [product refactor plan](developer-notes/UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md) and [Gemini handover](developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md) govern future work. Preserve useful features, UI and historical evidence below. Internal IDE/Dev Mode priorities and requirements to finish that program before independent product releases are superseded; current implementation descriptions are not target architecture or new release certification.
 
 # uDOS Zen ecosystem contract
 
@@ -113,6 +113,6 @@ Normal work uses deterministic Skills/Snacks and local Ollama inference. Cloud
 models and premium APIs are eligible only for explicitly authorized Developer
 work; Dev Mode alone is not a spending grant. BrowserUI may access the web with
 local synthesis, and named Snacks may sync connected services without inheriting
-cloud-model access. See the [execution lanes brief](LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
+cloud-model access. See the [execution lanes brief](developer-notes/LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
 for the proposed enforcement contract, research interpretation and Sprint 4 slices.
 This boundary is user-directed; runtime enforcement remains implementation work.

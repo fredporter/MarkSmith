@@ -17,7 +17,7 @@ Related:
 - [Gridcore page skill](../skills/gridcore-page/SKILL.md)
 - [Display rule](USX-DISPLAY-RULE.md)
 - [Click-flow rule](USX-CLICK-FLOW.md)
-- [Content contract](CONTENT_CONTRACT_BASELINE.md)
+- [Content contract](developer-notes/CONTENT_CONTRACT_BASELINE.md)
 - Copyable recipes:
   [`teletext-mode7.md`](../frontend-vue/src/recipes/copy/teletext-mode7.md),
   [`terminal-ansi.md`](../frontend-vue/src/recipes/copy/terminal-ansi.md)

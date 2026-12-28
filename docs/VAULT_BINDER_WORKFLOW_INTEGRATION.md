@@ -383,6 +383,6 @@ uCore enforces a strict separation between user content and system code:
 
 - [VAULT_PLATES_AND_DESTROY_SPEC.md](VAULT_PLATES_AND_DESTROY_SPEC.md) — Vault plates and DESTROY/REBUILD
 - [SPOOL_SPEC.md](SPOOL_SPEC.md) — Activity feed and spool logging
-- [DEVELOPER_SURFACE.md](DEVELOPER_SURFACE.md) — Developer Surface documentation
+- [DEVELOPER_SURFACE.md](developer-notes/DEVELOPER_SURFACE.md) — Developer Surface documentation
 - [SETTINGS_ARCHITECTURE_2026.md](SETTINGS_ARCHITECTURE_2026.md) — Settings system
 - [FEATURE_SPEC_ASSISTUI_DEVELOPER_CHAT_LANE_SEPARATION.md](FEATURE_SPEC_ASSISTUI_DEVELOPER_CHAT_LANE_SEPARATION.md) — Chat lane separation spec

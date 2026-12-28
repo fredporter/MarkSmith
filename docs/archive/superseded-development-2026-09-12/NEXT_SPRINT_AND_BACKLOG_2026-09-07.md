@@ -1,10 +1,10 @@
-> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
+> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
 
 # Next sprint and remaining backlog — 2026-09-07
 
 Status: Sprint 3A local checkpoint complete; Sprint 4 planned, not started.
 Owner: uCore planning; uFlow remains the execution task authority.
-This is a dated reconciliation of the [long-sprint sequence](../../DEV_MODE_LONG_SPRINTS_2026-09.md),
+This is a dated reconciliation of the [long-sprint sequence](../../developer-notes/DEV_MODE_LONG_SPRINTS_2026-09.md),
 not a second task store. No new implementation sprint is started by this document.
 
 ## What happens next
@@ -28,7 +28,7 @@ Exact repository paths, bounded operation evidence, and one governed continuatio
 when an engine stops without edits prevent advisory prose being treated as work.
 Failed attempts remain failed and do not modify the live repository.
 
-Evidence and supported-runtime limits: [Sprint 3A verification](../../DEV_CHAT_SPRINT3A_VERIFICATION_2026-09-06.md).
+Evidence and supported-runtime limits: [Sprint 3A verification](../../developer-notes/DEV_CHAT_SPRINT3A_VERIFICATION_2026-09-06.md).
 This closes the local coding integration checkpoint. It does not certify all
 models, paid execution, all ecosystem services, or a deployed installation.
 Broader release and service reconciliation remain explicitly scheduled below.
@@ -57,15 +57,15 @@ acceptance and uFlow references before closing any of these items.
 
 ## Sprint 4: proposed scope
 
-2026-09-09 readiness priority: the [internal Dev Mode source audit](../../INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md)
+2026-09-09 readiness priority: the [internal Dev Mode source audit](../../developer-notes/INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md)
 finds a supported local coding loop but no unified enforcement of automatic agent
 selection and ecosystem lanes. Complete its bounded readiness gate before feature
 expansion: server-owned task scope, execution-time policy, eligible automatic
 selection and negative-path acceptance. Keep the existing timebox and defer breadth
 if necessary. This is planning, not a declaration that implementation has started.
 
-2026-09-08 priority update: review the [local-first execution lanes brief](../../LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
-and the [execution enforcement proposal](../../ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md)
+2026-09-08 priority update: review the [local-first execution lanes brief](../../developer-notes/LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
+and the [execution enforcement proposal](../../developer-notes/ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md)
 before selecting implementation slices. Server-enforced local/cloud boundaries,
 repeatable Markdown/Binder, uCode/capsule and USX actions take precedence over new
 cloud features. BrowserUI web access and connected Snacks are separate from cloud

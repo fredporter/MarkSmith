@@ -1,4 +1,4 @@
-> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
+> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
 
 # Handover to Gemini Agent / Antigravity — 2026-09-09
 
@@ -13,11 +13,11 @@ configuration tree or a separate internal runtime.
 
 Read `/Users/fredbook/Code/AGENTS.md`, then these documents in order:
 
-1. [Internal readiness audit](../../INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md): concrete source findings and the next acceptance gate.
-2. [Local-first lanes](../../LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md): user-directed model, network and execution boundaries.
-3. [Execution contract](../../ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md): proposed enforcement, USX recipes, Actions and publishing.
-4. [Sprint 4 and backlog](../../NEXT_SPRINT_AND_BACKLOG_2026-09-07.md): scope and deferred work.
-5. [Sprint 3A verification](../../DEV_CHAT_SPRINT3A_VERIFICATION_2026-09-06.md): what actually worked and its supported limits.
+1. [Internal readiness audit](../../developer-notes/INTERNAL_DEV_READINESS_AUDIT_2026-09-09.md): concrete source findings and the next acceptance gate.
+2. [Local-first lanes](../../developer-notes/LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md): user-directed model, network and execution boundaries.
+3. [Execution contract](../../developer-notes/ECOSYSTEM_EXECUTION_CONTRACT_2026-09-08.md): proposed enforcement, USX recipes, Actions and publishing.
+4. [Sprint 4 and backlog](../../developer-notes/NEXT_SPRINT_AND_BACKLOG_2026-09-07.md): scope and deferred work.
+5. [Sprint 3A verification](../../developer-notes/DEV_CHAT_SPRINT3A_VERIFICATION_2026-09-06.md): what actually worked and its supported limits.
 6. [Zen ecosystem contract](../../ZEN_ECOSYSTEM_CONTRACT.md) and [surface ownership](../../SURFACE_OWNERSHIP.md).
 
 ## Repository checkpoint

@@ -1,6 +1,6 @@
 {
   "name": "@udos/usx-tokens",
-  "version": "3.7.1",
+  "version": "3.7.2",
   "description": "USX Design Token System \u2014 shared CSS custom properties for uDos surfaces (uCore + HomeNest)",
   "type": "module",
   "main": "usx-standard.css",

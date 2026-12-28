@@ -237,6 +237,9 @@ button.usx-catalogue-card:hover, button.usx-catalogue-card:focus-visible {
 nav.top-nav, .site-header {
   display: flex; justify-content: space-between; align-items: center;
   gap: var(--usx-spacing-md);
+  /* Top bar full width per surface (Fred, 2026-12-28): flush edge to
+     edge, uncapped, single border-bottom below. */
+  width: 100%; max-width: none; margin-inline: 0; box-sizing: border-box;
   min-height: var(--usx-surface-topbar-height);
   padding: var(--usx-surface-topbar-padding);
   background: var(--usx-color-surface);

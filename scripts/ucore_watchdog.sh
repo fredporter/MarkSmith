@@ -26,24 +26,31 @@ check_backend() {
     curl -fs --max-time 3 "http://127.0.0.1:8484/api/health" > /dev/null 2>&1
 }
 
-check_vite() {
+check_frontend() {
     curl -fs --max-time 3 "http://127.0.0.1:5175" > /dev/null 2>&1
 }
 
-restart_vite() {
-    log "Restarting Vite frontend..."
-    if launchctl print "gui/$(id -u)/com.udos.ucore-frontend" >/dev/null 2>&1; then
-        launchctl kickstart -k "gui/$(id -u)/com.udos.ucore-frontend" 2>/dev/null || true
-        date +%s > /tmp/ucore-vite-last-restart
-        log "Vite restarted through com.udos.ucore-frontend"
-        return
-    fi
+restart_frontend() {
+    # Static dist server only (Fred, 2026-12-28): Vite/Node are build-time
+    # tools; the watchdog must never resurrect a Vite dev frontend.
+    log "Restarting static frontend..."
+    for label in com.udos.marksmith-frontend com.udos.ucore-frontend; do
+        if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
+            launchctl kickstart -k "gui/$(id -u)/$label" 2>/dev/null || true
+            date +%s > /tmp/ucore-frontend-last-restart
+            log "Static frontend restarted through $label"
+            return
+        fi
+    done
     lsof -tiTCP:5175 -sTCP:LISTEN | xargs kill -9 2>/dev/null || true
     sleep 1
-    cd "$UCORE_ROOT/frontend-vue"
-    nohup pnpm dev >> "$LOG_DIR/vite.log" 2>&1 &
-    date +%s > /tmp/ucore-vite-last-restart
-    log "Vite restarted without a launchd agent"
+    cd "$UCORE_ROOT"
+    FRONTEND_HOST=127.0.0.1 FRONTEND_PORT=5175 \
+        MARKSMITH_API_ORIGIN=http://127.0.0.1:8484 \
+        nohup "$ROOT_VENV_DIR/bin/python" scripts/serve_frontend.py \
+        >> "$LOG_DIR/marksmith-frontend.log" 2>&1 &
+    date +%s > /tmp/ucore-frontend-last-restart
+    log "Static frontend restarted without a launchd agent"
 }
 
 launchd_menu_pid() {
@@ -245,10 +252,10 @@ main() {
     fi
 
     # ── Vite frontend health ──────────────────────────────────
-    if ! check_vite; then
+    if ! check_frontend; then
         log "Vite frontend health failed; restarting..."
-        restart_vite
-        if check_vite; then
+        restart_frontend
+        if check_frontend; then
             log "Vite frontend recovered"
         else
             log "Vite frontend still unhealthy after restart"

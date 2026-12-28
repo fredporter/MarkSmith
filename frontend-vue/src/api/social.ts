@@ -18,8 +18,41 @@ export interface SocialCapabilities {
   scheduling: { owner: string; ready: boolean; secret: string | null };
 }
 
+export interface SocialSpaceSettings {
+  slug: string;
+  display_name: string;
+  kind: string;
+  drafts_only: boolean;
+  timezone: string;
+  channels: string[];
+  handles: Record<string, string>;
+  cloudflare: {
+    account_label: string; profile: string; worker_name: string;
+    worker_url: string; zone: string; tunnel_name: string;
+    status: string; secret_refs: string[];
+  };
+  feed: { title: string; format: string; path: string; public_url: string };
+  media: {
+    library_path: string; staging: string; sync_rule: string;
+    r2_binding: string;
+  };
+  social_accounts: { channel: string; handle: string; status: string }[];
+}
+
 export interface SocialWorkspace {
   name: string;
+  slug?: string;
+  display_name?: string;
+  kind?: string;
+  drafts_only?: boolean;
+  timezone?: string;
+  channels?: string[];
+  handles?: Record<string, string>;
+  cloudflare?: SocialSpaceSettings["cloudflare"];
+  media?: SocialSpaceSettings["media"];
+  settings?: SocialSpaceSettings;
+  pending?: string[];
+  setup_steps?: string[];
   account_id: string;
   worker: string;
   url: string;
@@ -283,6 +316,31 @@ export async function socialAction<T = SocialWorkspace>(
   body: Record<string, unknown> = {},
 ): Promise<T> {
   return request(`${WORKSPACES}/${encodeURIComponent(name)}/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export interface CreateSocialSpaceBody {
+  slug: string;
+  display_name: string;
+  timezone: string;
+  channels: string[];
+  handles: Record<string, string>;
+  social_accounts: { channel: string; handle: string }[];
+  cloudflare: Record<string, string>;
+  feed: { title: string; format: string };
+  media: { library_path: string };
+  /** Values go to the Snackbar Secret Store only; never returned. */
+  secrets: Record<string, string>;
+}
+
+/** Setup Story: create a social space on everland (drafts only). */
+export async function createSocialSpace(
+  body: CreateSocialSpaceBody,
+): Promise<SocialWorkspace> {
+  return request(WORKSPACES, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

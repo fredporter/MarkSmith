@@ -201,6 +201,7 @@ def build_host():
         profile_ids=_profile_ids,
         assert_writable=_assert_writable,
         social_workspaces_root=settings.udos_home / "usocialfeed" / "workspaces",
+        social_registry_path=feedmachine_root() / "workspaces.toml",
         social_root=feedmachine_root() / "social",
         udos_home=settings.udos_home,
         vault_root=settings.vault_root,
@@ -215,20 +216,26 @@ def build_host():
     return _host
 
 
-FEEDMACHINE_HOST = "dell-mint"
-FEEDMACHINE_TAILNET_URL = "https://dell-mint.tailc7bdeb.ts.net:8443"
+FEEDMACHINE_HOST = "everland"
+FEEDMACHINE_TAILNET_URL = "https://everland.tailc7bdeb.ts.net:8443"
+_HOST_ALIASES = {"everland", "dell-mint", "linux"}
+# Mac -> everland proxy allowlist: reads plus Setup Story writes only.
+# Deploy/schedule/publish actions never proxy (drafts only).
+_PROXY_POST_ACTIONS = {"secrets", "settings", "feed-settings",
+                       "feed-item", "materialise", "save-api-key"}
 
 
 def is_feedmachine_host() -> bool:
-    """Dell-Mint is the canonical Feedmachine host (2026-12-24).
+    """Everland is the canonical Feedmachine host (2026-12-24).
 
     FEEDMACHINE_HOST_DEVICE overrides for tests/dev; otherwise Linux
-    home-network host runs routes, macOS hosts (iMac/MacBook) do not.
+    home-network host runs routes, macOS hosts (iMac/MacBook) proxy
+    social-space reads/Setup Story writes to everland over tailnet.
     """
     import platform
     override = os.environ.get("FEEDMACHINE_HOST_DEVICE", "").strip()
     if override:
-        return override == FEEDMACHINE_HOST
+        return override in _HOST_ALIASES
     return platform.system() == "Linux"
 
 
@@ -237,20 +244,48 @@ def register_feedmachine_routes(app) -> None:
         routes = load_feedmachine()
         routes.register_routes(app, build_host())
         return
-    # Honest hosted-elsewhere state: no local Feedmachine routes on
-    # iMac/MacBook, panel reads workspaces=[] plus where it lives.
-    from aiohttp import web
+    # Macs: proxy to everland (tailnet-only Serve -> vite -> backend,
+    # so everland sees a loopback request). Media/feed/settings and
+    # create-space work from the Mac UI; vaults stay canonical on
+    # everland, never duplicated. Falls back to an honest hosted
+    # stub when everland is unreachable.
+    from aiohttp import ClientSession, ClientTimeout, web
 
-    async def hosted(request):
-        return web.json_response({
-            "workspaces": [], "hosted_on": FEEDMACHINE_HOST,
-            "url": FEEDMACHINE_TAILNET_URL,
-            "message": "Feedmachine is hosted on dell-mint (home network).",
-        }, headers={"Cache-Control": "no-store"})
+    async def proxy(request):
+        action = request.match_info.get("action", "")
+        if request.method == "POST" and action and action not in _PROXY_POST_ACTIONS:
+            return web.json_response(
+                {"error": "Drafts only: this action runs on everland, "
+                          "not via the Mac proxy."}, status=403)
+        url = FEEDMACHINE_TAILNET_URL + request.path_qs
+        body = await request.read()
+        headers = {"Content-Type": request.content_type} if body else {}
+        try:
+            async with ClientSession(timeout=ClientTimeout(total=20)) as session:
+                async with session.request(request.method, url, data=body or None,
+                                           headers=headers) as upstream:
+                    payload = await upstream.read()
+                    return web.Response(
+                        body=payload, status=upstream.status,
+                        content_type=upstream.content_type,
+                        headers={"Cache-Control": "no-store"})
+        except Exception:
+            if request.method == "GET" and request.path.endswith("/workspaces"):
+                return web.json_response({
+                    "workspaces": [], "hosted_on": FEEDMACHINE_HOST,
+                    "url": FEEDMACHINE_TAILNET_URL,
+                    "message": "Feedmachine is hosted on everland (home "
+                               "network); it is unreachable right now.",
+                }, headers={"Cache-Control": "no-store"})
+            return web.json_response(
+                {"error": "everland unreachable over tailnet."}, status=502)
 
     for prefix in ("/api/feedmachine/social", "/api/system/social"):
-        app.router.add_get(f"{prefix}/workspaces", hosted)
-    log.info("Feedmachine hosted on %s; local routes off", FEEDMACHINE_HOST)
+        app.router.add_get(f"{prefix}/workspaces", proxy)
+        app.router.add_get(f"{prefix}/workspaces/{{tail:.*}}", proxy)
+        app.router.add_post(f"{prefix}/workspaces", proxy)
+        app.router.add_post(f"{prefix}/workspaces/{{name}}/{{action}}", proxy)
+    log.info("Feedmachine hosted on %s; Mac proxy on", FEEDMACHINE_HOST)
 
 
 async def run_due_interest_digests(**kwargs):

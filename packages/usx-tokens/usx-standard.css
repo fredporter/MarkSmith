@@ -394,6 +394,14 @@ main:has(> .usx-page),
   overflow-x: auto;
   flex-shrink: 0;
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
+  /* Top tabs bar full width per surface (Fred, 2026-12-28): flush
+     edge to edge, uncapped; the single border-bottom collapses
+     against the content, no nested double border. */
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  align-self: stretch;
+  box-sizing: border-box;
 }
 
 .surface__tab {
@@ -577,6 +585,11 @@ section {
   overflow-x: auto;
   height: auto;
   box-sizing: border-box;
+  /* Full width of its surface, flush and uncapped (Fred, 2026-12-28). */
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  align-self: stretch;
 }
 
 .usx-tab,

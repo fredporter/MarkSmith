@@ -860,10 +860,13 @@ function navigate(route: string) {
 </style>
 
 <style scoped>
-/* Horizontal only: in vertical mode the nav is the left column of a flex
-   row, so width:100% (with flex-shrink:0 on the nav) crushes the main
-   content to its padding. Vertical nav sizes to its labels instead. */
-.surface:not(.surface--tab-nav-vertical) :deep(.surface-tab-nav) { max-width: var(--usx-max-width); margin-inline: auto; width: 100%; }
+/* Top tabs bar full width (Fred, 2026-12-28): horizontal nav spans
+   the whole surface edge to edge; only the card grid below keeps
+   the page frame. In vertical mode the nav is the left column of a
+   flex row, so width:100% (with flex-shrink:0 on the nav) would
+   crush the main content to its padding; vertical nav sizes to its
+   labels instead. */
+.surface:not(.surface--tab-nav-vertical) :deep(.surface-tab-nav) { max-width: none; margin-inline: 0; width: 100%; }
 .surface--tab-nav-vertical :deep(.surface-tab-nav) { width: auto; max-width: none; margin-inline: 0; }
 .surface--tab-nav-vertical .surface__content { min-width: 0; }
 </style>

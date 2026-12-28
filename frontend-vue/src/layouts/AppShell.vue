@@ -433,18 +433,37 @@ async function handleNewFile(binderId: string) {
   flex-direction: column;
   min-width: 0;
   flex: 1;
-  /* Shell frame (USX Standardisation slot 1): every surface aligns to
-     the shared .usx-page frame width; surfaces keep their own inner
-     padding, so no double padding. */
+  /* Full width (Fred, 2026-12-28): the shell main spans the workspace
+     so each surface's top tabs bar runs edge to edge. The shared
+     .usx-page frame width caps the content below the bar instead
+     (next rule); surfaces keep their own inner padding, so no
+     double padding. */
   width: 100%;
-  max-width: var(--usx-page-max-width);
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
   overflow-y: auto;
   overflow-x: hidden;
   box-sizing: border-box;
   padding: 0;
   background: var(--usx-color-background);
   min-height: 0;
+}
+
+/* Page frame under a full-width top tabs bar: content keeps the
+   shared frame measure, centred, while the bar above it is flush
+   with the surface edges. Vertical tab mode is a left column, so
+   its content stays uncapped beside the nav; with the vault sidebar
+   open (tabs-top grid) the bar already spans both columns and the
+   content column keeps its previous width. */
+.app-body:not(.app-body--tabs-top) .app-main :deep(.surface:not(.surface--tab-nav-vertical) > .surface__content),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.surface:not(.surface--tab-nav-vertical) > .surface__body),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.dev-surface:not(.surface--tab-nav-vertical) > .surface__body),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.documentation-surface:not(.surface--tab-nav-vertical) > .documentation-content-inner),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.workspace-surface:not(.workspace-surface--vertical) > .workspace-surface__content) {
+  width: 100%;
+  max-width: var(--usx-page-max-width);
+  margin-inline: auto;
+  box-sizing: border-box;
 }
 
 .app-workspace {

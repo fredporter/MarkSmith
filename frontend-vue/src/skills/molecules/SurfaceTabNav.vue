@@ -361,6 +361,14 @@ watch(
   justify-content: flex-start;
   padding: 0;
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
+  /* Top tabs bar full width per surface (Fred, 2026-12-28): flush
+     edge to edge, never capped to the page frame or centred inside
+     it. The single border-bottom is the bar's only rule, so no
+     nested double border where it meets the content below. */
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  align-self: stretch;
 }
 
 /* Bar padding lives inside the scroller so a clipped tab runs under the fade

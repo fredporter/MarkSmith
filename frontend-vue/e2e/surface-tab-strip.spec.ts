@@ -99,6 +99,34 @@ test.describe("narrow SurfaceTabNav reveal", () => {
     await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
   });
 
+  test("wide desktop: top tabs bar spans the full surface, content keeps the frame", async ({ page }) => {
+    // Fred, 2026-12-28: top tabs bar full width per surface. At 1680px
+    // (past the 1280px page frame) the bar must run edge to edge while
+    // the content below stays inside the frame, centred.
+    await page.setViewportSize({ width: 1680, height: 1000 });
+    for (const path of ["/", "/system?tab=preferences"]) {
+      await page.goto(path);
+      const strip = page.locator(STRIP).first();
+      await expect(strip).toBeVisible();
+      await expect
+        .poll(
+          async () => {
+            const box = await strip.boundingBox();
+            return box ? Math.round(box.x) + Math.round(box.width) : 0;
+          },
+          { timeout: 10_000, message: `${path} tab bar reaches the right edge` },
+        )
+        .toBeGreaterThanOrEqual(1679);
+      const stripBox = await strip.boundingBox();
+      expect(stripBox!.x).toBeLessThanOrEqual(1);
+      const contentBox = await page.locator(".surface__content").first().boundingBox();
+      expect(contentBox, `${path} content rendered`).not.toBeNull();
+      expect(contentBox!.width).toBeLessThanOrEqual(1281);
+      expect(contentBox!.x).toBeGreaterThan(100);
+      await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 1680);
+    }
+  });
+
   test("desktop 1280px shows no overflow fades and the first tab visible", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/ucode/?tab=terminal");

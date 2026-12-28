@@ -509,16 +509,33 @@ onMounted(refresh);
   gap: var(--usx-spacing-xs);
   min-width: 0;
 }
+/* Stacked label/value: the old auto+1fr grid let long labels
+   (app-encryption-key) squeeze values into a ~6-char column, so
+   worker URLs and vault paths wrapped mid-token. Full-width values
+   wrap at natural breaks; anywhere only as overflow backstop. */
 .space-cogsocial__secrets {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--usx-spacing-xs) var(--usx-spacing-md);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--usx-spacing-xs);
   margin: 0;
+  min-width: 0;
   font-size: var(--usx-font-size-sm);
+}
+.space-cogsocial__secrets dt {
+  color: var(--usx-color-on-surface-muted);
   overflow-wrap: anywhere;
 }
 .space-cogsocial__secrets dd {
-  margin: 0;
+  margin: 0 0 var(--usx-spacing-xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.space-cogsocial__copy strong,
+.space-cogsocial__copy span,
+.space-cogsocial__pending li,
+.space-cogsocial__slide p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .space-cogsocial__pending {
   display: grid;

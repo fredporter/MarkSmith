@@ -493,14 +493,18 @@ onMounted(refresh);
 .space-cogsocial__error {
   color: var(--usx-color-danger);
 }
-/* No columns (Fred, 2026-12-28): cards stack full width, one per
-   row, so label/value rows and worker URLs get the whole surface
-   instead of a narrow grid cell. */
+/* Two columns (Fred, 2026-12-28), collapsing to one when narrow;
+   URLs soft-break at slashes so cards stay readable at half width. */
 .space-cogsocial__roster {
   display: grid;
   gap: var(--usx-spacing-sm);
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-width: 0;
+}
+@media (max-width: 48rem) {
+  .space-cogsocial__roster {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .space-cogsocial__card,
 .space-cogsocial__story {

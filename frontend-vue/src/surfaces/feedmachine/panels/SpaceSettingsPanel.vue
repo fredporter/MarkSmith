@@ -87,9 +87,14 @@ const configTab = ref("spaces");
 .space-settings__roster {
   display: grid;
   gap: var(--usx-spacing-sm);
-  /* No columns (Fred, 2026-12-28): full-width stacked cards. */
-  grid-template-columns: minmax(0, 1fr);
+  /* Two columns (Fred, 2026-12-28), one when narrow. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-width: 0;
+}
+@media (max-width: 48rem) {
+  .space-settings__roster {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .space-settings__card {
   display: flex;

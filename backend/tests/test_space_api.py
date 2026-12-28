@@ -96,11 +96,16 @@ def test_mac_proxy_blocks_deploy_and_schedule(monkeypatch):
         client = TestClient(TestServer(app))
         await client.start_server()
         try:
-            for action in ("deploy", "draft-schedule", "validate"):
+            for action in ("deploy", "draft-schedule", "validate",
+                           "feed-publish", "provision", "slot-sync"):
                 response = await client.post(
                     f"/api/feedmachine/social/workspaces/baby-shark/{action}",
                     json={})
                 assert response.status == 403, action
+            for path in ("/api/feedmachine/data/spaces/baby-shark/flicket/webhook",
+                         "/api/feedmachine/data/wordpress/write"):
+                response = await client.post(path, json={})
+                assert response.status == 403, path
         finally:
             await client.close()
     asyncio.run(run())

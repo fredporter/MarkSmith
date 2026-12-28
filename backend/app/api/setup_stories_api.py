@@ -43,51 +43,9 @@ CATEGORY_LABELS = {"system": "System", "vault": "Vault",
 # step: reconcile authorizes everland itself. Details are one or two
 # plain sentences; namespaces/clients are unchanged so completed
 # steps stay completed.
+# Feedmachine/CogSend space stories are GENERATED from the registry
+# (all_stories below) — every space incl. pending/new, never hand-listed.
 STORIES = [
-    {
-        "id": "feedmachine-fitzroysttheatre",
-        "title": "Feedmachine — Fitzroy St Theatre Space",
-        "workspace": "fitzroysttheatre", "category": "user",
-        "hosts": ["Linux"],
-        "requires": [
-            ("snackbar/feedmachine/fitzroysttheatre/app-encryption-key",
-             "feedmachine", "Move the encryption key into Snackbar",
-             "migrate-encryption-key",
-             {"devices": ["everland"],
-              "detail": "One click. Copies the existing key into "
-              "Snackbar on everland, checked by hash. Nothing is "
-              "rotated, so social accounts stay connected."}),
-            ("snackbar/feedmachine/fitzroysttheatre/api-token",
-             "feedmachine", "Add the CogSend API key",
-             "cogsend-api-key",
-             {"devices": ["everland"],
-              "detail": "In CogSend, Settings, API & MCP: make a "
-              "Read + write key, then paste it here. It starts "
-              "with cog_ and is shown once."}),
-        ],
-    },
-    {
-        "id": "feedmachine-fredporter",
-        "title": "Feedmachine — Fred Porter Space",
-        "workspace": "fredporter", "category": "user",
-        "hosts": ["Linux"],
-        "requires": [
-            ("snackbar/feedmachine/fredporter/app-encryption-key",
-             "feedmachine", "Move the encryption key into Snackbar",
-             "migrate-encryption-key",
-             {"devices": ["everland"],
-              "detail": "One click. Copies the existing key into "
-              "Snackbar on everland, checked by hash. Nothing is "
-              "rotated, so social accounts stay connected."}),
-            ("snackbar/feedmachine/fredporter/api-token",
-             "feedmachine", "Add the CogSend API key",
-             "cogsend-api-key",
-             {"devices": ["everland"],
-              "detail": "In CogSend, Settings, API & MCP: make a "
-              "Read + write key, then paste it here. It starts "
-              "with cog_ and is shown once."}),
-        ],
-    },
     {
         "id": "publishsmith-wordpress",
         "title": "PublishSmith — WordPress",
@@ -573,6 +531,99 @@ STORIES = [
     },
 ]
 
+def _registry_spaces() -> list[dict]:
+    import tomllib
+    path = Path.home() / "Code" / "Feedmachine" / "workspaces.toml"
+    try:
+        rows = tomllib.loads(path.read_text(encoding="utf-8")).get("workspace", [])
+    except (OSError, tomllib.TOMLDecodeError):
+        rows = []
+    spaces = [r for r in rows if isinstance(r, dict)
+              and r.get("kind", "social") == "social" and r.get("id")]
+    return spaces or [
+        {"id": slug, "display_name": name,
+         "cloudflare": {"worker_url": url}}
+        for slug, name, url in (
+            ("fredporter", "Fred Porter",
+             "https://usocial.fredporter.workers.dev"),
+            ("fitzroysttheatre", "Fitzroy St Theatre",
+             "https://usocial.fitzroysttheatre.workers.dev"),
+            ("grindr-musical", "Grindr Musical", ""),
+            ("baby-shark", "Baby Shark", ""))]
+
+
+def cogsend_stories() -> list[dict]:
+    """One Setup Story per registry space, pending included."""
+    stories = []
+    for row in _registry_spaces():
+        slug = str(row["id"])
+        cf = row.get("cloudflare") or {}
+        live = bool(cf.get("worker_url"))
+        requires = [
+            (f"snackbar/feedmachine/{slug}/cloudflare-api-token",
+             "feedmachine", "Add the Cloudflare account API token",
+             "secret",
+             {"devices": ["everland"],
+              "detail": "Wizard Cloudflare step: template link creates "
+              "a scoped account token (Workers Scripts/D1/R2 Edit, "
+              "Account Settings Read, set expiry); paste it here, "
+              "then Verify in the wizard. Never wrangler login."}),
+            (f"snackbar/feedmachine/{slug}/app-encryption-key",
+             "feedmachine",
+             "Move the encryption key into Snackbar" if live
+             else "Generate/store the app encryption key",
+             "migrate-encryption-key" if live else "secret",
+             {"devices": ["everland"],
+              "detail": "Never rotate a live key (reconnects every "
+              "account). New space: wizard generates and stores it."}),
+            (f"snackbar/feedmachine/{slug}/api-token",
+             "feedmachine", "Add the CogSend API key", "cogsend-api-key",
+             {"devices": ["everland"],
+              "detail": "After deploy (Fred tap): CogSend Settings, "
+              "API & MCP, Read + write key, paste here. Shown once; "
+              "the key cannot connect social accounts."}),
+        ]
+        if not live:
+            requires += [
+                (f"snackbar/feedmachine/{slug}/setup/cloudflare-account",
+                 "feedmachine", "Choose the Cloudflare account for this space",
+                 "secret",
+                 {"devices": ["everland"], "choices": [
+                     {"value": "DONE", "label": "Account chosen — mark done"}],
+                  "detail": "One Cloudflare account per space. Then "
+                  "provision dry-run in the wizard; deploy only on "
+                  "your explicit tap (Mac proxy blocks deploy)."}),
+                (f"snackbar/feedmachine/{slug}/setup/social-connect",
+                 "feedmachine", "Register platform apps and connect accounts",
+                 "secret",
+                 {"devices": ["everland"], "choices": [
+                     {"value": "DONE", "label": "Connected — mark done"}],
+                  "detail": "One Meta app (Facebook/Instagram/Threads "
+                  "separate connections), LinkedIn (+ Community "
+                  "Management app for Pages), X with credits. Exact "
+                  "redirect URIs and checklist in the wizard / "
+                  "docs/COGSEND-SETUP.md. TikTok manual."}),
+                (f"snackbar/feedmachine/{slug}/setup/feed-toggle",
+                 "feedmachine", "Decide publish-to-feed for this space",
+                 "secret",
+                 {"devices": ["everland"], "choices": [
+                     {"value": "DONE", "label": "Decided — mark done"}],
+                  "detail": "Preview RSS/JSON in the wizard. Drafts "
+                  "excluded; only approved/published, carousel max 12. "
+                  "Toggle stays off until you turn it on."}),
+            ]
+        stories.append({
+            "id": f"feedmachine-{slug}",
+            "title": f"Feedmachine — {row.get('display_name') or slug} Space",
+            "workspace": slug, "category": "user", "hosts": ["Linux"],
+            "requires": requires})
+    return stories
+
+
+def all_stories() -> list[dict]:
+    return cogsend_stories() + STORIES
+
+
 
 def _marker(namespace: str) -> str:
     """Rotated-marker namespace: presence proves rotation, not an old copy."""
@@ -725,7 +776,7 @@ SHARED_MARKER_STEPS = {
              "kind": "rotation" if req[3] == "rotate-secret" else "decision",
              "values": {"rotated"} if req[3] == "rotate-secret"
              else STEP_VALUES.get(req[0], set())}
-    for story in STORIES if story["id"] == "exposed-keys-rotation"
+    for story in all_stories() if story["id"] == "exposed-keys-rotation"
     for req in story["requires"]
     if req[0] != "snackbar/marksmith/security/macbook-reaudit"
 }
@@ -943,7 +994,7 @@ def catalogue_fingerprint() -> str:
     template; its steps still work, but alignment is flagged.
     """
     template = []
-    for story in STORIES:
+    for story in all_stories():
         steps = []
         for req in story["requires"]:
             meta = req[4] if len(req) > 4 else {}
@@ -1292,7 +1343,7 @@ def _story_parked(story: dict) -> bool:
 def parked_stories() -> list[dict]:
     """Parked stories for this device: named, not counted, not nagging."""
     out = []
-    for story in STORIES:
+    for story in all_stories():
         if not _story_parked(story) or story.get("later"):
             continue
         if story.get("hosts") and platform.system() not in story["hosts"]:
@@ -1312,7 +1363,7 @@ def parked_stories() -> list[dict]:
 
 def outstanding() -> list[dict]:
     out = []
-    for story in STORIES:
+    for story in all_stories():
         if story.get("later") or _story_parked(story):
             continue
         if story.get("hosts") and platform.system() not in story["hosts"]:
@@ -1637,7 +1688,7 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
     value = (value or "").strip()
     if not value:
         raise ValueError("value is required")
-    for story in STORIES:
+    for story in all_stories():
         if story["id"] != story_id:
             continue
         for req in story["requires"]:
@@ -1646,7 +1697,8 @@ def save_story_secret(story_id: str, namespace: str, value: str) -> dict:
             if (ns == namespace or legacy == namespace) and kind in (
                     "secret", "rotate-secret"):
                 namespace = ns
-                allowed = STEP_VALUES.get(ns)
+                allowed = STEP_VALUES.get(ns) or (
+                    {"DONE"} if "/setup/" in ns else None)
                 if allowed:
                     # Decision entries are not secrets: accept any
                     # case, store the canonical value.
@@ -1718,7 +1770,7 @@ def _story_for_step(request, kind: str):
     here 404'd the other Spaces' CogSend steps on everland.
     """
     story_id = request.match_info.get("story_id", "")
-    for story in STORIES:
+    for story in all_stories():
         if story["id"] != story_id:
             continue
         if any(req[3] == kind for req in story["requires"]):
@@ -2414,7 +2466,7 @@ def peer_fetch_story_secret(story_id: str, namespace: str) -> dict:
     Rotation steps also record the rotated marker, like paste does.
     """
     from app.services import peer_secrets
-    for story in STORIES:
+    for story in all_stories():
         if story["id"] != story_id:
             continue
         for req in story["requires"]:

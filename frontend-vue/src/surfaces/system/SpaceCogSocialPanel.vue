@@ -3,8 +3,11 @@
     <div class="space-cogsocial__intro">
       <h3 id="space-cogsocial-heading">CogSocial spaces</h3>
       <p>
-        Social spaces owned by Feedmachine on everland. Drafts only —
-        nothing here schedules, publishes or deploys. Secrets are
+        Social spaces owned by Feedmachine on everland. Push-only:
+        nothing is pulled in from social; a space feed is only what
+        was pushed out from here via CogSend. Drafts only, unscheduled
+        — nothing here schedules, publishes or deploys without Fred.
+        Integrations are snacks attached per space. Secrets are
         presence-only via the Snackbar Secret Store; values never show.
         Feed and media vaults are canonical on everland; Macs reach
         them over the tailnet API, never a duplicated copy.
@@ -52,6 +55,26 @@
             <li v-for="item in space.pending" :key="item">{{ item }}</li>
           </ul>
           <p v-else class="space-cogsocial__ready">Ready for drafts.</p>
+          <button type="button" class="usx-btn" @click="loadSnacks(space.id)">
+            Snacks and data
+          </button>
+          <div v-if="snackSpace === space.id" class="space-cogsocial__copy">
+            <p v-if="snackError" role="alert">{{ snackError }}</p>
+            <template v-for="snack in snacks" :key="snack.snack">
+              <label>
+                <input type="checkbox" :checked="snack.enabled"
+                  @change="toggleSnack(snack, $event)" />
+                {{ snack.title }} ({{ snack.snack }} v{{ snack.version }})
+                — {{ snack.health || "unknown" }}
+                {{ snack.schedule ? `· daily ${snack.schedule.time || ""}` : "" }}
+              </label>
+              <span>{{ snack.outputs.join(", ") }}
+                {{ snack.boundary ? `· ${snack.boundary}` : "" }}</span>
+              <button type="button" class="usx-btn" :disabled="!snack.enabled"
+                @click="runSnackNow(snack)">Run now</button>
+            </template>
+            <p v-if="snackResult" role="status">{{ snackResult }}</p>
+          </div>
         </article>
       </div>
 
@@ -94,52 +117,108 @@
             <p>Leave a handle blank to mark it pending; confirm it later.</p>
           </template>
           <template v-else-if="step === 2">
+            <p>One Cloudflare account per space. Create a scoped account
+              API token from the template (Workers Scripts, D1 and R2
+              Edit; Account Settings Read; set an expiry), pick the
+              account, then paste the token — Snackbar only, verified
+              after create. Never wrangler login.</p>
+            <a class="usx-btn" :href="cloudflareTemplateUrl" target="_blank" rel="noreferrer">
+              Create Cloudflare token (template)
+            </a>
             <label>Cloudflare account label
               <input v-model="form.cf_account_label" class="usx-input" placeholder="own account label" />
             </label>
-            <label>Wrangler profile
-              <input v-model="form.cf_profile" class="usx-input" placeholder="profile name" />
+            <label>Cloudflare account ID (32 chars, for provision)
+              <input v-model="form.cf_account_id" class="usx-input" autocomplete="off" />
             </label>
-            <label>Worker name
+            <label>Cloudflare API token (Snackbar only)
+              <input v-model="form.secret_cf_token" class="usx-input" type="password" autocomplete="off" />
+            </label>
+            <label>Zone
+              <input v-model="form.cf_zone" class="usx-input" placeholder="example.com" />
+            </label>
+          </template>
+          <template v-else-if="step === 3">
+            <label>Worker name (registry wins)
               <input v-model="form.cf_worker_name" class="usx-input" placeholder="usocial" />
             </label>
             <label>Worker URL (blank until deployed)
               <input v-model="form.cf_worker_url" class="usx-input" placeholder="https://usocial.example.workers.dev" />
             </label>
-            <label>Zone
-              <input v-model="form.cf_zone" class="usx-input" placeholder="example.com" />
+            <label>Wrangler profile (optional fallback)
+              <input v-model="form.cf_profile" class="usx-input" placeholder="profile name" />
             </label>
-            <label>Tunnel name
-              <input v-model="form.cf_tunnel_name" class="usx-input" placeholder="optional" />
-            </label>
-            <p>No deploy runs from this story. Pending Cloudflare is a valid state.</p>
+            <p>Provision plan: D1 {{ form.cf_worker_name || "usocial" }}-db,
+              R2 {{ form.cf_worker_name || "usocial" }}-media, pinned
+              CogSend Worker with cron. Dry-run after create; deploy
+              runs on everland only, on Fred's tap — the Mac proxy
+              blocks deploy/schedule (403).</p>
           </template>
-          <template v-else>
+          <template v-else-if="step === 4">
+            <p>One Meta app per space; Facebook, Instagram and Threads
+              are separate connections with separate credential pairs.
+              LinkedIn needs its own app (plus Community Management
+              app for Pages); X is direct OAuth with pay-per-use
+              credits. Enter each redirect URI in that platform app,
+              paste credentials in CogSend Accounts (browser session
+              only), then Connect. TikTok is manual — no CogSend
+              TikTok; Zernio is only an optional fallback sidecar.</p>
+            <ul class="space-cogsocial__pending">
+              <li v-for="platform in PLATFORMS" :key="platform.id">
+                {{ platform.label }}: {{ redirectUri(platform.id) }}
+              </li>
+            </ul>
+            <label>Agent prompt (copy)
+              <textarea class="usx-input" readonly :value="agentPrompt" rows="3" />
+            </label>
+          </template>
+          <template v-else-if="step === 5">
+            <label>App encryption key (blank = generate, Snackbar only)
+              <input v-model="form.secret_encryption_key" class="usx-input" type="password" autocomplete="off" />
+            </label>
+            <label>CogSend API key (after deploy: Settings, API and MCP)
+              <input v-model="form.secret_cogsend_key" class="usx-input" type="password" autocomplete="off" />
+            </label>
+            <p>Secret values go straight to Snackbar under
+              snackbar/feedmachine/{{ form.slug || "<slug>" }}/* and are
+              never shown again. The API key cannot connect accounts.</p>
+          </template>
+          <template v-else-if="step === 6">
             <label>Feed title
               <input v-model="form.feed_title" class="usx-input" placeholder="Same as display name" />
-            </label>
-            <label>Feed format
-              <select v-model="form.feed_format" class="usx-input">
-                <option value="json">JSON Feed</option>
-                <option value="rss">RSS</option>
-              </select>
             </label>
             <label>Media library path on everland (blank = default vault)
               <input v-model="form.media_path" class="usx-input" placeholder="~/Documents/Shared/<slug>-social" />
             </label>
-            <label>Cloudflare API token (optional, Snackbar only)
-              <input v-model="form.secret_cf_token" class="usx-input" type="password" autocomplete="off" />
+            <label>
+              <input v-model="form.feed_publish" type="checkbox" />
+              Publish to feed (RSS + JSON; pushed-from-here items only,
+              drafts excluded, carousel order preserved, max 12)
             </label>
-            <label>App encryption key (optional, Snackbar only)
-              <input v-model="form.secret_encryption_key" class="usx-input" type="password" autocomplete="off" />
+            <p>Feed URL after deploy:
+              {{ (form.cf_worker_url || "https://usocial.<account>.workers.dev") }}/feed.json
+              and /feed.rss. Preview in the created-space panel.
+              Media slots govern the feed library: posts reference
+              slot:&lt;id&gt;, reallocation updates historical feed
+              rendering and overwrites the stable R2 key.</p>
+          </template>
+          <template v-else>
+            <p>Snacks attach to this space (configure/schedule later in
+              Snacks and data): CogSend social, Meta Ads spend,
+              Flicket sales, Gmail sales reports, WordPress monitor,
+              feed publisher. Pulls write results to the Binder.</p>
+            <label>Meta ad account ID
+              <input v-model="form.meta_ad_account_id" class="usx-input" autocomplete="off" />
             </label>
-            <label>CogSend API key (optional, Snackbar only)
-              <input v-model="form.secret_cogsend_key" class="usx-input" type="password" autocomplete="off" />
+            <label>Binder slug
+              <input v-model="form.binder" class="usx-input" placeholder="fst" />
             </label>
-            <p>
-              Secret values go straight to the Snackbar Secret Store under
-              snackbar/feedmachine/{{ form.slug || "<slug>" }}/* and are never shown again.
-            </p>
+            <label>Gmail sales label
+              <input v-model="form.gmail_label" class="usx-input" placeholder="Sales/<slug>" />
+            </label>
+            <label>WordPress site (wp-operations, manual-only)
+              <input v-model="form.wordpress_site" class="usx-input" />
+            </label>
           </template>
         </div>
         <p v-if="createError" role="alert" class="space-cogsocial__error">{{ createError }}</p>
@@ -151,6 +230,22 @@
           <ol class="space-cogsocial__pending">
             <li v-for="item in created.setup_steps" :key="item">{{ item }}</li>
           </ol>
+          <div class="space-cogsocial__actions">
+            <button type="button" class="usx-btn" @click="wizardAction('cloudflare-verify')">
+              Verify Cloudflare token
+            </button>
+            <button type="button" class="usx-btn" @click="wizardAction('provision-dry-run')">
+              Provision dry-run
+            </button>
+            <a v-if="created.wizard?.accounts_url" class="usx-btn"
+              :href="created.wizard.accounts_url" target="_blank" rel="noreferrer">
+              CogSend Accounts
+            </a>
+            <button type="button" class="usx-btn" @click="previewFeed">
+              Preview feed
+            </button>
+          </div>
+          <p v-if="wizardResult" role="status">{{ wizardResult }}</p>
         </div>
         <div class="space-cogsocial__actions">
           <button type="button" class="usx-btn" :disabled="step === 0" @click="step -= 1">Back</button>
@@ -172,9 +267,12 @@
  * Add-a-space Setup Story writes registry + vault on everland (Macs
  * proxy over tailnet) and routes secret values to Snackbar only.
  */
-import { onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { UCORE_BASE } from "../../api/base";
-import { createSocialSpace, type SocialWorkspace } from "../../api/social";
+import {
+  configureSnack, createSocialSpace, getSpaceSnacks, runSnack,
+  socialAction, type SnackAttachment, type SocialWorkspace,
+} from "../../api/social";
 import UIcon from "../../skills/atoms/UIcon.vue";
 
 withDefaults(defineProps<{ developerMode?: boolean }>(), {
@@ -202,7 +300,16 @@ interface CogSocialStatus {
   spaces: CogSocialSpace[];
 }
 
-const STEPS = ["Space", "Channels and handles", "Cloudflare", "Feed, media and secrets"];
+const STEPS = ["Space", "Channels and handles", "Cloudflare connect",
+  "Provision", "Social connect", "API key", "Feed and media slots",
+  "Snacks and data"];
+const PLATFORMS = [
+  { id: "facebook", label: "Facebook Page (Meta app)" },
+  { id: "instagram", label: "Instagram (Meta app, IG credentials)" },
+  { id: "threads", label: "Threads (Meta app, Threads credentials)" },
+  { id: "linkedin", label: "LinkedIn" },
+  { id: "x", label: "X (OAuth PKCE, credits)" },
+];
 const loading = ref(true);
 const error = ref("");
 const status = ref<CogSocialStatus | null>(null);
@@ -215,10 +322,72 @@ const form = reactive({
   display_name: "", slug: "", timezone: "Australia/Melbourne",
   channels: "ig, threads, x, linkedin, mastodon, bluesky", handle_ig: "",
   cf_account_label: "", cf_profile: "", cf_worker_name: "usocial",
-  cf_worker_url: "", cf_zone: "", cf_tunnel_name: "",
-  feed_title: "", feed_format: "json", media_path: "",
+  cf_worker_url: "", cf_zone: "", cf_tunnel_name: "", cf_account_id: "",
+  feed_title: "", feed_format: "json", media_path: "", feed_publish: false,
+  meta_ad_account_id: "", binder: "", gmail_label: "", wordpress_site: "",
   secret_cf_token: "", secret_encryption_key: "", secret_cogsend_key: "",
 });
+
+const snackSpace = ref("");
+const snacks = ref<SnackAttachment[]>([]);
+const snackError = ref("");
+const snackResult = ref("");
+const wizardResult = ref("");
+const cloudflareTemplateUrl = computed(() => {
+  const perms = [
+    { key: "workers_scripts", type: "edit" }, { key: "d1", type: "edit" },
+    { key: "workers_r2", type: "edit" },
+    { key: "account_settings", type: "read" },
+  ];
+  const query = new URLSearchParams({
+    to: "/:account/api-tokens",
+    permissionGroupKeys: JSON.stringify(perms),
+    name: `Feedmachine ${form.slug || "space"} deploy`,
+  });
+  return `https://dash.cloudflare.com/?${query}`;
+});
+const agentPrompt = computed(() =>
+  `Set up CogSend space ${form.slug || "<slug>"}: follow ` +
+  "docs/COGSEND-SETUP.md, push-only, drafts only unscheduled, no " +
+  "deploy without Fred tap, secrets only in Snackbar (presence only).");
+function redirectUri(platform: string): string {
+  const base = form.cf_worker_url.trim()
+    || "https://usocial.<account>.workers.dev";
+  return `${base}/api/connections/${platform}/callback`;
+}
+async function loadSnacks(slug: string) {
+  snackSpace.value = slug; snackError.value = ""; snackResult.value = "";
+  try { snacks.value = await getSpaceSnacks(slug); }
+  catch (failure) {
+    snackError.value = failure instanceof Error ? failure.message : "Snacks failed.";
+  }
+}
+async function toggleSnack(snack: SnackAttachment, event: Event) {
+  const enabled = (event.target as HTMLInputElement).checked;
+  await configureSnack(snackSpace.value, snack.snack, { enabled });
+  await loadSnacks(snackSpace.value);
+}
+async function runSnackNow(snack: SnackAttachment) {
+  const result = await runSnack(snackSpace.value, snack.snack);
+  snackResult.value = `${snack.title}: ${result.status}` +
+    (result.binder_path ? ` — Binder: ${result.binder_path}` : "");
+  await loadSnacks(snackSpace.value);
+}
+async function wizardAction(action: string) {
+  if (!created.value) return;
+  const result = await socialAction<Record<string, unknown>>(
+    created.value.name, action, {});
+  wizardResult.value = JSON.stringify(result).slice(0, 600);
+}
+async function previewFeed() {
+  if (!created.value) return;
+  const response = await fetch(
+    `${UCORE_BASE}/api/feedmachine/social/workspaces/` +
+    `${encodeURIComponent(created.value.name)}/feed/preview`);
+  const payload = await response.json();
+  wizardResult.value = `Feed preview: ${payload.item_count} pushed item(s), ` +
+    `publish ${payload.publish_enabled ? "on" : "off"}. ${payload.excluded}`;
+}
 
 function handleText(space: CogSocialSpace): string {
   const handles = Object.entries(space.handles ?? {})
@@ -264,6 +433,13 @@ async function createSpace() {
       feed: {
         title: form.feed_title.trim() || form.display_name.trim(),
         format: form.feed_format,
+        publish_enabled: form.feed_publish,
+      },
+      integrations: {
+        meta_ad_account_id: form.meta_ad_account_id.trim(),
+        binder: form.binder.trim(),
+        gmail_label: form.gmail_label.trim(),
+        wordpress_site: form.wordpress_site.trim(),
       },
       media: { library_path: form.media_path.trim() },
       secrets: {

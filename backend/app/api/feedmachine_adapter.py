@@ -203,6 +203,9 @@ def build_host():
         social_workspaces_root=settings.udos_home / "usocialfeed" / "workspaces",
         social_registry_path=feedmachine_root() / "workspaces.toml",
         social_root=feedmachine_root() / "social",
+        data_db_path=settings.data_dir / "feedmachine-data.sqlite",
+        binder_root=settings.vault_root.parent / "Binder"
+        if settings.vault_root else Path.home() / "Documents" / "Binder",
         udos_home=settings.udos_home,
         vault_root=settings.vault_root,
         secret_use=_secret_use,
@@ -222,7 +225,12 @@ _HOST_ALIASES = {"everland", "dell-mint", "linux"}
 # Mac -> everland proxy allowlist: reads plus Setup Story writes only.
 # Deploy/schedule/publish actions never proxy (drafts only).
 _PROXY_POST_ACTIONS = {"secrets", "settings", "feed-settings",
-                       "feed-item", "materialise", "save-api-key"}
+                       "feed-item", "materialise", "save-api-key",
+                       "cloudflare-verify", "provision-dry-run"}
+# Data/snack API proxy (Mac tailnet access): reads + configure/run
+# pulls proxy; Flicket webhook ingress and WordPress writes never do.
+_PROXY_DATA_POST_PREFIXES = ("/meta/sync", "/meta/import", "/gmail/import",
+                             "/snacks/", "/runs")
 
 
 def is_feedmachine_host() -> bool:
@@ -253,6 +261,12 @@ def register_feedmachine_routes(app) -> None:
 
     async def proxy(request):
         action = request.match_info.get("action", "")
+        if "/data/" in request.path and request.method == "POST" and (
+                request.path.endswith("/flicket/webhook")
+                or request.path.endswith("/wordpress/write")):
+            return web.json_response(
+                {"error": "Webhook ingress / WordPress writes never "
+                          "proxy via Mac."}, status=403)
         if request.method == "POST" and action and action not in _PROXY_POST_ACTIONS:
             return web.json_response(
                 {"error": "Drafts only: this action runs on everland, "
@@ -285,6 +299,8 @@ def register_feedmachine_routes(app) -> None:
         app.router.add_get(f"{prefix}/workspaces/{{tail:.*}}", proxy)
         app.router.add_post(f"{prefix}/workspaces", proxy)
         app.router.add_post(f"{prefix}/workspaces/{{name}}/{{action}}", proxy)
+    app.router.add_get("/api/feedmachine/data/{tail:.*}", proxy)
+    app.router.add_post("/api/feedmachine/data/{tail:.*}", proxy)
     log.info("Feedmachine hosted on %s; Mac proxy on", FEEDMACHINE_HOST)
 
 

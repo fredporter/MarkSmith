@@ -223,6 +223,8 @@ def _social_spaces() -> list[dict]:
         cf = row.get("cloudflare") if isinstance(row.get("cloudflare"), dict) else {}
         feed = row.get("feed") if isinstance(row.get("feed"), dict) else {}
         media = row.get("media") if isinstance(row.get("media"), dict) else {}
+        integrations = row.get("integrations") if isinstance(
+            row.get("integrations"), dict) else {}
         spaces.append({
             "id": row.get("id", ""),
             "display_name": row.get("display_name") or row.get("id", ""),
@@ -234,6 +236,13 @@ def _social_spaces() -> list[dict]:
                 "zone", "tunnel_name", "status")},
             "feed": {key: feed.get(key, "") for key in (
                 "title", "format", "path", "public_url")},
+            "feed_publish_enabled": bool(feed.get("publish_enabled")),
+            "drafts_only": row.get("drafts_only") is not False,
+            "scheduling_enabled": bool(row.get("scheduling_enabled"))
+            and row.get("drafts_only") is False,
+            "integrations": {key: integrations.get(key, "") for key in (
+                "meta_ad_account_id", "binder", "flicket_event",
+                "gmail_label", "gmail_query", "wordpress_site")},
             "media": {key: media.get(key, "") for key in (
                 "library_path", "staging", "sync_rule", "r2_binding")},
         })

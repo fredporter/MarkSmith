@@ -283,6 +283,8 @@ def test_story_categories_classified_and_grouped(monkeypatch):
     # Photos Takeout is Maintenance, never System (Fred, 2026-12-24).
     expected = {"feedmachine-fitzroysttheatre": "user",
                 "feedmachine-fredporter": "user",
+                "feedmachine-grindr-musical": "user",
+                "feedmachine-baby-shark": "user",
                 "publishsmith-wordpress": "user",
                 "exposed-keys-rotation": "system",
                 "marksmith-direct-gemini": "system",
@@ -296,8 +298,8 @@ def test_story_categories_classified_and_grouped(monkeypatch):
                     "home-network-secrets": "system",
                 "home-ssh-mesh": "system",
                 "grok-shell": "system"}
-    assert {s["id"]: s["category"] for s in api.STORIES} == expected
-    assert all(s["category"] in api.CATEGORIES for s in api.STORIES)
+    assert {s["id"]: s["category"] for s in api.all_stories()} == expected
+    assert all(s["category"] in api.CATEGORIES for s in api.all_stories())
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     monkeypatch.setattr(api, "_present", lambda ns, client: False)
     items = api.outstanding()
@@ -1123,11 +1125,11 @@ def test_clearing_shared_step_records_marker_without_secret(fake):
 
 def test_catalogue_is_small_plain_and_per_device():
     # Fred, 2026-12-27: bloated/confusing. Guard the simplified shape.
-    # + network-routing story (Fred, 2026-12-27): 15 / 45.
-    assert len(api.STORIES) == 15
-    steps = [(story, req) for story in api.STORIES
+    # + generated CogSend space stories (Fred, 2026-12-28): 17 / 59.
+    assert len(api.all_stories()) == 17
+    steps = [(story, req) for story in api.all_stories()
              for req in story["requires"]]
-    assert len(steps) == 45
+    assert len(steps) == 59
     for story, req in steps:
         meta = req[4] if len(req) > 4 else {}
         assert meta.get("devices"), (story["id"], req[2])

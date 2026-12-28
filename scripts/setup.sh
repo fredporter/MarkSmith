@@ -296,7 +296,10 @@ PLISTEOF
     ok "Server launchd agent installed"
 fi
 
-# Frontend agent
+# Frontend agent: static dist server (scripts/serve_frontend.py,
+# canonical venv) on 5175 - Vite/Node build-time only, pnpm dev is
+# the developer loop, never the production service (Fred, 2026-12-28).
+# Requires a built frontend-vue/dist (pnpm build).
 FRONTEND_PLIST="$HOME/Library/LaunchAgents/com.udos.ucore-frontend.plist"
 if [[ -f "$FRONTEND_PLIST" ]]; then
     info "Frontend launchd agent already installed"
@@ -311,9 +314,8 @@ else
     <string>com.udos.ucore-frontend</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/bash</string>
-        <string>-lc</string>
-        <string>pnpm --filter @udos/ui-hub-vue run dev --host 127.0.0.1 --port 5175</string>
+        <string>$VENV_DIR/bin/python</string>
+        <string>$UCORE_ROOT/scripts/serve_frontend.py</string>
     </array>
     <key>WorkingDirectory</key>
     <string>$UCORE_ROOT</string>
@@ -333,6 +335,12 @@ else
         <string>0</string>
         <key>PYTHONNOUSERSITE</key>
         <string>1</string>
+        <key>FRONTEND_HOST</key>
+        <string>127.0.0.1</string>
+        <key>FRONTEND_PORT</key>
+        <string>5175</string>
+        <key>MARKSMITH_API_ORIGIN</key>
+        <string>http://127.0.0.1:8484</string>
         <key>PATH</key>
         <string>/Library/Developer/CommandLineTools/usr/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     </dict>

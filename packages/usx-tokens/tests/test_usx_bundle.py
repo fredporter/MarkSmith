@@ -156,6 +156,25 @@ def test_uico_colour_flip_landed_estate_wide():
     html = (PKG / "specimen/index.html").read_text()
     assert "uico-flip.css" in html and "style=" not in html
 
+def test_publishing_recipes_and_theme_icon():
+    css = bundle()
+    for needle in [".pub{", ".pub-index", ".pub-doc", ".pub-post",
+                   ".pub-theme-toggle", ".pub-icon-sun", ".pub-icon-moon",
+                   "recipes/recipes.css"]:
+        assert needle in css, needle
+    recipes = (PKG / "recipes/recipes.css").read_text()
+    import re
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b", recipes)  # token-only
+    assert "--pub-measure:42rem" in recipes
+    html = (PKG / "templates/gh-pages-edition/index.html").read_text()
+    assert "pub-theme-toggle" in html and "pub-icon-moon" in html
+    controls = (PKG / "reader/reader-controls.js").read_text()
+    assert "THEME_ICONS" in controls and "usx-reader-theme" in controls
+    # Overcook trim: tokens-uico no longer shadows unlayered tokens.
+    uico_map = (PKG / "tokens/tokens-uico.css").read_text()
+    assert "--usx-color-background:" not in uico_map
+    assert "--heading-foreground" in uico_map
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"): fn(); print("ok", name)

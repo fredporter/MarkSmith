@@ -1,123 +1,17 @@
-/* ═══════════════════════════════════════════════════════════════════
-   tokens-uico.css — uico token layer UNDER USX (Ross adoption #1)
-   Approved-by: Fred, 2026-12-27.
-
-   Bundle order (scripts/build_usx_css.py, canonical usx.css):
-     1. vendor/uico.css   Depot-pinned uico 0.12.0, MIT (@layer theme, base)
-     2. this file         (@layer usx.tokens) — --usx-* names onto uico vars
-     3. tokens/*.css + themes + usx-prose + usx-reader (existing USX)
-
-   Estate flipped to uico colours 2026-12-27 (Fred approved after the
-   specimen preview): tokens-color.css / tokens-components.css /
-   tokens-elements.css now seed the flipped roles from these same uico
-   vars unlayered, themes/dark.css dropped its overrides for them
-   (light-dark() pairs), and the box model is border-box estate-wide.
-   This layered map stays as the documented contract; unflipped roles
-   (secondary/success/warning/info/accent, type/spacing scales) keep
-   their USX values, which still override this layer.
-   uico supplies: OKLCH --base-50..950, --background/--foreground,
-   --muted-*/--primary-*/--secondary-*/--accent-*/--destructive-*,
-   --border, --font-family-sans/mono, --size-1..10, --font-size-1..10,
-   --line-height-1..10. USX keeps layout frame, control/btn/picker/
-   toggle sizing, spacing clamp scale, theme-pack verbiage.
-   Token names verified against live tokens/*.css 2026-12-27.
-   ═══════════════════════════════════════════════════════════════════ */
-
-
+/* tokens-uico.css — uico base contract (trimmed 2026-12-28, Fred:
+   "check we havent overcooked USX on top of the base uico" +
+   "anything that can be outsourced and installed via Depot means
+   no maintenance").
+   uico 0.12.0 is Depot-pinned (~/Code/Depot/uico); vendor/uico.css is
+   a byte-verified copy of that pin, refreshed from Depot, never
+   hand-edited — no vendored fork to maintain.
+   Audit: the old layered --usx-* map here (41 vars) was 40/41 shadowed
+   by unlayered tokens/*.css (unlayered CSS beats layered), i.e. dead
+   weight fighting the base. Removed; pixels unchanged (verified
+   light/dark screenshots). USX keeps only recipe/layout deltas.
+   Live remainder: layer order + --heading-foreground. */
 @layer theme, base, usx.tokens, usx.layout, usx.components;
-
 @layer usx.tokens {
-  :root {
-    /* ── Colour: USX semantic names onto uico OKLCH palette ──
-       Light/dark comes free: uico vars use light-dark(). USX themes
-       now seed --base/--accent/--destructive instead of hex pairs. */
-    --usx-color-background: var(--background);
-    --usx-color-surface: var(--muted-background);
-    --usx-color-surface-variant: var(--secondary-background);
-    --usx-color-surface-hover: var(--secondary-background);
-    --usx-color-on-surface: var(--foreground);
-    --usx-color-on-surface-muted: var(--muted-foreground);
-    --usx-color-border: light-dark(var(--base-200), var(--base-700));
-    --usx-color-primary: var(--accent-background);
-    --usx-color-primary-hover: var(--accent);
-    --usx-color-on-primary: var(--accent-foreground);
-    --usx-color-primary-disabled: var(--muted-foreground);
-    --usx-color-danger: var(--destructive-background);
-    --usx-color-on-danger: var(--destructive-foreground);
-    /* No uico equivalent — stay USX-theme-owned (seed TBD Fred/Codex):
-       --usx-color-success / --usx-color-on-success
-       --usx-color-warning / --usx-color-on-warning */
-
-    /* ── Shape / border ── */
-    --usx-border-width: 1px;
-    --usx-radius-sm: var(--border-radius);
-    --usx-radius-md: calc(var(--border-radius) * 2);
-    --usx-radius-lg: calc(var(--border-radius) * 3);
-    --usx-radius-xl: calc(var(--border-radius) * 4);
-    --usx-card-radius: var(--usx-radius-lg);
-    --usx-control-radius: var(--usx-radius-md);
-    --usx-control-border: var(--border);
-    --usx-card-border: var(--border);
-
-    /* ── Type: uico Radix/Tailwind scale under USX names ── */
-    --usx-font-family-sans: var(--font-family-sans);
-    --usx-font-family-mono: var(--font-family-mono);
-    /* Reading stack stays USX-owned; prose spacing from uico .prose. */
-    --usx-font-size-xs: var(--font-size-1);
-    --usx-font-size-sm: var(--font-size-2);
-    --usx-font-size-base: var(--font-size-3);
-    --usx-font-size-lg: var(--font-size-4);
-    --usx-font-size-xl: var(--font-size-5);
-    --usx-font-size-2xl: var(--font-size-6);
-    --usx-font-size-3xl: var(--font-size-7);
-    --usx-line-height-tight: var(--line-height-7);
-    --usx-line-height-normal: var(--line-height-3);
-    --usx-line-height-code: var(--line-height-2);
-
-    /* ── Spacing: map steps, keep USX clamp scale for layout ──
-       --usx-spacing-* / --usx-page-* / --usx-shell-* / control, btn,
-       picker, toggle, sidebar, z-index, motion tokens: unchanged,
-       USX-owned (tokens-layout.css, tokens-elements.css). --size-*
-       below is only the fixed-step bridge for dense surfaces. */
-    --usx-spacing-xs: var(--size-2);
-    --usx-spacing-sm: var(--size-3);
-    --usx-spacing-md: var(--size-4);
-    --usx-spacing-lg: var(--size-5);
-    --usx-spacing-xl: var(--size-6);
-    --usx-spacing-2xl: var(--size-7);
-  }
-
-  /* Prose bridge: published/reader + Documentation use one prose
-     contract. uico .prose supplies rhythm; USX caps measure and
-     reading stack. Apply as class="prose usx-prose". */
-  .usx-prose {
-    max-width: var(--usx-prose-width, 72ch);
-    font-family: var(--usx-font-family-reading, var(--usx-font-family-sans));
-    color: var(--usx-color-on-surface);
-  }
-  .usx-prose :where(h1, h2, h3, h4) { color: var(--heading-foreground); }
-  .usx-prose :where(code, pre) { font-family: var(--usx-font-family-mono); }
-  .usx-prose :where(a) { color: var(--usx-color-primary); }
+  :root { --heading-foreground: var(--foreground); }
 }
-
-/* Canvas bridge (unlayered on purpose): uico base sets
-   html { background: var(--background) }, which stops the USX body
-   background propagating to the canvas and tints below-fold area
-   (navy in dark). USX background token owns the canvas again. */
-html { background: var(--usx-color-background); }
-
-/* Heading seed (unlayered): flipped 2026-12-27 to the uico heading
-   pair, exactly as the specimen previewed. */
-:root { --heading-foreground: light-dark(var(--base-900), var(--base-200)); }
-
-/* Heading bridge (unlayered, low specificity): uico base sets heading
-   line-height/letter-spacing where USX was silent, shifting glyphs.
-   Inherit restores pre-uico rendering; USX/Pico heading rules with
-   their own values still win. Verified by reader screenshot diff. */
-h1, h2, h3, h4, h5, h6 { line-height: inherit; letter-spacing: inherit; }
-
-/* Box model (unlayered): estate flipped to border-box 2026-12-27
-   (Fred approved after the specimen preview). Stated unlayered so it
-   wins over any layered preflight; class-scoped USX box-sizing rules
-   with higher specificity still win where a surface needs them. */
 *, ::before, ::after { box-sizing: border-box; }

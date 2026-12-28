@@ -1,0 +1,67 @@
+/* recipes/recipes.css — publishing recipes (Fred approved 2026-12-28).
+   int.pub/uico grammar, USX tokens only: NO palette, NO inline styles.
+   uico base comes from Depot pin (vendor copy is byte-verified, never
+   hand-edited); USX owns only these recipe/layout deltas. Scoped .pub-*
+   so the bundle stays safe inside the MarkSmith app shell. */
+.pub{--pub-measure:42rem;max-width:var(--pub-measure);margin:0 auto;
+  padding:1.25rem 1.25rem 4rem;color:var(--usx-color-on-surface);
+  font-family:var(--font-family-sans);font-size:1.0625rem;line-height:1.65}
+.pub-wide{max-width:72rem}
+.pub a{color:var(--usx-color-primary);text-decoration:none}
+.pub a:hover{text-decoration:underline}
+.pub-site{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding-block:.75rem;border-bottom:1px solid var(--usx-color-border);margin-bottom:2.5rem}
+.pub-site .pub-name{font-weight:650;color:var(--usx-color-on-surface)}
+.pub-nav{display:flex;gap:1.25rem;align-items:center;font-size:.9375rem}
+.pub-nav a{color:var(--usx-color-on-surface-muted)}
+.pub-kicker{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--usx-color-on-surface-muted);margin:0 0 .5rem}
+.pub h1{font-size:2rem;line-height:1.15;margin:.25rem 0 .75rem;letter-spacing:-.01em}
+.pub h2{font-size:1.375rem;line-height:1.25;margin:2.5rem 0 .75rem}
+.pub-meta{color:var(--usx-color-on-surface-muted);font-size:.875rem;margin:0 0 1.5rem}
+.pub figure{margin:1.75em 0}
+.pub figure img{max-width:100%;height:auto;border-radius:var(--border-radius)}
+.pub figcaption{color:var(--usx-color-on-surface-muted);font-size:.8125rem;margin-top:.5rem}
+.pub hr{border:0;border-top:1px solid var(--usx-color-border);margin:2.5rem 0}
+.pub-index{list-style:none;counter-reset:pub-item;padding:0;margin:0}
+.pub-index li{counter-increment:pub-item;display:flex;gap:.75rem;padding-block:.3rem}
+.pub-index li::before{content:counter(pub-item) ".";color:var(--usx-color-on-surface-muted);
+  min-width:2ch;text-align:right}
+.pub-index time{color:var(--usx-color-on-surface-muted);font-size:.9375rem;min-width:4.5rem}
+.pub-index .pub-count{color:var(--usx-color-on-surface-muted);font-size:.875rem;margin-left:auto}
+.pub-featured h2{margin-top:0}
+.pub-footer{border-top:1px solid var(--usx-color-border);margin-top:3.5rem;padding-top:1rem;
+  color:var(--usx-color-on-surface-muted);font-size:.8125rem;display:flex;gap:1.25rem;flex-wrap:wrap}
+.pub-footer a{color:var(--usx-color-on-surface-muted)}
+/* Recipe 2 documentation */
+.pub-doc{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2.5rem}
+.pub-doc aside{border-right:1px solid var(--usx-color-border);padding-right:1.5rem;font-size:.9375rem}
+.pub-doc aside h3{font-size:.8125rem;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--usx-color-on-surface-muted)}
+.pub-doc aside ul{list-style:none;padding:0;margin:0 0 1.5rem}
+.pub-doc aside li{padding-block:.25rem}
+.pub-doc aside a{color:var(--usx-color-on-surface)}
+.pub-doc aside a[aria-current]{color:var(--usx-color-primary);font-weight:600}
+@media(max-width:44rem){.pub-doc{grid-template-columns:1fr}
+  .pub-doc aside{border-right:0;padding-right:0}}
+/* Recipe 3 feed / social space */
+.pub-post{padding-block:1.75rem;border-bottom:1px solid var(--usx-color-border)}
+.pub-post:first-of-type{padding-top:0}
+.pub-platforms{color:var(--usx-color-on-surface-muted);font-size:.8125rem}
+/* Light/dark switcher icon (Fred, 2026-12-28): Material mono outlined,
+   currentColor, sun in dark / moon in light, system pref until pinned. */
+.pub-theme-toggle,[data-usx-theme-toggle]{display:inline-flex;align-items:center;
+  justify-content:center;width:2.25rem;height:2.25rem;padding:0;cursor:pointer;
+  background:transparent;color:var(--usx-color-on-surface-muted);
+  border:1px solid var(--usx-color-border);border-radius:var(--border-radius)}
+.pub-theme-toggle:hover,[data-usx-theme-toggle]:hover{color:var(--usx-color-on-surface)}
+.pub-theme-toggle svg,[data-usx-theme-toggle] svg{width:1.25rem;height:1.25rem;
+  fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pub-icon-sun{display:none}
+[data-theme="dark"] .pub-icon-sun{display:block}
+[data-theme="dark"] .pub-icon-moon{display:none}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .pub-icon-sun{display:block}
+  :root:not([data-theme="light"]) .pub-icon-moon{display:none}}
+.pub pre{white-space:pre-wrap;color:var(--usx-color-on-surface);
+  background:var(--usx-color-surface);padding:1rem;border-radius:var(--border-radius)}

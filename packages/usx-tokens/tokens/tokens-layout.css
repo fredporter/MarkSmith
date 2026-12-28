@@ -15,11 +15,6 @@
      align with dense pages. Classes differ in column tracks inside the
      frame, not in frame width. */
   --usx-page-max-width: var(--usx-max-width);
-  /* Below this the frame stops shrinking tracks and columns stack;
-     the frame itself never forces horizontal scroll (min-width: 0). */
-  --usx-page-min-width: calc(
-    var(--usx-layout-col-min) + 2 * var(--usx-page-padding-inline-compact)
-  );
 
   /* ===== RESPONSIVE SPACING SCALE (Fred, 2026-12-27) =====
      Minimal but never zero on small viewports, growing with the
@@ -58,13 +53,6 @@
   /* A column never gets narrower than this; below the class minimum
      the column count steps down instead of squeezing tracks. */
   --usx-layout-col-min: var(--usx-grid-min-col-width);
-  /* Widest a track gets: the 4-col track inside the full frame. */
-  --usx-layout-col-max: calc(
-    (
-        var(--usx-page-max-width) - 2 * var(--usx-page-padding-inline) - 3 *
-          var(--usx-page-gap)
-      ) / 4
-  );
 
   /* ===== SHELL CLASS MIN / MAX WIDTHS ===== */
   /* Min = narrowest frame that still fits that many minimum columns
@@ -90,21 +78,10 @@
   --usx-page-3col-max-width: var(--usx-page-max-width);
   --usx-page-4col-max-width: var(--usx-page-max-width);
 
-  /* Shell aliases (plan §8 naming) — same tokens, one home. */
-  --usx-shell-1col-min: var(--usx-page-1col-min-width);
-  --usx-shell-2col-min: var(--usx-page-2col-min-width);
-  --usx-shell-3col-min: var(--usx-page-3col-min-width);
-  --usx-shell-4col-min: var(--usx-page-4col-min-width);
-  --usx-shell-1col-max: var(--usx-page-1col-max-width);
-  --usx-shell-2col-max: var(--usx-page-2col-max-width);
-  --usx-shell-3col-max: var(--usx-page-3col-max-width);
-  --usx-shell-4col-max: var(--usx-page-4col-max-width);
-
   /* ===== CARD SIZING INSIDE THE FRAME ===== */
   /* Cards size to their column track, not their content. */
   --usx-page-card-min-width: var(--usx-layout-col-min);
   --usx-page-card-padding: var(--usx-spacing-lg);
-  --usx-page-card-gap: var(--usx-page-gap);
 }
 
 /* Compact outer padding + gap at and below the medium breakpoint

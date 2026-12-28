@@ -27,7 +27,6 @@
   --usx-font-size-3xl: 2rem;
 
   /* ===== Font Weights ===== */
-  --usx-font-weight-normal: 400;
   --usx-font-weight-medium: 500;
   --usx-font-weight-semibold: 600;
   --usx-font-weight-bold: 700;
@@ -41,7 +40,6 @@
 
   /* ===== Letter Spacing ===== */
   --usx-letter-spacing-tight: -0.02em;
-  --usx-letter-spacing-normal: 0;
   --usx-letter-spacing-wide: 0.05em;
 }
 

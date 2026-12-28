@@ -175,6 +175,14 @@ def test_publishing_recipes_and_theme_icon():
     assert "--usx-color-background:" not in uico_map
     assert "--heading-foreground" in uico_map
 
+def test_unused_tokens_trashed():
+    # Fred, 2026-12-28: unused USX tokens trashed (no estate consumers).
+    css = bundle()
+    for gone in ["--usx-color-blue-025:", "--usx-color-secondary-hover:",
+                 "--usx-shell-1col-min:", "--usx-z-index-overlay:",
+                 "--usx-motion-duration-fast:", "--usx-font-weight-normal:"]:
+        assert gone not in css, gone
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"): fn(); print("ok", name)

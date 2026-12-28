@@ -3,7 +3,7 @@
     <div class="space-cogsocial__intro">
       <h3 id="space-cogsocial-heading">CogSocial spaces</h3>
       <p>
-        Social spaces owned by Feedmachine on everland. Push-only:
+        Social spaces owned by FeedMachine on everland. Push-only:
         nothing is pulled in from social; a space feed is only what
         was pushed out from here via CogSend. Drafts only, unscheduled
         — nothing here schedules, publishes or deploys without Fred.
@@ -83,7 +83,7 @@
           <UIcon name="add" /> Add a social space
         </button>
         <RouterLink class="usx-btn" to="/feeds?section=social">
-          <UIcon name="share" /> Open Feedmachine Social
+          <UIcon name="share" /> Open FeedMachine Social
         </RouterLink>
         <a v-if="status.hosted_url" class="usx-btn" :href="status.hosted_url" target="_blank" rel="noreferrer">
           <UIcon name="share" /> Open everland
@@ -262,7 +262,7 @@
 <script setup lang="ts">
 /**
  * Space > CogSocial config tab. Social spaces (fredporter,
- * fitzroysttheatre, grindr-musical, baby-shark) are Feedmachine-owned
+ * fitzroysttheatre, grindr-musical, baby-shark) are FeedMachine-owned
  * on everland, drafts-only; wizard/dev is not a social space. The
  * Add-a-space Setup Story writes registry + vault on everland (Macs
  * proxy over tailnet) and routes secret values to Snackbar only.
@@ -342,7 +342,7 @@ const cloudflareTemplateUrl = computed(() => {
   const query = new URLSearchParams({
     to: "/:account/api-tokens",
     permissionGroupKeys: JSON.stringify(perms),
-    name: `Feedmachine ${form.slug || "space"} deploy`,
+    name: `FeedMachine ${form.slug || "space"} deploy`,
   });
   return `https://dash.cloudflare.com/?${query}`;
 });

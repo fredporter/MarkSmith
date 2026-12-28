@@ -1,7 +1,7 @@
 """API routes for Snack queue and delivery.
 
 Snacks are Snackbar device skills only. CogSend scheduling is a direct
-Feedmachine action (/api/feedmachine/social/*), never a snack.
+FeedMachine action (/api/feedmachine/social/*), never a snack.
 """
 from __future__ import annotations
 

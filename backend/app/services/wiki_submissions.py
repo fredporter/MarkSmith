@@ -446,7 +446,7 @@ def list_public_libraries() -> dict[str, Any]:
 
     One synced registry (documentation_registry.toml) covers every
     published library — Public roots, guides, product docs, binders,
-    Feedmachine feeds/Spaces/Space feeds, PublishSmith outputs,
+    FeedMachine feeds/Spaces/Space feeds, PublishSmith outputs,
     Beacon, ovr, external editions, Depot — so all hosts answer the
     same catalogue; missing-here entries carry available=false.
     """

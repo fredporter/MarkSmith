@@ -167,6 +167,6 @@ def schedules():
     out += [{"id":a,"title":a.replace("-"," ").title(),"lane":"developer","kind":"wizard-agent","snack_id":None,"schedule":"Cronova scheduled · report only","time":None,"source":"Cronova"} for a in WIZARD_AGENTS]
     return out
 async def handle_registry(request):
-    return web.json_response({"skills":skills(),"snacks":snacks(),"schedules":schedules(),"agents":[{"id":a,"workspace":"wizard","owner":"Cronova"} for a in WIZARD_AGENTS],"feeds":{"owner":"Feedmachine","consumer":"MarkSmith","workspaces":["fredporter","fitzroysttheatre","wizard"]},"secretStore":{"owner":"Snackbar","status":"broker verified in repo docs; Keychain GUI verification pending, MarkSmith copy retained fail-closed until GUI proof + frontend migration"}})
+    return web.json_response({"skills":skills(),"snacks":snacks(),"schedules":schedules(),"agents":[{"id":a,"workspace":"wizard","owner":"Cronova"} for a in WIZARD_AGENTS],"feeds":{"owner":"FeedMachine","consumer":"MarkSmith","workspaces":["fredporter","fitzroysttheatre","wizard"]},"secretStore":{"owner":"Snackbar","status":"broker verified in repo docs; Keychain GUI verification pending, MarkSmith copy retained fail-closed until GUI proof + frontend migration"}})
 def register_registry_routes(app):
     app.router.add_get("/api/registry", handle_registry)

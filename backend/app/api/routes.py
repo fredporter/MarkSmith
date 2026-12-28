@@ -602,14 +602,14 @@ def register_routes(app: web.Application) -> None:
 
     # ── uCodePlus API (Vector Illustration & GridCore Engine) ──────────
 
-    # ── Feedmachine dispatch + interests (Feedmachine-owned routes) ──
+    # ── FeedMachine dispatch + interests (FeedMachine-owned routes) ──
     try:
         from .feedmachine_adapter import register_feedmachine_routes
 
         register_feedmachine_routes(app)
-        log.debug("Feedmachine dispatch/interests routes registered")
+        log.debug("FeedMachine dispatch/interests routes registered")
     except ImportError as e:
-        log.warning("Feedmachine routes not available: %s", e)
+        log.warning("FeedMachine routes not available: %s", e)
 
     # ── BitChat & Decentralized Mesh Transport API ───────────────────
     try:

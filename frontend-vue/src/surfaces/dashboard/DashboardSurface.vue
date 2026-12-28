@@ -82,7 +82,7 @@ const HUB_TABS = [
   { id: "workflow", label: "Workflow", icon: "schedule" },
   { id: "server", label: "Server", icon: "dns" },
   { id: "snackbar", label: "Snackbar", icon: "storefront" },
-  { id: "feedmachine", label: "Feedmachine", icon: "rss_feed" },
+  { id: "feedmachine", label: "FeedMachine", icon: "rss_feed" },
 ];
 
 const activeHubTab = ref("dashboard");
@@ -105,7 +105,7 @@ watch(activeHubTab, (tabId) => {
   if (path) router.push(path);
 });
 
-// Social lives in Feedmachine now; /?tab=social redirects there in the router.
+// Social lives in FeedMachine now; /?tab=social redirects there in the router.
 watch(() => route.query.tab, () => {
   activeHubTab.value = "dashboard";
 });

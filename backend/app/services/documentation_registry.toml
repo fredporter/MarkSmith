@@ -70,7 +70,7 @@ article = "README.md"
 path = "{code}/SonicScrewdriver/docs"
 [[library]]
 id = "feedmachine-docs"
-name = "Feedmachine Documentation"
+name = "FeedMachine Documentation"
 kind = "product-docs"
 tier = "local-only"
 owner = "Wizard"
@@ -162,10 +162,10 @@ known = ["agdm-trust", "agent-digital-blog", "aussie-rock-musical", "baby-shark-
 # Only the blog binder is published-cloud.
 tier_overrides = { agent-digital-blog = "published-cloud" }
 
-# --- Feedmachine: subscriptions, Spaces, Space feeds ----------------------
+# --- FeedMachine: subscriptions, Spaces, Space feeds ----------------------
 [[library]]
 id = "feedmachine-feeds"
-name = "Feedmachine subscriptions"
+name = "FeedMachine subscriptions"
 kind = "feeds"
 tier = "local-only"
 owner = "home network"

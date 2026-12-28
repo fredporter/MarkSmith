@@ -442,131 +442,38 @@ def _depot_library() -> dict[str, Any] | None:
 
 
 def list_public_libraries() -> dict[str, Any]:
-    """Read-only published roots under the Public vault (home network)."""
-    root = settings.public_vault_root
-    libraries: list[dict[str, Any]] = []
-    if root.is_dir():
-        for child in sorted(root.iterdir(), key=lambda p: p.name.lower()):
-            if not child.is_dir() or child.name.startswith((".", "_", "#")):
-                continue
-            count = sum(1 for _ in child.rglob("*.md"))
-            tier = _LIBRARY_TIERS.get(child.name, "local-only")
-            libraries.append(
-                {
-                    "id": child.name,
-                    "name": child.name.replace("-", " ").replace("_", " ").title(),
-                    "path": str(child),
-                    "article": f"{child.name}/",
-                    "documents": count,
-                    "read_only": True,
-                    "owner": "Wizard" if child.name == "global-knowledge" else "home network",
-                    "tier": tier,
-                    "tier_label": TIER_LABELS[tier],
-                    "kind": "wiki" if child.name == "global-knowledge" else "library",
-                    # Local-only roots get no cloud URL: home network only.
-                    "published_url": published_url(f"{child.name}/") if tier == "published-cloud" else None,
-                    "mirror_receipt": mirror_receipt(child.name),
-                }
-            )
-    for library in libraries:
-        library.setdefault("source", "public")
-        if library.get("published_url"):
-            library["funnel_url"] = funnel_url(library["article"], library["source"])
-    libraries.extend(_guide_libraries())
-    libraries.extend(_binder_libraries())
-    libraries.extend(_wonderland_libraries())
-    depot = _depot_library()
-    if depot:
-        libraries.append(depot)
+    """Canonical Documentation registry, expanded on this host.
+
+    One synced registry (documentation_registry.toml) covers every
+    published library — Public roots, guides, product docs, binders,
+    Feedmachine feeds/Spaces/Space feeds, PublishSmith outputs,
+    Beacon, ovr, external editions, Depot — so all hosts answer the
+    same catalogue; missing-here entries carry available=false.
+    """
+    from app.services.documentation_registry import expand_registry, load_registry
+
+    registry = load_registry()
+    libraries = expand_registry(
+        registry,
+        public_root=settings.public_vault_root,
+        vault_root=settings.vault_root,
+        code_root=settings.udos_root,
+        host=tailscale_host(),
+        published_url=published_url,
+        funnel_url=funnel_url,
+        mirror_receipt=mirror_receipt,
+    )
     return {
-        "root": str(root),
+        "root": str(settings.public_vault_root),
         "host": tailscale_host(),
         "network": "local home network / decentralised server network",
+        "registry": registry["_path"],
+        "registry_schema": registry.get("schema"),
         "tiers": [{"id": tier, "label": TIER_LABELS[tier]} for tier in TIERS],
         "published_url": published_url(),
         "libraries": libraries,
         "count": len(libraries),
     }
-
-
-def _catalogue_entry(**fields: Any) -> dict[str, Any]:
-    tier = fields.setdefault("tier", "published-cloud")
-    fields.setdefault("tier_label", TIER_LABELS[tier])
-    fields.setdefault("read_only", True)
-    fields.setdefault("source", "public")
-    fields.setdefault("mirror_receipt", None)
-    if tier == "published-cloud" and fields.get("article") and "published_url" not in fields:
-        fields["published_url"] = published_url(fields["article"], fields["source"])
-        fields["funnel_url"] = funnel_url(fields["article"], fields["source"])
-    fields.setdefault("published_url", None)
-    return fields
-
-
-def _guide_libraries() -> list[dict[str, Any]]:
-    """uCore/uCode user guides, manuals and repo documentation."""
-    guides = (
-        ("ucode-manual", "uCode User Guide", settings.udos_root / "uCode/docs/manual", "manual", "README.md"),
-        ("ucode-docs", "uCode Documentation", settings.udos_root / "uCode/docs", "ucode-docs", ""),
-        ("marksmith-docs", "MarkSmith Documentation", settings.udos_root / "MarkSmith/docs", "marksmith-docs", ""),
-        ("sonic-manual", "Sonic Hardware Revival Guide", settings.udos_root / "SonicScrewdriver/docs/manual", "sonic", "README.md"),
-    )
-    entries = []
-    for library_id, name, root, source, article in guides:
-        if not root.is_dir():
-            continue
-        entries.append(_catalogue_entry(
-            id=library_id, name=name, path=str(root), article=article or "README.md",
-            source=source, documents=sum(1 for _ in root.rglob("*.md")),
-            owner="Wizard", kind="guide",
-        ))
-    return entries
-
-
-def _binder_libraries() -> list[dict[str, Any]]:
-    """Vault/User binders; only the blog binder is published-cloud."""
-    entries = []
-    root = settings.vault_root
-    if root.is_dir():
-        for child in sorted(root.iterdir(), key=lambda p: p.name.lower()):
-            if not child.is_dir() or child.name.startswith((".", "_")) or child.name in {"Memory", "Sandbox", "Trash", "index"}:
-                continue
-            tier = "published-cloud" if child.name == "agent-digital-blog" else "local-only"
-            entries.append(_catalogue_entry(
-                id=f"binder-{child.name}",
-                name=f"{child.name.replace('-', ' ').title()} binder",
-                path=str(child), article=f"{child.name}/", source="vault",
-                documents=sum(1 for _ in child.rglob("*.md")),
-                owner="Fred", kind="binder", tier=tier,
-            ))
-    return entries
-
-
-def _wonderland_libraries() -> list[dict[str, Any]]:
-    """Wonderland editions: udo.guide canonical, udo.place spatial mirror.
-
-    External published-cloud entries; the local mirror is Public/editions,
-    so editions stay readable offline from the home network.
-    """
-    local = settings.public_vault_root / "editions"
-    documents = sum(1 for _ in local.rglob("*.md")) if local.is_dir() else 0
-    return [
-        _catalogue_entry(
-            id="wonderland-udo-guide", name="Wonderland editions — udo.guide",
-            path=str(local), article="editions/", source="public", documents=documents,
-            owner="Wizard", kind="editions", external=True,
-            published_url="https://udo.guide/editions/",
-            funnel_url=funnel_url("editions/"),
-            mirror_receipt=mirror_receipt("editions"),
-        ),
-        _catalogue_entry(
-            id="wonderland-udo-place", name="Wonderland mirror — udo.place",
-            path=str(local), article="editions/", source="public", documents=documents,
-            owner="Wizard", kind="editions", external=True,
-            published_url="https://udo.place/editions/",
-            funnel_url=funnel_url("editions/"),
-            mirror_receipt=mirror_receipt("editions"),
-        ),
-    ]
 
 
 def offline_proof(article: str = "global-knowledge/") -> dict[str, Any]:

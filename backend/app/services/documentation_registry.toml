@@ -1,0 +1,271 @@
+# Canonical Documentation registry (Fred, 2026-12-28, Batch B).
+# ONE synced registry covering every published library; hosts mirror it
+# via git (this file ships in MarkSmith), so everland/agentdigital/
+# wonderland answer the same catalogue. A library missing on a host is
+# listed with available=false, never silently absent.
+# Path templates: {public} Public vault, {vault} user vault,
+# {code} ~/Code checkouts, {home} home dir. URL templates: {host}
+# tailnet host. Dynamic kinds expand at read time: public-roots,
+# binders, feedmachine-spaces, feedmachine-space-feeds.
+schema = "udos.documentation-registry/1"
+version = "2026-12-28"
+
+# --- Public roots (dynamic children of the Public vault) -----------------
+[[library]]
+id = "public-roots"
+name = "Public libraries"
+kind = "public-roots"
+tier = "published-cloud"
+owner = "home network"
+path = "{public}"
+# Per-root tier overrides; unlisted roots are local-only.
+known = ["assets", "doc-sites", "editions", "global-knowledge", "learning"]
+tier_overrides = { global-knowledge = "published-cloud", doc-sites = "published-cloud", learning = "published-cloud", editions = "published-cloud" }
+
+# --- Guides / product docs ------------------------------------------------
+[[library]]
+id = "ucode-manual"
+name = "uCode User Guide"
+kind = "guide"
+tier = "published-cloud"
+owner = "Wizard"
+source = "manual"
+article = "README.md"
+path = "{code}/uCode/docs/manual"
+[[library]]
+id = "ucode-docs"
+name = "uCode Documentation"
+kind = "guide"
+tier = "published-cloud"
+owner = "Wizard"
+source = "ucode-docs"
+article = "README.md"
+path = "{code}/uCode/docs"
+[[library]]
+id = "marksmith-docs"
+name = "MarkSmith Documentation"
+kind = "guide"
+tier = "published-cloud"
+owner = "Wizard"
+source = "marksmith-docs"
+article = "README.md"
+path = "{code}/MarkSmith/docs"
+[[library]]
+id = "sonic-manual"
+name = "Sonic Hardware Revival Guide"
+kind = "guide"
+tier = "published-cloud"
+owner = "Wizard"
+source = "sonic"
+article = "README.md"
+path = "{code}/SonicScrewdriver/docs/manual"
+[[library]]
+id = "sonic-docs"
+name = "SonicScrewdriver Documentation"
+kind = "product-docs"
+tier = "published-cloud"
+owner = "Wizard"
+source = "sonic-docs"
+article = "README.md"
+path = "{code}/SonicScrewdriver/docs"
+[[library]]
+id = "feedmachine-docs"
+name = "Feedmachine Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "feedmachine-docs"
+article = "README.md"
+path = "{code}/Feedmachine/docs"
+[[library]]
+id = "publishsmith-docs"
+name = "PublishSmith Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "publishsmith-docs"
+article = "README.md"
+path = "{code}/PublishSmith/docs"
+[[library]]
+id = "snackbar-docs"
+name = "Snackbar Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "snackbar-docs"
+article = "README.md"
+path = "{code}/Snackbar/docs"
+[[library]]
+id = "wp-operations-docs"
+name = "WordPress Operations Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "wp-operations-docs"
+article = "README.md"
+path = "{code}/wp-operations/docs"
+[[library]]
+id = "cogsocial-docs"
+name = "CogSocial Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "cogsocial-docs"
+article = "README.md"
+path = "{code}/CogSocial/docs"
+[[library]]
+id = "snackmachine-docs"
+name = "SnackMachine Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "snackmachine-docs"
+article = "README.md"
+path = "{code}/SnackMachine/docs"
+[[library]]
+id = "groovebox-docs"
+name = "Groovebox Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "groovebox-docs"
+article = "README.md"
+path = "{code}/Groovebox/docs"
+[[library]]
+id = "homenook-docs"
+name = "HomeNook Documentation"
+kind = "product-docs"
+tier = "local-only"
+owner = "Wizard"
+source = "homenook-docs"
+article = "README.md"
+path = "{code}/HomeNook/docs"
+[[library]]
+id = "global-knowledge-repo"
+name = "Global Knowledge (repo)"
+kind = "guide"
+tier = "published-cloud"
+owner = "Wizard"
+source = "global-knowledge-repo"
+article = "README.md"
+path = "{code}/global-knowledge"
+
+# --- Binders (dynamic children of the user vault) -------------------------
+[[library]]
+id = "binders"
+name = "Binders"
+kind = "binders"
+tier = "local-only"
+owner = "Fred"
+path = "{vault}"
+known = ["agdm-trust", "agent-digital-blog", "aussie-rock-musical", "baby-shark-live", "barrel-well", "decisions", "fst", "meals", "Snackbar"]
+# Only the blog binder is published-cloud.
+tier_overrides = { agent-digital-blog = "published-cloud" }
+
+# --- Feedmachine: subscriptions, Spaces, Space feeds ----------------------
+[[library]]
+id = "feedmachine-feeds"
+name = "Feedmachine subscriptions"
+kind = "feeds"
+tier = "local-only"
+owner = "home network"
+source = "feedmachine"
+article = ""
+path = "{code}/Feedmachine/feeds.txt"
+[[library]]
+id = "feedmachine-spaces"
+name = "CogSocial Spaces"
+kind = "feedmachine-spaces"
+tier = "published-cloud"
+owner = "home network"
+path = "{code}/Feedmachine/workspaces.toml"
+[[library]]
+id = "feedmachine-space-feeds"
+name = "Space feeds"
+kind = "feedmachine-space-feeds"
+tier = "local-only"
+owner = "home network"
+path = "{code}/Feedmachine/workspaces.toml"
+
+# --- PublishSmith outputs ---------------------------------------------------
+[[library]]
+id = "publishsmith-pages"
+name = "PublishSmith pages"
+kind = "published-output"
+tier = "published-cloud"
+owner = "Wizard"
+source = "publishsmith"
+article = "README.md"
+path = "{code}/PublishSmith/pages"
+[[library]]
+id = "publishsmith-editions"
+name = "PublishSmith editions (local mirror)"
+kind = "published-output"
+tier = "published-cloud"
+owner = "Wizard"
+source = "public"
+article = "editions/"
+path = "{public}/editions"
+
+# --- Local services: Beacon + ovr -------------------------------------------
+[[library]]
+id = "beacon"
+name = "Beacon — global-knowledge"
+kind = "service"
+tier = "local-only"
+owner = "home network"
+source = "beacon"
+article = ""
+path = "{code}/global-knowledge"
+url = "http://{host}:8495/"
+[[library]]
+id = "ovr"
+name = "ovr companion — Editions"
+kind = "service"
+tier = "local-only"
+owner = "home network"
+source = "ovr"
+article = ""
+path = "{code}/MarkSmith"
+url = "http://{host}:8501/"
+
+# --- External published editions --------------------------------------------
+# Repointed 2026-12-28: /editions/ returned 404 on both hosts while the
+# roots return 200. The catalogue links the live root and records the
+# editions path as unverified until editions publish there — no broken
+# links in the published face.
+[[library]]
+id = "wonderland-udo-guide"
+name = "Wonderland editions — udo.guide"
+kind = "editions"
+tier = "published-cloud"
+owner = "Wizard"
+source = "public"
+article = "editions/"
+path = "{public}/editions"
+external = true
+url = "https://udo.guide/"
+editions_url = "https://udo.guide/editions/"
+editions_status = "unverified-404-2026-12-28"
+[[library]]
+id = "wonderland-udo-place"
+name = "Wonderland mirror — udo.place"
+kind = "editions"
+tier = "published-cloud"
+owner = "Wizard"
+source = "public"
+article = "editions/"
+path = "{public}/editions"
+external = true
+url = "https://udo.place/"
+editions_url = "https://udo.place/editions/"
+editions_status = "unverified-404-2026-12-28"
+
+# --- Depot -------------------------------------------------------------------
+[[library]]
+id = "depot"
+name = "Depot — local installers & updates"
+kind = "depot-installers"
+tier = "local-only"
+owner = "home network"
+path = "{code}/Depot"

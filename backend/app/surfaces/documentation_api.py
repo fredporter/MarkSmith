@@ -825,6 +825,22 @@ async def handle_wiki_libraries(_request: web.Request) -> web.Response:
     return web.json_response(await asyncio.to_thread(list_public_libraries))
 
 
+async def handle_docs_landing(_request: web.Request) -> web.Response:
+    """GET /api/docs/landing - Recipe 4 Landing, published face of the registry."""
+    from app.services.documentation_registry import render_landing
+    from app.services.wiki_submissions import list_public_libraries
+
+    catalogue = await asyncio.to_thread(list_public_libraries)
+    return web.Response(text=render_landing(catalogue), content_type="text/html")
+
+
+async def handle_docs_landing_css(_request: web.Request) -> web.Response:
+    """GET /api/docs/landing/usx.css - the one canonical USX bundle."""
+    from app.services.docs_publish import _css
+
+    return web.Response(text=_css(), content_type="text/css")
+
+
 async def handle_wiki_mirror_receipt(request: web.Request) -> web.Response:
     """POST /api/docs/wiki/libraries/{id}/mirror-receipt - record local mirror sync receipt."""
     from app.services.wiki_submissions import mirror_receipt
@@ -937,6 +953,8 @@ def register_documentation_routes(app: web.Application) -> None:
     app.router.add_get("/api/docs/wiki/tree", handle_docs_wiki_tree)
     app.router.add_get("/api/docs/wiki/search", handle_docs_wiki_search)
     app.router.add_get("/api/docs/wiki/libraries", handle_wiki_libraries)
+    app.router.add_get("/api/docs/landing", handle_docs_landing)
+    app.router.add_get("/api/docs/landing/usx.css", handle_docs_landing_css)
     app.router.add_post("/api/docs/wiki/libraries/{id}/mirror-receipt", handle_wiki_mirror_receipt)
     app.router.add_get("/api/docs/wiki/offline-proof", handle_wiki_offline_proof)
     app.router.add_post("/api/docs/wiki/submissions", handle_wiki_submission_create)

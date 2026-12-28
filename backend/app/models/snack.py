@@ -54,6 +54,9 @@ class Snack(BaseModel):
     status: SnackStatus = SnackStatus.QUEUED
     content: dict[str, Any] = Field(default_factory=dict)
     source: str = "system"
+    # Canonical manifest entry this snack belongs to
+    # (Sonic manifest/modules.toml; default spool-snack).
+    module_id: str = "spool-snack"
     target: str | None = None
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     delivered_at: datetime | None = None

@@ -24,6 +24,15 @@ class SnackSpec:
     enabled: bool = True
     handler: Optional[Callable] = None
     shortcut: Optional[str] = None
+    # Unified manifest fields (Sonic manifest/modules.toml is canonical;
+    # docs/MODULE-MANIFEST.md in SonicScrewdriver). Defaults keep old
+    # snack definitions working until they declare their entry.
+    module_id: Optional[str] = None
+    tier: int = 0
+    deps: list[str] = field(default_factory=list)
+    offline: str = "full"
+    min_ram_mb: int = 32
+    exit_path: str = ""
     metadata: dict = field(default_factory=dict)
     actions: list[str] = field(default_factory=list)  # for multi-action snacks
 
@@ -39,6 +48,12 @@ class SnackSpec:
             "shortcut": self.shortcut,
             "metadata": self.metadata,
             "actions": self.actions,
+            "module_id": self.module_id or self.id,
+            "tier": self.tier,
+            "deps": self.deps,
+            "offline": self.offline,
+            "min_ram_mb": self.min_ram_mb,
+            "exit_path": self.exit_path,
         }
 
     @classmethod
@@ -54,6 +69,29 @@ class SnackSpec:
             shortcut=data.get("shortcut"),
             metadata=data.get("metadata", {}),
             actions=data.get("actions", []),
+            module_id=data.get("module_id") or data.get("id"),
+            tier=int(data.get("tier", 0)),
+            deps=list(data.get("deps", [])),
+            offline=data.get("offline", "full"),
+            min_ram_mb=int(data.get("min_ram_mb", 32)),
+            exit_path=data.get("exit_path", ""),
+        )
+
+    @classmethod
+    def from_manifest(cls, entry: dict) -> "SnackSpec":
+        """Build a spec from a canonical manifest/modules.toml entry."""
+        return cls(
+            id=entry["id"], name=entry.get("name", entry["id"]),
+            icon=entry.get("icon", "🍎"), kind=entry.get("kind", "action"),
+            category=entry.get("category", "custom"),
+            module_id=entry["id"], tier=int(entry.get("tier", 0)),
+            deps=list(entry.get("deps", [])),
+            offline=entry.get("offline", "full"),
+            min_ram_mb=int(entry.get("min_ram_mb", 32)),
+            exit_path=entry.get("exit_path", ""),
+            metadata={"description": entry.get("description", ""),
+                      "surfaces": entry.get("surfaces", []),
+                      "platforms": entry.get("platforms", [])},
         )
 
 

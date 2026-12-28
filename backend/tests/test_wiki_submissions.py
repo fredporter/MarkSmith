@@ -98,8 +98,9 @@ def test_libraries_catalogue_tiers_and_urls(monkeypatch, tmp_path):
     assert by_id["binder-agent-digital-blog"]["tier"] == "published-cloud"
     assert by_id["binder-fst"]["tier"] == "local-only"
     assert by_id["binder-fst"]["published_url"] is None
-    assert by_id["wonderland-udo-guide"]["published_url"] == "https://udo.guide/editions/"
-    assert by_id["wonderland-udo-place"]["published_url"] == "https://udo.place/editions/"
+    # Repointed 2026-12-28: /editions/ 404s, root is live (registry records editions_status).
+    assert by_id["wonderland-udo-guide"]["published_url"] == "https://udo.guide/"
+    assert by_id["wonderland-udo-place"]["published_url"] == "https://udo.place/"
     assert by_id["depot"]["tier"] == "local-only" and by_id["depot"]["shelves"]
 
 

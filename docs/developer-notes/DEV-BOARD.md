@@ -5,10 +5,10 @@ Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and upd
 ## Doing
 - [x] Backend contracts registry dispatch/interest/secret (GET /api/contracts)
 - [ ] Secret-store Snackbar wiring verified, strip MarkSmith copy
-- [x] Interest Feedmachine/Muse equivalent, then strip
-- [x] Dispatch Feedmachine equivalent, then strip
+- [x] Interest FeedMachine/Muse equivalent, then strip
+- [x] Dispatch FeedMachine equivalent, then strip
 - [ ] Snackbar surface markup pass
-- [ ] Feedmachine workspaces fredporter / fitzroysttheatre / grindrparody
+- [ ] FeedMachine workspaces fredporter / fitzroysttheatre / grindrparody
 
 ## Next
 - [ ] Skills/Agents/Feeds registry formalised
@@ -31,8 +31,8 @@ Advanced mode = Dev mode on. Dev mode is its own workspace, like CogSocial works
 Roles: Wizard role/profile swaps in during Dev/Advanced mode. Otherwise the User role profile is used. Role drives surfaces, MCP scopes, secret-store namespace and workspace settings.
 
 ## Backend lean merges queued
-- dispatch_api -> Feedmachine dispatch/feed, remove uCodePlus path
-- interest_api -> Feedmachine research/interest curation, linked to Muse interest
+- dispatch_api -> FeedMachine dispatch/feed, remove uCodePlus path
+- interest_api -> FeedMachine research/interest curation, linked to Muse interest
 - ~~developer_api + advanced_tools_api gated Wizard/Dev workspace only~~ done 2026-12-18 (MARKSMITH_DEV_MODE, `register_developer_routes`)
 - secret_store_api -> Snackbar contract, strip MarkSmith copy
 - ~~catalogue/catalog/apps/extensions -> one catalogue API~~ done 2026-12-18 (PR catalogue-one-api)
@@ -42,7 +42,7 @@ Roles: Wizard role/profile swaps in during Dev/Advanced mode. Otherwise the User
 Checked everland / agentdigital / wonderland: markup-notes, Cronova
 Wizard reports, wiki submission queue, TODO/backlog docs, parked setup
 stories, open PRs. Grouped and deduped against Doing/Next above — items
-already there (secret-store strip, Snackbar markup, Feedmachine
+already there (secret-store strip, Snackbar markup, FeedMachine
 workspaces, registry formalised, global-knowledge move, Snackbar 1.0.0)
 are not repeated. Concurrent sandboxes `muse-dev-mode-queue-filter` and
 `muse-remove-markup-feedback` were clean at main when checked; coordinate

@@ -142,7 +142,7 @@ def test_direct_gemini_setup_story_stores_key_in_snackbar_and_clears(
 def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
     # PublishSmith secrets present, CogSend key absent: no Dell pointer.
     # Collections story is macOS-only; pin platform so this also passes
-    # on the Linux host (Feedmachine stories are Linux-hosted there).
+    # on the Linux host (FeedMachine stories are Linux-hosted there).
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api, "_present",
                         lambda ns, client: "api-token" not in ns)

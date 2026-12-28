@@ -10,7 +10,7 @@ First Linux Server release. Simplified hub on `everland`.
 
 - Cloud: Google (Drive, Docs, Gmail). Chrome is the daily-ops browser.
 - Mail and news: Betterbird.
-- Hub services: Feedmachine, WordPress / PublishSmith, HomeNook,
+- Hub services: FeedMachine, WordPress / PublishSmith, HomeNook,
   SonicScrewdriver (Linux, terminal-first, Mode 1 and Mode 7 reader).
 - Host lifecycle: systemd.
 - Skills: shared kernel plus `google-lane`, `betterbird`,
@@ -36,7 +36,7 @@ Apple product on `wonderland` and `agentdigital`.
   USX, documentation, knowledge curation, uFlow handoff, and the
   remaining Mac engineering / user-workflow skills.
 
-Macs may view Feedmachine and the Google lane as hosted-on-`everland`.
+Macs may view FeedMachine and the Google lane as hosted-on-`everland`.
 They do not own those services.
 
 ## Shared kernel

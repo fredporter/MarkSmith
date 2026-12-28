@@ -6,7 +6,7 @@ import SetupStoriesPanel from './SetupStoriesPanel.vue'
 
 const story = {
   id: 'feedmachine-fitzroysttheatre',
-  title: 'Feedmachine / CogSend — Fitzroy St Theatre',
+  title: 'FeedMachine / CogSend — Fitzroy St Theatre',
   workspace: 'fitzroysttheatre',
   missingSteps: [
     'Move the encryption key into Snackbar',

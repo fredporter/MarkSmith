@@ -595,7 +595,7 @@ async def handle_docs_wiki_tree(_request: web.Request) -> web.Response:
     for source, title in (
         ("marksmith-docs", "MarkSmith"),
         ("snackbar-docs", "Snackbar"),
-        ("feedmachine-docs", "Feedmachine"),
+        ("feedmachine-docs", "FeedMachine"),
         ("snackmachine-docs", "SnackMachine"),
         ("publishsmith-docs", "PublishSmith"),
         ("wp-docs", "wp-operations"),

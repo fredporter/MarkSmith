@@ -13,13 +13,13 @@ Depot-pinned). One route written once:
 
 ## Where ovr fits (no duplicate stack)
 
-- **Feedmachine/MarkSmith Python stays the backend**: registry,
+- **FeedMachine/MarkSmith Python stays the backend**: registry,
   Snackbar secrets (presence only), drafts-only/push-only gates,
   Binder writes, scheduling state. REST JSON at
   `/api/feedmachine/data/*` is the contract.
 - **ovr is the settings surface**: schema forms for Fred, Markdown
   for agents, MCP tools from the same handler — faces cannot drift.
-  It calls Feedmachine REST; it holds no secrets and no state.
+  It calls FeedMachine REST; it holds no secrets and no state.
 - **Vue Space settings** remains the rich in-app surface; ovr routes
   are the lean, no-JS, agent-native twin for snack config. Route
   metadata in Python (snack manifests: inputs/secrets/schedule/

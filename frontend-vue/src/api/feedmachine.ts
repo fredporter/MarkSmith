@@ -1,7 +1,7 @@
 /**
- * Feedmachine-owned dispatch + interests endpoints.
+ * FeedMachine-owned dispatch + interests endpoints.
  *
- * MarkSmith is the host/consumer; Feedmachine registers these routes.
+ * MarkSmith is the host/consumer; FeedMachine registers these routes.
  * Legacy /api/dispatch and /api/profile/interests aliases remain only for
  * stored links/assets, never for new frontend calls.
  */

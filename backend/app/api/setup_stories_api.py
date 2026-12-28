@@ -43,7 +43,7 @@ CATEGORY_LABELS = {"system": "System", "vault": "Vault",
 # step: reconcile authorizes everland itself. Details are one or two
 # plain sentences; namespaces/clients are unchanged so completed
 # steps stay completed.
-# Feedmachine/CogSend space stories are GENERATED from the registry
+# FeedMachine/CogSend space stories are GENERATED from the registry
 # (all_stories below) — every space incl. pending/new, never hand-listed.
 STORIES = [
     {
@@ -614,7 +614,7 @@ def cogsend_stories() -> list[dict]:
             ]
         stories.append({
             "id": f"feedmachine-{slug}",
-            "title": f"Feedmachine — {row.get('display_name') or slug} Space",
+            "title": f"FeedMachine — {row.get('display_name') or slug} Space",
             "workspace": slug, "category": "user", "hosts": ["Linux"],
             "requires": requires})
     return stories
@@ -1451,16 +1451,16 @@ def outstanding() -> list[dict]:
         collections = collections_story()
         if collections:
             out.append(collections)
-        # MacBook holds Feedmachine secret copies until migration to
-        # Dell; never ask for local Feedmachine secrets here. The
+        # MacBook holds FeedMachine secret copies until migration to
+        # Dell; never ask for local FeedMachine secrets here. The
         # step clears on a migrated marker, not on key absence: the
         # migration keeps MacBook originals, so presence alone made
         # this step unclearable.
         if _present(_cogsend_api_key("fitzroysttheatre"), "feedmachine") \
                 and not _present(FEEDMACHINE_MIGRATED_MARKER, "feedmachine"):
-            label = "Migrate Feedmachine secrets to dell-mint"
+            label = "Migrate FeedMachine secrets to dell-mint"
             out.append({"id": "feedmachine-on-dell-mint",
-                        "title": "Feedmachine — hosted on everland",
+                        "title": "FeedMachine — hosted on everland",
                         "workspace": "fitzroysttheatre",
                         "category": "system",
                         "missingSteps": [label],
@@ -1471,7 +1471,7 @@ def outstanding() -> list[dict]:
                                     "action": "feedmachine-migrate-to-dell",
                                     "actionLabel": "Move secrets to everland",
                                     "detail": "One click copies the "
-                                    "Feedmachine secrets from this Mac to "
+                                    "FeedMachine secrets from this Mac to "
                                     "everland, checked by hash. Originals "
                                     "stay here. Safe to redo."})]})
     return out
@@ -1649,7 +1649,7 @@ def _store_verified(namespace: str, client: str, value: str) -> None:
 
 
 def migrate_encryption_key(workspace: str = "fitzroysttheatre") -> dict:
-    """Legacy MarkSmith namespace -> canonical Feedmachine namespace.
+    """Legacy MarkSmith namespace -> canonical FeedMachine namespace.
 
     On Dell/Linux the legacy key lives only in the MacBook Keychain, so
     this raises with the exact GUI migration command; secrets are never
@@ -1764,7 +1764,7 @@ async def handle_setup_stories(request):
 def _story_for_step(request, kind: str):
     """Story declaring a step of ``kind``, or None (route 404s).
 
-    Routes are story-generic: every Feedmachine Space story
+    Routes are story-generic: every FeedMachine Space story
     (fitzroysttheatre, fredporter, ...) posts to
     /api/setup-stories/{story_id}/<kind>. Hardcoding one story id
     here 404'd the other Spaces' CogSend steps on everland.
@@ -2073,7 +2073,7 @@ def feedmachine_migrate_to_dell() -> dict:
             f"{result.returncode}): " + " | ".join(tail))
     _store_verified(FEEDMACHINE_MIGRATED_MARKER, "feedmachine", "DONE")
     return {"ok": True, "verified": True,
-            "detail": "Feedmachine secrets migrated to dell-mint and "
+            "detail": "FeedMachine secrets migrated to dell-mint and "
                       "hash-verified; MacBook originals kept. "
                       + " | ".join(tail)}
 

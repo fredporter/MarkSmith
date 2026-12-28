@@ -249,8 +249,8 @@ const routes: RouteRecordRaw[] = [
   {
     path: "/feeds/:pathMatch(.*)*",
     name: "feedmachine",
-    component: () => import("../surfaces/feedmachine/FeedmachineSurface.vue"),
-    meta: { title: "Feedmachine", icon: "rss_feed" },
+    component: () => import("../surfaces/feedmachine/FeedMachineSurface.vue"),
+    meta: { title: "FeedMachine", icon: "rss_feed" },
   },
   {
     path: "/feedmachine/:pathMatch(.*)*",
@@ -343,7 +343,7 @@ router.beforeEach(async (to) => {
 });
 
 router.beforeEach((to) => {
-  // Social moved out of the uiHub dashboard into Feedmachine.
+  // Social moved out of the uiHub dashboard into FeedMachine.
   if (to.name === "dashboard" && to.query.tab === "social") {
     const { tab, ...query } = to.query;
     return { path: "/feeds", query: { ...query, section: "social" }, hash: to.hash, replace: true };
@@ -368,7 +368,7 @@ router.beforeEach((to) => {
   }
 
   // Entry 55: Space settings live in System > Space (Workspace became
-  // Space, 2026-12-25). The old Feedmachine workspace links (and the
+  // Space, 2026-12-25). The old FeedMachine workspace links (and the
   // older social-connect tab) redirect there; deep links keep working,
   // no duplicate surface.
   if (to.name === "feedmachine" && isSpaceSettingsLink(to.query.section, to.query.tab)) {

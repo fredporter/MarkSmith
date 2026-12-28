@@ -7,13 +7,13 @@
       :model-value="section"
       :tabs="FEEDMACHINE_TABS"
       :orientation="shell.tabOrientation"
-      @update:model-value="selectSection($event as FeedmachineSection)"
+      @update:model-value="selectSection($event as FeedMachineSection)"
       @toggle-orientation="shell.toggleTabOrientation()"
     />
     <div class="surface__content feedmachine-content">
       <UsxTopRow
-        title="Feedmachine"
-        kicker="Feedmachine"
+        title="FeedMachine"
+        kicker="FeedMachine"
         :description="descriptions[section]"
         :view="showViewToggle ? viewMode : undefined"
         view-label="Dispatch list or card view"
@@ -32,7 +32,7 @@
           <h3 id="feedmachine-social-heading">Social</h3>
           <p>
             CogSend workspaces, channels, drafts and scheduling, owned by
-            Feedmachine. Carousels keep authored order, up to
+            FeedMachine. Carousels keep authored order, up to
             {{ CAROUSEL_MAX_SLIDES }} slides per post.
           </p>
         </div>
@@ -47,11 +47,11 @@
 
 <script setup lang="ts">
 /**
- * Feedmachine surface: the canonical home for feeds, interests, social
+ * FeedMachine surface: the canonical home for feeds, interests, social
  * and dispatch. Existing panels are reused as-is — FeedsPanel
  * (workflow), InterestsSettingsPanel (system), SocialDashboardPanel
  * (dashboard) — so no logic is duplicated and their APIs stay
- * Feedmachine-owned. Space settings moved to System > Space
+ * FeedMachine-owned. Space settings moved to System > Space
  * (entry 55); the router redirects the old links there.
  */
 import { computed, ref } from "vue";
@@ -67,8 +67,8 @@ import DispatchPanel from "./panels/DispatchPanel.vue";
 import {
   CAROUSEL_MAX_SLIDES,
   FEEDMACHINE_TABS,
-  resolveFeedmachineSection,
-  type FeedmachineSection,
+  resolveFeedMachineSection,
+  type FeedMachineSection,
 } from "./sections";
 
 const route = useRoute();
@@ -76,21 +76,21 @@ const router = useRouter();
 const shell = useShellStore();
 const viewMode = ref<"list" | "cards">("list");
 
-const section = computed<FeedmachineSection>(() =>
-  resolveFeedmachineSection(route.query.section, route.query.tab),
+const section = computed<FeedMachineSection>(() =>
+  resolveFeedMachineSection(route.query.section, route.query.tab),
 );
 
 /** Feeds and Social panels carry their own view toggles; do not double up. */
 const showViewToggle = computed(() => section.value === "dispatch");
 
-const descriptions: Record<FeedmachineSection, string> = {
-  feeds: "Incoming and outgoing feeds, normalised by Feedmachine.",
+const descriptions: Record<FeedMachineSection, string> = {
+  feeds: "Incoming and outgoing feeds, normalised by FeedMachine.",
   interests: "Your interest digest, sources and budgets.",
   social: "Publish from one workspace; carousels keep their order.",
   dispatch: "Ephemeral interactive stories and their responses.",
 };
 
-function selectSection(next: FeedmachineSection) {
+function selectSection(next: FeedMachineSection) {
   if (next === section.value && route.query.section === next) return;
   void router.replace({
     path: "/feeds",

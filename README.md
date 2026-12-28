@@ -41,8 +41,8 @@ key into chat, a config file, or an `.env` line.
 
 - **Ports:** backend `8484`, frontend `5175`.
 - **Host roles:** Dell = Linux host, iMac = Apple host, MacBook =
-  workstation. Feedmachine is **Dell-canonical** (its Google lane is
-  Dell-only); Macs get a hosted-on-dell stub, not a local Feedmachine.
+  workstation. FeedMachine is **Dell-canonical** (its Google lane is
+  Dell-only); Macs get a hosted-on-dell stub, not a local FeedMachine.
 - **One venv:** exactly one per device —
   `~/Code/MarkSmith/backend/.venv` (Python 3.12). Family products run from
   it via `PYTHONPATH`; no per-repo venvs and no alias symlinks. Add a
@@ -67,7 +67,7 @@ key into chat, a config file, or an `.env` line.
 | Backend | `backend/` | Governed APIs, missions/tasks, vault indexing, publishing |
 | Knowledge library | `backend/app/knowledge/` | Filesystem-first vault discovery/indexing/search over the configured vault roots (per-host paths above) |
 | Snackbar | standalone repo | Apple sync, clipboard, Popcorn menu, Secret Store |
-| Feedmachine | standalone repo, Dell-canonical | Feeds/newsreader/social; Macs use the hosted-on-dell stub |
+| FeedMachine | standalone repo, Dell-canonical | Feeds/newsreader/social; Macs use the hosted-on-dell stub |
 | SonicScrewdriver | standalone repo | Distribution: install/update, Depot, host checks |
 
 ## Development (maintainers)
@@ -101,7 +101,7 @@ Fail-closed governance: capabilities are registered explicitly and fail closed; 
 - [Docs index](docs/README.md) and [central index](docs/INDEX.md)
   (generated; see its banner for currency)
 - [Modules](docs/MODULES.md) · [Goals/Missions/Library](docs/GOALS-MISSIONS-LIBRARY.md)
-  · [Muse sync](docs/MUSE-SYNC.md) · [Feedmachine](docs/FEEDMACHINE.md)
+  · [Muse sync](docs/MUSE-SYNC.md) · [FeedMachine](docs/FEEDMACHINE.md)
 
 ## License
 

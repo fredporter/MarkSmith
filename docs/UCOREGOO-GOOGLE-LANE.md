@@ -52,7 +52,7 @@ Tests: `backend/tests/test_api_google_lane.py`.
    Mirror-first, dry-run before any bisync. (Parallel lane.)
 2. **Docs web apps** — editor-links surface opens Docs/Sheets in a Chrome
    app window. (This lane: backend links; surface UI is Codex lane.)
-3. **Betterbird** — Gmail IMAP + NNTP newsgroups feeding the Feedmachine
+3. **Betterbird** — Gmail IMAP + NNTP newsgroups feeding the FeedMachine
    parser; app password in the age store. Local-first mail cache; cloud
    Gmail remains label/fallback per Fred's standing rule. (Parallel lane.)
 4. **Gmail connector** — Agent Digital tagging/reporting unchanged; no

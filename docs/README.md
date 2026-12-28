@@ -20,7 +20,7 @@ archived/historical docs are provenance, not current paths.
 | [PRODUCT_ROLES.md](PRODUCT_ROLES.md) | MarkSmith for Linux Server and MarkSmith for Mac |
 | [GOALS-MISSIONS-LIBRARY.md](GOALS-MISSIONS-LIBRARY.md) | Goals = missions = binders, same UID |
 | [MUSE-SYNC.md](MUSE-SYNC.md) | Muse ↔ MarkSmith sync map (sync, never duplicate) |
-| [DISTRIBUTION-FAMILY.md](DISTRIBUTION-FAMILY.md) | Sonic/Snackbar/Feedmachine/MarkSmith roles |
+| [DISTRIBUTION-FAMILY.md](DISTRIBUTION-FAMILY.md) | Sonic/Snackbar/FeedMachine/MarkSmith roles |
 | [DOCUMENTATION_OWNERSHIP.md](DOCUMENTATION_OWNERSHIP.md) | Which repo owns which docs |
 
 ## Specs (contracts, separated from notes)
@@ -46,5 +46,5 @@ mode. One venv per device (`MarkSmith/backend/.venv`). No Ollama on
 everland; Apple Intelligence via the agentdigital Snackbar bridge,
 fail-closed; one production model (qwen3.5:9b) on the iMac. Secrets in
 the Snackbar Secret Store only — see Snackbar `docs/SECRET-STORE.md`.
-Feedmachine is everland-canonical; social is push-only, drafts only.
+FeedMachine is everland-canonical; social is push-only, drafts only.
 HomeNook and Groovebox are products, kept.

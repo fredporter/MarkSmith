@@ -156,8 +156,8 @@
       </div>
       <div v-if="currentTab === 'space'" class="system-panel system-tab-shell">
         <h2 class="surface__panel-title">Space Settings</h2>
-        <!-- Entry 55: Feedmachine Space settings render in place
-             here; Feedmachine's old workspace links redirect to this tab. -->
+        <!-- Entry 55: FeedMachine Space settings render in place
+             here; FeedMachine's old workspace links redirect to this tab. -->
         <SpaceSettingsPanel />
       </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
@@ -442,10 +442,10 @@
 import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 
 // Reconciled 2026-12-17: System owns only User/Device settings + Wizard tools.
-// Interests/Feeds -> Feedmachine (/feeds), Skills -> SnackMachine catalogue,
+// Interests/Feeds -> FeedMachine (/feeds), Skills -> SnackMachine catalogue,
 // Pages -> Server > System Pages. Space settings render in place in
 // the Space tab (entry 55, 2026-12-25; Workspace became Space the same
-// day); Feedmachine links redirect here.
+// day); FeedMachine links redirect here.
 export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User Settings", icon: "person" },
   { id: "preferences", label: "Device Settings", icon: "devices" },

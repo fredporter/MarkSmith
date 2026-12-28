@@ -28,7 +28,7 @@ test("snacks list: HTML form + Markdown faces, one route", async () => {
   assert.match(md, /# Snacks — baby-shark/);
 });
 
-test("configure posts to Feedmachine REST, no secrets", async () => {
+test("configure posts to FeedMachine REST, no secrets", async () => {
   const { app, calls } = fixture();
   const form = new FormData();
   form.set("snack", "meta-ads-spend");

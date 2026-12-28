@@ -3,7 +3,7 @@
     <div class="feedmachine-dispatch__intro">
       <h3 id="feedmachine-dispatch-heading">Dispatch stories</h3>
       <p>
-        Ephemeral, tracked-free interactive stories published by Feedmachine.
+        Ephemeral, tracked-free interactive stories published by FeedMachine.
         Create one from a Mission, then share its story link; responses come
         back through the same dispatch.
       </p>
@@ -64,7 +64,7 @@
 
 <script setup lang="ts">
 /**
- * Dispatch section: read-only index over the Feedmachine dispatch API.
+ * Dispatch section: read-only index over the FeedMachine dispatch API.
  * Creation stays in the Mission (NotebookBinderPanel) where the story
  * content lives; this panel never duplicates that composer.
  */

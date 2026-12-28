@@ -8,9 +8,9 @@ MarkSmith runs locally: a backend on `http://127.0.0.1:8484` and a
 frontend on `http://127.0.0.1:5175`. Host roles: Dell = Linux host,
 iMac = Apple host, MacBook = workstation. The Mac vault is
 `~/Documents/Vault` (the Dell vault is `~/Vaults/User`; UnionFS is
-retired). Feedmachine is Dell-canonical — its Google lane is Dell-only and
+retired). FeedMachine is Dell-canonical — its Google lane is Dell-only and
 Macs get a hosted-on-dell stub, so do not install/configure a local
-Feedmachine or Google lane on a Mac.
+FeedMachine or Google lane on a Mac.
 
 ## First 5 minutes (easy install)
 

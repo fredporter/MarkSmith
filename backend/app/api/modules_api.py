@@ -2,7 +2,7 @@
 
 Modules are configurable per home-network device. Catalogue entries carry
 platform tags (linux/macos) and capabilities: Linux-only modules (Google
-plugin, HomeNook, SonicScrewdriver, WordPress, Feedmachine) never appear
+plugin, HomeNook, SonicScrewdriver, WordPress, FeedMachine) never appear
 for Macs. Apple snacks and Groovebox never appear for Linux. Product
 roles: docs/PRODUCT_ROLES.md. Device config sheets live in modules.toml under
 [device.<id>.modules], text-editable, layered over the global [modules]
@@ -73,9 +73,9 @@ _EXTRA = [
     {"name": "google-plugin", "repo": "fredporter/uCoreGoo (revived lane)",
      "role": "MarkSmith Google plugin for Linux: Drive/Docs/Gmail lane"},
     {"name": "cogsocial", "repo": "fredporter/CogSocial (local)",
-     "role": "CogSocial/uSocial social lane, Linux Feedmachine/Dell only"},
-    {"name": "usocial", "repo": "fredporter/uSocial (merged Feedmachine)",
-     "role": "uSocial social module, Linux Feedmachine/Dell only"},
+     "role": "CogSocial/uSocial social lane, Linux FeedMachine/Dell only"},
+    {"name": "usocial", "repo": "fredporter/uSocial (merged FeedMachine)",
+     "role": "uSocial social module, Linux FeedMachine/Dell only"},
     {"name": "social-vault", "repo": "Dell vault",
      "role": "Social vault, Dell canonical, Macs mirror/view only"},
     {"name": "apple-snacks", "repo": "fredporter/Snackbar (Apple)",

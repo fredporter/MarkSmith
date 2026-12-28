@@ -14,12 +14,13 @@ def fake_feedmachine(monkeypatch):
     calls = {}
     host_mod = types.ModuleType('feedmachine.host')
 
-    class FeedmachineHost:
+    class FeedMachineHost:
         def __init__(self, **kwargs):
             self.__dict__.update(kwargs)
             calls['host_kwargs'] = kwargs
 
-    host_mod.FeedmachineHost = FeedmachineHost
+    host_mod.FeedMachineHost = FeedMachineHost
+    host_mod.FeedmachineHost = FeedMachineHost  # legacy adapter import
     routes_mod = types.ModuleType('feedmachine.routes')
 
     def register_routes(app, host):

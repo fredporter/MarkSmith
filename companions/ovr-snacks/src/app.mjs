@@ -3,7 +3,7 @@
 // Answer in code: yes, as the settings surface. One route written
 // once serves Fred an HTML form (no JS), agents Markdown
 // (Accept: text/markdown), and MCP tools at /mcp — all calling the
-// Feedmachine REST API on everland. MarkSmith/Feedmachine Python
+// FeedMachine REST API on everland. MarkSmith/FeedMachine Python
 // remains the backend (registry, Snackbar secrets, drafts-only gate,
 // Binder writes); ovr never duplicates that stack or holds secrets.
 import "./shim.mjs";
@@ -11,7 +11,7 @@ import { App, Field, Mcp, Render, Route } from "ovr";
 
 export function defaultConfig(env = process.env) {
   return {
-    // Feedmachine routes are hosted by MarkSmith on everland.
+    // FeedMachine routes are hosted by MarkSmith on everland.
     feedmachineUrl: env.FEEDMACHINE_URL || "http://127.0.0.1:8484",
     fetchImpl: fetch,
   };
@@ -23,7 +23,7 @@ async function api(config, path, options = {}) {
     { headers: { "Content-Type": "application/json" }, ...options });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload.error || `Feedmachine ${response.status}`);
+    throw new Error(payload.error || `FeedMachine ${response.status}`);
   }
   return payload;
 }
@@ -92,7 +92,7 @@ export function createApp(config = defaultConfig()) {
   const app = new App();
   app.use(list, configure, new Mcp({
     name: "ovr-snacks", title: "Space Snacks", version: "0.1.0",
-    description: "Snack attachment config per Space, via Feedmachine REST.",
+    description: "Snack attachment config per Space, via FeedMachine REST.",
     instructions: "List with get_spaces_slug_snacks, configure with " +
       "post_spaces_slug_snacks_configure.",
   }));

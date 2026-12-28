@@ -7,7 +7,7 @@
       </button>
       <section class="dev-flow__card" aria-labelledby="dev-roadmap">
         <h3 id="dev-roadmap">Roadmap</h3>
-        <p><strong>Doing:</strong> Developer Mode, Snackbar 1.0.0, Feedmachine workspaces</p>
+        <p><strong>Doing:</strong> Developer Mode, Snackbar 1.0.0, FeedMachine workspaces</p>
         <p><strong>Next:</strong> registry formalised, lean queue burn-down, Cronova Wizard agents</p>
         <p class="dev-flow__note">Source: <code>docs/DEV-BOARD.md</code></p>
       </section>

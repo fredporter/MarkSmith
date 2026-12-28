@@ -346,7 +346,7 @@ Docs live in their repo; this index collates them for the prose Reader surface (
 - README.md
 - SECRET-STORE.md
 
-## Feedmachine (12)
+## FeedMachine (12)
 
 - AGENTS.md
 - README.md

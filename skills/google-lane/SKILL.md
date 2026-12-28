@@ -24,7 +24,7 @@ iCloud.
 
 - `GET /api/google/lane/status`
 - `GET /api/google/editor-links`
-- Chrome is the daily-ops browser. Firefox stays the Feedmachine
+- Chrome is the daily-ops browser. Firefox stays the FeedMachine
   newsgroup and fallback browser.
 
 ## Docs

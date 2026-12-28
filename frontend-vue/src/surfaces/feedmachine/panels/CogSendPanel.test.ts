@@ -14,7 +14,7 @@ vi.mock("../../../api/social", () => ({
   getSetupStories: vi.fn(async () => [
     {
       id: "feedmachine-fitzroysttheatre",
-      title: "Feedmachine / CogSend — Fitzroy St Theatre",
+      title: "FeedMachine / CogSend — Fitzroy St Theatre",
       workspace: "fitzroysttheatre",
       start: "cd ~/Code/Feedmachine/social && python3 scripts/setup_story.py",
       url: "http://127.0.0.1:8489",

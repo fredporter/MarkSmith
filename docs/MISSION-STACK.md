@@ -5,7 +5,7 @@ This is the canonical spec; templates, seed and preflight all point here.
 
 | Layer | What it is here | Muse mapping |
 |---|---|---|
-| 1. Terminal | Dell-Mint (Linux host, canonical for Feedmachine), iMac (Apple host), MacBook (workstation) | Muse Code on the hosts; Agent Digital (personal agent) orchestrates |
+| 1. Terminal | Dell-Mint (Linux host, canonical for FeedMachine), iMac (Apple host), MacBook (workstation) | Muse Code on the hosts; Agent Digital (personal agent) orchestrates |
 | 2. Memory | Binders + Vault (markdown, source of truth), MEMORY.md | The briefing file + database, markdown-native and Fred's |
 | 3. Connectivity | Connectors (Gmail, Drive, Meta, Xero…), MarkSmith MCP gateway, Snackbar bridge, CogSend; secrets only in the Snackbar Secret Store (Keychain on Mac, age store on Linux) | Connectivity inside the platforms Fred already runs |
 | 4. Skills | MarkSmith skills, Setup Stories, USX audit gate, Wizard batches | The operating system that runs on the stack |
@@ -97,7 +97,7 @@ originals pass; their Vault records landed.
 their real `binder.json`. Live preflight on Dell: terminal, memory
 and skills `ok`; connectivity `missing` — the CogSend api-token
 secret reference is absent from the Dell Snackbar store pending
-Fred's GUI migration, named by preflight and by the Feedmachine
+Fred's GUI migration, named by preflight and by the FeedMachine
 Setup Story (badge unchanged at that landing: 3 stories / 6 steps).
 Ready except that named connectivity gap. The other four binders
 remain collections and are not gated.

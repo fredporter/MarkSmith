@@ -65,7 +65,7 @@ def _depot_in_use() -> list[dict[str, Any]]:
     if packs:
         version = packs[-1].stem.removeprefix("cogsend-")
         rows.append({"id": "cogsend", "name": "CogSend", "kind": "tool",
-                     "description": "Feedmachine social scheduler (Depot pack)",
+                     "description": "FeedMachine social scheduler (Depot pack)",
                      "status": "up", "port": 0, "type": "host",
                      "meta": {"installed": True, "version": version,
                               "running": False, "source": "Depot"}})

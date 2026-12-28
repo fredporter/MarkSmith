@@ -22,7 +22,7 @@ async function mockApi(page: Page, theme: string) {
       return reply(route, {
         outstanding: [{
           id: 'feedmachine-fitzroysttheatre',
-          title: 'Feedmachine / CogSend — Fitzroy St Theatre',
+          title: 'FeedMachine / CogSend — Fitzroy St Theatre',
           workspace: 'fitzroysttheatre',
           missingSteps: steps.map(step => step.label),
           steps,

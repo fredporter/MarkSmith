@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-// Feedmachine surface geometry proof: tabs visible, section switching works,
+// FeedMachine surface geometry proof: tabs visible, section switching works,
 // no horizontal overflow at 390px light and 1280px dark. Social lives here
 // now — the uiHub dashboard tab and bare /social both redirect in.
 const layouts = [[390, 'light'], [1280, 'dark']] as const;
@@ -64,12 +64,12 @@ async function expectNoOverflow(page: Page, width: number) {
 }
 
 for (const [width, theme] of layouts) {
-  test(`Feedmachine tabs and sections at ${width}px in ${theme}`, async ({ page }) => {
+  test(`FeedMachine tabs and sections at ${width}px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page, theme);
     await page.goto('/feeds');
     await expect(page).toHaveURL(/\/feeds$/);
-    await expect(page.getByRole('heading', { name: 'Feedmachine', exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('heading', { name: 'FeedMachine', exact: true })).toBeVisible({ timeout: 20000 });
     for (const label of ['Feeds', 'Interests', 'Workspaces', 'Social', 'Dispatch']) {
       await expect(page.locator('.surface-tab-nav__link', { hasText: label })).toBeAttached();
     }
@@ -103,7 +103,7 @@ for (const [width, theme] of layouts) {
     await expectNoOverflow(page, width);
   });
 
-  test(`legacy social and feeds links land in Feedmachine at ${width}px in ${theme}`, async ({ page }) => {
+  test(`legacy social and feeds links land in FeedMachine at ${width}px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page, theme);
 

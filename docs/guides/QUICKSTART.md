@@ -41,7 +41,7 @@ Every guide in this set labels what it describes with one of these statuses. The
 3. Confirm the device timezone and choose a date format. Your operating system remains responsible for time and timezone.
 4. Choose appearance and text size. USX is the only theme; Kingdom, Hitchhiker's Guide, Stranger Things, Lonely Planet and NetHack are Terminally verbiage variants only (wording/labels, no colour tokens).
 5. Choose a starting workspace and, optionally, a calmer-day, focus or learning starter. Starters add four editable tasks; they do not schedule automations.
-6. Local AI: there is no Ollama on the Dell (removed 2026-12-24); Linux uses Apple Intelligence on the iMac via the Snackbar bridge, fail-closed. Continue without AI is always supported. Configure connections later in Settings → Feeds. Feedmachine is Dell-canonical (Google lane Dell-only); Macs use the hosted-on-dell stub.
+6. Local AI: there is no Ollama on the Dell (removed 2026-12-24); Linux uses Apple Intelligence on the iMac via the Snackbar bridge, fail-closed. Continue without AI is always supported. Configure connections later in Settings → Feeds. FeedMachine is Dell-canonical (Google lane Dell-only); Macs use the hosted-on-dell stub.
 7. Review and finish. Continue saves story progress; Do this later lets you return without completing the profile.
 
 Profiles and drafts are local. Selected connected data is exchanged only after you configure and run/enable its connection.

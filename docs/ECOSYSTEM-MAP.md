@@ -23,7 +23,7 @@
 |---|---|---|---|
 | MarkSmith | ~/Code/MarkSmith | engineering | core hub, binders, Universal shells/skills registry |
 | Snackbar | ~/Code/Snackbar | engineering | secret store, Popcorn, device skills, bridge |
-| Feedmachine | ~/Code/Feedmachine | engineering | feeds, CogSend social Spaces |
+| FeedMachine | ~/Code/Feedmachine | engineering | feeds, CogSend social Spaces |
 | PublishSmith | ~/Code/PublishSmith | engineering | clean-edition publishing, WordPress |
 | SnackMachine | ~/Code/SnackMachine | engineering | snack runtime |
 | SonicScrewdriver | ~/Code/SonicScrewdriver | engineering | installer, host plan/apply/check/story, Depot |
@@ -42,7 +42,7 @@
 |---|---|---|---|
 | marksmith | MarkSmith | MarkSmith | markdown librarian / orchestrator |
 | snackbar | Snackbar | Snackbar | secrets + device skills |
-| feedmachine | Feedmachine | Feedmachine | feeds + social |
+| feedmachine | FeedMachine | FeedMachine | feeds + social |
 | publishsmith | PublishSmith | PublishSmith | publishing |
 | sonic | SonicScrewdriver | SonicScrewdriver | install + Setup Story |
 | ucode | uCode | uCode | grid library |

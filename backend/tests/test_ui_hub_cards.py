@@ -173,12 +173,12 @@ def test_the_same_card_declared_twice_is_served_once_not_a_conflict(card_dir, tm
     feedmachine = {
         "schema": "udos.ui-hub-card/1",
         "id": "feedmachine",
-        "title": "Feedmachine",
+        "title": "FeedMachine",
         "description": "Feeds, social publishing and connectors",
         "icon": "campaign",
         "kind": "surface",
         "route": "/feeds",
-        "owner": "Feedmachine",
+        "owner": "FeedMachine",
     }
     write(card_dir, feedmachine)
     repo = tmp_path / "code" / "Feedmachine"

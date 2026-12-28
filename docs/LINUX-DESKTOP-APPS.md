@@ -7,11 +7,11 @@ in Settings → Setup; USB boot test: `cmmint-usb-restart-test`.
 
 - **Chrome 159 — daily-ops default.** Already the xdg
   `default-web-browser` and http/https handler. Muse extension,
-  Google services, Feedmachine/CogSend web work. Binary via apt
+  Google services, FeedMachine/CogSend web work. Binary via apt
   (`google-chrome-stable`), version pinned in Depot
   `browsers/PIN.md`.
 - **Firefox 162 — pinned secondary.** From the Linux Mint repo,
-  never the Ubuntu snap. Feedmachine newsgroup parsing requires
+  never the Ubuntu snap. FeedMachine newsgroup parsing requires
   Dell Firefox; also the clean fallback browser.
 - **Zen — CmMint capsule browser, optional.** Flatpak
   `app.zen_browser.zen` installed on Dell; capsule scripts still

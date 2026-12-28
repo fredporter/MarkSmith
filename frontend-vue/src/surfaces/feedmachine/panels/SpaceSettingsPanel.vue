@@ -3,7 +3,7 @@
     <div class="space-settings__intro">
       <h3 id="space-settings-heading">Spaces</h3>
       <p>
-        Spaces are owned by Feedmachine. Settings below write to the
+        Spaces are owned by FeedMachine. Settings below write to the
         selected Space; user and Space secrets stay in separate lists.
       </p>
     </div>

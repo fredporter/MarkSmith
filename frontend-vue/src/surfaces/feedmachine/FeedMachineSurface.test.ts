@@ -3,17 +3,17 @@ import { flushPromises, shallowMount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { beforeEach, describe, expect, it } from "vitest";
-import FeedmachineSurface from "./FeedmachineSurface.vue";
+import FeedMachineSurface from "./FeedMachineSurface.vue";
 import { FEEDMACHINE_TABS } from "./sections";
 
 async function mountSurface(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: "/feeds", component: FeedmachineSurface }],
+    routes: [{ path: "/feeds", component: FeedMachineSurface }],
   });
   await router.push(path);
   await router.isReady();
-  const wrapper = shallowMount(FeedmachineSurface, {
+  const wrapper = shallowMount(FeedMachineSurface, {
     global: { plugins: [router] },
   });
   await flushPromises();
@@ -25,7 +25,7 @@ beforeEach(() => {
   setActivePinia(createPinia());
 });
 
-describe("FeedmachineSurface", () => {
+describe("FeedMachineSurface", () => {
   it("offers Feeds, Interests, Social and Dispatch tabs (no Workspaces, entry 55)", async () => {
     const { wrapper } = await mountSurface("/feeds");
     const nav = wrapper.findComponent({ name: "SurfaceTabNav" });

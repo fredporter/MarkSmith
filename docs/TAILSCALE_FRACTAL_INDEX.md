@@ -1,6 +1,6 @@
 # Tailscale URLs and the fractal index
 
-Idea assessed 2026-12-16: Tailscale MagicDNS/service URLs as the private addressing layer for a fractal URL index across MarkSmith/Snackbar/Feedmachine/ucode.
+Idea assessed 2026-12-16: Tailscale MagicDNS/service URLs as the private addressing layer for a fractal URL index across MarkSmith/Snackbar/FeedMachine/ucode.
 
 ## Fractal principle
 

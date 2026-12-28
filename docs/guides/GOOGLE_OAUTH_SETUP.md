@@ -1,7 +1,7 @@
 # Google credentials: first-time setup
 
-This is an installation administrator step. **Feedmachine's Google lane
-is Dell-only** (Feedmachine is Dell-canonical; Macs use the
+This is an installation administrator step. **FeedMachine's Google lane
+is Dell-only** (FeedMachine is Dell-canonical; Macs use the
 hosted-on-dell stub) — configure Google credentials on the Dell, not on a
 Mac. Ordinary users subsequently choose their own accounts and lists
 through Settings → Feeds or the User Setup Story. Never put a Google

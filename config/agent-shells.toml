@@ -281,7 +281,7 @@ repo = "Snackbar"
 detail = "secrets + device skills"
 [[ecosystem.product]]
 id = "feedmachine"
-name = "Feedmachine"
+name = "FeedMachine"
 repo = "Feedmachine"
 detail = "feeds + social"
 [[ecosystem.product]]

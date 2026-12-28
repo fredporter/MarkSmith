@@ -22,7 +22,7 @@ Swiss-army vision ([VISION.md](VISION.md)); full old -> new map in
 | --- | --- |
 | Vision, binders/missions, Documentation reader, USX, MCP, vault/workflow | MarkSmith `docs/` (+ `docs/guides/`) |
 | Secret Store, standalone companion, snacks system spec, Popcorn, bridge | Snackbar `docs/` |
-| Feeds, CogSend/push-only social, media slots, role & boundary | Feedmachine `docs/` |
+| Feeds, CogSend/push-only social, media slots, role & boundary | FeedMachine `docs/` |
 | Snack catalogue, boundary, inventory | SnackMachine `docs/` |
 | Grid/teletext, GridUI rendering contract, grid algebra | uCode `docs/` |
 | Distribution, Sonic host ops, CmMint, Depot, pathway | SonicScrewdriver `docs/` |

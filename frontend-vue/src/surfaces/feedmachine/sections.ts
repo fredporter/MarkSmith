@@ -1,25 +1,25 @@
 /**
- * Feedmachine surface sections.
+ * FeedMachine surface sections.
  *
  * One canonical home for the section vocabulary so deep links written by
  * older surfaces keep landing in the right place: interests arrive from
  * Settings and tab=social from the retired uiHub dashboard tab.
  *
- * Space settings are NOT a Feedmachine section any more (Fred,
+ * Space settings are NOT a FeedMachine section any more (Fred,
  * 2026-12-25, entry 55): they render in place under System > Space,
- * and the old Feedmachine workspace links redirect there — one settings
+ * and the old FeedMachine workspace links redirect there — one settings
  * surface, never a duplicate. `isSpaceSettingsLink` names those
  * legacy links for the router guard. Workspace became Space the same
  * day, with Space names wonderland / agentdigital / everland.
  */
-export type FeedmachineSection =
+export type FeedMachineSection =
   | "feeds"
   | "interests"
   | "social"
   | "dispatch";
 
 export const FEEDMACHINE_TABS: Array<{
-  id: FeedmachineSection;
+  id: FeedMachineSection;
   label: string;
   icon: string;
 }> = [
@@ -29,7 +29,7 @@ export const FEEDMACHINE_TABS: Array<{
   { id: "dispatch", label: "Dispatch", icon: "send" },
 ];
 
-const SECTION_ALIASES: Record<string, FeedmachineSection> = {
+const SECTION_ALIASES: Record<string, FeedMachineSection> = {
   feeds: "feeds",
   feed: "feeds",
   interests: "interests",
@@ -40,7 +40,7 @@ const SECTION_ALIASES: Record<string, FeedmachineSection> = {
   dispatches: "dispatch",
 };
 
-/** Legacy Feedmachine workspace-settings links; the router sends these
+/** Legacy FeedMachine workspace-settings links; the router sends these
  * to /system?tab=space, where the settings now live. */
 const SPACE_SETTINGS_ALIASES = new Set([
   "workspaces",
@@ -65,10 +65,10 @@ export function isSpaceSettingsLink(
 /** @deprecated Renamed with Workspace -> Space; kept for old imports. */
 export const isWorkspaceSettingsLink = isSpaceSettingsLink;
 
-export function resolveFeedmachineSection(
+export function resolveFeedMachineSection(
   section: unknown,
   tab?: unknown,
-): FeedmachineSection {
+): FeedMachineSection {
   for (const value of [section, tab]) {
     if (typeof value === "string") {
       const resolved = SECTION_ALIASES[value.trim().toLowerCase()];
@@ -88,13 +88,13 @@ export const SPACES = [
     id: "fredporter",
     name: "wonderland",
     mode: "User",
-    note: "Personal social Space, owned by Feedmachine.",
+    note: "Personal social Space, owned by FeedMachine.",
   },
   {
     id: "fitzroysttheatre",
     name: "agentdigital",
     mode: "User",
-    note: "Fitzroy Street Theatre social Space, owned by Feedmachine.",
+    note: "Fitzroy Street Theatre social Space, owned by FeedMachine.",
   },
   {
     id: "wizard",

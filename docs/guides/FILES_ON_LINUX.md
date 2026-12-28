@@ -3,7 +3,7 @@
 MarkSmith on Linux (the Dell is the Linux host; iMac = Apple host,
 MacBook = workstation) hosts the workspace; it does not take ownership of
 other applications' accounts or data. The Dell vault is `~/Vaults/User`
-(UnionFS retired; the Mac vault is `~/Documents/Vault`). Feedmachine is
+(UnionFS retired; the Mac vault is `~/Documents/Vault`). FeedMachine is
 Dell-canonical — its Google lane is Dell-only and Macs use the
 hosted-on-dell stub. Bookmarks, contacts (`.vcf`), and calendar/tasks
 (`.ics`) are the file types MarkSmith itself imports. For contacts and calendar/tasks, export stays with the apps that own the data;

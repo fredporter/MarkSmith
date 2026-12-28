@@ -87,7 +87,8 @@ const configTab = ref("spaces");
 .space-settings__roster {
   display: grid;
   gap: var(--usx-spacing-sm);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  /* No columns (Fred, 2026-12-28): full-width stacked cards. */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .space-settings__card {
@@ -110,7 +111,7 @@ const configTab = ref("spaces");
 }
 .space-settings__copy strong,
 .space-settings__copy span {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .space-settings__copy span,
 .space-settings__mode {

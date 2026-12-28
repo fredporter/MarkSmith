@@ -36,14 +36,14 @@
           </div>
           <dl class="space-cogsocial__secrets">
             <dt>Cloudflare</dt>
-            <dd>{{ space.cloudflare?.worker_url || "pending — own account/zone/worker" }}</dd>
+            <dd :title="space.cloudflare?.worker_url || undefined"><template v-for="(part, i) in softBreaks(space.cloudflare?.worker_url || 'pending — own account/zone/worker')" :key="i">{{ part }}<wbr /></template></dd>
             <template v-if="space.cloudflare?.profile">
               <dt>Profile</dt><dd>{{ space.cloudflare.profile }}</dd>
             </template>
             <dt>Feed</dt>
             <dd>{{ space.feed?.title || space.display_name }} ({{ space.feed?.format || "json" }})</dd>
             <dt>Media</dt>
-            <dd>{{ space.media?.library_path || "everland vault" }}</dd>
+            <dd :title="space.media?.library_path || undefined"><template v-for="(part, i) in softBreaks(space.media?.library_path || 'everland vault')" :key="i">{{ part }}<wbr /></template></dd>
             <dt>Handles</dt>
             <dd>{{ handleText(space) }}</dd>
             <template v-for="(present, kind) in space.secrets" :key="kind">
@@ -350,6 +350,11 @@ const agentPrompt = computed(() =>
   `Set up CogSend space ${form.slug || "<slug>"}: follow ` +
   "docs/COGSEND-SETUP.md, push-only, drafts only unscheduled, no " +
   "deploy without Fred tap, secrets only in Snackbar (presence only).");
+/* Split after /, ., - and _ so long URLs/paths wrap at those
+   joins first instead of mid-word (workers.de/v). */
+function softBreaks(value: string): string[] {
+  return value.split(/(?<=[/.\-_])/).filter(Boolean);
+}
 function redirectUri(platform: string): string {
   const base = form.cf_worker_url.trim()
     || "https://usocial.<account>.workers.dev";
@@ -488,10 +493,13 @@ onMounted(refresh);
 .space-cogsocial__error {
   color: var(--usx-color-danger);
 }
+/* No columns (Fred, 2026-12-28): cards stack full width, one per
+   row, so label/value rows and worker URLs get the whole surface
+   instead of a narrow grid cell. */
 .space-cogsocial__roster {
   display: grid;
   gap: var(--usx-spacing-sm);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .space-cogsocial__card,
@@ -512,7 +520,7 @@ onMounted(refresh);
 /* Stacked label/value: the old auto+1fr grid let long labels
    (app-encryption-key) squeeze values into a ~6-char column, so
    worker URLs and vault paths wrapped mid-token. Full-width values
-   wrap at natural breaks; anywhere only as overflow backstop. */
+   wrap at natural breaks; break-word only as overflow backstop. */
 .space-cogsocial__secrets {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -523,19 +531,19 @@ onMounted(refresh);
 }
 .space-cogsocial__secrets dt {
   color: var(--usx-color-on-surface-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .space-cogsocial__secrets dd {
   margin: 0 0 var(--usx-spacing-xs);
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .space-cogsocial__copy strong,
 .space-cogsocial__copy span,
 .space-cogsocial__pending li,
 .space-cogsocial__slide p {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .space-cogsocial__pending {
   display: grid;

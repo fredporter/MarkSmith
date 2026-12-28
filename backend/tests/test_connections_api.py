@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 from aiohttp import web
+from snackbar.connections.store import CollectionStore
 
 from app.api import connections_api as api
-from snackbar.connections.store import CollectionStore
 
 
 def request(method="GET", body=None, headers=None, connection=None):
@@ -237,8 +237,9 @@ async def test_cancel_is_a_conflict_when_no_sync_is_running(store):
 
 @pytest.mark.asyncio
 async def test_cancel_reaches_a_running_connection_before_the_adapter_gate(store, monkeypatch):
-    from app.services import run_control
     from snackbar.connections.engine import cancel_key
+
+    from app.services import run_control
 
     connection = store.configure("alice", "apple", {"collections": {}})
     store.health(connection["id"], state="running")

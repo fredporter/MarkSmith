@@ -234,6 +234,7 @@ def ensure_local_mcp_token() -> dict:
     if presence["mcp_token"]:
         return {"created": False, "present": True}
     import secrets as pysecrets
+
     from snackbar import secrets
 
     token = pysecrets.token_urlsafe(32)

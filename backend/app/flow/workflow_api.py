@@ -185,9 +185,7 @@ def _manual_access_still_valid(owner: str, admitted_scope: str | None = None) ->
         return False
     if admitted_scope is not None:
         try:
-            from app.services.execution_authority import active_profile
-
-            from app.services.execution_authority import active_profile_name
+            from app.services.execution_authority import active_profile, active_profile_name
 
             _current_owner, role = active_profile()
             granted = _scope_for_role(role, active_profile_name())
@@ -224,7 +222,6 @@ def _execution_context(owner: str):
     workflow cannot claim developer authority by naming it in a body or a step.
     """
     from app.core.execution_context import ExecutionContext
-
     from app.services.execution_authority import active_profile_name
 
     role = _active_role()

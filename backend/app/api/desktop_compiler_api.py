@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 from aiohttp import web
 
+
 # ---------------------------------------------------------------- schema ---
 # (name, group, label, kind, default, choices-or-(min,max))
 # kind: enum | int | bool | string | color | list

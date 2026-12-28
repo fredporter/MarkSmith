@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-
 from snackbar.connections.store import CollectionStore
+
 from app.services.standard_handoff import (
     MAX_BYTES,
     import_standard,

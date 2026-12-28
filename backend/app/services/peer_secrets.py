@@ -157,8 +157,7 @@ def _hkdf(ikm: bytes, salt: bytes, info: bytes) -> bytes:
 
 def new_age_identity() -> tuple[str, str]:
     """Ephemeral (identity, recipient); identity never leaves memory."""
-    from cryptography.hazmat.primitives.asymmetric.x25519 import (
-        X25519PrivateKey)
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
     priv = X25519PrivateKey.generate()
     recipient = _bech32_encode("age", priv.public_key().public_bytes_raw())
     identity = _bech32_encode(
@@ -171,8 +170,7 @@ def recipient_fingerprint(recipient: str) -> str:
 
 
 def age_encrypt(recipient: str, plaintext: bytes) -> bytes:
-    from cryptography.hazmat.primitives.asymmetric.x25519 import (
-        X25519PrivateKey, X25519PublicKey)
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
     from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
     pub = _bech32_decode("age", recipient)
     if len(pub) != 32:
@@ -202,8 +200,7 @@ def age_encrypt(recipient: str, plaintext: bytes) -> bytes:
 
 
 def age_decrypt(identity: str, ciphertext: bytes) -> bytes:
-    from cryptography.hazmat.primitives.asymmetric.x25519 import (
-        X25519PrivateKey, X25519PublicKey)
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
     from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
     secret = _bech32_decode("age-secret-key-", identity)
     if len(secret) != 32:

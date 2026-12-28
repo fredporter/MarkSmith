@@ -9,7 +9,6 @@ from functools import wraps
 from urllib.parse import urlsplit
 
 from aiohttp import web
-
 from snackbar.clipboard.clipboard_buffer import (
     add_clipboard_item,
     capture_current_clipboard,
@@ -27,6 +26,7 @@ from snackbar.popcorn.system_snacks import (
     read_system_badges,
     run_system_snack,
 )
+
 from app.models.snack import SnackPriority, SnackType
 from app.services.snackbar_orchestrator import SnackbarOrchestrator
 

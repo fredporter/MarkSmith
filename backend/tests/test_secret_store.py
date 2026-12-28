@@ -91,8 +91,9 @@ def test_write_fails_closed_without_keychain():
 
 
 def _write_legacy(tmp_path, payload):
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     import secrets as pysecrets
+
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     key = pysecrets.token_bytes(32)
     (tmp_path / ".store_key").write_bytes(key)

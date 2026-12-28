@@ -1,6 +1,6 @@
 """Developer gate (Wizard name+role) and Ghost read-only default."""
 from app.services.execution_authority import developer_gate_open, is_guest_role, scope_for_role
-from app.services.human_roles import capabilities_for, canonical_role
+from app.services.human_roles import canonical_role, capabilities_for
 from app.services.identity import Identity, Profile
 
 

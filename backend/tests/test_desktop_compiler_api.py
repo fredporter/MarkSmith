@@ -4,7 +4,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.api.desktop_compiler_api import (  # noqa: E402
-    compile_capsule, defaults, prose_to_sheet, render_sheet, validate_sheet,
+    compile_capsule,
+    defaults,
+    prose_to_sheet,
+    render_sheet,
+    validate_sheet,
 )
 
 

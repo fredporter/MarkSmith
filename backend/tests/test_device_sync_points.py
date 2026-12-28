@@ -1,5 +1,8 @@
 from app.services.device_sync_points import (
-    read_collections, records_page, sync_points, update_collection,
+    read_collections,
+    records_page,
+    sync_points,
+    update_collection,
 )
 
 

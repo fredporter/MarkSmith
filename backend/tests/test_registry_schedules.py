@@ -1,5 +1,6 @@
 from app.api.registry_api import schedules, snacks
 
+
 def test_schedules_cover_snacks_workflow_developer():
     rows = schedules()
     lanes = {r["lane"] for r in rows}

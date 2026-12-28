@@ -14,11 +14,11 @@ import pytest
 from aiohttp import web
 from aiohttp.streams import StreamReader
 from aiohttp.test_utils import make_mocked_request
+from snackbar.connections.engine import SyncEngine
+from snackbar.connections.store import CollectionStore
 
 import app.api.apps_api as apps_api
 import app.api.connections_api as connections_api
-from snackbar.connections.engine import SyncEngine
-from snackbar.connections.store import CollectionStore
 
 HTML = (
     '<DL><p><DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Favorites</H3><DL><p>'

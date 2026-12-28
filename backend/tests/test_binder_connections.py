@@ -3,14 +3,14 @@
 import asyncio
 
 import pytest
-
-from app.core.settings import settings
-from app.flow import binder_engine
-from app.services.binder_links import linked_records, sheet_links
 from snackbar.connections.apple import AppleAdapter
 from snackbar.connections.engine import SyncEngine
 from snackbar.connections.reconcile import selected
 from snackbar.connections.store import CollectionStore
+
+from app.core.settings import settings
+from app.flow import binder_engine
+from app.services.binder_links import linked_records, sheet_links
 
 
 def apple_config(binder, kinds):

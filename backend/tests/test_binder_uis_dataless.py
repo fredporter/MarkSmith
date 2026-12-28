@@ -2,7 +2,9 @@
 import errno
 from pathlib import Path
 from unittest.mock import patch
+
 from app.api import binder_uis_api as m
+
 
 def test_read_retries_after_edeadlk(tmp_path):
     f = tmp_path / "week.md"; f.write_text("hello")

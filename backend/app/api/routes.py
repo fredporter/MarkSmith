@@ -324,8 +324,8 @@ def register_routes(app: web.Application) -> None:
         handle_binder_audit,
         handle_binder_authorise,
         handle_binder_create,
-        handle_binder_decisions_get,
         handle_binder_dashboard,
+        handle_binder_decisions_get,
         handle_binder_decisions_post,
         handle_binder_delete,
         handle_binder_draft_update,
@@ -703,7 +703,6 @@ def register_routes(app: web.Application) -> None:
     # ── Advanced Tools Catalogue (K13: labelled Wizard-workspace read model) ──
     try:
         from .advanced_tools_api import register_advanced_tools_routes
-
         from .developer_api import wizard_dev_enabled
 
         if wizard_dev_enabled(): register_advanced_tools_routes(app)

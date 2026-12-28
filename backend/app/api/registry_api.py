@@ -12,7 +12,9 @@ import sqlite3
 import subprocess
 import time
 from pathlib import Path
+
 from aiohttp import web
+
 DEV={"usx-recipe","usx-typography-audit","muse-code-everyday","uflow-handoff"}
 DEVICE_HINTS=("device","snackbar","apple","clipboard","popcorn")
 def classify(name):

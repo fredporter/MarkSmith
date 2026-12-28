@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 from aiohttp import web
+from snackbar.connections.store import CollectionStore
 
 from app.api import connections_api as api
 from app.services import contacts_actions as actions
-from snackbar.connections.store import CollectionStore
 
 
 @pytest.fixture

@@ -6,9 +6,9 @@ import json
 import sqlite3
 
 import pytest
+from snackbar.connections.store import CollectionStore
 
 from app.services import contact_taxonomy as taxonomy
-from snackbar.connections.store import CollectionStore
 from app.services.feed_store import FeedServer
 
 

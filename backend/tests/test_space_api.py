@@ -81,8 +81,10 @@ def test_cogsocial_applicability_is_honest_per_platform(tmp_path):
 
 def test_mac_proxy_blocks_deploy_and_schedule(monkeypatch):
     import asyncio
+
     from aiohttp import web
     from aiohttp.test_utils import TestClient, TestServer
+
     from app.api import feedmachine_adapter as adapter
 
     assert adapter.FEEDMACHINE_HOST == "everland"

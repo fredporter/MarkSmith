@@ -9,7 +9,6 @@ from app.services.schedule_block import (
     render_schedule,
 )
 
-
 STARTER = '''RECIPE "wonderland"
 VERSION 1
 DEVICE wonderland

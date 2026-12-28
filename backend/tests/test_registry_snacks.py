@@ -1,6 +1,7 @@
 from app.api import registry_api
 from app.api.registry_api import skills, snacks
 
+
 def test_snacks_registered_as_device_skills():
     device = skills()["device"]
     ids = {d["id"] for d in device}

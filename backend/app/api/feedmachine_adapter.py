@@ -79,7 +79,11 @@ def _motif_presets() -> dict:
 
 
 def _generate_bob(*, motif: str, palette_id: str, steps: int, delay_ms: int, bob_id: str, bob_name: str):
-    from app.services.uvector_bob import compile_svg_to_bob, compile_svgs_to_gif, generate_vector_motif
+    from app.services.uvector_bob import (
+        compile_svg_to_bob,
+        compile_svgs_to_gif,
+        generate_vector_motif,
+    )
     frames = generate_vector_motif(motif, palette_id=palette_id, steps=steps)
     gif_bytes = compile_svgs_to_gif(frames, delay_ms=delay_ms, palette_id=palette_id)
     bob_def = compile_svg_to_bob(frames[0], id=bob_id, name=bob_name, palette_id=palette_id)
@@ -172,6 +176,7 @@ def build_host():
         return _host
     load_feedmachine()
     from feedmachine.host import FeedmachineHost
+
     from app.core.canon_guard import CanonWriteDenied, find_element_asset
     from app.services.device_calc import calc_display_capability, calc_storage_capacity
     from app.services.email_dispatch import compile_prose_email

@@ -31,7 +31,14 @@ export function usePwa() {
   let dwellTimer: ReturnType<typeof setTimeout> | undefined;
   const updateOnline = () => { online.value = navigator.onLine; void checkBackend(); };
   const captureInstall = (event: Event) => { event.preventDefault(); installEvent.value = event as InstallPromptEvent; };
-  const canInstall = computed(() => dwellComplete.value && Boolean(installEvent.value) && localStorage.getItem(INSTALL_DISMISSED) !== "true");
+  // Already installed / running as the WebApp (Chromium --app is
+  // minimal-ui, installed PWA is standalone): never nag to install
+  // what is already open as an app (Fred 2026-12-29).
+  const isAppWindow = typeof window !== "undefined" && (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: minimal-ui)").matches ||
+    (navigator as { standalone?: boolean }).standalone === true);
+  const canInstall = computed(() => !isAppWindow && dwellComplete.value && Boolean(installEvent.value) && localStorage.getItem(INSTALL_DISMISSED) !== "true");
 
   async function install() {
     const event = installEvent.value;
@@ -75,7 +82,7 @@ export function usePwa() {
     healthTimer = setInterval(checkBackend, 15000);
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
-    window.addEventListener("beforeinstallprompt", captureInstall);
+    if (!isAppWindow) window.addEventListener("beforeinstallprompt", captureInstall);
     dwellTimer = setTimeout(() => { dwellComplete.value = true; }, 30_000);
   });
   onBeforeUnmount(() => {

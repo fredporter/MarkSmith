@@ -101,7 +101,7 @@ def _secret_present(namespace: str, client: str) -> bool:
     """Presence-only check via the SnackMachine broker; fail closed."""
     try:
         import sys
-        snackbar = Path.home() / "Code" / "SnackMachine"
+        snackbar = Path.home() / "Code" / "Snackbar"
         if str(snackbar) not in sys.path:
             sys.path.insert(0, str(snackbar))
         from snackbar import secrets

@@ -23,6 +23,7 @@ DEFAULT_SESSION_WS_HANDLER = "ucode_runtime.session_runtime.handle_ucode_session
 DEFAULT_LIBRARY_REGISTRAR = "ucode_runtime.software_library.register_software_library_routes"
 DEFAULT_DEPOT_REGISTRAR = "ucode_runtime.depot_status.register_depot_routes"
 DEFAULT_INFO_REGISTRAR = "ucode_runtime.runtime_info.register_runtime_info_routes"
+DEFAULT_TELETEXT_SETS_REGISTRAR = "ucode_runtime.teletext_sets.register_teletext_sets_routes"
 DEFAULT_CEEFAX_STORE_FACTORY = "ucode_runtime.ceefax.CeefaxStore"
 
 def _ensure_ucode_path() -> None:
@@ -196,3 +197,19 @@ def register_runtime_info_routes(app: Any) -> None:
         )
     registrar(app)
     log.info("uCode runtime capability route registered")
+
+
+def register_teletext_sets_routes(app: Any) -> None:
+    """Register the shipped classic teletext sets for the reader surface."""
+    registrar_path = os.environ.get(
+        "UCORE_TELETEXT_SETS_REGISTRAR",
+        DEFAULT_TELETEXT_SETS_REGISTRAR,
+    )
+    registrar = _resolve_callable(registrar_path)
+    if registrar is None:
+        raise RuntimeError(
+            "External uCode teletext-sets registrar is unavailable. "
+            "Set UCORE_UCODE_PATH or UCORE_TELETEXT_SETS_REGISTRAR."
+        )
+    registrar(app)
+    log.info("uCode teletext sets routes registered")

@@ -581,6 +581,18 @@
           >
             Graphics
           </button>
+          <select
+            v-if="teletextShowControls && teletextMode === 'reader'"
+            class="layer-map-selector__btn"
+            aria-label="Teletext demo set"
+            :value="teletextDemoName"
+            @change="selectTeletextDemo(($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">Reader pages</option>
+            <option v-for="set in teletextDemoSets" :key="set.name" :value="set.name">
+              {{ set.name }} · P{{ set.pages[0] }}
+            </option>
+          </select>
           <button
             v-if="teletextShowControls && teletextMode === 'reader'"
             class="layer-map-selector__btn"
@@ -903,7 +915,7 @@ import type { LayerMap } from "@udos/gridcore/seeds/layer-map";
 import worldMapSeed from "@ucode-seeds/layers/world-map.json";
 import moonMapSeed from "@ucode-seeds/layers/moon.json";
 import regionMapSeed from "@ucode-seeds/layers/region.json";
-import { TeletextPageProvider, type LibrarySnapshot } from "@udos/gridcore/teletext";
+import { loadAfterHoursEdition, TeletextPageProvider, type AfterHoursProvider, type LibrarySnapshot } from "@udos/gridcore/teletext";
 import {
   type VaultDoc,
   type VaultLibrary,
@@ -2305,6 +2317,7 @@ function loadTabContent(tabId?: string) {
     case "teletext":
       renderTeletextPage();
       if (isSonicCataloguePage(teletextPage.value)) void loadSonicTeletextCatalogue();
+      void loadTeletextDemoSets();
       if (!vaultLoaded.value) void loadVaultContent();
       else void fetchDocContentForPage(teletextPage.value);
       break;
@@ -2497,6 +2510,45 @@ function linkedTeletextPage(value: unknown): number | null {
 const teletextReader = ref(createTeletextReaderState(linkedTeletextPage(route.query.page) ?? 100));
 const sonicTeletextProvider = ref<TeletextPageProvider | null>(null);
 const sonicCatalogueState = ref<"idle" | "loading" | "ready" | "unavailable">("idle");
+
+/* Shipped classic teletext demo sets (uCode library/teletext, 35 sets).
+   Selecting one mounts its authored pages in the reader at their own
+   page numbers, overriding vault pages while the demo is active. */
+interface TeletextDemoSet { name: string; columns: number; pages: number[] }
+const teletextDemoSets = ref<TeletextDemoSet[]>([]);
+const teletextDemoName = ref("");
+const teletextDemoProvider = ref<AfterHoursProvider | null>(null);
+
+async function loadTeletextDemoSets() {
+  if (teletextDemoSets.value.length) return;
+  try {
+    const response = await fetch(`${UCORE_API}/api/ucode/teletext/sets`);
+    if (!response.ok) return;
+    const payload = await response.json() as { sets?: TeletextDemoSet[] };
+    teletextDemoSets.value = (payload.sets ?? []).filter(set => set.columns === 40);
+  } catch { /* demo selector simply stays empty */ }
+}
+
+async function selectTeletextDemo(name: string) {
+  teletextDemoName.value = name;
+  if (!name) {
+    teletextDemoProvider.value = null;
+    teletextPage.value = 100;
+    renderTeletextPage();
+    return;
+  }
+  try {
+    const { provider } = await loadAfterHoursEdition(
+      `${UCORE_API}/api/ucode/teletext/sets/${name}`,
+    );
+    teletextDemoProvider.value = provider;
+    teletextPage.value = provider.indexPage;
+  } catch {
+    teletextDemoProvider.value = null;
+    teletextDemoName.value = "";
+  }
+  renderTeletextPage();
+}
 
 async function loadSonicTeletextCatalogue() {
   if (sonicCatalogueState.value === "loading" || sonicCatalogueState.value === "ready") return;
@@ -3101,7 +3153,14 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
   const fallbackLines = libraryPage
     ? sonicTeletextFallbackLines(page, sonicCatalogueState.value, sonicPage !== undefined)
     : null;
-  const content = libraryPage ? {
+  const demoPage = teletextDemoProvider.value?.ownsPage(page)
+    ? teletextDemoProvider.value.resolvePage(page)
+    : null;
+  const content = demoPage ? {
+    title: demoPage.title,
+    colour: 6,
+    lines: demoPage.content,
+  } : libraryPage ? {
     title: sonicPage?.title ?? "Software Library",
     colour: 6,
     lines: sonicPage?.content ?? fallbackLines ?? [],
@@ -3112,7 +3171,7 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
     vaultDocCache,
     teletextSubpage: subpage,
   });
-  if (page === 100) {
+  if (page === 100 && !demoPage) {
     content.lines = [...content.lines, "  Software Library ........ 600", "  NMS REFERENCE ....... 700"];
   }
   const regions = teletextReaderRegions(
@@ -3121,12 +3180,19 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
     r,
     TELETEXT_FASTEXT,
   );
-  let buf = renderReaderTeletextPage(page, { ...content, composition: undefined }, {
-    cols: c,
-    rows: r,
-    clock,
-    subpage,
-  });
+  // Demo pages are authored 40x25 designs: paint their rows verbatim
+  // instead of the reader chrome, which would offset and truncate them.
+  let buf = demoPage
+    ? demoPage.content.slice(0, r).reduce(
+        (grid, line, row) => writeString(grid, 0, row, line, 7, 0),
+        createBuffer(c, r),
+      )
+    : renderReaderTeletextPage(page, { ...content, composition: undefined }, {
+        cols: c,
+        rows: r,
+        clock,
+        subpage,
+      });
 
   // The original compositions reserved a second panel to the right of the
   // text. Place their artwork below the copy on a single Teletext page.
@@ -3148,8 +3214,10 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
   const pageTitle = document ? docTitle(document) : content.title;
   const shortClock = clock.trim().split(/\s+/).at(-1) ?? "";
   const sectionAccent = PUBLIC_LIBRARY_DEFS.find(def => def.page === Math.floor(page / 100) * 100)?.colour;
-  buf = renderTeletextMasthead(buf, page, pageTitle, shortClock, sectionAccent ?? content.colour ?? 6, page === 100 ? "boxed" : "section");
-  buf = writeString(buf, 6, r - 1, "uCODE", 7, 4);
+  if (!demoPage) {
+    buf = renderTeletextMasthead(buf, page, pageTitle, shortClock, sectionAccent ?? content.colour ?? 6, page === 100 ? "boxed" : "section");
+  }
+  if (!demoPage) buf = writeString(buf, 6, r - 1, "uCODE", 7, 4);
 
   // Row r-1 — status bar (blue): page, channel, subpage, clock.
   const subpages = content.subpages ?? 1;
@@ -3167,7 +3235,7 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
     (subpages > 1
       ? `${subpage + 1}/${subpages}`
       : stateLabel || `P${page}`);
-  buf = writeString(buf, 12, r - 1, subLabel, 7, 4);
+  if (!demoPage) buf = writeString(buf, 12, r - 1, subLabel, 7, 4);
 
   return { grid: buf, regions, pageTitle };
 }

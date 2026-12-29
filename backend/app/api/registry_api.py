@@ -37,7 +37,7 @@ SNACKS=[
  {"id":"apple-intelligence-shortcuts","title":"Apple Intelligence Shortcuts","kind":"apple-intelligence","detail":"AI Shortcuts per binder, run from the device.","status":"setup"},
  {"id":"snackbar-secret-store","title":"Secret Store","kind":"device","detail":"Keychain-backed secrets broker, metadata only to agents.","status":"live"},
  {"id":"snackbar-clipboard","title":"Clipboard","kind":"device","detail":"Device clipboard exchange with the Vault.","status":"setup"},
- {"id":"snackbar-popcorn-menu","title":"Popcorn menu","kind":"device","detail":"Menu-bar launcher for surfaces and routines.","status":"live"},
+ {"id":"snackbar-popcorn-menu","title":"SnackShack menu","kind":"device","detail":"Menu-bar launcher for surfaces and routines.","status":"live"},
  {"id":"snackbar-collections","title":"Binder collections","kind":"device","detail":"Per-binder Apple collections (Reminders, Notes, Contacts).","status":"setup"},
 ]
 AI_SHORTCUTS = ("AI - Summarise", "AI - Rewrite Professional", "AI - Compose",

@@ -63,7 +63,7 @@ const cards = computed(() => [
     to: { path: '/snackbar', query: { tab: 'device' } }, action: 'Open Device',
   },
   {
-    id: 'popcorn', icon: 'theaters', title: 'Popcorn menu',
+    id: 'popcorn', icon: 'theaters', title: 'SnackShack menu',
     status: snackStatus('snackbar-popcorn-menu'),
     detail: 'Menu-bar launcher for surfaces and routines.',
     to: { path: '/snackbar', query: { tab: 'snacks' } }, action: 'Open Snacks',

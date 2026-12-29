@@ -66,7 +66,7 @@ key into chat, a config file, or an `.env` line.
 | MarkSmith shell & host | `frontend-vue` | USX UI shell, Mission Control, document edition review |
 | Backend | `backend/` | Governed APIs, missions/tasks, vault indexing, publishing |
 | Knowledge library | `backend/app/knowledge/` | Filesystem-first vault discovery/indexing/search over the configured vault roots (per-host paths above) |
-| Snackbar | standalone repo | Apple sync, clipboard, Popcorn menu, Secret Store |
+| Snackbar | standalone repo | Apple sync, clipboard, SnackShack menu, Secret Store |
 | FeedMachine | standalone repo, Dell-canonical | Feeds/newsreader/social; Macs use the hosted-on-dell stub |
 | SonicScrewdriver | standalone repo | Distribution: install/update, Depot, host checks |
 

@@ -37,7 +37,7 @@ No silent rewrites on boot — loads resolve through the alias table.
 Consolidated onto it: `publishing_capabilities()`, direct Google
 (`direct_google` / admin=`grant_revoke`), assistant capabilities,
 edition/canon/catalogue/skills gates (via `has_publishing_capability`),
-execution scope, Popcorn menu, schedule/maintenance admin, device-name
+execution scope, SnackShack menu, schedule/maintenance admin, device-name
 change. Profile switching requires an existing profile (no auto-create
 elevation); unauthenticated switching is refused. `map-inbound` stays
 mapping-only (D4): response carries `suggested_human_role` as data with

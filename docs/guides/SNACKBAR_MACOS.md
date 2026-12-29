@@ -8,7 +8,7 @@ the supported install path and what `scripts/setup.sh` does), then follow the
 and the [backend environment guide](BACKEND_ENVIRONMENT.md) for maintainer
 environment repair.
 
-## Popcorn menu bar
+## SnackShack menu bar
 
 Run from the MarkSmith checkout in Terminal:
 
@@ -20,10 +20,10 @@ launchctl print "gui/$(id -u)/com.udos.ucore-menu"
 Open the Popcorn icon in the menu bar. Choose **Clipboard → Open Full Clipboard
 History**, or press **Control–Command–V** to open the quick browser. If the
 shortcut is unavailable, use the menu and check the macOS privacy settings for
-the process running the Popcorn menu (legacy label `com.udos.ucore-menu`). Set `UCORE_CLIPBOARD_SHORTCUT` when running
+the process running the SnackShack menu (legacy label `com.udos.ucore-menu`). Set `UCORE_CLIPBOARD_SHORTCUT` when running
 the installer to override the default, using a value such as `ctrl+opt+v`.
 
-The Popcorn menu LaunchAgent starts at login. To remove it, run
+The SnackShack menu LaunchAgent starts at login. To remove it, run
 `bash scripts/install_ucore_menu_launchd.sh --uninstall`.
 
 ## Safari web app
@@ -47,9 +47,9 @@ web app's **Snackbar → Install** tab contains the local installer URL and
 the downloadable icon. Move the Safari web app to the Trash from your home
 Applications folder to remove it.
 
-## Customize the Snackbar menu
+## Customize the SnackShack menu
 
-Open **Snackbar → Customize Popcorn menu** as the Mac’s owner or wizard.
+Open **Snackbar → Customize SnackShack menu** as the Mac’s owner or wizard.
 Rename, hide, or reorder Open UI Hub, Services Health, SnackMachine, and
 Clipboard, then choose **Save menu**. Popcorn applies changes on its next
 refresh, within about 30 seconds. **Restore defaults** stages the original

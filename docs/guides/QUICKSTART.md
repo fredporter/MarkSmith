@@ -20,7 +20,7 @@ optional and come after this works — see the README. Developer Mode lives
 in Settings (Wizard workspace; user/developer tasks hidden from each
 other); it is not called Advanced or Engineering mode.
 
-Open [User Setup](http://127.0.0.1:5175/setup). You can revisit it from Settings → User Setup Story. For the Popcorn menu, Clipboard and Safari Dock app, see [Install Snackbar on macOS](SNACKBAR_MACOS.md). For local models, apps and skills, see *Offline models, apps and skills*.
+Open [User Setup](http://127.0.0.1:5175/setup). You can revisit it from Settings → User Setup Story. For the SnackShack menu, Clipboard and Safari Dock app, see [Install Snackbar on macOS](SNACKBAR_MACOS.md). For local models, apps and skills, see *Offline models, apps and skills*.
 
 ## How to read the status labels
 

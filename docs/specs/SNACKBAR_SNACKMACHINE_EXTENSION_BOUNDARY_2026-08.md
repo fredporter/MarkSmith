@@ -2,7 +2,7 @@
 
 ## Decision
 
-- Snackbar and Popcorn menu stay in uCore core runtime.
+- Snackbar and SnackShack menu stay in uCore core runtime.
 - SnackMachine moves to a separate extension repository.
 - Core must remain useful without SnackMachine installed.
 
@@ -15,7 +15,7 @@
 ## Core Responsibilities (uCore)
 
 - Backend daemon bootstrap and health endpoints.
-- Popcorn menu lifecycle and launchd integration.
+- SnackShack menu lifecycle and launchd integration.
 - Surface navigation and service controls (backend/frontend/menu).
 - Base snack APIs that are safe without external extension.
 - Stable extension contract endpoints and capability checks.

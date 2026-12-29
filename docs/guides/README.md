@@ -31,7 +31,7 @@ are labelled as such.
 | [Install MarkSmith on macOS](INSTALL_MACOS.md) | You are installing MarkSmith on a Mac for the first time (easy install: Sonic 0.1.0) |
 | [Offline models, apps and skills](OFFLINE_MODELS_APPS_AND_SKILLS.md) | You want local AI, or a straight answer about apps and skills |
 | [Recovery](RECOVERY.md) | Something that was running is now broken |
-| [Install Snackbar on macOS](SNACKBAR_MACOS.md) | You want the Popcorn menu, clipboard and Safari dock app |
+| [Install Snackbar on macOS](SNACKBAR_MACOS.md) | You want the SnackShack menu, clipboard and Safari dock app |
 
 ## Maintainer & installation-administrator (external)
 

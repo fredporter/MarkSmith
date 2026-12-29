@@ -3,7 +3,7 @@
 Tests complete user workflows:
 - Backend startup and health check
 - Frontend load and rendering
-- Popcorn menu interaction
+- SnackShack menu interaction
 - API endpoints
 - Error recovery
 

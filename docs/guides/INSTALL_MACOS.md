@@ -98,7 +98,7 @@ is always your manual step on the machine.
 
 1. Confirm the frontend opens at `http://127.0.0.1:5175` and finish
    [first-time setup](QUICKSTART.md) in the browser.
-2. Optional, same machine: the Popcorn menu bar, clipboard history and Safari
+2. Optional, same machine: the SnackShack menu bar, clipboard history and Safari
    Dock app — see [Install Snackbar on macOS](SNACKBAR_MACOS.md).
 3. Local AI: no Ollama on the Dell; Apple Intelligence on the iMac is
    reached from Linux via the Snackbar bridge (fail-closed). You can also

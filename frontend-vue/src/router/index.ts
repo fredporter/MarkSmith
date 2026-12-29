@@ -473,7 +473,7 @@ router.onError((error, to) => {
   if (lastReloadTarget === target) {
     window.sessionStorage.removeItem(DYNAMIC_IMPORT_RELOAD_KEY);
     publishRuntimeWarning(
-      "A surface failed to load. Reload the page to retry. If the error continues, restart the uCore frontend and open the page again.",
+      "A surface failed to load. Reload the page to retry. If the error continues, restart the MarkSmith frontend and open the page again.",
     );
     return;
   }
@@ -482,7 +482,7 @@ router.onError((error, to) => {
   window.location.assign(target);
 });
 
-// Update document title
+// Update document title after each successful navigation.
 router.afterEach((to, _from, failure) => {
   if (failure) return;
   if (typeof window !== "undefined") {
@@ -496,5 +496,5 @@ router.afterEach((to, _from, failure) => {
   }
 
   const title = to.meta.title as string | undefined;
-  document.title = title ? `${title} — uCore` : "uCore";
+  document.title = title ? title + " - MarkSmith" : "MarkSmith";
 });

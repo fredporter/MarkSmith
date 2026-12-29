@@ -59,7 +59,7 @@
     <!-- Overlay Layer: chat bubble, toasts, alerts, popups, stories -->
     <OverlayLayer />
     <div v-if="pwa.canInstall || pwa.installMessage" class="app-install-banner" role="status">
-      <span>{{ pwa.installMessage || "Install uCore for faster offline access." }}</span>
+      <span>{{ pwa.installMessage || "Install MarkSmith for faster offline access." }}</span>
       <button v-if="pwa.canInstall" type="button" :disabled="pwa.installing" @click="installPwa">
         {{ pwa.installing ? "Opening…" : "Install" }}
       </button>
@@ -151,7 +151,7 @@ function reloadPage() {
 }
 
 async function installPwa() {
-  if (await pwa.install()) toast("uCore installed", "success");
+  if (await pwa.install()) toast("MarkSmith installed", "success");
 }
 
 onMounted(() => {

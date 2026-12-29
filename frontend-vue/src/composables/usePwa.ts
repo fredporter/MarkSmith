@@ -36,7 +36,7 @@ export function usePwa() {
   async function install() {
     const event = installEvent.value;
     if (!event) {
-      installMessage.value = "Installation is not available in this browser. Use its app or site menu to install uCore.";
+      installMessage.value = "Installation is not available in this browser. Use its app or site menu to install MarkSmith.";
       return false;
     }
     installing.value = true;
@@ -52,12 +52,12 @@ export function usePwa() {
       const accepted = choice.outcome === "accepted";
       installEvent.value = null;
       installMessage.value = accepted
-        ? "uCore was installed."
-        : "The install prompt was dismissed or could not open. Use the browser app menu to install uCore.";
+        ? "MarkSmith was installed."
+        : "The install prompt was dismissed or could not open. Use the browser app menu to install MarkSmith.";
       return accepted;
     } catch {
       installEvent.value = null;
-      installMessage.value = "This browser could not open its install prompt. Use the browser app or site menu to install uCore.";
+      installMessage.value = "This browser could not open its install prompt. Use the browser app or site menu to install MarkSmith.";
       return false;
     } finally {
       installing.value = false;

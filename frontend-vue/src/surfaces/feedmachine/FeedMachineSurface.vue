@@ -12,8 +12,8 @@
     />
     <div class="surface__content feedmachine-content">
       <UsxTopRow
-        title="FeedMachine"
-        kicker="FeedMachine"
+        title="FeedMaster"
+        kicker="FeedMaster"
         :description="descriptions[section]"
         :view="showViewToggle ? viewMode : undefined"
         view-label="Dispatch list or card view"
@@ -32,7 +32,7 @@
           <h3 id="feedmachine-social-heading">Social</h3>
           <p>
             CogSend workspaces, channels, drafts and scheduling, owned by
-            FeedMachine. Carousels keep authored order, up to
+            FeedMaster. Carousels keep authored order, up to
             {{ CAROUSEL_MAX_SLIDES }} slides per post.
           </p>
         </div>
@@ -47,11 +47,11 @@
 
 <script setup lang="ts">
 /**
- * FeedMachine surface: the canonical home for feeds, interests, social
+ * FeedMaster surface: the canonical home for feeds, interests, social
  * and dispatch. Existing panels are reused as-is — FeedsPanel
  * (workflow), InterestsSettingsPanel (system), SocialDashboardPanel
  * (dashboard) — so no logic is duplicated and their APIs stay
- * FeedMachine-owned. Space settings moved to System > Space
+ * FeedMaster-owned. Space settings moved to System > Space
  * (entry 55); the router redirects the old links there.
  */
 import { computed, ref } from "vue";
@@ -84,7 +84,7 @@ const section = computed<FeedMachineSection>(() =>
 const showViewToggle = computed(() => section.value === "dispatch");
 
 const descriptions: Record<FeedMachineSection, string> = {
-  feeds: "Incoming and outgoing feeds, normalised by FeedMachine.",
+  feeds: "Incoming and outgoing feeds, normalised by FeedMaster.",
   interests: "Your interest digest, sources and budgets.",
   social: "Publish from one workspace; carousels keep their order.",
   dispatch: "Ephemeral interactive stories and their responses.",

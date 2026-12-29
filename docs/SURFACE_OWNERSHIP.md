@@ -16,7 +16,7 @@ must not be used to recreate retired tabs.
 | Dashboard | `/` | Navigation and ecosystem overview |
 | Developer | `/developer` | Repositories, file preview, editing, diff and Git actions |
 | Intelligence | `/intelligence` | Chat, planning, models, agents, budget decisions and history |
-| Snackbar | `/snackbar` | Service health, feeds, skills, snacks, extensions, logs and MCP |
+| SnackMachine | `/snackbar` | Service health, feeds, skills, snacks, extensions, logs and MCP |
 | System | `/system` | System pages, variables, secrets, global and user settings |
 | Workflow | `/workflow` | User missions, tasks, automation, document editing and publishing |
 | uCode | `/ucode` | Terminal, teletext, pixel, grid, layer and glyph runtime tools |
@@ -54,6 +54,6 @@ Some operational data can be summarized on more than one surface, but it has
 one owner:
 
 - Intelligence owns agent use, model selection and budget decisions.
-- Snackbar may show agent process health and budget alerts.
+- SnackMachine may show agent process health and budget alerts.
 - `udos-budget` owns budget policy and persistence once its extension contract
   replaces the current in-core implementation.

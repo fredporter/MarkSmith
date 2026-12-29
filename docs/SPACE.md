@@ -2,7 +2,7 @@
 
 Workspace became Space (Fred, 2026-12-25). Space settings live in
 System > Space Setup (`/system?tab=space`); old workspace links
-(`?tab=workspace`, `?tab=workspace-settings`, FeedMachine
+(`?tab=workspace`, `?tab=workspace-settings`, FeedMaster
 `?section=workspace*`, `social-connect`) redirect there.
 
 ## Spaces
@@ -35,7 +35,7 @@ System > Space has three config tabs:
   the GUI/sudo step named in the tab.
 - **CogSocial** — per-Space CogSend secret presence (presence only,
   never values), drafts-only. CogSocial is the Linux/Dell social
-  lane; on macOS the tab says so honestly and links to FeedMachine
+  lane; on macOS the tab says so honestly and links to FeedMaster
   Social.
 
 API: `GET /api/system/space`, `GET /api/system/space/tailscale`,

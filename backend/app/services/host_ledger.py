@@ -1,6 +1,6 @@
 """One owner per job-day, across hosts.
 
-Two runtimes may run the same uCore build: the Snackbar Mac and an always-on CMMint
+Two runtimes may run the same uCore build: the SnackMachine Mac and an always-on CMMint
 drone. Ownership of a day's work therefore cannot be scoped to the codebase, and it
 cannot be scoped to the installation either — a cloned profile shares an install id.
 It has to be scoped to the *host*.

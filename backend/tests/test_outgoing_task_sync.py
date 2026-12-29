@@ -3,7 +3,7 @@
 - Task-to-Action Bridge (Shortcuts execution, Apple Reminders, Apple Notes, Mail Archiving)
 - Bi-directional Apple Sync (Reminders list creation, due dates, Notes, Mail archiving)
 - Activity Pod Resolution & Auto-Archival Rules
-- Dispatch RSVP conversion is covered in FeedMachine
+- Dispatch RSVP conversion is covered in FeedMaster
 """
 from __future__ import annotations
 

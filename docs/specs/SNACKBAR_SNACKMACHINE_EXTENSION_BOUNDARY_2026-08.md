@@ -1,21 +1,21 @@
-# Snackbar and SnackMachine Boundary (2026-08)
+# SnackMachine and SnackMachine Boundary (2026-08)
 
 ## Decision
 
-- Snackbar and SnackShack menu stay in uCore core runtime.
+- SnackMachine and SnackBar stay in uCore core runtime.
 - SnackMachine moves to a separate extension repository.
 - Core must remain useful without SnackMachine installed.
 
 ## Why
 
 - Popcorn is the entry point to UI Hub and core surfaces.
-- Snackbar owns daemon lifecycle, health, diagnostics, and routing.
+- SnackMachine owns daemon lifecycle, health, diagnostics, and routing.
 - Snack packaging and catalog workflows can evolve faster as an extension.
 
 ## Core Responsibilities (uCore)
 
 - Backend daemon bootstrap and health endpoints.
-- SnackShack menu lifecycle and launchd integration.
+- SnackBar lifecycle and launchd integration.
 - Surface navigation and service controls (backend/frontend/menu).
 - Base snack APIs that are safe without external extension.
 - Stable extension contract endpoints and capability checks.
@@ -34,7 +34,7 @@
 3. User can install SnackMachine extension for packaged snacks.
 4. Core detects extension presence and enables extension actions.
 
-## Popcorn Menu Spec (Core)
+## SnackBar Spec (Core)
 
 - Header: uCore and environment status.
 - Open UI Hub.

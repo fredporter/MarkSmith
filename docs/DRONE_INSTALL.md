@@ -4,7 +4,7 @@ Owner: uCore Engineering. One place for the whole lifetime of the always-on dron
 because the uninstall is part of the install: a drone you cannot cleanly remove is
 not a drone you can safely leave running in a cupboard.
 
-The drone runs the same uCore build as the Snackbar Mac. What differs is the host
+The drone runs the same uCore build as the SnackMachine Mac. What differs is the host
 role, the transport, and the fact that nobody is sitting in front of it.
 
 ## 1. Media from the Depot
@@ -54,7 +54,7 @@ Three things to understand rather than copy:
   Without it, `enforce_loopback` refuses to serve beyond 127.0.0.1 even with
   `UCORE_ALLOW_REMOTE=1`. Set `UCORE_ALLOW_REMOTE=1` as well, deliberately, and only
   on this host.
-* **`UCORE_CRONOVA_URL` stays loopback.** Cronova is a host-local supervisor; Snackbar
+* **`UCORE_CRONOVA_URL` stays loopback.** Cronova is a host-local supervisor; SnackMachine
   reads the drone's *ops projection*, never its scheduler console. Do not point this
   at the tailnet address.
 

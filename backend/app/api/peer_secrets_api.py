@@ -8,7 +8,7 @@ GET  /api/peer-secrets/status           presence/allowlist/audit metadata
 Serve is the only route a peer calls; it returns age ciphertext for
 allowlisted namespaces only and fails closed without the shared
 bridge token. Fetch routes are local Setup actions (same trust as
-the other in-page actions): values land in this device's Snackbar
+the other in-page actions): values land in this device's SnackMachine
 store and are never returned.
 """
 from __future__ import annotations

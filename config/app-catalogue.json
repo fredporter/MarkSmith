@@ -127,7 +127,7 @@
       "description": "GridCore 2D BASIC runtime and Amiga NetHack pod.",
       "provenance": {
         "source": "owner-managed checkout ~/Code/uCode",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
+        "attribution": "Sibling checkout discovered from the SnackMachine extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",
@@ -163,7 +163,7 @@
       "description": "Edition static compiler and publication pipeline.",
       "provenance": {
         "source": "owner-managed checkout ~/Code/PublishSmith",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
+        "attribution": "Sibling checkout discovered from the SnackMachine extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",
@@ -199,7 +199,7 @@
       "description": "Standalone media player and Steam living-room console.",
       "provenance": {
         "source": "owner-managed checkout ~/Code/HomeNook",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
+        "attribution": "Sibling checkout discovered from the SnackMachine extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",
@@ -235,7 +235,7 @@
       "description": "Standalone pattern music synthesis suite.",
       "provenance": {
         "source": "owner-managed checkout ~/Code/Groovebox",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
+        "attribution": "Sibling checkout discovered from the SnackMachine extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",
@@ -271,7 +271,7 @@
       "description": "Hardware diagnostics, explicit state intake and offline library lookup.",
       "provenance": {
         "source": "owner-managed checkout ~/Code/SonicScrewdriver",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
+        "attribution": "Sibling checkout discovered from the SnackMachine extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",
@@ -307,7 +307,7 @@
       "description": "Google Workspace OAuth and Gemini Studio bridge.",
       "provenance": {
         "source": "owner-managed checkout ~/Code/uCoreGoo",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
+        "attribution": "Sibling checkout discovered from the SnackMachine extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",
@@ -337,13 +337,13 @@
       "id": "snackmachine",
       "name": "SnackMachine",
       "type": "application",
-      "owner": "Product owners - Snackbar",
+      "owner": "Product owners - SnackMachine",
       "review_status": "discovered-unqualified",
       "licence": "unknown",
       "description": "Standalone action runner and Apple activity capture.",
       "provenance": {
         "source": "owner-managed checkout ~/Code/SnackMachine",
-        "attribution": "Sibling checkout discovered from the Snackbar extension catalogue; no licence review has been recorded."
+        "attribution": "Sibling checkout discovered from the SnackMachine extension catalogue; no licence review has been recorded."
       },
       "release": {
         "source": "host-tool",

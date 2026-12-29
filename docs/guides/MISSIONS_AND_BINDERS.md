@@ -25,8 +25,8 @@ stays findable.
 ## Routes
 
 The assistant surfaces moved: `/assistui/*` still resolves through the router, but it redirects
-(to the dashboard, or to a Snackbar tab depending on the requested tab). Link to the dashboard
-and the Snackbar routes instead of the old assistant paths.
+(to the dashboard, or to a SnackMachine tab depending on the requested tab). Link to the dashboard
+and the SnackMachine routes instead of the old assistant paths.
 
 ## The stack under every mission
 

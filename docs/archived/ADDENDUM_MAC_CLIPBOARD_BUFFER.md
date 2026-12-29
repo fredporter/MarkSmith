@@ -1,13 +1,13 @@
-# Addendum: Mac-Friendly Copy-Paste Buffer (Snackbar Spool Integration)
+# Addendum: Mac-Friendly Copy-Paste Buffer (SnackMachine Spool Integration)
 
 Version: 1.0  
 Status: Proposed + v0 backend implementation  
-Component: Snackbar / uConnect
+Component: SnackMachine / uConnect
 
 ## Purpose
 
 Provide a persistent, searchable, automatable clipboard history for macOS that
-stays local-first and integrates with Snackbar spool events.
+stays local-first and integrates with SnackMachine spool events.
 
 ## Implemented in v0 (This Repo)
 

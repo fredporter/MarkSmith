@@ -17,15 +17,15 @@ if str(BACKEND_DIR) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-# Snackbar is a sibling product. Prefer an explicit path, then the CI
+# SnackMachine is a sibling product. Prefer an explicit path, then the CI
 # checkout, then the local family checkout. Tests that import snackbar
 # still fail closed when none of those exist.
 _SNACKBAR_CANDIDATES = (
     Path(os.environ["UCORE_SNACKBAR_PATH"]).expanduser()
     if os.environ.get("UCORE_SNACKBAR_PATH")
     else None,
-    REPO_ROOT / "external" / "Snackbar",
-    REPO_ROOT.parent / "Snackbar",
+    REPO_ROOT / "external" / "SnackMachine",
+    REPO_ROOT.parent / "SnackMachine",
 )
 for _snackbar_root in _SNACKBAR_CANDIDATES:
     if _snackbar_root is not None and (_snackbar_root / "snackbar").is_dir():
@@ -43,7 +43,7 @@ def _snackbar_available() -> bool:
 
 
 def pytest_ignore_collect(collection_path, config):
-    """Snackbar is a private sibling. CI cannot check it out with GITHUB_TOKEN.
+    """SnackMachine is a private sibling. CI cannot check it out with GITHUB_TOKEN.
 
     Tests that import it run on a machine that has the checkout, and stay
     uncollected where the package is absent.
@@ -58,7 +58,7 @@ def pytest_ignore_collect(collection_path, config):
     # Match the sibling package only. Host module `app.core.snackbar` stays collected.
     if re.search(r"(?m)^\s*(?:from|import)\s+snackbar(?:\.|\s|$)", source):
         return True
-    # These host modules import Snackbar at module level, so collecting a test
+    # These host modules import SnackMachine at module level, so collecting a test
     # that imports them fails before any test runs.
     dependent = r"snacks|connections_api|apps_api|publish_api|executables_api|executable_registry"
     return re.search(

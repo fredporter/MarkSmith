@@ -70,7 +70,7 @@ DEVICES = (
         "os": "macOS",
         "lan_hosts": ["agentdigital.local"],
         "extra_services": [
-            {"name": "Snackbar bridge", "port": 8490, "path": "/health"},
+            {"name": "SnackMachine bridge", "port": 8490, "path": "/health"},
             {"name": "Ollama", "port": 11434, "path": "/api/version"},
         ],
     },
@@ -85,7 +85,7 @@ DEVICES = (
         "os": "macOS",
         "lan_hosts": ["wonderland.local"],
         "extra_services": [
-            {"name": "Snackbar bridge", "port": 8490, "path": "/health"},
+            {"name": "SnackMachine bridge", "port": 8490, "path": "/health"},
         ],
     },
 )

@@ -27,7 +27,7 @@ Files:
 
 - Native macOS tray access is discoverable and always visible.
 - Existing menu flow has low complexity and immediate utility.
-- It reuses local-first Snackbar clipboard APIs and spool model.
+- It reuses local-first SnackMachine clipboard APIs and spool model.
 
 ## Popover Target (Ideal Surface)
 

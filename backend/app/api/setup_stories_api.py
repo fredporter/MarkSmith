@@ -2,7 +2,7 @@
 
 A step shows only on the device that must do it, and only while it is
 not done. Three kinds, labelled in the page: one click (the backend
-does or checks it), paste a value (straight to the Snackbar Secret
+does or checks it), paste a value (straight to the SnackMachine Secret
 Store, never shown back), or manual (copy the Terminal command, do
 it, mark done). No step offers two ways to do the same thing.
 """
@@ -43,7 +43,7 @@ CATEGORY_LABELS = {"system": "System", "vault": "Vault",
 # step: reconcile authorizes everland itself. Details are one or two
 # plain sentences; namespaces/clients are unchanged so completed
 # steps stay completed.
-# FeedMachine/CogSend space stories are GENERATED from the registry
+# FeedMaster/CogSend space stories are GENERATED from the registry
 # (all_stories below) — every space incl. pending/new, never hand-listed.
 STORIES = [
     {
@@ -55,7 +55,7 @@ STORIES = [
              "publishsmith", "WordPress username", "secret",
              {"devices": ["everland"],
               "detail": "Paste the WordPress username for the "
-              "media library. It goes straight to Snackbar.",
+              "media library. It goes straight to SnackMachine.",
               "action": "peer-fetch-secret",
               "actionLabel": "Fetch from a peer",
               "secretFallback": True}),
@@ -176,7 +176,7 @@ STORIES = [
     },
     {
         # Samba password lives only in Samba on everland, never in
-        # Snackbar or chat; these steps record DONE markers only.
+        # SnackMachine or chat; these steps record DONE markers only.
         "id": "homenook-samba-kodak",
         "title": "KODAK Share — set up access",
         "workspace": "wizard", "category": "system",
@@ -422,7 +422,7 @@ STORIES = [
               "keys": [".ssh/id_ed25519", ".ssh/github_ed25519"],
               "alsoNamespaces": ["snackbar/ssh/wonderland/github-passphrase"],
               "detail": "One click encrypts both SSH keys on "
-              "wonderland. Passphrases go to Snackbar and are "
+              "wonderland. Passphrases go to SnackMachine and are "
               "never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt SSH keys"}),
@@ -432,7 +432,7 @@ STORIES = [
               "keys": [".ssh/id_ed25519", ".ssh/github_ed25519"],
               "alsoNamespaces": ["snackbar/ssh/agentdigital/github-passphrase"],
               "detail": "One click encrypts both SSH keys on "
-              "agentdigital. Passphrases go to Snackbar and are "
+              "agentdigital. Passphrases go to SnackMachine and are "
               "never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt SSH keys"}),
@@ -446,7 +446,7 @@ STORIES = [
               "detail": "One click encrypts every SSH key on "
               "everland, including the device login key, and wires "
               "the askpass helper and peer agent so git and mesh "
-              "logins keep working. Passphrases go to Snackbar and "
+              "logins keep working. Passphrases go to SnackMachine and "
               "are never shown. Safe to redo.",
               "action": "encrypt-local-ssh-keys",
               "actionLabel": "Encrypt SSH keys"}),
@@ -454,7 +454,7 @@ STORIES = [
              "Create this device's MCP token", "secret",
              {"devices": ["everland", "agentdigital", "wonderland"],
               "detail": "One click creates the token on this "
-              "device and stores it in Snackbar. It is never "
+              "device and stores it in SnackMachine. It is never "
               "shown. Restart the MCP listener afterwards.",
               "action": "generate-mcp-token",
               "actionLabel": "Create MCP token"}),
@@ -462,7 +462,7 @@ STORIES = [
              "Copy the GitHub token onto this device", "secret",
              {"devices": ["everland", "agentdigital", "wonderland"],
               "detail": "One click copies the token from this "
-              "device's GitHub login into Snackbar, never shown. "
+              "device's GitHub login into SnackMachine, never shown. "
               "No login here? Paste the token instead.",
               "linkLabel": "Open GitHub token settings",
               "link": "https://github.com/settings/tokens",
@@ -470,10 +470,10 @@ STORIES = [
               "actionLabel": "Copy from GitHub login",
               "secretFallback": True}),
             ("snackbar/snackbar/bridge/token", "snackbar",
-             "Add the Snackbar bridge token here", "secret",
+             "Add the SnackMachine bridge token here", "secret",
              {"devices": ["everland", "agentdigital", "wonderland"],
               "detail": "One click fetches it from agentdigital or "
-              "wonderland, age-encrypted, straight into Snackbar. "
+              "wonderland, age-encrypted, straight into SnackMachine. "
               "No peer awake? Paste it here, not into chat.",
               "action": "peer-fetch-secret",
               "actionLabel": "Fetch from a peer",
@@ -533,7 +533,7 @@ STORIES = [
 
 def _registry_spaces() -> list[dict]:
     import tomllib
-    path = Path.home() / "Code" / "Feedmachine" / "workspaces.toml"
+    path = Path.home() / "Code" / "FeedMaster" / "workspaces.toml"
     try:
         rows = tomllib.loads(path.read_text(encoding="utf-8")).get("workspace", [])
     except (OSError, tomllib.TOMLDecodeError):
@@ -570,7 +570,7 @@ def cogsend_stories() -> list[dict]:
               "then Verify in the wizard. Never wrangler login."}),
             (f"snackbar/feedmachine/{slug}/app-encryption-key",
              "feedmachine",
-             "Move the encryption key into Snackbar" if live
+             "Move the encryption key into SnackMachine" if live
              else "Generate/store the app encryption key",
              "migrate-encryption-key" if live else "secret",
              {"devices": ["everland"],
@@ -614,7 +614,7 @@ def cogsend_stories() -> list[dict]:
             ]
         stories.append({
             "id": f"feedmachine-{slug}",
-            "title": f"FeedMachine — {row.get('display_name') or slug} Space",
+            "title": f"FeedMaster — {row.get('display_name') or slug} Space",
             "workspace": slug, "category": "user", "hosts": ["Linux"],
             "requires": requires})
     return stories
@@ -711,7 +711,7 @@ _LEGACY_STEP_NAMESPACES = {
 
 
 def _present(namespace: str, client: str) -> bool:
-    """Metadata only via Snackbar broker: age store on Linux, Keychain on macOS."""
+    """Metadata only via SnackMachine broker: age store on Linux, Keychain on macOS."""
     try:
         if _secrets().exists(namespace, client):
             return True
@@ -1451,16 +1451,16 @@ def outstanding() -> list[dict]:
         collections = collections_story()
         if collections:
             out.append(collections)
-        # MacBook holds FeedMachine secret copies until migration to
-        # Dell; never ask for local FeedMachine secrets here. The
+        # MacBook holds FeedMaster secret copies until migration to
+        # Dell; never ask for local FeedMaster secrets here. The
         # step clears on a migrated marker, not on key absence: the
         # migration keeps MacBook originals, so presence alone made
         # this step unclearable.
         if _present(_cogsend_api_key("fitzroysttheatre"), "feedmachine") \
                 and not _present(FEEDMACHINE_MIGRATED_MARKER, "feedmachine"):
-            label = "Migrate FeedMachine secrets to dell-mint"
+            label = "Migrate FeedMaster secrets to dell-mint"
             out.append({"id": "feedmachine-on-dell-mint",
-                        "title": "FeedMachine — hosted on everland",
+                        "title": "FeedMaster — hosted on everland",
                         "workspace": "fitzroysttheatre",
                         "category": "system",
                         "missingSteps": [label],
@@ -1471,14 +1471,14 @@ def outstanding() -> list[dict]:
                                     "action": "feedmachine-migrate-to-dell",
                                     "actionLabel": "Move secrets to everland",
                                     "detail": "One click copies the "
-                                    "FeedMachine secrets from this Mac to "
+                                    "FeedMaster secrets from this Mac to "
                                     "everland, checked by hash. Originals "
                                     "stay here. Safe to redo."})]})
     return out
 
 
 # --- Collections Setup Story: disposable FST pilot -------------------
-# Outstanding while the fst binder collection is disabled in Snackbar
+# Outstanding while the fst binder collection is disabled in SnackMachine
 # collections.toml. Each step is verified live against the Apple app
 # (container + pilot item) only when Fred clicks Verify in the page;
 # the badge/outstanding read stays a cheap file check, no JXA.
@@ -1645,11 +1645,11 @@ def _store_verified(namespace: str, client: str, value: str) -> None:
     check = secrets.use(namespace, client)
     if hashlib.sha256(check.encode()).digest() != \
             hashlib.sha256(value.encode()).digest():
-        raise RuntimeError("Snackbar verification mismatch")
+        raise RuntimeError("SnackMachine verification mismatch")
 
 
 def migrate_encryption_key(workspace: str = "fitzroysttheatre") -> dict:
-    """Legacy MarkSmith namespace -> canonical FeedMachine namespace.
+    """Legacy MarkSmith namespace -> canonical FeedMaster namespace.
 
     On Dell/Linux the legacy key lives only in the MacBook Keychain, so
     this raises with the exact GUI migration command; secrets are never
@@ -1764,7 +1764,7 @@ async def handle_setup_stories(request):
 def _story_for_step(request, kind: str):
     """Story declaring a step of ``kind``, or None (route 404s).
 
-    Routes are story-generic: every FeedMachine Space story
+    Routes are story-generic: every FeedMaster Space story
     (fitzroysttheatre, fredporter, ...) posts to
     /api/setup-stories/{story_id}/<kind>. Hardcoding one story id
     here 404'd the other Spaces' CogSend steps on everland.
@@ -1942,7 +1942,7 @@ def macbook_reaudit(code_root: Path | None = None,
         vault_root = Path.home() / "Documents" / "Vault"
     if clipboard_dir is None and code_root is None:
         clipboard_dir = (Path.home() / "Library" / "Application Support"
-                         / "Snackbar")
+                         / "SnackMachine")
     findings, repos, tracked, untracked = [], 0, 0, 0
     vault_files = embedded_remotes = env_auth_files = 0
     permission_checks = 0
@@ -2055,7 +2055,7 @@ def macbook_reaudit(code_root: Path | None = None,
 
 def feedmachine_migrate_to_dell() -> dict:
     """Run the hash-verified MacBook -> Dell secret migration in-page."""
-    script = (Path.home() / "Code" / "Feedmachine" / "social"
+    script = (Path.home() / "Code" / "FeedMaster" / "social"
               / "scripts" / "migrate_secrets_to_dell.py")
     if not script.exists():
         raise RuntimeError(f"Migration script not found: {script}")
@@ -2073,7 +2073,7 @@ def feedmachine_migrate_to_dell() -> dict:
             f"{result.returncode}): " + " | ".join(tail))
     _store_verified(FEEDMACHINE_MIGRATED_MARKER, "feedmachine", "DONE")
     return {"ok": True, "verified": True,
-            "detail": "FeedMachine secrets migrated to dell-mint and "
+            "detail": "FeedMaster secrets migrated to dell-mint and "
                       "hash-verified; MacBook originals kept. "
                       + " | ".join(tail)}
 
@@ -2214,7 +2214,7 @@ def encrypt_local_ssh_keys() -> dict:
     from snackbar import ssh_keys
 
     device = _live_product_device()
-    # Land name is canonical; Snackbar reuses a legacy-namespace
+    # Land name is canonical; SnackMachine reuses a legacy-namespace
     # passphrase when one already exists (existing = complete).
     host = device
     home = Path.home()
@@ -2485,8 +2485,8 @@ def peer_fetch_story_secret(story_id: str, namespace: str) -> dict:
             peer = result.get("peer")
             result["detail"] = (
                 f"Fetched from {peer} over {result.get('route')}, "
-                "age-encrypted, stored in Snackbar."
-                if peer else "Already in Snackbar on this device.")
+                "age-encrypted, stored in SnackMachine."
+                if peer else "Already in SnackMachine on this device.")
             return result
     raise ValueError("namespace is not a declared setup step")
 

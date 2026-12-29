@@ -218,7 +218,7 @@ with known origin fields and revisions. Missing provenance requires evidence
 before it can be recorded.
 
 OK Assistant now selects a local model by purpose unless the user overrides
-the selection. Snackbar includes batch pull and update actions for explicit
+the selection. SnackMachine includes batch pull and update actions for explicit
 tagged model references. A mocked local service exercised the update batch.
 The live public index rebuilt 745 entries. Browser verification opened a
 Communication document through the topic group and displayed its metadata

@@ -81,8 +81,8 @@ const HUB_TABS = [
   { id: "dashboard", label: "Dashboard", icon: "home" },
   { id: "workflow", label: "Workflow", icon: "schedule" },
   { id: "server", label: "Server", icon: "dns" },
-  { id: "snackbar", label: "Snackbar", icon: "storefront" },
-  { id: "feedmachine", label: "FeedMachine", icon: "rss_feed" },
+  { id: "snackbar", label: "SnackMachine", icon: "storefront" },
+  { id: "feedmachine", label: "FeedMaster", icon: "rss_feed" },
 ];
 
 const activeHubTab = ref("dashboard");
@@ -105,7 +105,7 @@ watch(activeHubTab, (tabId) => {
   if (path) router.push(path);
 });
 
-// Social lives in FeedMachine now; /?tab=social redirects there in the router.
+// Social lives in FeedMaster now; /?tab=social redirects there in the router.
 watch(() => route.query.tab, () => {
   activeHubTab.value = "dashboard";
 });
@@ -144,7 +144,7 @@ const SURFACE_CARD_DATA: Record<
   },
   server: { title: "Server", description: "Local infrastructure and storage", icon: "dns", route: "/server", color: "var(--usx-color-info)" },
   snackbar: {
-    title: "Snackbar",
+    title: "SnackMachine",
     description: "Services and automation",
     icon: "dns",
     route: "/snackbar",

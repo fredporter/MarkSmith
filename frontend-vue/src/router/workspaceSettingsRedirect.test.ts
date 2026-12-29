@@ -2,9 +2,9 @@
 import { beforeEach, expect, it } from "vitest";
 import { router } from "./index";
 
-// Entry 55 (Fred, 2026-12-25): FeedMachine Space settings render in
+// Entry 55 (Fred, 2026-12-25): FeedMaster Space settings render in
 // place under System > Space (Workspace became Space the same day);
-// every old FeedMachine workspace link redirects there instead of
+// every old FeedMaster workspace link redirects there instead of
 // showing a duplicate settings surface.
 beforeEach(async () => {
   await router.replace("/");
@@ -34,7 +34,7 @@ it("keeps other query context and the hash through the redirect", async () => {
   expect(router.currentRoute.value.hash).toBe("#social-local");
 });
 
-it("leaves the other FeedMachine sections where they are", async () => {
+it("leaves the other FeedMaster sections where they are", async () => {
   await router.replace("/feeds?section=social");
   expect(router.currentRoute.value.path).toBe("/feeds");
   expect(router.currentRoute.value.query.section).toBe("social");

@@ -156,8 +156,8 @@
       </div>
       <div v-if="currentTab === 'space'" class="system-panel system-tab-shell">
         <h2 class="surface__panel-title">Space Settings</h2>
-        <!-- Entry 55: FeedMachine Space settings render in place
-             here; FeedMachine's old workspace links redirect to this tab. -->
+        <!-- Entry 55: FeedMaster Space settings render in place
+             here; FeedMaster's old workspace links redirect to this tab. -->
         <SpaceSettingsPanel />
       </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
@@ -254,7 +254,7 @@
               <UIcon name="open_in_new" aria-hidden="true" /> Sign in to GitHub
             </a>
             <p class="system-muted-copy">For Git and Actions on this device, sign in on the host with <code>gh auth login</code>.</p>
-            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in Snackbar Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
+            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in SnackMachine Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
             <form @submit.prevent="saveGitHubProfileToken">
               <label for="profile-github-token">GitHub API token</label>
               <div class="profile-card-actions">
@@ -319,7 +319,7 @@
               class="usx-btn system-action-btn"
               @click="goTo('/snackbar?tab=automation')"
             >
-              Open Snackbar Routines
+              Open SnackMachine Routines
             </button>
           </div>
         </div>
@@ -442,10 +442,10 @@
 import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 
 // Reconciled 2026-12-17: System owns only User/Device settings + Wizard tools.
-// Interests/Feeds -> FeedMachine (/feeds), Skills -> SnackMachine catalogue,
+// Interests/Feeds -> FeedMaster (/feeds), Skills -> SnackShack catalogue,
 // Pages -> Server > System Pages. Space settings render in place in
 // the Space tab (entry 55, 2026-12-25; Workspace became Space the same
-// day); FeedMachine links redirect here.
+// day); FeedMaster links redirect here.
 export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User Settings", icon: "person" },
   { id: "preferences", label: "Device Settings", icon: "devices" },
@@ -692,7 +692,7 @@ async function addSecret() {
     newSecretKey.value = "";
     newSecretValue.value = "";
     showAddSecret.value = false;
-    secretSaved.value = `${key} saved to the Snackbar Secret Store.`;
+    secretSaved.value = `${key} saved to the SnackMachine Secret Store.`;
   } catch {
     secretSaveError.value = "The local secret service is unavailable. Check the connection and retry.";
   } finally {

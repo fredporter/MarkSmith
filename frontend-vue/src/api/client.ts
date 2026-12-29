@@ -33,7 +33,7 @@ async function request<T>(
 }
 
 /**
- * @description Snackbar API — clipboard, maintenance, workflows, skills
+ * @description SnackMachine API — clipboard, maintenance, workflows, skills
  */
 export const snackbarApi = {
   baseUrl: SNACKBAR_API,

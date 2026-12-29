@@ -25,7 +25,7 @@ function paths() {
     codeRoot,
     backendRoot,
     python,
-    snackbarRoot: path.join(codeRoot, "Snackbar"),
+    snackbarRoot: path.join(codeRoot, "SnackMachine"),
     bridge: path.join(__dirname, "bridge.py"),
     udosHome: process.env.UDOS_HOME || path.join(codeRoot, ".udos"),
   };
@@ -38,7 +38,7 @@ function runBridge(request, token) {
   const locations = paths();
   for (const [label, file] of [
     ["MarkSmith Python runtime", locations.python],
-    ["Snackbar Secret Store source", locations.snackbarRoot],
+    ["SnackMachine Secret Store source", locations.snackbarRoot],
   ]) {
     if (!fs.existsSync(file)) {
       return Promise.reject(new Error(`${label} not found: ${file}`));

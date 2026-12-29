@@ -378,9 +378,9 @@ def register_routes(app: web.Application) -> None:
 
         register_snack_routes(app)
     except ImportError as e:
-        log.warning("Snack routes unavailable without Snackbar: %s", e)
+        log.warning("Snack routes unavailable without SnackMachine: %s", e)
 
-    # ── Snackbar Launchers & Activity ──────────────────────────────
+    # ── SnackMachine Launchers & Activity ──────────────────────────────
     try:
         from snackbar.modules_pkg.modules.launchers import register as register_launcher_routes
 
@@ -602,14 +602,14 @@ def register_routes(app: web.Application) -> None:
 
     # ── uCodePlus API (Vector Illustration & GridCore Engine) ──────────
 
-    # ── FeedMachine dispatch + interests (FeedMachine-owned routes) ──
+    # ── FeedMaster dispatch + interests (FeedMaster-owned routes) ──
     try:
         from .feedmachine_adapter import register_feedmachine_routes
 
         register_feedmachine_routes(app)
-        log.debug("FeedMachine dispatch/interests routes registered")
+        log.debug("FeedMaster dispatch/interests routes registered")
     except ImportError as e:
-        log.warning("FeedMachine routes not available: %s", e)
+        log.warning("FeedMaster routes not available: %s", e)
 
     # ── BitChat & Decentralized Mesh Transport API ───────────────────
     try:
@@ -691,7 +691,7 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Contract registry routes not available: %s", e)
 
-    # ── Snackbar Inbox API (ac963 S1: durable staging + Binder attach) ──
+    # ── SnackMachine Inbox API (ac963 S1: durable staging + Binder attach) ──
     try:
         from .inbox_api import register_inbox_routes
 

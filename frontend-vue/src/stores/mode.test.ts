@@ -37,7 +37,7 @@ describe("mutually hidden user/developer lanes", () => {
   });
   it("shows each entry only in its own mode", () => {
     const user = { title: "Book venue", binder: "fst" };
-    const dev = { title: "Fix Snackbar queue", binder: "wizard" };
+    const dev = { title: "Fix SnackMachine queue", binder: "wizard" };
     expect(entryVisibleInMode(user, false)).toBe(true);
     expect(entryVisibleInMode(user, true)).toBe(false);
     expect(entryVisibleInMode(dev, true)).toBe(true);

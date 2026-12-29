@@ -6,8 +6,8 @@ const reply = (route: Route, body: unknown) =>
   route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
 
 const allSteps = [
-  { label: 'Migrate encryption key to Snackbar', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
-  { label: 'CogSend API key into Snackbar', kind: 'cogsend-api-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/api-token' },
+  { label: 'Migrate encryption key to SnackMachine', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
+  { label: 'CogSend API key into SnackMachine', kind: 'cogsend-api-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/api-token' },
 ];
 
 async function mockApi(page: Page, theme: string) {
@@ -22,7 +22,7 @@ async function mockApi(page: Page, theme: string) {
       return reply(route, {
         outstanding: [{
           id: 'feedmachine-fitzroysttheatre',
-          title: 'FeedMachine / CogSend — Fitzroy St Theatre',
+          title: 'FeedMaster / CogSend — Fitzroy St Theatre',
           workspace: 'fitzroysttheatre',
           missingSteps: steps.map(step => step.label),
           steps,
@@ -50,9 +50,9 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
       .toBeVisible({ timeout: 20000 });
     await expect(page.locator('.surface-tab-nav__label', { hasText: 'Setup' }).first()).toHaveText('Setup');
     await expect(page.getByText('2 steps to complete').first()).toBeVisible();
-    await expect(page.getByText('Migrate encryption key to Snackbar').first())
+    await expect(page.getByText('Migrate encryption key to SnackMachine').first())
       .toBeVisible();
-    await expect(page.getByText('CogSend API key into Snackbar')).toHaveCount(0);
+    await expect(page.getByText('CogSend API key into SnackMachine')).toHaveCount(0);
     await expect(page.getByText(/Step \d+:/)).toHaveCount(0);
 
     const panel = page.locator('.setup-steps');
@@ -69,23 +69,23 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
 
     // Navigation must not stick on the last step.
     await page.getByRole('button', { name: /Next/ }).click();
-    await expect(page.getByText('CogSend API key into Snackbar').first())
+    await expect(page.getByText('CogSend API key into SnackMachine').first())
       .toBeVisible();
     await expect(page.getByText('Step 2 of 2 to complete')).toBeVisible();
     await page.getByRole('button', { name: /Previous/ }).click();
-    await expect(page.getByText('Migrate encryption key to Snackbar').first())
+    await expect(page.getByText('Migrate encryption key to SnackMachine').first())
       .toBeVisible();
     await expect(page.getByText('Step 1 of 2 to complete')).toBeVisible();
     // Exactly one slide in the DOM: leaving slides must not stack up.
     await expect(page.locator('.story-wizard__slide')).toHaveCount(1);
 
     await page.getByRole('button', { name: /Migrate to Snackbar/ }).click();
-    await expect(page.getByText('Encryption key migrated to Snackbar and verified.'))
+    await expect(page.getByText('Encryption key migrated to SnackMachine and verified.'))
       .toBeVisible();
     expect(context.pages()).toHaveLength(1);
 
     // Remaining step renumbers to 1 of 1 and shows immediately.
-    await expect(page.getByText('CogSend API key into Snackbar').first())
+    await expect(page.getByText('CogSend API key into SnackMachine').first())
       .toBeVisible();
     await expect(page.getByText('1 step to complete').first()).toBeVisible();
     await expect(page.getByText('Step 1 of 1 to complete')).toBeVisible();
@@ -111,7 +111,7 @@ for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
     expect(geometry.boxShadow).toBe('none');
     await keyInput.fill('cog_test');
     await page.getByRole('button', { name: /Save to Snackbar/ }).click();
-    await expect(page.getByText('CogSend API key saved to Snackbar.')).toBeVisible();
+    await expect(page.getByText('CogSend API key saved to SnackMachine.')).toBeVisible();
     expect(context.pages()).toHaveLength(1);
   });
 }

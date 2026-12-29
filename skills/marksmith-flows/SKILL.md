@@ -15,8 +15,8 @@ description: Keep User Workflow show operations separate from Engineering Dev Fl
 
 ## Engineering Dev Flow
 
-- Build products here: MarkSmith, Snackbar, PublishSmith, FeedMachine, SnackMachine, ucode and wp-operations.
+- Build products here: MarkSmith, SnackMachine, PublishSmith, FeedMaster, SnackMachine, ucode and wp-operations.
 
 - Land specs as docs pull requests in the owning repo, verify renames and archives on GitHub and locally, and use fun commit messages with facts.
 
-- Keep MCP, Skills, Agents and Feeds as must-have infrastructure. Secrets live only in the Snackbar store.
+- Keep MCP, Skills, Agents and Feeds as must-have infrastructure. Secrets live only in the SnackMachine store.

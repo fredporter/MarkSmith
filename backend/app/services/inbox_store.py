@@ -1,4 +1,4 @@
-"""Durable Snackbar Inbox store (ac963 S1).
+"""Durable SnackMachine Inbox store (ac963 S1).
 
 Originals are staged independently of any Binder under the settings-resolved
 ``UDOS_HOME`` (``data/inbox/<owner>/<item_id>/``) so they survive reload and

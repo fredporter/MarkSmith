@@ -1,4 +1,4 @@
-"""One-time legacy -> Snackbar Keychain migration (GUI session required).
+"""One-time legacy -> SnackMachine Keychain migration (GUI session required).
 
 Run in Terminal on the Mac:
     cd ~/Code/MarkSmith/backend && .venv/bin/python -m app.secret.migrate
@@ -23,7 +23,7 @@ def main() -> int:
         print("Migration pending: run this in Terminal (GUI session), "
               "not SSH, and click Always Allow if Keychain prompts.")
         return 2
-    print("All secrets live in the Snackbar Keychain store.")
+    print("All secrets live in the SnackMachine Keychain store.")
     return 0
 
 

@@ -340,13 +340,13 @@ Docs live in their repo; this index collates them for the prose Reader surface (
 - vendor/README.md
 - wisdom.md
 
-## Snackbar (3)
+## SnackMachine (3)
 
 - HOST-CONTRACT.md
 - README.md
 - SECRET-STORE.md
 
-## FeedMachine (12)
+## FeedMaster (12)
 
 - AGENTS.md
 - README.md

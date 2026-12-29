@@ -2,7 +2,7 @@
 
 > **Currency banner (2026-12-24):** there is **no Ollama on the Dell**
 > (removed at Fred's direction). Linux local AI uses Apple Intelligence
-> on the iMac via the Snackbar bridge, fail-closed when the bridge/AI
+> on the iMac via the SnackMachine bridge, fail-closed when the bridge/AI
 > Shortcuts are unavailable — no cloud fallback. The Ollama material
 > below describes the former host-provided model lane and is **not** a
 > Dell install instruction; do not install Ollama on the Dell from this
@@ -81,7 +81,7 @@ skills (below).
   capability (administrator profile); reads do not.
 - **Execution is Supported for reviewed apps that declare it (A02).** A reviewed
   application whose catalogue entry carries an `execution` block (a pinned
-  container image) can be **Run** from the Snackbar Applications panel: uCore
+  container image) can be **Run** from the SnackMachine Applications panel: uCore
   stages copies of the input files you name (they must live in your Vault,
   Shared folder, or run staging), runs the app in an isolated container with
   no network (unless the entry allows loopback), CPU/memory/time/output

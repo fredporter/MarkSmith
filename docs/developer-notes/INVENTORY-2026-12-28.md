@@ -6,8 +6,8 @@ sprints, plans, audits, ledgers, verification, dated reports.
 | Repo | markdown | docs/ root | developer-note pattern in docs/ root |
 | --- | ---: | ---: | ---: |
 | MarkSmith | 420 | 121 | 22 |
-| Snackbar | 21 | 12 | 1 |
-| FeedMachine | 28 | 13 | 1 |
+| SnackMachine | 21 | 12 | 1 |
+| FeedMaster | 28 | 13 | 1 |
 | PublishSmith | 11 | 3 | 0 |
 | SonicScrewdriver | 56 | 26 | 7 |
 | uCode | 249 | 34 | 12 |

@@ -15,11 +15,11 @@ def fake_code(tmp_path, monkeypatch):
     (sonic / "registry.toml").write_text(
         '[[product]]\nname = "MarkSmith"\nrepo = "fredporter/MarkSmith"\n'
         'role = "vault/binder companion"\n'
-        '[[product]]\nname = "Snackbar"\nrepo = "fredporter/Snackbar"\n'
+        '[[product]]\nname = "SnackMachine"\nrepo = "fredporter/Snackbar"\n'
         'role = "Apple sync, secrets"\n'
         '[[product]]\nname = "Ghost"\nrepo = "fredporter/Ghost"\n'
         'role = "not installed"\n')
-    for name in ("MarkSmith", "Snackbar", "wp-operations"):
+    for name in ("MarkSmith", "SnackMachine", "wp-operations"):
         (code / name).mkdir()
         (code / name / ".git").mkdir()
     monkeypatch.setenv("MARKSMITH_CODE_ROOT", str(code))
@@ -66,10 +66,10 @@ def test_config_path_vault_root_is_platform_correct(monkeypatch):
     assert api.vault_root("Darwin") == home / "Documents" / "Vault"
     monkeypatch.setattr(api._platform, "system", lambda: "Linux")
     assert api.config_path() == \
-        home / "Vaults" / "User" / "Snackbar" / "modules.toml"
+        home / "Vaults" / "User" / "SnackMachine" / "modules.toml"
     monkeypatch.setattr(api._platform, "system", lambda: "Darwin")
     assert api.config_path() == \
-        home / "Documents" / "Vault" / "Snackbar" / "modules.toml"
+        home / "Documents" / "Vault" / "SnackMachine" / "modules.toml"
 
 
 def test_config_path_env_overrides_win_over_platform(monkeypatch, tmp_path):
@@ -77,10 +77,10 @@ def test_config_path_env_overrides_win_over_platform(monkeypatch, tmp_path):
     monkeypatch.delenv("MARKSMITH_MODULES_TOML", raising=False)
     monkeypatch.setenv("UDOS_USER_VAULT_ROOT", str(tmp_path / "AliasVault"))
     assert api.config_path() == \
-        tmp_path / "AliasVault" / "Snackbar" / "modules.toml"
+        tmp_path / "AliasVault" / "SnackMachine" / "modules.toml"
     monkeypatch.setenv("UDOS_VAULT_ROOT", str(tmp_path / "EnvVault"))
     assert api.config_path() == \
-        tmp_path / "EnvVault" / "Snackbar" / "modules.toml"
+        tmp_path / "EnvVault" / "SnackMachine" / "modules.toml"
     monkeypatch.setenv("MARKSMITH_MODULES_TOML", str(tmp_path / "custom.toml"))
     assert api.config_path() == tmp_path / "custom.toml"
 

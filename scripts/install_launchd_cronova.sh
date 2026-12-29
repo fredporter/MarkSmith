@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install, remove or inspect the com.udos.* launch agents as one set.
 #
-# Owner: uCore Engineering. Cronova is installed next to the SnackShack menu agent and
+# Owner: uCore Engineering. Cronova is installed next to the SnackBar agent and
 # the uCore server, using the same label prefix, log locations and KeepAlive shape, so
 # the whole runtime is one family rather than a third way of managing processes.
 #

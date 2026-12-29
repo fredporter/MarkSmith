@@ -20,7 +20,7 @@ archived/historical docs are provenance, not current paths.
 | [PRODUCT_ROLES.md](PRODUCT_ROLES.md) | MarkSmith for Linux Server and MarkSmith for Mac |
 | [GOALS-MISSIONS-LIBRARY.md](GOALS-MISSIONS-LIBRARY.md) | Goals = missions = binders, same UID |
 | [MUSE-SYNC.md](MUSE-SYNC.md) | Muse ↔ MarkSmith sync map (sync, never duplicate) |
-| [DISTRIBUTION-FAMILY.md](DISTRIBUTION-FAMILY.md) | Sonic/Snackbar/FeedMachine/MarkSmith roles |
+| [DISTRIBUTION-FAMILY.md](DISTRIBUTION-FAMILY.md) | Sonic/Snackbar/FeedMaster/MarkSmith roles |
 | [DOCUMENTATION_OWNERSHIP.md](DOCUMENTATION_OWNERSHIP.md) | Which repo owns which docs |
 
 ## Specs (contracts, separated from notes)
@@ -43,8 +43,8 @@ workstation). Macs first-class. Easy install via Sonic 0.1.0 (one
 platform-detected link; pre-release). Developer Mode in Settings (user
 and developer tasks hidden from each other) — not Advanced/Engineering
 mode. One venv per device (`MarkSmith/backend/.venv`). No Ollama on
-everland; Apple Intelligence via the agentdigital Snackbar bridge,
+everland; Apple Intelligence via the agentdigital SnackMachine bridge,
 fail-closed; one production model (qwen3.5:9b) on the iMac. Secrets in
-the Snackbar Secret Store only — see Snackbar `docs/SECRET-STORE.md`.
-FeedMachine is everland-canonical; social is push-only, drafts only.
+the SnackMachine Secret Store only — see SnackMachine `docs/SECRET-STORE.md`.
+FeedMaster is everland-canonical; social is push-only, drafts only.
 HomeNook and Groovebox are products, kept.

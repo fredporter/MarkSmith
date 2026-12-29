@@ -104,7 +104,7 @@ def test_records_page_important_flags_vip_no_body(tmp_path, monkeypatch):
 
 def test_local_collections_preferred_over_tracked_base(tmp_path, monkeypatch):
     import app.services.device_sync_points as dsp
-    base = tmp_path / "Code" / "Snackbar"
+    base = tmp_path / "Code" / "SnackMachine"
     base.mkdir(parents=True)
     (base / "collections.toml").write_text(
         '[[binder]]\nslug = "fst"\nenabled = false\n')

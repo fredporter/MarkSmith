@@ -128,7 +128,7 @@ Amendment 2026-12-10 (K04 round): `6efca` K04 sits immediately after `ec4f6` K03
 Wave 5, before `ae2f0` K05 (which consumes K04's stable-ID/conflict semantics);
 `1d243` K06 stays parallel-safe. K04 shipped fixture-proof selected-scope sync (one
 Reminders list `both`, one Contacts group pull-only) through the existing engine,
-truthful Snackbar status surfacing, and an import-only Linux `.vcf`/`.ics` handoff.
+truthful SnackMachine status surfacing, and an import-only Linux `.vcf`/`.ics` handoff.
 The live disposable-Mac pilot and any per-collection qualification text remain pending
 operator evidence (coordinated with `55528` AV-03); the global `qualified` flag stays
 `False`. New soft edge: `a05d6` K08 also **After `6efca`** (quickstarts must state
@@ -636,7 +636,7 @@ pass — a server-owned isolated container executor under a new reviewed
 `execution` block (digest-pinned image, never pulled; staged hashed inputs;
 `none`/`loopback` network; env-file credentials scrubbed from logs/DB/receipt;
 CPU/memory/time/output/log caps; durable single-flight runs with restart
-reaping; Unified Queue `kind="app-run"`; Snackbar Run client), with a live
+reaping; Unified Queue `kind="app-run"`; SnackMachine Run client), with a live
 Docker fixture proof on the operator machine (handover:
 `docs/handovers/APPS_A02_APP_EXECUTOR_2026-12-11.md`). Placement: `22c21`
 keeps its Wave-4 slot (`688d3` A01 → `22c21` A02 → `40b08` A03); no board rows
@@ -1527,7 +1527,7 @@ predecessor of `ec4f6`/`90aa6`/`2c647`/`fb070`/`22c21`/`40b08`/`791b3`.
 Operator decisions recorded as recommendations (D1–D8, none taken on the
 board here): D1 Reference/closeout-audit vs retain Act-16 dispatch; D2
 fixture-only, `qualified: False` unchanged, no live pilot this round; D3
-Google Notes unsupported + Snackbar handoff accepted; D4 Gmail
+Google Notes unsupported + SnackMachine handoff accepted; D4 Gmail
 metadata+snippet/200-cap accepted; D5 Ollama step 5 + required seeded
 location accepted; D6 Apple-only scheduled / Google manual accepted; D7
 "Settings → Feeds" string fixes taken in S5 (bounded); D8 live-pilot inputs

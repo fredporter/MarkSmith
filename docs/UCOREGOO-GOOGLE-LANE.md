@@ -18,7 +18,7 @@ Review background: HomeNook `docs/UCOREGOO-REVIEW.md`.
   the MarkSmith backend surface.
 - Editor links are built locally; opening one uses Fred's browser session.
 - Secrets, if ever needed (Betterbird app password, rclone config), live in
-  the Snackbar Secret Store — age store on Linux — referenced as
+  the SnackMachine Secret Store — age store on Linux — referenced as
   `snackbar://<namespace>/<service>/<key>`, never in code, config sheets, or
   API responses.
 - Capability reporting is state/reason/remedy and fail-closed: a missing
@@ -52,7 +52,7 @@ Tests: `backend/tests/test_api_google_lane.py`.
    Mirror-first, dry-run before any bisync. (Parallel lane.)
 2. **Docs web apps** — editor-links surface opens Docs/Sheets in a Chrome
    app window. (This lane: backend links; surface UI is Codex lane.)
-3. **Betterbird** — Gmail IMAP + NNTP newsgroups feeding the FeedMachine
+3. **Betterbird** — Gmail IMAP + NNTP newsgroups feeding the FeedMaster
    parser; app password in the age store. Local-first mail cache; cloud
    Gmail remains label/fallback per Fred's standing rule. (Parallel lane.)
 4. **Gmail connector** — Agent Digital tagging/reporting unchanged; no

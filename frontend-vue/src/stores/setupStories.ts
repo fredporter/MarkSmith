@@ -2,7 +2,7 @@
  * @module stores/setupStories
  * @description Outstanding Setup Steps: toolbar badge + Setup Steps tab.
  * Counts are steps to complete, flattened across stories.
- * A story is outstanding while its required Snackbar namespaces are absent.
+ * A story is outstanding while its required SnackMachine namespaces are absent.
  * Presence is metadata only; secret values never reach the frontend.
  */
 import { defineStore } from 'pinia'

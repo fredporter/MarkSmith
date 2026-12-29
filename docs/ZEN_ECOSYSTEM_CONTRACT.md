@@ -69,9 +69,9 @@ This contract guides all surfaces. It does not imply that every existing surface
 has already been reconciled with it. Reconciliation belongs in the owning uFlow
 work and implementation evidence.
 
-## Host-service examples and Snackbar
+## Host-service examples and SnackMachine
 
-Snackbar connects host services to the uDOS workspace. Prefer supported macOS
+SnackMachine connects host services to the uDOS workspace. Prefer supported macOS
 capabilities for Siri, dictation, voice, notifications, and iCloud-backed content,
 and supported app integrations for Mail, Messages, Notes, and Reminders. Inventory
 actual access and consent requirements; the existence of an app is not proof it
@@ -98,7 +98,7 @@ This restores prior direction rather than introducing a separate product vision:
 - [Snacks System Specification](SNACKS_SYSTEM_SPEC.md) describes restoring the
   original macOS tray workflow, including reminders and VIP mail.
 - [Mac clipboard addendum](archived/ADDENDUM_MAC_CLIPBOARD_BUFFER.md) records
-  native clipboard capture/paste and Snackbar integration.
+  native clipboard capture/paste and SnackMachine integration.
 - [Zen/Playwright notes](archived/ZEN_PLAYWRIGHT_AUTOMATION_TOOLCHAIN.md) and
   [workspace setup](USER_SETUP_VAULT_MCP_WORKSPACES.md) identify Zen Browser as
   the historical Firefox-based shell. Treat old installation and automation

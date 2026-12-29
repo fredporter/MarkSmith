@@ -2,7 +2,7 @@
 
 Provides:
 - Sovereign local SQLite message archive at $UDOS_HOME/pods/bitchat.db
-- Real-time Activity Pod ingestion into activity.db (Snackbar notification)
+- Real-time Activity Pod ingestion into activity.db (SnackMachine notification)
 - "Save to Binder": formats discussions into Markdown evidence in the selected Binder or Sandbox
 - "Convert to Task": promotes chat action items into sovereign .tasker markdown tasks
 """
@@ -123,7 +123,7 @@ class BitChatStore:
             "profile_id": profile_id,
         }
 
-        # Synchronously alert Feed Activity Pod (Snackbar)
+        # Synchronously alert Feed Activity Pod (SnackMachine)
         try:
             from app.services.feed_store import FeedServer
             FeedServer().ingest_activity_sync(

@@ -2,7 +2,7 @@
 
 Modules are configurable per home-network device. Catalogue entries carry
 platform tags (linux/macos) and capabilities: Linux-only modules (Google
-plugin, HomeNook, SonicScrewdriver, WordPress, FeedMachine) never appear
+plugin, HomeNook, SonicScrewdriver, WordPress, FeedMaster) never appear
 for Macs. Apple snacks and Groovebox never appear for Linux. Product
 roles: docs/PRODUCT_ROLES.md. Device config sheets live in modules.toml under
 [device.<id>.modules], text-editable, layered over the global [modules]
@@ -73,9 +73,9 @@ _EXTRA = [
     {"name": "google-plugin", "repo": "fredporter/uCoreGoo (revived lane)",
      "role": "MarkSmith Google plugin for Linux: Drive/Docs/Gmail lane"},
     {"name": "cogsocial", "repo": "fredporter/CogSocial (local)",
-     "role": "CogSocial/uSocial social lane, Linux FeedMachine/Dell only"},
-    {"name": "usocial", "repo": "fredporter/uSocial (merged FeedMachine)",
-     "role": "uSocial social module, Linux FeedMachine/Dell only"},
+     "role": "CogSocial/uSocial social lane, Linux FeedMaster/Dell only"},
+    {"name": "usocial", "repo": "fredporter/uSocial (merged FeedMaster)",
+     "role": "uSocial social module, Linux FeedMaster/Dell only"},
     {"name": "social-vault", "repo": "Dell vault",
      "role": "Social vault, Dell canonical, Macs mirror/view only"},
     {"name": "apple-snacks", "repo": "fredporter/Snackbar (Apple)",
@@ -92,7 +92,7 @@ _WARNINGS = {
 _CORE = {"marksmith"}
 # Module slug -> actual checkout directory under ~/Code (name differs).
 _PATH_ALIASES = {"ollama-addon": "OllamaAddon", "cogsocial": "CogSocial",
-                 "apple-snacks": "Snackbar"}
+                 "apple-snacks": "SnackMachine"}
 _VIRTUAL = {"google-plugin", "cogsocial", "usocial", "social-vault",
             "apple-snacks", "ollama-addon"}
 
@@ -124,7 +124,7 @@ def config_path() -> Path:
     override = os.environ.get("MARKSMITH_MODULES_TOML")
     if override:
         return Path(override)
-    return vault_root() / "Snackbar" / "modules.toml"
+    return vault_root() / "SnackMachine" / "modules.toml"
 
 
 def _slug(name: str) -> str:

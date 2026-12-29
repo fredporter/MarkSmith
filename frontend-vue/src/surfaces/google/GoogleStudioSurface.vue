@@ -152,8 +152,8 @@
       <!-- Tab 2: Local file handoff -->
       <section v-if="activeTab === 'drive'" class="surface__panel">
         <h2>Local file handoff</h2>
-        <p>Intake files from your synced folder and publish Markdown companions through Snackbar.</p>
-        <RouterLink class="usx-btn" to="/snackbar"><UIcon name="folder_open" /> Open Snackbar</RouterLink>
+        <p>Intake files from your synced folder and publish Markdown companions through SnackMachine.</p>
+        <RouterLink class="usx-btn" to="/snackbar"><UIcon name="folder_open" /> Open SnackMachine</RouterLink>
       </section>
 
       <!-- Tab 3: Python Code Sandbox -->

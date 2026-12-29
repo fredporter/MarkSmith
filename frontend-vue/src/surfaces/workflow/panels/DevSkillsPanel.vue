@@ -3,7 +3,7 @@
     <h2 id="dev-skills-heading">Developer Skills</h2>
     <p class="dev-skills__note">
       Developer Mode replaces Workflow Skills with Developer Skills (Wizard workspace).
-      Device Skills stay in Snackbar in both modes; turn Developer Mode off for Workflow Skills.
+      Device Skills stay in SnackMachine in both modes; turn Developer Mode off for Workflow Skills.
     </p>
     <p v-if="loading" role="status">Loading Developer Skills…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
@@ -12,7 +12,7 @@
         <strong>{{ skill.id }}</strong><span>{{ skill.owner }}</span>
       </li>
     </ul>
-    <RouterLink class="usx-btn" to="/snackbar?tab=skills">Device Skills in Snackbar</RouterLink>
+    <RouterLink class="usx-btn" to="/snackbar?tab=skills">Device Skills in SnackMachine</RouterLink>
   </section>
 </template>
 <script setup lang="ts">

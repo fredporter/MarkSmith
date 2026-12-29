@@ -9,9 +9,9 @@ disagreement).
 
 Covered: Public roots (assets/doc-sites/editions/global-knowledge/
 learning + host-local extras flagged `host_local`), guides, **all
-product docs** (FeedMachine, PublishSmith, Snackbar, wp-operations,
+product docs** (FeedMaster, PublishSmith, SnackMachine, wp-operations,
 CogSocial, SnackMachine, Groovebox, HomeNook, full Sonic), binders,
-**FeedMachine subscriptions, CogSocial Spaces (live + pending) and
+**FeedMaster subscriptions, CogSocial Spaces (live + pending) and
 Space feeds (not-yet-published labelled)**, **PublishSmith pages +
 editions mirror**, **Beacon (:8495)** and **ovr (:8501)**, external
 editions, Depot.

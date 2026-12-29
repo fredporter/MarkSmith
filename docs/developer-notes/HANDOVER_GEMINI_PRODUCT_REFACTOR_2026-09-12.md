@@ -52,7 +52,7 @@ Do not simply paraphrase the plan. Challenge assumptions where the current code 
 - Obsidian is the default editor. Tasks is the baseline task plugin; Copilot/Ollama is optional quick chat. Remove AppFlowy only after verified export/cutover and rollback preparation.
 - UI Hub Notebook uses existing qualified editor/diff components for brief/sources/plan/draft/review. Durable execution has one owner, uFlow. No duplicate full editor or agent scheduler.
 - Every document has durable Markdown; originals are preserved outside ordinary editor/publication content. Publish only validated derived editions and selected assets.
-- Snackbar is standalone, hides absent products and supports bounded Apple activity capture into portable records. No universal Messages/notification capture promise.
+- SnackMachine is standalone, hides absent products and supports bounded Apple activity capture into portable records. No universal Messages/notification capture promise.
 - uCode/GridCore, Sonic, HomeNest, HA and Groovebox release independently. Dependencies install as versioned artifacts, including offline bundles, rather than sibling source checkouts.
 - Groovebox is a standalone music production suite, not a widget. Preserve its existing feature scope and choose a qualified practical music workflow for release.
 - uCode+ is a standalone image generation/standardisation product: unified technical drawings, diagrams and scientific-style illustrations for compact published libraries and external documents. Preserve generation/conversion/style work; do not classify the whole product as deferred spatial research.

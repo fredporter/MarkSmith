@@ -396,7 +396,7 @@ def _load_modules(app: web.Application) -> list[str]:
     try:
         pkg = importlib.import_module(_MODULES_PACKAGE)
     except ImportError as exc:
-        log.warning("Snackbar modules package not found: %s", exc)
+        log.warning("SnackMachine modules package not found: %s", exc)
         return loaded
 
     for mod_info in pkgutil.iter_modules(pkg.__path__):

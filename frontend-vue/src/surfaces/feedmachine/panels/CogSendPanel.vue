@@ -3,8 +3,8 @@
     <div class="cogsend__intro">
       <h3 id="cogsend-heading">CogSend</h3>
       <p>
-        Workspaces, channels, drafts and scheduling are FeedMachine-owned.
-        Secrets stay in the Snackbar Secret Store; snacks are Snackbar
+        Workspaces, channels, drafts and scheduling are FeedMaster-owned.
+        Secrets stay in the SnackMachine Secret Store; snacks are SnackMachine
         device skills only and never carry CogSend work.
       </p>
     </div>
@@ -44,7 +44,7 @@
     <p v-else-if="selected" class="cogsend__status" role="status">
       Setup Story complete for {{ selected.name }}.
       <template v-if="selected.secret_migration">
-        Secrets in Snackbar FeedMachine namespaces:
+        Secrets in SnackMachine FeedMaster namespaces:
         encryption key {{ selected.secret_migration.encryption_key ? "migrated" : "legacy" }},
         API key {{ selected.secret_migration.cogsend_api_key ? "migrated" : "legacy" }}.
       </template>
@@ -100,10 +100,10 @@
 
 <script setup lang="ts">
 /**
- * CogSend status for the selected FeedMachine workspace: channels,
+ * CogSend status for the selected FeedMaster workspace: channels,
  * drafts, scheduling queue, carousel order and Setup Story status.
  * Read-only here — composing and scheduling live in the publication
- * feed below; secrets are Snackbar metadata only.
+ * feed below; secrets are SnackMachine metadata only.
  */
 import { computed, onMounted, ref } from "vue";
 import {

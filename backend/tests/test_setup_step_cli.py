@@ -48,7 +48,7 @@ def test_cli_secret_prompt_is_hidden_and_not_echoed(monkeypatch, capsys):
             return {"outstanding": [{
                 "id": "home-network-secrets",
                 "steps": [{
-                    "label": "Store the Snackbar bridge token on this device",
+                    "label": "Store the SnackMachine bridge token on this device",
                     "kind": "secret",
                     "namespace": "snackbar/snackbar/bridge/token",
                 }],

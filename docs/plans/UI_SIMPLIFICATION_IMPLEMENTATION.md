@@ -4,7 +4,7 @@ Implemented 2026-11-09 in uCore. Companion plan: UI_SIMPLIFICATION_AND_AUTONOMY.
 
 ## Delivered
 
-- Simplified visible headings, buttons, placeholders, notices and accessibility labels across Dashboard, Workflow, Tasks, Binder, Research, Knowledge, Documentation, Settings, Dispatch, BitChat, Snackbar and recipe views. Repeated sovereignty/ecosystem claims are removed from ordinary flows. Runtime details are collapsed; architecture documentation and stable identifiers remain intact.
+- Simplified visible headings, buttons, placeholders, notices and accessibility labels across Dashboard, Workflow, Tasks, Binder, Research, Knowledge, Documentation, Settings, Dispatch, BitChat, SnackMachine and recipe views. Repeated sovereignty/ecosystem claims are removed from ordinary flows. Runtime details are collapsed; architecture documentation and stable identifiers remain intact.
 - Dashboard descriptions name user activities. Unsupported guarantees such as zero latency and set-and-forget were removed from the inspected surfaces.
 - Added a reproducible Vue-template action inventory covering all frontend source components, including shared controls, recipes and layouts. `npm run audit:actions` in frontend-vue inventories 810 controls/event bindings at delivery time, checks simple handler references against Vue compiler bindings, and exits unsuccessfully on unbound controls or unresolved handlers. Current result at delivery: zero unbound enabled actions and zero unresolved simple handler references.
 - Fixed two inert controls: routine details and recipe card navigation. Unconfigured recipe actions are disabled and labelled Preview only. Removed fictional routine starters from the live automation panel.

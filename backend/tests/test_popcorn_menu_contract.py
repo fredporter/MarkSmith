@@ -1,4 +1,4 @@
-"""The SnackShack menu stays a closed vocabulary.
+"""The SnackBar stays a closed vocabulary.
 
 Cronova is surfaced through the existing Services Health id, never a new menu
 entry: ``popcorn_menu.FIELDS`` is what the native delegate renders, so adding a

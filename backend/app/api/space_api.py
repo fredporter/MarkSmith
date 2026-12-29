@@ -36,13 +36,13 @@ SPACES = [
         "id": "fredporter",
         "name": "wonderland",
         "mode": "User",
-        "note": "Personal social Space, owned by FeedMachine.",
+        "note": "Personal social Space, owned by FeedMaster.",
     },
     {
         "id": "fitzroysttheatre",
         "name": "agentdigital",
         "mode": "User",
-        "note": "Fitzroy Street Theatre social Space, owned by FeedMachine.",
+        "note": "Fitzroy Street Theatre social Space, owned by FeedMaster.",
     },
     {
         "id": "wizard",
@@ -194,7 +194,7 @@ def _tailscale_config() -> dict:
 # ─── CogSocial ────────────────────────────────────────────────────────
 
 # CogSocial is the everland social lane (modules registry: linux-only,
-# drafts-only). Social spaces come from FeedMachine's workspaces.toml
+# drafts-only). Social spaces come from FeedMaster's workspaces.toml
 # registry (wizard/dev excluded); on macOS the tab still shows each
 # space's settings/pending state and secret presence, and create-space
 # writes proxy to everland. Secret values are never read here.
@@ -211,7 +211,7 @@ _SOCIAL_FALLBACK = [
 def _social_spaces() -> list[dict]:
     """Registry social spaces (settings only, no secret values)."""
     import tomllib
-    path = Path.home() / "Code" / "Feedmachine" / "workspaces.toml"
+    path = Path.home() / "Code" / "FeedMaster" / "workspaces.toml"
     try:
         rows = tomllib.loads(path.read_text(encoding="utf-8")).get("workspace", [])
     except (OSError, tomllib.TOMLDecodeError):
@@ -284,7 +284,7 @@ def cogsocial_status(system: str | None = None, root: Path | None = None) -> dic
         "hosted_on": "everland",
         "hosted_url": "https://everland.tailc7bdeb.ts.net:8443",
         "reason": None if applicable else (
-            "CogSocial runs on everland (Linux FeedMachine host). "
+            "CogSocial runs on everland (Linux FeedMaster host). "
             "This device proxies space settings/feed/media to everland "
             "over tailnet; vaults stay canonical there."
         ),

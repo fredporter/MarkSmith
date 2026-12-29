@@ -54,7 +54,7 @@
       </main>
     </div>
     </div>
-    <!-- Snackbar Host -->
+    <!-- SnackMachine Host -->
     <SnackbarHost />
     <!-- Overlay Layer: chat bubble, toasts, alerts, popups, stories -->
     <OverlayLayer />

@@ -24,7 +24,7 @@ back to the original path.
 ## vault-manager decision
 
 Unregistered and archived, not registered. Its UnionFS/Vibe-secret
-instructions contradict the Snackbar Secret Store rule, and its function
+instructions contradict the SnackMachine Secret Store rule, and its function
 is duplicated by the `vault_sync` builtin and the
 `udos-document-organisation` repo skill. Registering stale secret
 handling would be worse than archiving it recoverably.

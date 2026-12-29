@@ -11,7 +11,7 @@ from aiohttp import web
 
 from app.services.identity import get_full_identity
 
-# Profile checks stay importable when the private Snackbar package is absent.
+# Profile checks stay importable when the private SnackMachine package is absent.
 # When it is present, bind the same module attributes the connection tests patch.
 try:
     from snackbar.connections.engine import SyncEngine, cancel_key, sync_plan
@@ -25,7 +25,7 @@ except ImportError:
 
 def _require_snackbar() -> None:
     if CollectionStore is None:
-        raise web.HTTPServiceUnavailable(text="Snackbar is not installed")
+        raise web.HTTPServiceUnavailable(text="SnackMachine is not installed")
 
 
 def profile(request, *, identity=None):

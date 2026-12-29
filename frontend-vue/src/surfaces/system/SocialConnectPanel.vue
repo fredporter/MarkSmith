@@ -44,7 +44,7 @@
           </select>
           <UIcon class="social-picker-chevron" name="expand_more" aria-hidden="true" />
         </span>
-        <small>FeedMachine has three Spaces: wonderland and agentdigital (User){{ developerMode ? ", everland (Developer Mode)" : "" }}.</small>
+        <small>FeedMaster has three Spaces: wonderland and agentdigital (User){{ developerMode ? ", everland (Developer Mode)" : "" }}.</small>
       </label>
       <label class="social-field">
         Cloudflare Account ID

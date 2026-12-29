@@ -50,12 +50,12 @@ def _read_yaml(filename: str) -> dict[str, Any] | None:
 _DEFAULT_SERVICES: list[dict[str, Any]] = [
     {
         "id": "snackbar",
-        "name": "Snackbar",
+        "name": "SnackMachine",
         "category": "system",
         "host": "localhost",
         "port": 8484,
         "health": {"path": "/api/health"},
-        "description": "Snackbar secret broker and device services",
+        "description": "SnackMachine secret broker and device services",
     },
     # Cronova is registered here, not only in a machine-local YAML, because this
     # list is the reviewable default: an operator's service-registry.yaml is

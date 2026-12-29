@@ -8,9 +8,9 @@ MarkSmith runs locally: a backend on `http://127.0.0.1:8484` and a
 frontend on `http://127.0.0.1:5175`. Host roles: Dell = Linux host,
 iMac = Apple host, MacBook = workstation. The Mac vault is
 `~/Documents/Vault` (the Dell vault is `~/Vaults/User`; UnionFS is
-retired). FeedMachine is Dell-canonical — its Google lane is Dell-only and
+retired). FeedMaster is Dell-canonical — its Google lane is Dell-only and
 Macs get a hosted-on-dell stub, so do not install/configure a local
-FeedMachine or Google lane on a Mac.
+FeedMaster or Google lane on a Mac.
 
 ## First 5 minutes (easy install)
 
@@ -28,7 +28,7 @@ receipts. Then:
    [Recovery](RECOVERY.md) rather than re-running installers at random.
 
 Developer Mode tools (Muse Code) are optional, after the above
-works. Keys go in the Snackbar Secret Store only.
+works. Keys go in the SnackMachine Secret Store only.
 
 ## Maintainer source path
 
@@ -98,10 +98,10 @@ is always your manual step on the machine.
 
 1. Confirm the frontend opens at `http://127.0.0.1:5175` and finish
    [first-time setup](QUICKSTART.md) in the browser.
-2. Optional, same machine: the SnackShack menu bar, clipboard history and Safari
-   Dock app — see [Install Snackbar on macOS](SNACKBAR_MACOS.md).
+2. Optional, same machine: the SnackBar, clipboard history and Safari
+   Dock app — see [Install SnackMachine on macOS](SNACKBAR_MACOS.md).
 3. Local AI: no Ollama on the Dell; Apple Intelligence on the iMac is
-   reached from Linux via the Snackbar bridge (fail-closed). You can also
+   reached from Linux via the SnackMachine bridge (fail-closed). You can also
    continue without AI. See
    [Offline models, apps and skills](OFFLINE_MODELS_APPS_AND_SKILLS.md)
    for its currency banner before trusting its Ollama sections.

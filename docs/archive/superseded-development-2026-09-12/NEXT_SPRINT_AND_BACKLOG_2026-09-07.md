@@ -78,11 +78,11 @@ not started.
    renderer routing, and Notebook/Drive integration against their current code and
    evidence. Repair demonstrated gaps; do not treat old feature lists as new work.
 2. **Simplify affected surfaces.** Apply the Zen contract across authoring,
-   research, browser, and Snackbar: one clear work surface, contextual controls,
+   research, browser, and SnackMachine: one clear work surface, contextual controls,
    useful defaults, and advanced preferences in their owning settings. Inventory
    other ecosystem surfaces and assign follow-up rather than redesigning all at once.
 3. **Reconcile native integration already present.** Inspect the existing macOS
-   PIM bridge and historical Snackbar specifications before proposing adapters.
+   PIM bridge and historical SnackMachine specifications before proposing adapters.
    Map availability, consent, source ownership, push/pull behavior, and graceful
    unavailability for Notes, Reminders, notifications, voice/dictation, Mail,
    Messages, Safari, and iCloud-backed content. API presence alone is not validation.

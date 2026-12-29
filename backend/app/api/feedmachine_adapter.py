@@ -1,6 +1,6 @@
-"""MarkSmith host adapter for FeedMachine-owned dispatch/interests/social.
+"""MarkSmith host adapter for FeedMaster-owned dispatch/interests/social.
 
-FeedMachine owns the HTTP routes and domain logic. MarkSmith only supplies
+FeedMaster owns the HTTP routes and domain logic. MarkSmith only supplies
 host paths/integrations (vault locations, identity, research queue, task
 promotion, activity pod, canon guard) and registers the extension routes.
 """
@@ -22,7 +22,7 @@ _host: Any | None = None
 
 def feedmachine_root() -> Path:
     configured = os.environ.get("FEEDMACHINE_PATH", "").strip()
-    return Path(configured).expanduser() if configured else settings.udos_root / "Feedmachine"
+    return Path(configured).expanduser() if configured else settings.udos_root / "FeedMaster"
 
 
 def load_feedmachine():
@@ -239,7 +239,7 @@ _PROXY_DATA_POST_PREFIXES = ("/meta/sync", "/meta/import", "/gmail/import",
 
 
 def is_feedmachine_host() -> bool:
-    """Everland is the canonical FeedMachine host (2026-12-24).
+    """Everland is the canonical FeedMaster host (2026-12-24).
 
     FEEDMACHINE_HOST_DEVICE overrides for tests/dev; otherwise Linux
     home-network host runs routes, macOS hosts (iMac/MacBook) proxy
@@ -293,7 +293,7 @@ def register_feedmachine_routes(app) -> None:
                 return web.json_response({
                     "workspaces": [], "hosted_on": FEEDMACHINE_HOST,
                     "url": FEEDMACHINE_TAILNET_URL,
-                    "message": "FeedMachine is hosted on everland (home "
+                    "message": "FeedMaster is hosted on everland (home "
                                "network); it is unreachable right now.",
                 }, headers={"Cache-Control": "no-store"})
             return web.json_response(
@@ -306,7 +306,7 @@ def register_feedmachine_routes(app) -> None:
         app.router.add_post(f"{prefix}/workspaces/{{name}}/{{action}}", proxy)
     app.router.add_get("/api/feedmachine/data/{tail:.*}", proxy)
     app.router.add_post("/api/feedmachine/data/{tail:.*}", proxy)
-    log.info("FeedMachine hosted on %s; Mac proxy on", FEEDMACHINE_HOST)
+    log.info("FeedMaster hosted on %s; Mac proxy on", FEEDMACHINE_HOST)
 
 
 async def run_due_interest_digests(**kwargs):

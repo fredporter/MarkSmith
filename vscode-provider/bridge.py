@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copilot model bridge; provider credentials are loaded from Snackbar only."""
+"""Copilot model bridge; provider credentials are loaded from SnackMachine only."""
 
 from __future__ import annotations
 
@@ -351,10 +351,10 @@ def _model_catalog(group: str, store: Any) -> tuple[list[dict], str | None]:
         if group == "ucoregemini":
             return [], (
                 "Direct Gemini is unavailable: add GEMINI_API_KEY to the MarkSmith "
-                "Snackbar Secret Store, then reload VS Code. Gemini via OpenRouter remains available."
+                "SnackMachine Secret Store, then reload VS Code. Gemini via OpenRouter remains available."
             )
         name = PROVIDERS[group]["key_names"][0]
-        raise ProviderError(f"Missing {name} in the MarkSmith Snackbar Secret Store.")
+        raise ProviderError(f"Missing {name} in the MarkSmith SnackMachine Secret Store.")
     if group == "ucoreopenrouter":
         return _openrouter_models(key), None
     return _direct_models(group, key), None
@@ -367,7 +367,7 @@ def _completion(request: dict, store: Any) -> dict:
     key = _read_key(store, group)
     if not key:
         name = PROVIDERS[group]["key_names"][0]
-        raise ProviderError(f"Missing {name} in the MarkSmith Snackbar Secret Store.")
+        raise ProviderError(f"Missing {name} in the MarkSmith SnackMachine Secret Store.")
     model_id = request.get("model")
     messages = request.get("messages")
     if not isinstance(model_id, str) or not isinstance(messages, list):

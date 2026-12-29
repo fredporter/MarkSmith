@@ -1,4 +1,4 @@
-"""Setup Steps native CogSend actions: Snackbar only, no values out."""
+"""Setup Steps native CogSend actions: SnackMachine only, no values out."""
 import re
 import sys
 import types
@@ -142,7 +142,7 @@ def test_direct_gemini_setup_story_stores_key_in_snackbar_and_clears(
 def test_collections_story_outstanding_until_fst_enabled(monkeypatch):
     # PublishSmith secrets present, CogSend key absent: no Dell pointer.
     # Collections story is macOS-only; pin platform so this also passes
-    # on the Linux host (FeedMachine stories are Linux-hosted there).
+    # on the Linux host (FeedMaster stories are Linux-hosted there).
     monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(api, "_present",
                         lambda ns, client: "api-token" not in ns)
@@ -865,7 +865,7 @@ def test_macbook_reaudit_beyond_tracked(fake, tmp_path):
     vault.mkdir()
     (vault / "note.md").write_text(
         'token = "sk-' + "a" * 40 + '"\n')
-    clip = tmp_path / "Snackbar"
+    clip = tmp_path / "SnackMachine"
     clip.mkdir()
     (clip / "clipboard.jsonl").write_text("{}\n")
     os.chmod(clip / "clipboard.jsonl", 0o644)
@@ -1137,7 +1137,7 @@ def test_catalogue_is_small_plain_and_per_device():
             "everland", "agentdigital", "wonderland"}
         detail = meta.get("detail", "")
         assert detail and len(detail) <= 220, (story["id"], req[2], detail)
-        assert "Snackbar Secret Store" not in detail
+        assert "SnackMachine Secret Store" not in detail
         assert "dell-mint" not in detail and "Dell" not in detail
     # Only deliberate duplicate namespace: GitHub token rotation
     # (shared) vs copy onto this device (per-device store).

@@ -6,14 +6,14 @@ import SetupStoriesPanel from './SetupStoriesPanel.vue'
 
 const story = {
   id: 'feedmachine-fitzroysttheatre',
-  title: 'FeedMachine / CogSend — Fitzroy St Theatre',
+  title: 'FeedMaster / CogSend — Fitzroy St Theatre',
   workspace: 'fitzroysttheatre',
   missingSteps: [
-    'Move the encryption key into Snackbar',
+    'Move the encryption key into SnackMachine',
     'Add the CogSend API key',
   ],
   steps: [
-    { label: 'Move the encryption key into Snackbar', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
+    { label: 'Move the encryption key into SnackMachine', kind: 'migrate-encryption-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/app-encryption-key' },
     { label: 'Add the CogSend API key', kind: 'cogsend-api-key', namespace: 'snackbar/feedmachine/fitzroysttheatre/api-token' },
   ],
 }
@@ -45,12 +45,12 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   expect(wrapper.find('.setup-steps__categories').exists()).toBe(false)
   expect(wrapper.text()).toContain('Step 1 of 2')
   expect(wrapper.text()).toContain('Exit')
-  expect(wrapper.text()).toContain('Move the encryption key into Snackbar')
+  expect(wrapper.text()).toContain('Move the encryption key into SnackMachine')
   // Second step is in the jump menu, not on the slide yet.
   expect(wrapper.get('#setup-steps-jump').findAll('option').map(o => o.text()))
-    .toEqual(['Move the encryption key into Snackbar', 'Add the CogSend API key'])
+    .toEqual(['Move the encryption key into SnackMachine', 'Add the CogSend API key'])
   expect(wrapper.find('.story-wizard__title').text())
-    .toBe('Move the encryption key into Snackbar')
+    .toBe('Move the encryption key into SnackMachine')
   expect(wrapper.text()).not.toMatch(/Step \d+:/)
   expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
   expect(wrapper.find('iframe').exists()).toBe(false)
@@ -66,7 +66,7 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   expect(wrapper.text()).toContain('Step 2 of 2')
   await button('Previous').trigger('click')
   await flushPromises()
-  expect(wrapper.text()).toContain('Move the encryption key into Snackbar')
+  expect(wrapper.text()).toContain('Move the encryption key into SnackMachine')
   expect(wrapper.text()).toContain('Step 1 of 2')
   await button('Next').trigger('click')
   await flushPromises()
@@ -74,20 +74,20 @@ it('shows Setup Steps total, one step at a time, native in-page CogSend setup', 
   await button('Previous').trigger('click')
   await flushPromises()
 
-  const migrate = button('Move key to Snackbar')
+  const migrate = button('Move key to SnackMachine')
   await migrate.trigger('click')
   await flushPromises()
   expect(fetchMock.mock.calls.some(([url]) =>
     String(url).endsWith('/migrate-encryption-key'))).toBe(true)
-  expect(wrapper.text()).toContain('migrated to Snackbar and verified')
+  expect(wrapper.text()).toContain('migrated to SnackMachine and verified')
   // Completed step drops out and the rest renumber: the CogSend step
   // is now step 1 of 1, shown immediately, title carries no number.
   expect(wrapper.text()).toContain('Add the CogSend API key')
   expect(wrapper.text()).toContain('Step 1 of 1')
   expect(wrapper.text()).not.toMatch(/Step \d+:/)
-  expect(wrapper.findAll('button').some(b => b.text().includes('Move key to Snackbar'))).toBe(false)
+  expect(wrapper.findAll('button').some(b => b.text().includes('Move key to SnackMachine'))).toBe(false)
   await wrapper.get('input[type="password"]').setValue('cog_test')
-  const save = wrapper.findAll('button').find(b => b.text().includes('Save to Snackbar'))!
+  const save = wrapper.findAll('button').find(b => b.text().includes('Save to SnackMachine'))!
   await save.trigger('click')
   await flushPromises()
   const call = fetchMock.mock.calls.find(([url]) =>
@@ -142,7 +142,7 @@ it('saves the direct Gemini key through its Setup story', async () => {
   await flushPromises()
   expect(wrapper.text()).toContain('Copilot models — Direct Gemini · System')
   await wrapper.get('input[type="password"]').setValue(secret)
-  const save = wrapper.findAll('button').find(b => b.text().includes('Save to Snackbar'))!
+  const save = wrapper.findAll('button').find(b => b.text().includes('Save to SnackMachine'))!
   await save.trigger('click')
   await flushPromises()
   expect(fetchMock.mock.calls.some(([url]) =>

@@ -1,6 +1,6 @@
 /**
  * @module stores/snackbarOps
- * @description Snackbar (server operations) state — services, logs, budget, models, agents.
+ * @description SnackMachine (server operations) state — services, logs, budget, models, agents.
  * Wired to /api/server/* backend endpoints.
  */
 import { defineStore } from "pinia";

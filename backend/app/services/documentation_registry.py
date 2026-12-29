@@ -119,7 +119,7 @@ def expand_registry(registry: dict[str, Any], *, public_root: Path,
                         path.read_text(encoding="utf-8")).get("workspace", [])
                 except (OSError, tomllib.TOMLDecodeError):
                     workspaces = []
-            if not workspaces:  # same ids on hosts without FeedMachine
+            if not workspaces:  # same ids on hosts without FeedMaster
                 workspaces = [{"slug": s, "display_name": s, "kind": "social"}
                               for s in ("fredporter", "fitzroysttheatre",
                                         "grindr-musical", "baby-shark")]

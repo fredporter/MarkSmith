@@ -102,7 +102,7 @@
               class="system-page-action"
               @click="goTo('/snackbar?tab=dashboard')"
             >
-              Snackbar Dashboard
+              SnackMachine Dashboard
             </button>
             <button
               class="system-page-action"
@@ -353,7 +353,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       ],
       suggestions: [
         { label: "System Services", to: "/system?tab=services" },
-        { label: "Snackbar Surface", to: "/snackbar" },
+        { label: "SnackMachine Surface", to: "/snackbar" },
       ],
       footnote:
         "Error 503. This fallback is local and available without backend data.",
@@ -458,7 +458,7 @@ const fallbackModel = computed<FallbackModel>(() => {
           ]
         : [
             { label: "System Services", to: "/system?tab=services" },
-            { label: "Snackbar Surface", to: "/snackbar" },
+            { label: "SnackMachine Surface", to: "/snackbar" },
           ],
       footnote:
         "Dependency fallback. No live dependency introspection is required to render this page.",
@@ -477,7 +477,7 @@ const fallbackModel = computed<FallbackModel>(() => {
         "Destroy to revert to the last working git release version.",
       ],
       suggestions: [
-        { label: "Snackbar Dashboard", to: "/snackbar?tab=dashboard" },
+        { label: "SnackMachine Dashboard", to: "/snackbar?tab=dashboard" },
         { label: "System Logs", to: "/server?tab=logs" },
         { label: "All Services", to: "/snackbar?tab=services" },
       ],

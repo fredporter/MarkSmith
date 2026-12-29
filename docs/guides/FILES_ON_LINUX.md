@@ -3,7 +3,7 @@
 MarkSmith on Linux (the Dell is the Linux host; iMac = Apple host,
 MacBook = workstation) hosts the workspace; it does not take ownership of
 other applications' accounts or data. The Dell vault is `~/Vaults/User`
-(UnionFS retired; the Mac vault is `~/Documents/Vault`). FeedMachine is
+(UnionFS retired; the Mac vault is `~/Documents/Vault`). FeedMaster is
 Dell-canonical — its Google lane is Dell-only and Macs use the
 hosted-on-dell stub. Bookmarks, contacts (`.vcf`), and calendar/tasks
 (`.ics`) are the file types MarkSmith itself imports. For contacts and calendar/tasks, export stays with the apps that own the data;
@@ -42,7 +42,7 @@ on any host yet.
 
 1. In Evolution, Betterbird, GNOME Contacts or GNOME Calendar, export the items you want
    to share: contacts as a `.vcf` (vCard) file, events/tasks as an `.ics` (iCalendar) file.
-2. Open **Snackbar → Contacts & calendar file import**, choose the file, and import.
+2. Open **SnackMachine → Contacts & calendar file import**, choose the file, and import.
 3. Imported contacts, events and tasks land in this profile's collection (Vault/Feeds),
    deduplicated by their `UID` — importing the same file again creates nothing new.
    Items without a `UID` are deduplicated by content.

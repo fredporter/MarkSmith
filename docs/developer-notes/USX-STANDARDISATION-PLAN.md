@@ -31,7 +31,7 @@ USX standardisation sits on Fred's 4-stack (the Web Profits Academy
 |---|---|
 | Terminal | Dell-Mint (Linux host) + iMac (Apple host), Muse Code on both; MacBook syncs when it returns |
 | Memory | Binders / Vault, `MEMORY.md`, this plan and the benchmarks file — one home per fact, sync never duplicate |
-| Connectivity | Connectors, MarkSmith MCP, Snackbar bridge, CogSend — the lanes that let a batch reach the surface it audits |
+| Connectivity | Connectors, MarkSmith MCP, SnackMachine bridge, CogSend — the lanes that let a batch reach the surface it audits |
 | Skills | The canonical USX skill set (§7), Setup Stories, late-shift / Wizard batches |
 
 Formalising the ordering matters for this plan: a standardisation batch is
@@ -193,7 +193,7 @@ separately measured at baseline — unmeasured is never zero.
    recipe layer itself is gate-clean.
 6. **BrowserUI** — 23.
 7. **Molecules** — unmeasured separately at baseline.
-8. **Snackbar** — 16 (surface figure; standalone app surfaces included
+8. **SnackMachine** — 16 (surface figure; standalone app surfaces included
    as they are measured).
 9. **Organisms** — unmeasured separately at baseline.
 10. **Workflow** — 12.

@@ -134,7 +134,7 @@ class ExtensionRegistry:
                 "id": "ucore-secrets",
                 "name": "Secret Store",
                 "kind": ExtensionKind.CORE,
-                "description": "Snackbar Keychain secret store (broker)",
+                "description": "SnackMachine Keychain secret store (broker)",
                 "optional": False,
                 "api_prefix": "/api/secrets",
             },

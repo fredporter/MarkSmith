@@ -14,7 +14,7 @@
 | id | name | role | space | detail |
 |---|---|---|---|---|
 | everland | everland (Dell, Mint) | always-on Linux hub, vault source of truth | wizard | MarkSmith Linux Server; global-knowledge; Beacon; late shift |
-| agentdigital | agentdigital (iMac M4) | always-on Apple host | fitzroysttheatre | MarkSmith for Mac; Ollama qwen3.5:9b; Snackbar bridge; Apple Intelligence |
+| agentdigital | agentdigital (iMac M4) | always-on Apple host | fitzroysttheatre | MarkSmith for Mac; Ollama qwen3.5:9b; SnackMachine bridge; Apple Intelligence |
 | wonderland | wonderland (MacBook) | workstation, often offline | fredporter | MarkSmith for Mac; Cursor; sync debt lands on wake |
 
 ## Repos
@@ -22,8 +22,8 @@
 | id | path | lane | detail |
 |---|---|---|---|
 | MarkSmith | ~/Code/MarkSmith | engineering | core hub, binders, Universal shells/skills registry |
-| Snackbar | ~/Code/Snackbar | engineering | secret store, Popcorn, device skills, bridge |
-| FeedMachine | ~/Code/Feedmachine | engineering | feeds, CogSend social Spaces |
+| SnackMachine | ~/Code/Snackbar | engineering | secret store, Popcorn, device skills, bridge |
+| FeedMaster | ~/Code/Feedmachine | engineering | feeds, CogSend social Spaces |
 | PublishSmith | ~/Code/PublishSmith | engineering | clean-edition publishing, WordPress |
 | SnackMachine | ~/Code/SnackMachine | engineering | snack runtime |
 | SonicScrewdriver | ~/Code/SonicScrewdriver | engineering | installer, host plan/apply/check/story, Depot |
@@ -41,8 +41,8 @@
 | id | name | repo | detail |
 |---|---|---|---|
 | marksmith | MarkSmith | MarkSmith | markdown librarian / orchestrator |
-| snackbar | Snackbar | Snackbar | secrets + device skills |
-| feedmachine | FeedMachine | FeedMachine | feeds + social |
+| snackbar | SnackMachine | SnackMachine | secrets + device skills |
+| feedmachine | FeedMaster | FeedMaster | feeds + social |
 | publishsmith | PublishSmith | PublishSmith | publishing |
 | sonic | SonicScrewdriver | SonicScrewdriver | install + Setup Story |
 | ucode | uCode | uCode | grid library |

@@ -56,14 +56,14 @@
         <div class="setup-steps__step">
           <p class="setup-steps__mode">{{ modeLabel(step) }}</p>
           <template v-if="step.kind === 'migrate-encryption-key'">
-            <p>{{ step.detail || 'One click copies the existing key into Snackbar on everland, checked by hash. Nothing is rotated.' }}</p>
+            <p>{{ step.detail || 'One click copies the existing key into SnackMachine on everland, checked by hash. Nothing is rotated.' }}</p>
             <button
               type="button"
               class="usx-btn usx-btn--primary"
               :disabled="busy"
               @click="migrate(step)"
             >
-              <UIcon name="key" />{{ busy ? 'Moving…' : 'Move key to Snackbar' }}
+              <UIcon name="key" />{{ busy ? 'Moving…' : 'Move key to SnackMachine' }}
             </button>
           </template>
 
@@ -93,7 +93,7 @@
               :disabled="busy || !apiKey.trim()"
               @click="saveApiKey(step)"
             >
-              <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+              <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to SnackMachine' }}
             </button>
           </template>
 
@@ -153,7 +153,7 @@
               {{ step.parkedNote }}
             </p>
             <p v-if="step.detail">{{ step.detail }}</p>
-            <p v-else>Paste the value here. It goes straight to Snackbar.</p>
+            <p v-else>Paste the value here. It goes straight to SnackMachine.</p>
             <a
               v-if="step.link"
               class="usx-btn"
@@ -221,14 +221,14 @@
                   @keydown.enter.prevent="saveSecret(step)"
                 />
               </label>
-              <p class="setup-steps__hint">Straight to Snackbar, never shown back. Safe to redo.</p>
+              <p class="setup-steps__hint">Straight to SnackMachine, never shown back. Safe to redo.</p>
               <button
                 type="button"
                 class="usx-btn usx-btn--primary"
                 :disabled="busy || !secretValue.trim()"
                 @click="saveSecret(step)"
               >
-                <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+                <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to SnackMachine' }}
               </button>
             </template>
           </template>
@@ -351,7 +351,7 @@ async function run(action: () => Promise<unknown>, done: string) {
 function migrate(step: SetupStep) {
   return run(
     () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/migrate-encryption-key`),
-    'Encryption key migrated to Snackbar and verified.',
+    'Encryption key migrated to SnackMachine and verified.',
   )
 }
 
@@ -360,7 +360,7 @@ function saveApiKey(step: SetupStep) {
   return run(async () => {
     await post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/cogsend-api-key`, { value })
     apiKey.value = ''
-  }, 'CogSend API key saved to Snackbar.')
+  }, 'CogSend API key saved to SnackMachine.')
 }
 
 function saveSecret(step: SetupStep) {
@@ -371,7 +371,7 @@ function saveSecret(step: SetupStep) {
       value,
     })
     secretValue.value = ''
-  }, 'Saved to Snackbar.')
+  }, 'Saved to SnackMachine.')
 }
 
 function saveChoice(step: SetupStep, value: string) {

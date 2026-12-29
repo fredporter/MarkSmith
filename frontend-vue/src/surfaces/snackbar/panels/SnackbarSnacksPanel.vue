@@ -4,7 +4,7 @@
       <div>
         <h3 class="surface__panel-title">Snacks</h3>
         <p class="server-muted-text-sm">
-          {{ snacks.length }} snack{{ snacks.length !== 1 ? "s" : "" }} — Snackbar skills for this device. Catalogue and install live in SnackMachine.
+          {{ snacks.length }} snack{{ snacks.length !== 1 ? "s" : "" }} — SnackMachine skills for this device. Catalogue and install live in SnackMachine.
         </p>
       </div>
       <div class="snacks-tools">

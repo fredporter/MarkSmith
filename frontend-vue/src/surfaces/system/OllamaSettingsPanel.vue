@@ -29,7 +29,7 @@
           </select>
         </USelectChevron>
       </label>
-      <p class="ollama-settings__muted">Saved on this device. Apple Intelligence stays first; Ollama is the one general local model lane via the Snackbar bridge. No download or inference happens from this tab.</p>
+      <p class="ollama-settings__muted">Saved on this device. Apple Intelligence stays first; Ollama is the one general local model lane via the SnackMachine bridge. No download or inference happens from this tab.</p>
       <p v-if="saved" role="status">{{ saved }}</p>
       <h3 class="ollama-settings__subtitle">Installed models · {{ status.models.length }}</h3>
       <ul v-if="status.models.length" class="ollama-settings__models">

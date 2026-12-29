@@ -23,7 +23,7 @@ DEFAULT_EXPORT_OUTPUT = settings.vault_root / "Memory" / "Exports" / "doclang" /
 
 # Repos to scan for documentation indexing
 REPO_DOC_ROOTS: dict[str, Path] = {
-    name: settings.udos_root / name / "docs" for name in ("MarkSmith", "Snackbar", "Feedmachine", "SnackMachine", "PublishSmith", "uCode", "wp-operations", "SonicScrewdriver", "Groovebox", "HomeNook")
+    name: settings.udos_root / name / "docs" for name in ("MarkSmith", "SnackMachine", "FeedMaster", "SnackMachine", "PublishSmith", "uCode", "wp-operations", "SonicScrewdriver", "Groovebox", "HomeNook")
 }
 
 # Courses frontmatter field extraction
@@ -474,8 +474,8 @@ async def handle_docs_publish_status(_request: web.Request) -> web.Response:
 _CONTENT_ROOTS: dict[str, Path] = {
     "learning": LEARNING_ROOT,
     "marksmith-docs": REPO_DOC_ROOTS["MarkSmith"],
-    "snackbar-docs": REPO_DOC_ROOTS["Snackbar"],
-    "feedmachine-docs": REPO_DOC_ROOTS["Feedmachine"],
+    "snackbar-docs": REPO_DOC_ROOTS["SnackMachine"],
+    "feedmachine-docs": REPO_DOC_ROOTS["FeedMaster"],
     "snackmachine-docs": REPO_DOC_ROOTS["SnackMachine"],
     "publishsmith-docs": REPO_DOC_ROOTS["PublishSmith"],
     "wp-docs": REPO_DOC_ROOTS["wp-operations"],
@@ -594,8 +594,8 @@ async def handle_docs_wiki_tree(_request: web.Request) -> web.Response:
     documentation = []
     for source, title in (
         ("marksmith-docs", "MarkSmith"),
-        ("snackbar-docs", "Snackbar"),
-        ("feedmachine-docs", "FeedMachine"),
+        ("snackbar-docs", "SnackMachine"),
+        ("feedmachine-docs", "FeedMaster"),
         ("snackmachine-docs", "SnackMachine"),
         ("publishsmith-docs", "PublishSmith"),
         ("wp-docs", "wp-operations"),

@@ -57,8 +57,8 @@ shipped code, this addendum is the truth. Full disposition table + recount:
   User-visible strings corrected in S5 to "Settings → Feeds" where they named
   a destination; in-panel references to the Connections panel itself stay.
 - **Google Notes:** unsupported by the Google adapter (`capabilities.py`,
-  `providers.py` push raises "Use Snackbar file handoff for Drive notes").
-  Notes move via Snackbar file handoff, not app-owned Drive Markdown files.
+  `providers.py` push raises "Use SnackMachine file handoff for Drive notes").
+  Notes move via SnackMachine file handoff, not app-owned Drive Markdown files.
   A Drive Notes adapter remains a possible new card, not shipped truth.
 - **Gmail body:** `format=metadata` with headers + **snippet** body, capped
   at 200 per label (`providers.py`). Not full-body import. Sending remains

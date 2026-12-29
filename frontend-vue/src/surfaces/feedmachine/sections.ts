@@ -1,13 +1,13 @@
 /**
- * FeedMachine surface sections.
+ * FeedMaster surface sections.
  *
  * One canonical home for the section vocabulary so deep links written by
  * older surfaces keep landing in the right place: interests arrive from
  * Settings and tab=social from the retired uiHub dashboard tab.
  *
- * Space settings are NOT a FeedMachine section any more (Fred,
+ * Space settings are NOT a FeedMaster section any more (Fred,
  * 2026-12-25, entry 55): they render in place under System > Space,
- * and the old FeedMachine workspace links redirect there — one settings
+ * and the old FeedMaster workspace links redirect there — one settings
  * surface, never a duplicate. `isSpaceSettingsLink` names those
  * legacy links for the router guard. Workspace became Space the same
  * day, with Space names wonderland / agentdigital / everland.
@@ -40,7 +40,7 @@ const SECTION_ALIASES: Record<string, FeedMachineSection> = {
   dispatches: "dispatch",
 };
 
-/** Legacy FeedMachine workspace-settings links; the router sends these
+/** Legacy FeedMaster workspace-settings links; the router sends these
  * to /system?tab=space, where the settings now live. */
 const SPACE_SETTINGS_ALIASES = new Set([
   "workspaces",
@@ -88,13 +88,13 @@ export const SPACES = [
     id: "fredporter",
     name: "wonderland",
     mode: "User",
-    note: "Personal social Space, owned by FeedMachine.",
+    note: "Personal social Space, owned by FeedMaster.",
   },
   {
     id: "fitzroysttheatre",
     name: "agentdigital",
     mode: "User",
-    note: "Fitzroy Street Theatre social Space, owned by FeedMachine.",
+    note: "Fitzroy Street Theatre social Space, owned by FeedMaster.",
   },
   {
     id: "wizard",

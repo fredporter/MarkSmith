@@ -2,7 +2,7 @@
 
 30 November 2026 · Perth
 
-uCore runs locally on macOS and Linux. Snackbar admits intake, Vault owns
+uCore runs locally on macOS and Linux. SnackMachine admits intake, Vault owns
 recoverable source history, and uFlow owns reviewed actions and Binder work.
 An observation records a change to a local file. It does not establish which
 app or person made it, or whether a provider has finished syncing.
@@ -61,7 +61,7 @@ directory. Large, inaccessible or incomplete scans show an unavailable state and
 preserve the previous baseline. Polling can miss transient edits and does not
 attribute actions to other apps or establish provider sync state.
 
-The preservation sprint should wire this view into Snackbar and Vault, reuse
+The preservation sprint should wire this view into SnackMachine and Vault, reuse
 AV-01 exact-byte preservation and verified restore, and separate a reviewed
 archive action from a reviewed space-recovery action. Record actual before and
 after free space and report shared/APFS allocation as estimates. Confirm current

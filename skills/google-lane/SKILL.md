@@ -1,6 +1,6 @@
 ---
 name: google-lane
-description: Operate the Linux Google lane on MarkSmith for Linux Server — Drive, Docs, Gmail links, and honest rclone/browser status, with secrets only in the Snackbar store.
+description: Operate the Linux Google lane on MarkSmith for Linux Server — Drive, Docs, Gmail links, and honest rclone/browser status, with secrets only in the SnackMachine store.
 ---
 
 # Google lane
@@ -24,7 +24,7 @@ iCloud.
 
 - `GET /api/google/lane/status`
 - `GET /api/google/editor-links`
-- Chrome is the daily-ops browser. Firefox stays the FeedMachine
+- Chrome is the daily-ops browser. Firefox stays the FeedMaster
   newsgroup and fallback browser.
 
 ## Docs

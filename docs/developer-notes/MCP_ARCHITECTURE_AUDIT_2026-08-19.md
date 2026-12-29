@@ -39,7 +39,7 @@ tool discovery through an MCP SDK.
 |---|---|---|
 | Python REST facade and handler registry | Removed in PR #11 after the gateway switched to owned APIs |
 | Custom peer/GitHub mesh | Removed in PR #11; external GitHub MCP connects directly to its host |
-| Duplicate Snackbar MCP facade and panel | Removed in PR #11 |
+| Duplicate SnackMachine MCP facade and panel | Removed in PR #11 |
 | Static Python diagnostics | Replaced in PR #10 by an official-client protocol test |
 | MCP self-heal and guardrails | Removed in PR #11 with the facade they mutated |
 | HiveMind/feed/TOON naming | Independent HTTP services described as MCP without a compliant MCP transport | Rename as services or expose selected operations through the gateway |
@@ -161,7 +161,7 @@ Vendor intake rules are tightened for this work:
    and timeouts. Defer single-task and single-document reads until their
    owning repositories provide real GET contracts.
 3. Remove Python facade/handlers, guardrails/self-heal, custom peer mesh,
-   duplicate Snackbar routes, stale diagnostics/launchers/manifests, and UI
+   duplicate SnackMachine routes, stale diagnostics/launchers/manifests, and UI
    claims that enumerate non-MCP services. Completed in PR #11.
 4. Remove uCode's invalid MCP configuration; migrate selected GridSmith reads
    behind the uCode adapter and rename Mini Control Protocol symbols/docs.

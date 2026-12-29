@@ -45,7 +45,7 @@ Offline-first includes prepared installers, dependencies, model weights, fonts, 
 | uFlow | Durable document projects, tasks, scheduled runs, checkpoints, execution evidence and recovery | Obsidian/Hub are clients; no duplicate task authority |
 | uCode / GridCore | BASIC/runtime commands, grid rendering, retro software/capsule contracts | Independent packages; no dependency on host implementation |
 | Sonic-Screwdriver | Hardware knowledge, diagnostics, qualified provisioning and offline device/toolkit use | Installs versioned dependencies; never owns a second interpreter or general host |
-| Snackbar | Independent platform launcher, capture actions and small local action execution | Works alone with Obsidian; discovers products and hides absent launch entries |
+| SnackMachine | Independent platform launcher, capture actions and small local action execution | Works alone with Obsidian; discovers products and hides absent launch entries |
 | SnackMachine | Optional action/package catalogue and distribution support | Reassess package-manager duplication; no compulsory store UI |
 | Publishing | Vault review, compilation, editions and publication adapters | Offline/static baseline, GitHub option, separate commercial hosting |
 | Classic Modern Mint | Cinnamon and Xfce installation/configuration profiles | Qualified upstream base; reversible overlay, no new desktop environment |
@@ -63,7 +63,7 @@ Product separation does not automatically require new repositories, daemons or i
 
 ### Product preservation and independent entry points
 
-Every product needs a concrete job for a user who does not know uDos: make music (Groovebox), create coherent technical illustrations (uCode+), use a TV for games/media and optional home controls (HomeNest), revive hardware (Sonic), collect desktop activity (Snackbar), or publish a researched library. An extension is an integration/packaging relationship, not a limit on the product's ambition or independence.
+Every product needs a concrete job for a user who does not know uDos: make music (Groovebox), create coherent technical illustrations (uCode+), use a TV for games/media and optional home controls (HomeNest), revive hardware (Sonic), collect desktop activity (SnackMachine), or publish a researched library. An extension is an integration/packaging relationship, not a limit on the product's ambition or independence.
 
 Preserve the current UI language and useful surfaces. Capture a baseline of existing routes, screenshots, interactions and supported workflows before changing boundaries. Extract/reuse components and preserve behavior; do not replace the UI with a new design because the ownership table changed. Explicitly remove/repurpose only the agreed developer surfaces and their responsibilities. Shared USX/prose tokens and GridCore contracts unify products without requiring one giant application.
 
@@ -263,11 +263,11 @@ WordPress is a commercial service foundation, not a proprietary relicensing of u
 
 Define compile/preview/publish/verify/rollback receipts with edition hash, target, external identifier and actual result. Idempotency and reconciliation precede retry after network interruption. First prove a local edition, then one GitHub target, then commercial service readiness independently. No invented domains, credentials or deployment claims.
 
-## 10. Snackbar and Apple activity
+## 10. SnackMachine and Apple activity
 
-Snackbar is separately installable. Installed products register explicit launch/capability entries; absent products remain hidden. Standalone users can open Obsidian/activity inbox and configure supported captures. No uCore daemon requirement for a basic launcher.
+SnackMachine is separately installable. Installed products register explicit launch/capability entries; absent products remain hidden. Standalone users can open Obsidian/activity inbox and configure supported captures. No uCore daemon requirement for a basic launcher.
 
-Use one action language: ID/version, inputs, required platform/tools, allowed effects/paths/network, schedule eligibility, timeout, retry/idempotency policy, outputs and removal procedure. Small local capture actions run under the minimal Snackbar executor. Durable multi-step projects delegate to uFlow when installed. Share contracts rather than creating another agent scheduler. Assess existing SnackMachine/lifecycle ownership before extraction.
+Use one action language: ID/version, inputs, required platform/tools, allowed effects/paths/network, schedule eligibility, timeout, retry/idempotency policy, outputs and removal procedure. Small local capture actions run under the minimal SnackMachine executor. Durable multi-step projects delegate to uFlow when installed. Share contracts rather than creating another agent scheduler. Assess existing SnackMachine/lifecycle ownership before extraction.
 
 ### Capture scope
 
@@ -281,7 +281,7 @@ Use one action language: ID/version, inputs, required platform/tools, allowed ef
 
 Create stable event records and a generated Markdown activity view. Export machine-readable JSON Feed/JSONL and suitable calendar data where useful. Store external IDs, timestamps/time zones, source links, update/deletion state and privacy. Test duplicate capture, offline resumption, permission revocation and deletion handling. Separate annotations from generated fields so refresh cannot erase user notes.
 
-Distinguish capture from transport: Snackbar reads data locally available to its authorised adapters; it does not replace Apple's cross-device synchronization. A chosen optional vault-sync transport distributes resulting files. Public sharing is never the default for private activity.
+Distinguish capture from transport: SnackMachine reads data locally available to its authorised adapters; it does not replace Apple's cross-device synchronization. A chosen optional vault-sync transport distributes resulting files. Public sharing is never the default for private activity.
 
 ## 11. uCode, Sonic and Mint delivery
 
@@ -375,7 +375,7 @@ These are workstreams, not a requirement that all products progress in a single 
 | P3 Obsidian/vault | Minimal profile, AppFlowy export/cutover, filesystem reader, initial converters | Existing content preserved, portable tasks, offline read/search/edit, loss reports and rollback |
 | P4 Notebook | Brief/sources/plan/draft/review; one durable uFlow run | One complete document project with traceability, conflict protection, restart and bounded completion |
 | P5 Publishing | Clean compiler, local edition, library package, GitHub adapter | Originals/private files absent; local offline result; separately verified remote target |
-| P6 Snackbar | Standalone launcher/action runner and bounded Apple capture | Works without uCore; supported captures idempotent; absent products hidden |
+| P6 SnackMachine | Standalone launcher/action runner and bounded Apple capture | Works without uCore; supported captures idempotent; absent products hidden |
 | P7 Runtime/device | Qualified uCode artifact/capsule; Sonic dependency install; Mint profiles | Standalone packages, offline dependency install, hardware-specific evidence |
 | P8 Portal/commercial | Local Portal proof then commercial WordPress hosting | Access/isolation/restore tests; independent hosting operations and licence qualification |
 | P9 Closure | Vendor dispositions, documentation supersession, independent release catalogue | Builds without Vendor/sibling source; owners, artifacts, support matrix and unmet gates recorded |
@@ -401,7 +401,7 @@ Use real fixtures with known expected outcomes, not tests that simply repeat imp
 - Publication staging rejects originals, secrets, private metadata, unexpected symlinks and unapproved assets.
 - Google/hosting disconnected or denied: no fabricated success; retries reconcile real effects.
 - Task completion and deletion semantics tested across imported records and local edits.
-- Snackbar independently starts/stops and revokes permissions cleanly; uCore absence is supported.
+- SnackMachine independently starts/stops and revokes permissions cleanly; uCore absence is supported.
 - Sonic package install resolves shared dependencies and uninstalls safely; physical writes remain qualified separately.
 - Portal access controls protect content/assets/API and guest network boundaries with WAN absent.
 - Linux profiles get actual hardware/VM results and explicit untested fields.
@@ -456,7 +456,7 @@ Links reviewed during planning; Gemini must recheck versions, links and terms be
 
 ## 19. Definition of refactor completion
 
-The refactor is complete only when the selected release scope has: no internal developer runtime/journey; a qualified external maintenance bridge; Obsidian baseline with safe AppFlowy retirement; portable vault/import/edition contracts; one evidence-preserving notebook production journey; independent Snackbar and runtime boundaries; verified publication paths; dispositioned Vendor dependencies; consistent current documentation; and product-specific release evidence.
+The refactor is complete only when the selected release scope has: no internal developer runtime/journey; a qualified external maintenance bridge; Obsidian baseline with safe AppFlowy retirement; portable vault/import/edition contracts; one evidence-preserving notebook production journey; independent SnackMachine and runtime boundaries; verified publication paths; dispositioned Vendor dependencies; consistent current documentation; and product-specific release evidence.
 
 A phase or product can release independently while later lanes remain planned. Final reporting must list delivered products, actual artifacts/tests, deferred lanes, unresolved hardware/service gates and rollback material. Do not label the entire ecosystem complete because the first notebook demonstration passes.
 

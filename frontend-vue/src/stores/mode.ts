@@ -3,7 +3,7 @@
  * Developer Mode on: the same user profile stays signed in, but the
  * Wizard role/workspace swaps in — Workflow Skills are replaced by
  * Dev Skills and User Workflow by the Dev flow/roadmap/tasks.
- * Device Skills stay device-owned (Snackbar) in both modes.
+ * Device Skills stay device-owned (SnackMachine) in both modes.
  * This is presentation/workspace selection only; server capability
  * still comes from the profile role, never from this toggle.
  */

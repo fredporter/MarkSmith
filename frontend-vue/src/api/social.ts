@@ -1,6 +1,6 @@
 import { UCORE_BASE } from "./base";
 
-/** CogSend workspaces are FeedMachine-owned; snacks are Snackbar-only. */
+/** CogSend workspaces are FeedMaster-owned; snacks are SnackMachine-only. */
 const WORKSPACES = `${UCORE_BASE}/api/feedmachine/social/workspaces`;
 
 export interface SocialFeedSettings {
@@ -336,7 +336,7 @@ export async function getSocialQueue(name: string): Promise<SocialQueueItem[]> {
   return rows(await request(`${WORKSPACES}/${encodeURIComponent(name)}/queue`), "targets");
 }
 
-/** Direct FeedMachine scheduling — never a Snackbar snack. */
+/** Direct FeedMaster scheduling — never a SnackMachine snack. */
 export async function scheduleFeedItem(body: {
   workspace: string;
   feed_id: string;
@@ -389,7 +389,7 @@ export interface CreateSocialSpaceBody {
   feed: { title: string; format: string; publish_enabled?: boolean };
   media: { library_path: string };
   integrations?: Record<string, string>;
-  /** Values go to the Snackbar Secret Store only; never returned. */
+  /** Values go to the SnackMachine Secret Store only; never returned. */
   secrets: Record<string, string>;
 }
 

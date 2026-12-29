@@ -78,11 +78,11 @@ Archive or deprecate in-place:
 
 ### 1. Migration Checklist
 
-- Add canonical uDocs destinations for Snackbar system docs and clipboard buffer docs.
+- Add canonical uDocs destinations for SnackMachine system docs and clipboard buffer docs.
 - Normalize active docs using DocLang-friendly structure: explicit headings, tables, API lists, and stable identifiers.
 - Create README pointers in active repos back to uDocs canonical sections.
 
-### 2. Snackbar / System Orchestration
+### 2. SnackMachine / System Orchestration
 
 - Keep system snacks, tray menu, clipboard buffer, and spool logging under one orchestration model.
 - Add `brain_sync` to overnight maintenance alongside backup and vault sync.

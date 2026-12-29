@@ -10,7 +10,7 @@ download/delete actions with a receipt for every removal.
 
 The bake-off runs the faithfulness canaries (assistive summarise / rewrite /
 format / extract tasks with planted names, dates and amounts) through each
-candidate — local Ollama when installed here, otherwise the Snackbar bridge's
+candidate — local Ollama when installed here, otherwise the SnackMachine bridge's
 one general model on the iMac — and ranks faithfulness first, speed second:
 a fast model that invents an owner is worse than a slow one that copies the
 facts exactly. ``--roundtable`` remains as a CLI alias for ``--bake-off``.
@@ -310,7 +310,7 @@ async def bake_off(models: list[str], task: str = "writing") -> dict:
 
     Where a model runs is resolved honestly per model: installed local chat
     models run on loopback Ollama; on a host with no local Ollama (Dell) the
-    Snackbar bridge's fixed iMac model is the candidate, and asking for any
+    SnackMachine bridge's fixed iMac model is the candidate, and asking for any
     other model records a refusal instead of silently substituting. ``task``
     labels the ranking lane the evidence was gathered for; the canary suite
     itself covers the assistive tasks.

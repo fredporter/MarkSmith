@@ -21,12 +21,12 @@ def _catalogue(tmp_path, monkeypatch):
     (public / "global-knowledge").mkdir(parents=True)
     (public / "global-knowledge" / "README.md").write_text("# GK\n")
     code = tmp_path / "Code"
-    (code / "Feedmachine" / "docs").mkdir(parents=True)
-    (code / "Feedmachine" / "docs" / "README.md").write_text("# FM\n")
-    (code / "Feedmachine" / "feeds.txt").write_text(
+    (code / "FeedMaster" / "docs").mkdir(parents=True)
+    (code / "FeedMaster" / "docs" / "README.md").write_text("# FM\n")
+    (code / "FeedMaster" / "feeds.txt").write_text(
         "# subs\nhttps://example.com/a.xml | research | news\n"
         "https://example.com/b.xml | research | tech\n")
-    (code / "Feedmachine" / "workspaces.toml").write_text(
+    (code / "FeedMaster" / "workspaces.toml").write_text(
         '[[workspace]]\nslug = "fredporter"\ndisplay_name = "Fred Porter"\n'
         'drafts_only = true\n[workspace.cloudflare]\nstatus = "live"\n'
         'worker_url = "https://usocial.fredporter.workers.dev"\n'

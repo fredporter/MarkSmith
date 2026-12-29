@@ -14,11 +14,11 @@ vi.mock("../../../api/social", () => ({
   getSetupStories: vi.fn(async () => [
     {
       id: "feedmachine-fitzroysttheatre",
-      title: "FeedMachine / CogSend — Fitzroy St Theatre",
+      title: "FeedMaster / CogSend — Fitzroy St Theatre",
       workspace: "fitzroysttheatre",
       start: "cd ~/Code/Feedmachine/social && python3 scripts/setup_story.py",
       url: "http://127.0.0.1:8489",
-      missingSteps: ["Migrate encryption key to Snackbar"],
+      missingSteps: ["Migrate encryption key to SnackMachine"],
     },
   ]),
   getSocialConnections: vi.fn(async () => [
@@ -43,7 +43,7 @@ describe("CogSendPanel", () => {
     expect(text).toContain("Nothing scheduled");
     expect(text).toContain("a.jpg");
     expect(text).toContain("Setup Story outstanding");
-    expect(text).toContain("Migrate encryption key to Snackbar");
-    expect(text).toContain("snacks are Snackbar device skills only");
+    expect(text).toContain("Migrate encryption key to SnackMachine");
+    expect(text).toContain("snacks are SnackMachine device skills only");
   });
 });

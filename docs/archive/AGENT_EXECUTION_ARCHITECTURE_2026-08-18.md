@@ -64,7 +64,7 @@ more expensive provider.
 - Intelligence owns user-visible planning, agent history, provider diagnostics
   and budget decisions.
 - Workflow owns uFlow missions, tasks, approvals and resumability.
-- Snackbar owns process health, logs, provider availability and runtime alerts.
+- SnackMachine owns process health, logs, provider availability and runtime alerts.
 - Developer remains Code / Repository / Editor. It supplies repository, file,
   selection and diff context to actions such as Plan, Review and Implement; it
   does not regain dedicated agent, model or Kanban tabs.

@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import SnackbarSecretStorePanel from './SnackbarSecretStorePanel.vue';
 
 const payload = {
-  broker: { owner: 'Snackbar', broker: 'snackbar.secrets', client: 'marksmith', status: 'ok', registry_count: 46, migration_pending: false, legacy_present: false, values_exposed: false },
+  broker: { owner: 'SnackMachine', broker: 'snackbar.secrets', client: 'marksmith', status: 'ok', registry_count: 46, migration_pending: false, legacy_present: false, values_exposed: false },
   counts: { total: 4, present: 3, missing: 1, unknown: 0, clients: 2, products: 2 },
   by_product: [
     { product: 'feedmachine', total: 2, present: 1, missing: 1, unknown: 0 },

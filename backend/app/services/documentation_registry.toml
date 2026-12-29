@@ -70,7 +70,7 @@ article = "README.md"
 path = "{code}/SonicScrewdriver/docs"
 [[library]]
 id = "feedmachine-docs"
-name = "FeedMachine Documentation"
+name = "FeedMaster Documentation"
 kind = "product-docs"
 tier = "local-only"
 owner = "Wizard"
@@ -88,7 +88,7 @@ article = "README.md"
 path = "{code}/PublishSmith/docs"
 [[library]]
 id = "snackbar-docs"
-name = "Snackbar Documentation"
+name = "SnackMachine Documentation"
 kind = "product-docs"
 tier = "local-only"
 owner = "Wizard"
@@ -158,14 +158,14 @@ kind = "binders"
 tier = "local-only"
 owner = "Fred"
 path = "{vault}"
-known = ["agdm-trust", "agent-digital-blog", "aussie-rock-musical", "baby-shark-live", "barrel-well", "decisions", "fst", "meals", "Snackbar"]
+known = ["agdm-trust", "agent-digital-blog", "aussie-rock-musical", "baby-shark-live", "barrel-well", "decisions", "fst", "meals", "SnackMachine"]
 # Only the blog binder is published-cloud.
 tier_overrides = { agent-digital-blog = "published-cloud" }
 
-# --- FeedMachine: subscriptions, Spaces, Space feeds ----------------------
+# --- FeedMaster: subscriptions, Spaces, Space feeds ----------------------
 [[library]]
 id = "feedmachine-feeds"
-name = "FeedMachine subscriptions"
+name = "FeedMaster subscriptions"
 kind = "feeds"
 tier = "local-only"
 owner = "home network"

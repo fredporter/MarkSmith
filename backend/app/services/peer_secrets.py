@@ -10,7 +10,7 @@ device-to-device as ciphertext only. Design, minimal and sturdy:
   the Secret Store matrix. Decision markers (STEP_VALUES), SSH key
   passphrases (per-device, ``snackbar/ssh/*``) and the per-device MCP
   token are never transferable.
-- Authenticated with the existing shared Snackbar bridge token
+- Authenticated with the existing shared SnackMachine bridge token
   secret (``snackbar/snackbar/bridge/token``), fail closed: a host
   without the token neither serves nor fetches. The token itself
   never travels: the requester sends an HMAC-SHA256 proof over
@@ -20,7 +20,7 @@ device-to-device as ciphertext only. Design, minimal and sturdy:
 - Age-encrypted to a fresh ephemeral recipient per fetch. The peer
   encrypts the value to the requester's recipient and returns
   ciphertext only; the requester decrypts in memory and stores into
-  its own Snackbar store (Keychain on Macs, age store on everland),
+  its own SnackMachine store (Keychain on Macs, age store on everland),
   hash-verified. The age format here is the real v1 X25519 format,
   interoperable with the ``age`` CLI (proven in tests); no age binary
   is needed on the Macs.
@@ -31,7 +31,7 @@ device-to-device as ciphertext only. Design, minimal and sturdy:
   Serve URL ``https://<device>.tailc7bdeb.ts.net:8443``. HMAC
   proof + age ciphertext keep every leg token- and plaintext-free.
 - Audit metadata only (namespace, devices, route, recipient
-  fingerprint, result) appended to the Snackbar secret audit log.
+  fingerprint, result) appended to the SnackMachine secret audit log.
   Values, tokens and ciphertext never enter logs or responses.
 """
 from __future__ import annotations
@@ -550,7 +550,7 @@ def _store_verified(namespace: str, client: str, value: str) -> None:
     check = secrets.use(namespace, client)
     if hashlib.sha256(check.encode()).digest() != \
             hashlib.sha256(value.encode()).digest():
-        raise RuntimeError("Snackbar verification mismatch after peer fetch")
+        raise RuntimeError("SnackMachine verification mismatch after peer fetch")
 
 
 def fetch(namespace: str, *, force: bool = False, peers=None,

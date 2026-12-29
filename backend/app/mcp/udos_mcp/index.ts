@@ -244,7 +244,7 @@ export function createServer(): McpServer {
   server.registerTool(
     "snackbar.sync.get",
     {
-      description: "Read Snackbar sync state: plans, capabilities, counts, conflicts and pending exports.",
+      description: "Read SnackMachine sync state: plans, capabilities, counts, conflicts and pending exports.",
       inputSchema: z.object({}),
     },
     async () => read("/api/snackbar/sync"),

@@ -7,7 +7,7 @@ Docs/Gmail web apps as editing views. Markdown stays source of truth.
 Contract (from archived uCoreGoo, unchanged):
 - No credentials, no OAuth, no mailbox/calendar reads, no Drive writes here.
 - Editor links are built locally; opening one uses Fred's browser session.
-- Secrets, if ever needed, live in the Snackbar Secret Store (age store on
+- Secrets, if ever needed, live in the SnackMachine Secret Store (age store on
   Linux), referenced as snackbar:// — never in this module or its responses.
 - Capability reporting is state/reason/remedy, fail-closed: unknown or
   missing pieces report honestly instead of pretending to work.

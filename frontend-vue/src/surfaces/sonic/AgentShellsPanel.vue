@@ -3,7 +3,7 @@
     <div class="agent-shells__head">
       <div>
         <h3 id="agent-shells-heading">Agent connections</h3>
-        <p>Every shell, one Universal contract — live status, skills registry, ecosystem map, generated MCP config. Secrets stay as Snackbar references.</p>
+        <p>Every shell, one Universal contract — live status, skills registry, ecosystem map, generated MCP config. Secrets stay as SnackMachine references.</p>
       </div>
       <div class="agent-shells__actions">
         <RouterLink class="usx-btn" to="/system?tab=setup">Setup story</RouterLink>

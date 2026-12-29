@@ -16,7 +16,7 @@ grid goes down.
 - **Skills** — assistive know-how for user workflows (general knowledge,
   low-power agents). Coding agents are for advanced development/backend
   and for building and enhancing the skillset.
-- **Snacks** — small attachable modules (Snackbar owns the runtime;
+- **Snacks** — small attachable modules (SnackMachine owns the runtime;
   SnackMachine owns the catalogue). Integrations are scheduled Snacks
   that pull results back into a Binder.
 - **Markdown memory** — vaults and binders are the source of truth.
@@ -38,7 +38,7 @@ grid goes down.
   unscheduled, until Fred explicitly approves. **Media slots** update
   the historical feed in place (R2 purge/overwrite), so a corrected
   image fixes every past post that used it.
-- Secrets live only in the Snackbar Secret Store. Sync, never duplicate:
+- Secrets live only in the SnackMachine Secret Store. Sync, never duplicate:
   one home per thing, mirrors elsewhere.
 
 ## Documentation rules (this reorganisation)

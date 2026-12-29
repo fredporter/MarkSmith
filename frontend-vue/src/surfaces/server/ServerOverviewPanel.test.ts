@@ -13,7 +13,7 @@ function seedServices() {
   const srv = useSnackbarOpsStore();
   srv.services = [
     { name: 'MarkSmith', status: 'up', port: 8484, uptime: 10, type: 'system', description: '' },
-    { name: 'FeedMachine', status: 'down', port: 0, uptime: 0, type: 'system', description: '' },
+    { name: 'FeedMaster', status: 'down', port: 0, uptime: 0, type: 'system', description: '' },
   ] as never;
   srv.healthPct = 50;
   srv.upCount = 1;
@@ -40,7 +40,7 @@ describe('ServerOverviewPanel (system status on Overview)', () => {
     expect(restartButton).toBeDefined();
     await restartButton!.trigger('click');
 
-    expect(restart).toHaveBeenCalledWith('FeedMachine');
+    expect(restart).toHaveBeenCalledWith('FeedMaster');
     expect(fetchHealth).toHaveBeenCalled();
     expect(fetchUnified).toHaveBeenCalled();
   });

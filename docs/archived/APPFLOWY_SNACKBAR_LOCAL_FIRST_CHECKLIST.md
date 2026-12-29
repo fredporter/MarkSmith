@@ -1,16 +1,16 @@
-# AppFlowy Snackbar Integration Checklist – Local-First (No Cloud)
+# AppFlowy SnackMachine Integration Checklist – Local-First (No Cloud)
 
-Project: Snackbar / uConnect  
-Target: AppFlowy (open-source, privacy-first workspace)  
-Goal: Enable Snackbar to read, write, and automate AppFlowy documents, databases, and AI chat using only local SQLite and file-based integration.
+Project: SnackMachine / uConnect
+Target: AppFlowy (open-source, privacy-first workspace)
+Goal: Enable SnackMachine to read, write, and automate AppFlowy documents, databases, and AI chat using only local SQLite and file-based integration.
 
 ## 1. Core Integration: Direct SQLite Access
 
 | # | Task | Details | Status |
 |---|------|---------|--------|
 | 1.1 | Locate AppFlowy SQLite databases | Supports ~/AppFlowy/data/database.sqlite and ~/AppFlowy/data/chat.sqlite, plus desktop fallback paths | ✅ |
-| 1.2 | Create a Snackbar SQLite reader | Implemented in backend/app/knowledge/local_first.py | ✅ |
-| 1.3 | Map AppFlowy database schema to Snackbar models | Table discovery and generic query support implemented; full typed mapping pending | 🟨 Partial |
+| 1.2 | Create a SnackMachine SQLite reader | Implemented in backend/app/knowledge/local_first.py | ✅ |
+| 1.3 | Map AppFlowy database schema to SnackMachine models | Table discovery and generic query support implemented; full typed mapping pending | 🟨 Partial |
 | 1.4 | Test direct read queries | Exposed via POST /api/knowledge/local/query (read mode) | ✅ |
 | 1.5 | Implement safe write operations | write mode with backup + SQL guardrails + spool logging | ✅ |
 
@@ -19,8 +19,8 @@ Goal: Enable Snackbar to read, write, and automate AppFlowy documents, databases
 | # | Task | Details | Status |
 |---|------|---------|--------|
 | 2.1 | Configure AppFlowy AI to use local Ollama | Documented strategy; runtime config remains user environment specific | 🟨 Partial |
-| 2.2 | Create Snackbar agent that reads AppFlowy DB | Local query endpoint and reusable module available for skills/agents | ✅ |
-| 2.3 | Create Snackbar agent that creates/updates AppFlowy rows | write-capable endpoint implemented for SQLite insert/update/delete | ✅ |
+| 2.2 | Create SnackMachine agent that reads AppFlowy DB | Local query endpoint and reusable module available for skills/agents | ✅ |
+| 2.3 | Create SnackMachine agent that creates/updates AppFlowy rows | write-capable endpoint implemented for SQLite insert/update/delete | ✅ |
 | 2.4 | Expose AppFlowy data as local MCP resources | Can be served via existing MCP bridge + local query endpoint; direct MCP resource wrappers pending | 🟨 Partial |
 
 ## 3. Snack Machine Workflow Integration
@@ -36,16 +36,16 @@ Goal: Enable Snackbar to read, write, and automate AppFlowy documents, databases
 
 | # | Task | Details | Status |
 |---|------|---------|--------|
-| 4.1 | Create Snackbar data plugin for AppFlowy Editor | Not implemented in this repo | ⬜ |
-| 4.2 | Add slash command support for Snackbar actions | Not implemented in this repo | ⬜ |
+| 4.1 | Create SnackMachine data plugin for AppFlowy Editor | Not implemented in this repo | ⬜ |
+| 4.2 | Add slash command support for SnackMachine actions | Not implemented in this repo | ⬜ |
 | 4.3 | Use Node definition and BlockComponentBuilder pattern | Not implemented in this repo | ⬜ |
 
 ## 5. Spool Integration (Local)
 
 | # | Task | Details | Status |
 |---|------|---------|--------|
-| 5.1 | Log all AppFlowy operations to Snackbar spool | Implemented in local_first.py (replies.jsonl) | ✅ |
-| 5.2 | Sync AppFlowy rows to Snackbar vault | Implemented via POST /api/knowledge/local/export and sync snack script | ✅ |
+| 5.1 | Log all AppFlowy operations to SnackMachine spool | Implemented in local_first.py (replies.jsonl) | ✅ |
+| 5.2 | Sync AppFlowy rows to SnackMachine vault | Implemented via POST /api/knowledge/local/export and sync snack script | ✅ |
 | 5.3 | Use local file-based locking | Implemented for spool writes | ✅ |
 
 ## 6. Testing & Verification

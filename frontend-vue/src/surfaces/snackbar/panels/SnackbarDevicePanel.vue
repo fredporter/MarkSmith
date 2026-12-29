@@ -47,7 +47,7 @@
           </li>
           <li v-if="!records.length" class="device-panel__record">
             <strong>No records yet</strong>
-            <p>Enable a collection below, then sync from Snackbar.</p>
+            <p>Enable a collection below, then sync from SnackMachine.</p>
           </li>
         </ul>
         <SnackbarCollectionsPanel :collections="collections" @saved="loadSyncPoints" />

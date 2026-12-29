@@ -1,4 +1,4 @@
-# Install Snackbar on macOS
+# Install SnackMachine on macOS
 
 Use the MarkSmith checkout and the one canonical backend environment
 (`MarkSmith/backend/.venv`; no per-repo venvs). If MarkSmith is not
@@ -8,7 +8,7 @@ the supported install path and what `scripts/setup.sh` does), then follow the
 and the [backend environment guide](BACKEND_ENVIRONMENT.md) for maintainer
 environment repair.
 
-## SnackShack menu bar
+## SnackBar
 
 Run from the MarkSmith checkout in Terminal:
 
@@ -20,10 +20,10 @@ launchctl print "gui/$(id -u)/com.udos.ucore-menu"
 Open the Popcorn icon in the menu bar. Choose **Clipboard → Open Full Clipboard
 History**, or press **Control–Command–V** to open the quick browser. If the
 shortcut is unavailable, use the menu and check the macOS privacy settings for
-the process running the SnackShack menu (legacy label `com.udos.ucore-menu`). Set `UCORE_CLIPBOARD_SHORTCUT` when running
+the process running the SnackBar (legacy label `com.udos.ucore-menu`). Set `UCORE_CLIPBOARD_SHORTCUT` when running
 the installer to override the default, using a value such as `ctrl+opt+v`.
 
-The SnackShack menu LaunchAgent starts at login. To remove it, run
+The SnackBar LaunchAgent starts at login. To remove it, run
 `bash scripts/install_ucore_menu_launchd.sh --uninstall`.
 
 ## Safari web app
@@ -43,13 +43,13 @@ an existing app, use **Settings → General → Icon** inside the web app.
 
 Keep the local HTTPS server running while using the web app. After a reboot,
 run `bash scripts/enable-engineering-https.sh start` before opening it. The
-web app's **Snackbar → Install** tab contains the local installer URL and
+web app's **SnackMachine → Install** tab contains the local installer URL and
 the downloadable icon. Move the Safari web app to the Trash from your home
 Applications folder to remove it.
 
-## Customize the SnackShack menu
+## Customize the SnackBar
 
-Open **Snackbar → Customize SnackShack menu** as the Mac’s owner or wizard.
+Open **SnackMachine → Customize SnackBar** as the Mac’s owner or wizard.
 Rename, hide, or reorder Open UI Hub, Services Health, SnackMachine, and
 Clipboard, then choose **Save menu**. Popcorn applies changes on its next
 refresh, within about 30 seconds. **Restore defaults** stages the original
@@ -59,7 +59,7 @@ default menu at the next refresh.
 
 ## Browse and record copies
 
-Open **Snackbar → Clipboard** or use the Popcorn shortcut. Swipe the card left
+Open **SnackMachine → Clipboard** or use the Popcorn shortcut. Swipe the card left
 for an older copy or right for a newer copy. The Older and Newer buttons and
 Left/Right arrow keys do the same. Press Enter on the focused card or choose
 **Use for next paste**, then switch to the destination app and paste normally.

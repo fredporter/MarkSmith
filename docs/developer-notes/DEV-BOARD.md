@@ -4,17 +4,17 @@ Lean kanban: markdown, text-editable, no runtime. Muse CLI / agents read and upd
 
 ## Doing
 - [x] Backend contracts registry dispatch/interest/secret (GET /api/contracts)
-- [ ] Secret-store Snackbar wiring verified, strip MarkSmith copy
-- [x] Interest FeedMachine/Muse equivalent, then strip
-- [x] Dispatch FeedMachine equivalent, then strip
-- [ ] Snackbar surface markup pass
-- [ ] FeedMachine workspaces fredporter / fitzroysttheatre / grindrparody
+- [ ] Secret-store SnackMachine wiring verified, strip MarkSmith copy
+- [x] Interest FeedMaster/Muse equivalent, then strip
+- [x] Dispatch FeedMaster equivalent, then strip
+- [ ] SnackMachine surface markup pass
+- [ ] FeedMaster workspaces fredporter / fitzroysttheatre / grindrparody
 
 ## Next
 - [ ] Skills/Agents/Feeds registry formalised
 - [ ] global-knowledge out of Code to Public/Vault
 - [x] MarkSmith Tailscale resolver fred/macbook/vault/<binder>/<uid> (GET /api/resolve/<address>, ?format=md)
-- [ ] Snackbar first release GUI steps, then 1.0.0
+- [ ] SnackMachine first release GUI steps, then 1.0.0
 
 ## Done
 - [x] Dashboard three columns, dynamic cards per repo
@@ -31,10 +31,10 @@ Advanced mode = Dev mode on. Dev mode is its own workspace, like CogSocial works
 Roles: Wizard role/profile swaps in during Dev/Advanced mode. Otherwise the User role profile is used. Role drives surfaces, MCP scopes, secret-store namespace and workspace settings.
 
 ## Backend lean merges queued
-- dispatch_api -> FeedMachine dispatch/feed, remove uCodePlus path
-- interest_api -> FeedMachine research/interest curation, linked to Muse interest
+- dispatch_api -> FeedMaster dispatch/feed, remove uCodePlus path
+- interest_api -> FeedMaster research/interest curation, linked to Muse interest
 - ~~developer_api + advanced_tools_api gated Wizard/Dev workspace only~~ done 2026-12-18 (MARKSMITH_DEV_MODE, `register_developer_routes`)
-- secret_store_api -> Snackbar contract, strip MarkSmith copy
+- secret_store_api -> SnackMachine contract, strip MarkSmith copy
 - ~~catalogue/catalog/apps/extensions -> one catalogue API~~ done 2026-12-18 (PR catalogue-one-api)
 
 ## Triaged backlog — 2026-12-27
@@ -42,8 +42,8 @@ Roles: Wizard role/profile swaps in during Dev/Advanced mode. Otherwise the User
 Checked everland / agentdigital / wonderland: markup-notes, Cronova
 Wizard reports, wiki submission queue, TODO/backlog docs, parked setup
 stories, open PRs. Grouped and deduped against Doing/Next above — items
-already there (secret-store strip, Snackbar markup, FeedMachine
-workspaces, registry formalised, global-knowledge move, Snackbar 1.0.0)
+already there (secret-store strip, SnackMachine markup, FeedMaster
+workspaces, registry formalised, global-knowledge move, SnackMachine 1.0.0)
 are not repeated. Concurrent sandboxes `muse-dev-mode-queue-filter` and
 `muse-remove-markup-feedback` were clean at main when checked; coordinate
 with those lanes, do not duplicate them.
@@ -57,7 +57,7 @@ with those lanes, do not duplicate them.
   notes to 2026-12-19, no status markers anywhere (Wizard pending
   decision, Binder Librarian r3); audit residual 24–25 Dec notes against
   landed work (PR #209, modules, setup-story simplification) — open
-  residuals include FeedMachine spelling decision, Spaces default/User
+  residuals include FeedMaster spelling decision, Spaces default/User
   Vault expansion, Developer-tab consolidation, kanban/editor alignment
 - [ ] Wizard USX standardisation: review/merge Cursor restyle PRs
   (MarkSmith #219, PublishSmith #2, Groovebox #3, HomeNook #6,

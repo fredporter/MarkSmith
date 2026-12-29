@@ -4,7 +4,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 // Re-pointed after the Workflow surface evolved: Mission Story opens from
 // New Mission on Mission Control, Binder rename lives in the Missions tab,
 // the task list is WorkflowTaskList, opening a task hides the workspace
-// tree, and Feeds live on the FeedMachine route.
+// tree, and Feeds live on the FeedMaster route.
 
 const layouts = [1280, 548, 390].flatMap(width => (['light', 'dark'] as const).map(theme => [width, theme] as const));
 

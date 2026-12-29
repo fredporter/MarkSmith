@@ -20,7 +20,7 @@ editable packages into that shared environment.
 ## Result
 
 - Current uCore state moved from `~/.ucore` to `~/Code/.udos`.
-- Historical uDOS, Snackbar, uCode, HomeNest and related state roots preserved
+- Historical uDOS, SnackMachine, uCode, HomeNest and related state roots preserved
   beneath `~/Code/.udos/legacy-home-roots`.
 - Colima data moved beneath `~/Code/.udos/runtimes/colima` and verified healthy.
 - Ollama models moved beneath `~/Code/.udos/runtimes/ollama`; eight models were

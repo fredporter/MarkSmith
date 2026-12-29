@@ -1,7 +1,7 @@
 # Message collections — iMessage, WhatsApp, Messenger, Instagram
 
 Same collections/binder method as Reminders/Contacts/Notes. One `messages`
-record kind, four sources, one combined **Messages** tab in Snackbar →
+record kind, four sources, one combined **Messages** tab in SnackMachine →
 Device (new/old order, ★ Important filter).
 
 ## Privacy scopes (opt-in per chat)

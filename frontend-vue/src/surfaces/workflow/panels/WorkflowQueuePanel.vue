@@ -26,7 +26,7 @@
         </button>
       </template>
     </UsxTopRow>
-    <nav v-if="!settings.advancedView" aria-label="Related Snackbar workflows">
+    <nav v-if="!settings.advancedView" aria-label="Related SnackMachine workflows">
       <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'feeds', binder: wf.activeBinderId || undefined, mission: wf.activeMissionId || undefined } }">Feeds</RouterLink>
       <RouterLink class="usx-btn" to="/snackbar?tab=automation">Routines</RouterLink>
       <RouterLink class="usx-btn" to="/snackbar?tab=snacks">Snacks</RouterLink>

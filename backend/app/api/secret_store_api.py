@@ -1,6 +1,6 @@
 """Secret Store API — manage API keys and credentials through the UI.
 
-Snackbar Keychain store is the single source of truth (MarkSmith consumes via broker). Values are write-only
+SnackMachine Keychain store is the single source of truth (MarkSmith consumes via broker). Values are write-only
 over HTTP: reads return masked metadata, never plaintext. Environment
 variables may be *imported* into the store (one-way migration), but secrets
 are never exported back to ``.env`` files or process environment.

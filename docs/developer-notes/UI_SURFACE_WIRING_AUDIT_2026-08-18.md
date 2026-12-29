@@ -11,12 +11,12 @@ views inside the owning surface.
 
 | Surface | User intention | Current tabs | Decision |
 | --- | --- | --- | --- |
-| Dashboard | Start and resume work | Dashboard, Workflow, Intelligence, Snackbar, System | Keep as the small primary switchboard. Optional extensions remain cards, not permanent tabs. |
+| Dashboard | Start and resume work | Dashboard, Workflow, Intelligence, SnackMachine, System | Keep as the small primary switchboard. Optional extensions remain cards, not permanent tabs. |
 | Workflow | Plan, track, edit, automate, and publish work | Workflow, Tasks, Automation, Editor, Publish | Keep. Editor is a contextual full-workspace state reached from a task or document, even though it is represented as a routable tab. uFlow is the authority. |
 | Intelligence | Ask, plan, inspect cost, and review history | Chat, Settings, Models, Budget, History | Keep provisionally. Agent selection was removed: HiveMind/provider routing chooses execution. Models remain visible while automatic routing and policy controls mature. |
 | uCode | Use the compact user runtime | Terminal, Teletext, Pixel, Grid, Layer, Glyphs | Keep as work modes within one runtime surface. They are not ecosystem navigation destinations. |
-| Snackbar | Observe and administer runtime capabilities | Dashboard, Services, Agents, Feeds, Skills, Snacks, Extensions, Logs, MCP | Keep for the current operations pass, but treat this as an operator surface. Next simplification should group inventory views under Dashboard without creating more tabs. |
-| System | Configure identity, variables, secrets, and recovery | Pages, Variables, Secrets, Global, User | Keep. Runtime diagnostics stay in Snackbar. |
+| SnackMachine | Observe and administer runtime capabilities | Dashboard, Services, Agents, Feeds, Skills, Snacks, Extensions, Logs, MCP | Keep for the current operations pass, but treat this as an operator surface. Next simplification should group inventory views under Dashboard without creating more tabs. |
+| System | Configure identity, variables, secrets, and recovery | Pages, Variables, Secrets, Global, User | Keep. Runtime diagnostics stay in SnackMachine. |
 | Documentation | Read guides, knowledge, and learning | Guide & Docs, Knowledge, Learning | Keep. Publishing is owned by Workflow; the historical Documentation deep link redirects there. |
 | Developer | Inspect repositories and edit real code | Code, Repository, Editor | Keep. Repository and Editor are contextual states selected from Code, not a replacement for uCode user tasks. |
 
@@ -48,12 +48,12 @@ Every visible tab must have all of the following before it is described as wired
 5. A build/test gate that fails when its imported contract drifts.
 
 This pass repaired query-tab synchronization for Intelligence, Documentation, and
-uCode. It also made the historical Intelligence Agents link resolve to Snackbar
+uCode. It also made the historical Intelligence Agents link resolve to SnackMachine
 Agents rather than presenting agent choice to the user.
 
 ## Reconciliation queue
 
-1. Consolidate Snackbar's inventory-only tabs into dashboard sections or contextual
+1. Consolidate SnackMachine's inventory-only tabs into dashboard sections or contextual
    detail views; retain direct compatibility links during the transition.
 2. Wire vault document content and research capture persistence through uKnowledge;
    sample stacks have been removed and empty state is now truthful.

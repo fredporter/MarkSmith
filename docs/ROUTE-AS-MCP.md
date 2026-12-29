@@ -37,7 +37,7 @@ MCP gateway: `backend/app/mcp/udos_mcp` (stdio, read-only tools).
 - `dev` — Developer Mode / Wizard surface only; fail-closed when off.
 - `peer-bridge` — peer device plus shared bridge token; fail-closed
   without it (peer secret serve).
-- `secret-store` — touches the Snackbar Secret Store. Presence and
+- `secret-store` — touches the SnackMachine Secret Store. Presence and
   audit metadata may be served; values never are. Descriptors name the
   scope only — secret values and `snackbar://` targets stay out of
   descriptors unless the route itself is about listing presence.

@@ -7,7 +7,7 @@ const reply = (route: Route, body: unknown) =>
 
 const cards = [
   { id: 'marksmith', name: 'MarkSmith', repo: 'fredporter/MarkSmith', role: 'vault/binder companion', path: '/Users/fredbook/Code/MarkSmith', branch: 'main', head: 'abc1234', kind: 'core', enabled: true, toggleable: false, status: 'running', warning: 'Core: cannot be turned off from inside MarkSmith.' },
-  { id: 'snackbar', name: 'Snackbar', repo: 'fredporter/Snackbar', role: 'Apple sync, secrets', path: '/Users/fredbook/Code/Snackbar', branch: 'main', head: 'def5678', kind: 'optional', enabled: true, toggleable: true, status: 'installed', warning: 'Secret broker and device sync unavailable while off.' },
+  { id: 'snackbar', name: 'SnackMachine', repo: 'fredporter/Snackbar', role: 'Apple sync, secrets', path: '/Users/fredbook/Code/Snackbar', branch: 'main', head: 'def5678', kind: 'optional', enabled: true, toggleable: true, status: 'installed', warning: 'Secret broker and device sync unavailable while off.' },
   { id: 'wp-operations', name: 'wp-operations', repo: 'fredporter/wp-operations', role: 'manual-only WordPress dev engine/dashboard', path: '/Users/fredbook/Code/wp-operations', branch: 'main', head: '1234abc', kind: 'optional', enabled: true, toggleable: true, status: 'installed', warning: '' },
 ];
 

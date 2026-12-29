@@ -3,12 +3,12 @@
     <div class="space-cogsocial__intro">
       <h3 id="space-cogsocial-heading">CogSocial spaces</h3>
       <p>
-        Social spaces owned by FeedMachine on everland. Push-only:
+        Social spaces owned by FeedMaster on everland. Push-only:
         nothing is pulled in from social; a space feed is only what
         was pushed out from here via CogSend. Drafts only, unscheduled
         — nothing here schedules, publishes or deploys without Fred.
         Integrations are snacks attached per space. Secrets are
-        presence-only via the Snackbar Secret Store; values never show.
+        presence-only via the SnackMachine Secret Store; values never show.
         Feed and media vaults are canonical on everland; Macs reach
         them over the tailnet API, never a duplicated copy.
       </p>
@@ -83,7 +83,7 @@
           <UIcon name="add" /> Add a social space
         </button>
         <RouterLink class="usx-btn" to="/feeds?section=social">
-          <UIcon name="share" /> Open FeedMachine Social
+          <UIcon name="share" /> Open FeedMaster Social
         </RouterLink>
         <a v-if="status.hosted_url" class="usx-btn" :href="status.hosted_url" target="_blank" rel="noreferrer">
           <UIcon name="share" /> Open everland
@@ -120,7 +120,7 @@
             <p>One Cloudflare account per space. Create a scoped account
               API token from the template (Workers Scripts, D1 and R2
               Edit; Account Settings Read; set an expiry), pick the
-              account, then paste the token — Snackbar only, verified
+              account, then paste the token — SnackMachine only, verified
               after create. Never wrangler login.</p>
             <a class="usx-btn" :href="cloudflareTemplateUrl" target="_blank" rel="noreferrer">
               Create Cloudflare token (template)
@@ -131,7 +131,7 @@
             <label>Cloudflare account ID (32 chars, for provision)
               <input v-model="form.cf_account_id" class="usx-input" autocomplete="off" />
             </label>
-            <label>Cloudflare API token (Snackbar only)
+            <label>Cloudflare API token (SnackMachine only)
               <input v-model="form.secret_cf_token" class="usx-input" type="password" autocomplete="off" />
             </label>
             <label>Zone
@@ -173,13 +173,13 @@
             </label>
           </template>
           <template v-else-if="step === 5">
-            <label>App encryption key (blank = generate, Snackbar only)
+            <label>App encryption key (blank = generate, SnackMachine only)
               <input v-model="form.secret_encryption_key" class="usx-input" type="password" autocomplete="off" />
             </label>
             <label>CogSend API key (after deploy: Settings, API and MCP)
               <input v-model="form.secret_cogsend_key" class="usx-input" type="password" autocomplete="off" />
             </label>
-            <p>Secret values go straight to Snackbar under
+            <p>Secret values go straight to SnackMachine under
               snackbar/feedmachine/{{ form.slug || "<slug>" }}/* and are
               never shown again. The API key cannot connect accounts.</p>
           </template>
@@ -262,10 +262,10 @@
 <script setup lang="ts">
 /**
  * Space > CogSocial config tab. Social spaces (fredporter,
- * fitzroysttheatre, grindr-musical, baby-shark) are FeedMachine-owned
+ * fitzroysttheatre, grindr-musical, baby-shark) are FeedMaster-owned
  * on everland, drafts-only; wizard/dev is not a social space. The
  * Add-a-space Setup Story writes registry + vault on everland (Macs
- * proxy over tailnet) and routes secret values to Snackbar only.
+ * proxy over tailnet) and routes secret values to SnackMachine only.
  */
 import { computed, onMounted, reactive, ref } from "vue";
 import { UCORE_BASE } from "../../api/base";
@@ -342,14 +342,14 @@ const cloudflareTemplateUrl = computed(() => {
   const query = new URLSearchParams({
     to: "/:account/api-tokens",
     permissionGroupKeys: JSON.stringify(perms),
-    name: `FeedMachine ${form.slug || "space"} deploy`,
+    name: `FeedMaster ${form.slug || "space"} deploy`,
   });
   return `https://dash.cloudflare.com/?${query}`;
 });
 const agentPrompt = computed(() =>
   `Set up CogSend space ${form.slug || "<slug>"}: follow ` +
   "docs/COGSEND-SETUP.md, push-only, drafts only unscheduled, no " +
-  "deploy without Fred tap, secrets only in Snackbar (presence only).");
+  "deploy without Fred tap, secrets only in SnackMachine (presence only).");
 /* Split after /, ., - and _ so long URLs/paths wrap at those
    joins first instead of mid-word (workers.de/v). */
 function softBreaks(value: string): string[] {

@@ -1,6 +1,6 @@
 """Local, bounded browser HTML exchange. Browser apps retain account/cloud sync.
 
-Owner: Snackbar coordination and profile CollectionStore. No private browser DBs,
+Owner: SnackMachine coordination and profile CollectionStore. No private browser DBs,
 credentials, network fetches, watchers or new state directories are used.
 """
 

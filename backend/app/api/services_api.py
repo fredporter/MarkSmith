@@ -21,7 +21,7 @@ from aiohttp import web
 
 log = logging.getLogger("ucore.api.services")
 
-# Removed from the Server surface: Ollama belongs to Snackbar (models);
+# Removed from the Server surface: Ollama belongs to SnackMachine (models);
 # Docker/container surfaces were retired, so its CLI probe goes too.
 _REMOVED_TOOLS = {"ollama", "docker"}
 # Developer Mode only (Fred, 2026-12-18): hidden unless Developer Mode is on.
@@ -65,7 +65,7 @@ def _depot_in_use() -> list[dict[str, Any]]:
     if packs:
         version = packs[-1].stem.removeprefix("cogsend-")
         rows.append({"id": "cogsend", "name": "CogSend", "kind": "tool",
-                     "description": "FeedMachine social scheduler (Depot pack)",
+                     "description": "FeedMaster social scheduler (Depot pack)",
                      "status": "up", "port": 0, "type": "host",
                      "meta": {"installed": True, "version": version,
                               "running": False, "source": "Depot"}})

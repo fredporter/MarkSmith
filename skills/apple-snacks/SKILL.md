@@ -16,7 +16,7 @@ Intelligence, and iCloud stay on the Macs.
   summarise prefer Apple Intelligence.
 - M4+ local-model work is gated: `agentdigital` has `apple-m4-plus`.
   `wonderland` has Apple snacks and iCloud without that gate.
-- Secrets stay in the Snackbar Secret Store (Keychain on Mac). Never
+- Secrets stay in the SnackMachine Secret Store (Keychain on Mac). Never
   print values.
 
 ## Live checks

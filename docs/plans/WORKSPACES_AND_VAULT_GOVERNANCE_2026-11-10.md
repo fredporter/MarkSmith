@@ -1,6 +1,6 @@
 # Workspace and vault organisation proposal — 2026-11-10
 
-Status: accepted direction; implementation and adapter qualification pending, extending the curated-applications programme. No live vaults, accounts or collections were migrated. This proposal supersedes the earlier direction to make Snackbar the user-facing home of connected collections and sync management.
+Status: accepted direction; implementation and adapter qualification pending, extending the curated-applications programme. No live vaults, accounts or collections were migrated. This proposal supersedes the earlier direction to make SnackMachine the user-facing home of connected collections and sync management.
 
 ## Repository and surface organisation
 
@@ -14,11 +14,11 @@ No new Apple Workspace, Drone, Beacon, BitChat or vault-management repository is
 | Binders / Vault browser | Author, collect, research and organise materials | Existing file/resource contracts and shared reader/editor |
 | Google Workspace | Account-scoped Google collections, native organisation and sync status | Google adapter; scoped provider grants |
 | Apple Workspace | Account/device-scoped Apple collections, native organisation and sync status | Host/native app adapters; explicit app permissions |
-| Snackbar | Find/run/schedule Snacks and inspect their outcomes | Existing governed skill/recipe contracts and uFlow Queue |
+| SnackMachine | Find/run/schedule Snacks and inspect their outcomes | Existing governed skill/recipe contracts and uFlow Queue |
 | uDos Documentation | Everyday guides and role-appropriate system reference | Product documentation; uCode learning remains adjacent |
 | Knowledge | Read canonical references plus Shared/Personal overlays | Installed immutable baseline and governed overlays |
 
-Adapt existing Google Studio to Google Workspace, preserving route aliases. Add Apple Workspace with the same shared collection components but provider-specific semantics. Remove Tasks/Contacts/Notes and provider collection dashboards from Snackbar only after destination routes work. Old collection deep links must route to a source/account chooser when their destination is ambiguous; never silently pick an account. Preserve sync service API compatibility during migration.
+Adapt existing Google Studio to Google Workspace, preserving route aliases. Add Apple Workspace with the same shared collection components but provider-specific semantics. Remove Tasks/Contacts/Notes and provider collection dashboards from SnackMachine only after destination routes work. Old collection deep links must route to a source/account chooser when their destination is ambiguous; never silently pick an account. Preserve sync service API compatibility during migration.
 
 ## Native workspace collections
 
@@ -56,7 +56,7 @@ Extend existing profile/connection/resource metadata, not another registry datab
 
 ## Snacks, roles and sync
 
-Workspace Sync/Refresh actions invoke scoped Snacks through the existing connection engine/uFlow Queue. Snackbar exposes those same Snacks for schedules, retries and logs, without owning another collection browser. Provider surfaces show last successful contact, pending local work, conflicts, stale/offline data and unsupported operations. No duplicate poller or scheduler per surface.
+Workspace Sync/Refresh actions invoke scoped Snacks through the existing connection engine/uFlow Queue. SnackMachine exposes those same Snacks for schedules, retries and logs, without owning another collection browser. Provider surfaces show last successful contact, pending local work, conflicts, stale/offline data and unsupported operations. No duplicate poller or scheduler per surface.
 
 Knight can inspect local/native content permitted by the host and use Ollama. uDos-originated external requests require an enrolled Drone; local host app data already synchronised by macOS is not a new direct-cloud grant. Remote writes through uDos must still respect the Knight role, including no cloud publication. Sorcerer can authorise direct web/cloud providers and scoped agents/APIs; Wizard administers grants, diagnostics and canon maintenance. Merely opening a Workspace or toggling Advanced grants nothing. Provider authorisation and native OS permissions remain necessary for all roles.
 
@@ -68,7 +68,7 @@ Google and Apple both remain visible as ordinary workspace entry points; each op
 | --- | --- | --- |
 | W01 | Read-only vault/account/collection and mapping inventory | Report owners, authority, duplicates, drift and unsupported adapters; no user-data writes |
 | W02 | Provider-qualified resource contract and operation capability matrix | Account isolation, native metadata round-trip, collision/conflict fixtures; no fabricated sync success |
-| W03 | Google and Apple dedicated read-only surfaces | Shared UI; native collection grouping; offline/platform states; migrated deep links; Snackbar collection tabs removed after parity |
+| W03 | Google and Apple dedicated read-only surfaces | Shared UI; native collection grouping; offline/platform states; migrated deep links; SnackMachine collection tabs removed after parity |
 | W04 | Sync Snacks and permission enforcement | One existing execution/sync path, cancellation/retry/idempotency; direct/Drone role checks; no hidden fallback |
 | W05 | Mission/Binder linking and selected imports | References preserve native identity; import provenance; no duplicate task authority or automatic completion writes |
 | W06 | Selected vault normalisation and publication workflow | Dry-run and rollback; preserve IDs/links/originals; public selection separate from cloud publication and canon review |

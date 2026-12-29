@@ -29,7 +29,7 @@ describe("resolveFeedMachineSection", () => {
     for (const alias of ["workspaces", "workspace", "workspace-settings", "social-connect", "space", "space-settings"]) {
       expect(isSpaceSettingsLink(alias)).toBe(true);
       expect(isSpaceSettingsLink(undefined, alias)).toBe(true);
-      // No longer a FeedMachine section: the router redirects instead.
+      // No longer a FeedMaster section: the router redirects instead.
       expect(resolveFeedMachineSection(alias)).toBe("feeds");
     }
     expect(isSpaceSettingsLink("social")).toBe(false);

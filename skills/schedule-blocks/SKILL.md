@@ -24,7 +24,7 @@ Use this when the task is a device schedule, a chip sequence, or Cronova wakeup 
 - wonderland and agentdigital do not fetch each other's schedules.
 - everland, when federation transport is named, reads the Mac schedule summaries. A Mac may read everland.
 - Do not open a Cronova console off loopback.
-- Read peer or SSH credentials from the Snackbar Secret Store by `snackbar://` name. Do not print values.
+- Read peer or SSH credentials from the SnackMachine Secret Store by `snackbar://` name. Do not print values.
 
 ## Cutover
 

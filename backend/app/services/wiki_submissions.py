@@ -56,7 +56,7 @@ _PRIVATE_PATTERNS = (
     (re.compile(r"(?im)^\s*(private|visibility|access)\s*:\s*(true|private|personal|vault)\b"), "frontmatter marks the article private"),
     (re.compile(r"BEGIN [A-Z ]*PRIVATE KEY"), "contains a private key block"),
     (re.compile(r"(?i)\b(api[_-]?key|password|secret|bearer|access[_-]?token)\s*[:=]\s*\S+"), "contains a credential-looking assignment"),
-    (re.compile(r"snackbar://"), "references the Snackbar Secret Store"),
+    (re.compile(r"snackbar://"), "references the SnackMachine Secret Store"),
     (re.compile(r"(?i)\bDocuments/(Vault|Shared)\b"), "references a private vault path"),
 )
 _PRIVATE_SEGMENTS = {"private", "_private", "personal", ".git", "node_modules"}
@@ -446,7 +446,7 @@ def list_public_libraries() -> dict[str, Any]:
 
     One synced registry (documentation_registry.toml) covers every
     published library — Public roots, guides, product docs, binders,
-    FeedMachine feeds/Spaces/Space feeds, PublishSmith outputs,
+    FeedMaster feeds/Spaces/Space feeds, PublishSmith outputs,
     Beacon, ovr, external editions, Depot — so all hosts answer the
     same catalogue; missing-here entries carry available=false.
     """

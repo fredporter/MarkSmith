@@ -81,7 +81,7 @@ click its icon and choose `frontend-vue/public/icon-1024.png`.
 
 The app uses `https://localhost:5176`. On macOS, the installer and the
 `start` command register a per-user LaunchAgent that serves this listener
-across logins. Vite proxies uCore and Snackbar API requests to the local
+across logins. Vite proxies uCore and SnackMachine API requests to the local
 backend. Engineering opens the standalone uEngineering board on port 3486.
 
 ```sh

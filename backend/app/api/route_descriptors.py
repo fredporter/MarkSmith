@@ -34,7 +34,7 @@ WRITE_POLICIES = ("read", "propose", "write-on-tap")
 #   local         same trust as the in-page UI actions on this device
 #   dev           Developer Mode / Wizard surface only, fail-closed
 #   peer-bridge   peer device + shared bridge token, fail-closed
-#   secret-store  touches the Snackbar Secret Store; values never served
+#   secret-store  touches the SnackMachine Secret Store; values never served
 AUTH_SCOPES = ("public-local", "local", "dev", "peer-bridge", "secret-store")
 FACES = ("html", "markdown", "mcp")
 _ID_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)+$")
@@ -87,7 +87,7 @@ DESCRIPTORS: list[dict] = [
        source="backend/app/api/route_descriptors.py"),
     _d("setup.stories.list", "GET", "/api/setup-stories",
        "Setup Steps stories for this device: one short step at a time, "
-       "done in the page; secret steps store to Snackbar, never shown back.",
+       "done in the page; secret steps store to SnackMachine, never shown back.",
        lane="user", write_policy="read", auth_scope="local",
        faces=("html", "markdown"),
        source="backend/app/api/setup_stories_api.py"),

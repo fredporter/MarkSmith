@@ -115,7 +115,7 @@ article = "README.md"
 path = "{code}/CogSocial/docs"
 [[library]]
 id = "snackmachine-docs"
-name = "SnackMachine Documentation"
+name = "SnackShack Documentation"
 kind = "product-docs"
 tier = "local-only"
 owner = "Wizard"

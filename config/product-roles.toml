@@ -28,6 +28,8 @@ shared = [
   "knowledge-curation",
   "retire-or-keep-audit",
   "repo-rename-sweep",
+  "clean-ops",
+  "space-reclaim-dedupe",
   "usx-recipe",
   "usx-typography-audit",
   "ui-surface-markup-audit",

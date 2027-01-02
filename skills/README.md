@@ -8,15 +8,12 @@ distribution. Other products own their own `skills/` folders.
 
 | Skills | Canonical repo |
 |---|---|
-| ecosystem, owning-system-diagnosis, plought-decision, setup-story, udos-document-organisation, marksmith-documentation-index, weeknights-meal-binder, knowledge-curation, retire-or-keep-audit, repo-rename-sweep, usx-recipe, usx-typography-audit, ui-surface-markup-audit | MarkSmith `skills/` (this directory) |
+| ecosystem, owning-system-diagnosis, plought-decision, setup-story, udos-document-organisation, marksmith-documentation-index, weeknights-meal-binder, knowledge-curation, retire-or-keep-audit, repo-rename-sweep, clean-ops, space-reclaim-dedupe, usx-recipe, usx-typography-audit, ui-surface-markup-audit | MarkSmith `skills/` (this directory) |
 | apple-snacks, snackbar-launchd-recovery | Snackbar `skills/` |
-| betterbird, linux-systemd-recovery, home-ssh, google-lane, schedule-blocks | SonicScrewdriver `skills/` |
+| betterbird, linux-systemd-recovery, home-ssh, google-lane, bootable-media-proof, schedule-blocks | SonicScrewdriver `skills/` |
 | gridcore-page, gridcore-recipe, teletext-graphics, teletext-page | uCode `skills/` |
 | agent-digital-hub, show-spend-sales-forecast, marksmith-flows, wordpress-php, wp-operations | wp-operations `skills/` |
 | late-shift-rotation, uflow-handoff, muse-code-everyday | MarkSmith `skills/_archived/` (archived, not deleted) |
-
-`clean-ops`, `space-reclaim-dedupe`, and `bootable-media-proof` are still
-waiting on canonical files.
 
 ## Install
 

@@ -50,7 +50,7 @@ def test_skills_registry_and_ecosystem_map():
         skill_install_status,
     )
     skills = discover_skills()
-    assert len(skills) == 13
+    assert len(skills) == 15
     assert all(s["valid"] and len(s["sha256"]) == 64 for s in skills)
     status = skill_install_status()
     assert status["shells"]["cursor"]["discovery"][0] == ".cursor/skills"

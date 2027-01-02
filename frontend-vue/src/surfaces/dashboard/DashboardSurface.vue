@@ -23,8 +23,7 @@
 <script setup lang="ts">
 /**
  * @component DashboardSurface
- * @description Simple vault/editor home. The 2027 hub card matrix stays in
- * DashboardHubSurface.vue and is not routed in phase 1.
+ * @description Simple vault/editor home after the 2027 strip.
  */
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";

@@ -356,15 +356,8 @@ export interface HostNotesIntakeResult {
   error?: string
 }
 
-export async function searchGrounded(query: string, sessionId = "browserui"): Promise<GroundedSearchResult> {
-  const res = await fetch(`${BASE}/api/google/grounded-search`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, session_id: sessionId }),
-    signal: AbortSignal.timeout(25000),
-  })
-  if (!res.ok) throw new Error(`Grounded search failed (HTTP ${res.status})`)
-  return res.json()
+export async function searchGrounded(_query: string, _sessionId = "browserui"): Promise<GroundedSearchResult> {
+  throw new Error("Google grounded search is not part of MarkSmith")
 }
 
 export async function generateVectorAsset(
@@ -437,19 +430,7 @@ export async function generateBananaAsset(
   stylePreset = "mono_teletext",
   aspectRatio = "1:1"
 ): Promise<BananaAssetResult> {
-  try {
-    return await generateVectorAsset(prompt, stylePreset, aspectRatio)
-  } catch (err) {
-    // Fallback to google image generation if vector endpoint unavailable
-    const res = await fetch(`${BASE}/api/google/image/generate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, style_preset: stylePreset, aspect_ratio: aspectRatio }),
-      signal: AbortSignal.timeout(30000),
-    })
-    if (!res.ok) throw new Error(`Banana asset generation failed (HTTP ${res.status})`)
-    return res.json()
-  }
+  return generateVectorAsset(prompt, stylePreset, aspectRatio)
 }
 
 export async function quantizeVectorToLattice(
@@ -505,15 +486,8 @@ export async function liftSpatialScene(options?: {
   return res.json()
 }
 
-export async function executeGoogleCode(code: string, language = "python"): Promise<CodeExecutionResult> {
-  const res = await fetch(`${BASE}/api/google/code/execute`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code, language }),
-    signal: AbortSignal.timeout(35000),
-  })
-  if (!res.ok) throw new Error(`Google Code execution failed (HTTP ${res.status})`)
-  return res.json()
+export async function executeGoogleCode(_code: string, _language = "python"): Promise<CodeExecutionResult> {
+  throw new Error("Google code execution is not part of MarkSmith")
 }
 
 // ── Host-Native PIM & Automation (macOS / Zen Host) ──────────────────
@@ -754,52 +728,28 @@ export interface MissionResult {
   }
 }
 
-export async function captureDreamBean(payload: DreamBeanPayload): Promise<DreamBeanResult> {
-  const res = await fetch(`${BASE}/api/dreamscape/bean/capture`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(10000),
-  })
-  if (!res.ok) throw new Error(`DreamBean capture failed (HTTP ${res.status})`)
-  return res.json()
+function refuseDreamscape(): never {
+  throw new Error("Dreamscape is not part of MarkSmith")
 }
 
-export async function getDreamBean(date?: string): Promise<DreamBeanResult> {
-  const endpoint = date ? `/api/dreamscape/bean/${encodeURIComponent(date)}` : `/api/dreamscape/bean/today`
-  const res = await fetch(`${BASE}${endpoint}`, {
-    signal: AbortSignal.timeout(8000),
-  })
-  if (!res.ok) throw new Error(`Get DreamBean failed (HTTP ${res.status})`)
-  return res.json()
+export async function captureDreamBean(_payload: DreamBeanPayload): Promise<DreamBeanResult> {
+  refuseDreamscape()
 }
 
-export async function getDailyBriefing(date?: string): Promise<DailyBriefingResult> {
-  const query = date ? `?date=${encodeURIComponent(date)}` : ""
-  const res = await fetch(`${BASE}/api/dreamscape/briefing/generate${query}`, {
-    signal: AbortSignal.timeout(10000),
-  })
-  if (!res.ok) throw new Error(`Daily briefing failed (HTTP ${res.status})`)
-  return res.json()
+export async function getDreamBean(_date?: string): Promise<DreamBeanResult> {
+  refuseDreamscape()
 }
 
-export async function createMission(interest: string, intent: string): Promise<MissionResult> {
-  const res = await fetch(`${BASE}/api/dreamscape/missions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ interest, intent }),
-    signal: AbortSignal.timeout(10000),
-  })
-  if (!res.ok) throw new Error(`Create mission failed (HTTP ${res.status})`)
-  return res.json()
+export async function getDailyBriefing(_date?: string): Promise<DailyBriefingResult> {
+  refuseDreamscape()
+}
+
+export async function createMission(_interest: string, _intent: string): Promise<MissionResult> {
+  refuseDreamscape()
 }
 
 export async function getDreamscapeContract(): Promise<any> {
-  const res = await fetch(`${BASE}/api/dreamscape/contract`, {
-    signal: AbortSignal.timeout(5000),
-  })
-  if (!res.ok) throw new Error(`Dreamscape contract failed (HTTP ${res.status})`)
-  return res.json()
+  refuseDreamscape()
 }
 
 

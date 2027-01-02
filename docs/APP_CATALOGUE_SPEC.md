@@ -13,8 +13,8 @@ The contract has three owners, and they do not overlap:
 - `backend/app/services/app_catalogue/resolver.py` reports what this host has.
 - `backend/app/services/app_catalogue/installer.py` is the only writer of an installed
   payload.
-- `backend/app/services/app_catalogue/runner.py` builds the container argv and
-  `backend/app/services/app_catalogue/runs.py` owns durable run jobs (A02/C05).
+- `backend/app/services/app_catalogue/runs.py` owns durable run jobs (A02/C05).
+  MarkSmith does not ship a Docker runner; catalogue container runs are refused.
 
 `backend/app/core/artifact_store.py` holds the primitives they share — hashing, atomic
 JSON, destination refusal and the retain/restore pair used by rollback.
@@ -195,11 +195,9 @@ and their `preparing`/`running`/`cancelling` jobs marked `failed`
 `POST .../cancel`, `POST .../retry`. The Unified Queue projects
 `kind="app-run"` (see its ``normalize_app_run``).
 
-Docker is declared in `config/host-tools.json` (`docker` 29.10.1, `colima`
-0.10.3, lane `oci-images`). An absent daemon refuses runs with 409; core
-reading and uCode do not require Docker. The legacy fake
-`ContainerManager`/`/api/containers` are **not** reused and remain
-unreformed -- retiring them is a separate card.
+MarkSmith does not run catalogue containers. `POST /api/catalogue/{id}/runs`
+is refused. Core reading and uCode do not require Docker. The legacy
+`ContainerManager`/`/api/containers` surface is retired.
 
 ## Integrity policy
 
@@ -290,7 +288,7 @@ python3 scripts/check_app_catalogue.py
 backend/.venv/bin/python -m pytest -q backend/tests/test_app_catalogue.py
 backend/.venv/bin/python -m pytest -q backend/tests/test_app_installer.py
 backend/.venv/bin/python -m pytest -q backend/tests/test_installer_fail_closed.py
-backend/.venv/bin/python -m pytest -q backend/tests/test_app_executor_manifest.py backend/tests/test_app_executor_runner.py backend/tests/test_app_runs.py backend/tests/test_app_runs_api.py backend/tests/test_unified_queue.py
+backend/.venv/bin/python -m pytest -q backend/tests/test_app_executor_manifest.py backend/tests/test_app_runs.py backend/tests/test_app_runs_api.py backend/tests/test_unified_queue.py
 backend/.venv/bin/python -m pytest -q backend/tests/test_app_executor_docker.py  # skipif no daemon
 cd frontend-vue && npm run type-check
 cd frontend-vue && npx vitest run src/surfaces/snackbar/panels/SnackbarAppsPanel.test.ts

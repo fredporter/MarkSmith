@@ -1,4 +1,4 @@
-"""2027 strip phase 1: disposed APIs stay unregistered."""
+"""2027 strip: disposed APIs stay unregistered."""
 from __future__ import annotations
 
 import asyncio

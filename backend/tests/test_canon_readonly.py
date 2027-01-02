@@ -98,15 +98,13 @@ def test_generated_asset_is_found_before_canon(tmp_path, monkeypatch):
     assert found.read_bytes() == b"generated"
 
 
-def test_feedmachine_generated_asset_path_writes_outside_canon(tmp_path, monkeypatch):
-    from app.api.feedmachine_adapter import _generated_asset_path
-
+def test_generated_asset_path_writes_outside_canon(tmp_path, monkeypatch):
     canon = tmp_path / "canon"
     (canon / "elements").mkdir(parents=True)
     monkeypatch.setenv("UDOS_CANON_ROOT", str(canon))
     monkeypatch.setattr(settings, "udos_home", tmp_path / "udos")
 
-    target = _generated_asset_path("bob-zen_envelope.gif")
+    target = assert_writable(generated_elements_dir() / "bob-zen_envelope.gif")
     target.write_bytes(b"GIF89a")
 
     assert target.is_file()

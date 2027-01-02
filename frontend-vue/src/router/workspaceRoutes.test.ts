@@ -13,12 +13,12 @@ it('gives each provider its own workspace and tabs', () => {
   expect(workspaceForProvider('linux')).toBe('linux');
   expect(workspaceForProvider('vault')).toBeNull();
   expect(workspaceForProvider(undefined)).toBeNull();
-  expect(workspaceTabs('google')).toEqual(['collections', 'connections', 'studio']);
+  expect(workspaceTabs('google')).toEqual(['collections', 'connections']);
   expect(workspaceTabs('apple')).toEqual(['collections', 'connections']);
 });
 
 it('never resolves an unknown tab to an AI surface', () => {
-  expect(workspaceTab('google', 'studio')).toBe('studio');
+  expect(workspaceTab('google', 'studio')).toBe('collections');
   expect(workspaceTab('apple', 'studio')).toBe('collections');
   expect(workspaceTab('linux', 'connections')).toBe('connections');
   expect(workspaceTab('google', undefined)).toBe('collections');

@@ -21,6 +21,7 @@ import concurrent.futures
 import getpass
 import ipaddress
 import json
+import os
 import platform
 import re
 import shutil
@@ -429,14 +430,85 @@ def peer_detail(device: dict) -> dict:
     return row
 
 
+_TAILSCALE_CANDIDATES = (
+    "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+    "/usr/local/bin/tailscale",
+    "/opt/homebrew/bin/tailscale",
+    "/usr/bin/tailscale",
+)
+
+
+def _tailscale_cli() -> str | None:
+    found = shutil.which("tailscale")
+    if found:
+        return found
+    for candidate in _TAILSCALE_CANDIDATES:
+        if Path(candidate).exists():
+            return candidate
+    return None
+
+
+def _run_cli(cli: str, args: list[str]) -> dict | None:
+    env = {**os.environ, "TERM": os.environ.get("TERM") or "xterm"}
+    try:
+        result = subprocess.run(
+            [cli, *args], capture_output=True, text=True, timeout=8, env=env,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    try:
+        value = json.loads(result.stdout)
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _peer_view(node: dict) -> dict:
+    return {
+        "hostname": node.get("HostName") or "",
+        "dns_name": (node.get("DNSName") or "").rstrip("."),
+        "os": node.get("OS") or "",
+        "online": bool(node.get("Online")),
+        "ips": node.get("TailscaleIPs") or [],
+        "last_seen": node.get("LastSeen") or None,
+    }
+
+
+def parse_tailscale_status(status: dict | None) -> dict:
+    """Project `tailscale status --json` to self + peers (no secrets)."""
+    if not status:
+        return {"available": False, "self": None, "peers": [], "magic_dns_suffix": None}
+    peers = [_peer_view(node) for node in (status.get("Peer") or {}).values()]
+    peers.sort(key=lambda peer: (not peer["online"], peer["hostname"].lower()))
+    self_node = status.get("Self") or {}
+    return {
+        "available": True,
+        "backend_state": status.get("BackendState"),
+        "self": _peer_view(self_node) if self_node else None,
+        "peers": peers,
+        "magic_dns_suffix": (status.get("MagicDNSSuffix") or None),
+        "tailnet": (status.get("CurrentTailnet") or {}).get("Name"),
+    }
+
+
+def parse_serve_status(serve: dict | None) -> list[dict]:
+    """Project `tailscale serve status --json` to flat mappings."""
+    mappings = []
+    for host_port, config in ((serve or {}).get("Web") or {}).items():
+        for path, handler in ((config or {}).get("Handlers") or {}).items():
+            mappings.append({
+                "host_port": host_port,
+                "path": path,
+                "proxy": (handler or {}).get("Proxy"),
+            })
+    mappings.sort(key=lambda row: (row["host_port"], row["path"]))
+    return mappings
+
+
 def _tailscale_view() -> dict:
     try:
-        from app.api.space_api import (
-            _run_cli,
-            _tailscale_cli,
-            parse_serve_status,
-            parse_tailscale_status,
-        )
         cli = _tailscale_cli()
         status = _run_cli(cli, ["status", "--json"]) if cli else None
         serve = _run_cli(cli, ["serve", "status", "--json"]) if cli else None

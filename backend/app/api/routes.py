@@ -133,8 +133,7 @@ def register_routes(app: web.Application) -> None:
     app.router.add_delete("/api/secrets/{name}", handle_delete_secret)
 
 
-    # 2027 strip phase 1: hub cards stay in tree, API unreachable.
-    log.debug("2027 strip: UI hub cards API hidden")
+    # 2027 strip: UI hub cards API removed.
 
     # Sonic Desktop Compiler — prose -> config sheet -> dry-run capsule/reflash
     from .desktop_compiler_api import register_desktop_compiler_routes
@@ -563,8 +562,7 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Host PIM routes not available: %s", e)
 
-    # 2027 strip phase 1: Google lane and Space/Cloudflare setup hidden.
-    log.debug("2027 strip: Google lane and Space APIs hidden")
+    # 2027 strip: Google lane and Space/Cloudflare setup APIs removed.
 
     # Depot items (installed via Depot on this device + status)
     try:
@@ -586,8 +584,7 @@ def register_routes(app: web.Application) -> None:
 
     # ── uCodePlus API (Vector Illustration & GridCore Engine) ──────────
 
-    # 2027 strip phase 1: FeedMaster and BitChat APIs hidden, code kept.
-    log.debug("2027 strip: FeedMaster and BitChat APIs hidden")
+    # 2027 strip: FeedMaster and BitChat APIs removed.
 
     # ── Knowledge Federation & Overlay Engine API ────────────────────
     try:

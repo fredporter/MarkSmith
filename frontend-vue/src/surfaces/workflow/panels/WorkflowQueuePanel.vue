@@ -28,8 +28,8 @@
     </UsxTopRow>
     <nav v-if="!settings.advancedView" aria-label="Related SnackMachine workflows">
       <RouterLink class="usx-btn" :to="{ path: '/workflow', query: { tab: 'feeds', binder: wf.activeBinderId || undefined, mission: wf.activeMissionId || undefined } }">Feeds</RouterLink>
-      <RouterLink class="usx-btn" to="/snackbar?tab=automation">Routines</RouterLink>
-      <RouterLink class="usx-btn" to="/snackbar?tab=snacks">Snacks</RouterLink>
+      <RouterLink class="usx-btn" to="/workflow?tab=automation">Routines</RouterLink>
+      <RouterLink class="usx-btn" to="/system?tab=skills">Snacks</RouterLink>
       <RouterLink class="usx-btn" to="/workflow?tab=skills">Skills</RouterLink>
     </nav>
     <section v-if="currentEntry" class="queue-section" aria-label="Mission task queue">

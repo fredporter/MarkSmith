@@ -14,7 +14,7 @@
     </article>
     <nav aria-label="Related authorities">
       <RouterLink to="/workflow?tab=tasks"><UIcon name="task_alt" /> uFlow tasks</RouterLink>
-      <RouterLink to="/snackbar?tab=automation"><UIcon name="automation" /> Server Automations &amp; Skills</RouterLink>
+      <RouterLink to="/system?tab=advanced"><UIcon name="automation" /> Server Automations &amp; Skills</RouterLink>
     </nav>
   </section>
 </template>

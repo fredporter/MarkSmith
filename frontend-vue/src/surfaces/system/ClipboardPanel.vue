@@ -52,9 +52,9 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import UIcon from '../../../skills/atoms/UIcon.vue'
-import UsxToggle from '../../../skills/molecules/UsxToggle.vue'
-import { SNACKBAR_BASE } from '../../../api/base'
+import UIcon from '../../skills/atoms/UIcon.vue'
+import UsxToggle from '../../skills/molecules/UsxToggle.vue'
+import { SNACKBAR_BASE } from '../../api/base'
 
 interface ClipboardItem {
   id: string

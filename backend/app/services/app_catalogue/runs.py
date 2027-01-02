@@ -3,9 +3,9 @@
 Mirrors ``RoundtableQueue``/``ModelDownloadQueue``: SQLite under
 ``$UDOS_HOME/runtime/apps/app-runs.db`` (removal = delete that visible file),
 one run at a time, explicit retry only (attempts cap 3), depth cap 20.
-Runs execute reviewed catalogue applications in isolated containers via
-``runner``; inputs are staged copies hashed into the run dir and mounted
-``ro``, outputs land in the run dir only (A03 adopts them later). A restart
+Runs execute reviewed catalogue applications through an injected runner
+in tests. Production MarkSmith refuses container runs. Inputs are staged
+copies hashed into the run dir. A restart
 never silently re-runs a mutating ``running`` job: leftovers are reaped and
 marked ``failed``; ``queued`` jobs resume. ``mission_id`` is explicit-only
 (UUID validated at the API), preserved across retry/cancel/restart.
@@ -24,6 +24,7 @@ import sqlite3
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +39,34 @@ TERMINAL = ("completed", "failed", "cancelled", "timed_out")
 ACTIVE = ("queued", "preparing", "running", "cancelling")
 RECEIPT_NAME = "receipt.json"
 RUNS_SCHEMA = "ucore-app-run/1"
+
+
+@dataclass
+class RunSpec:
+    """Everything one container start needs, already resolved by the queue."""
+
+    run_id: str
+    app_id: str
+    image: str
+    entrypoint: list[str]
+    mounts: list[dict[str, Any]] = field(default_factory=list)
+    network: str = "none"
+    limits: dict[str, Any] = field(default_factory=dict)
+    env_file: Path | None = None
+    tmpfs_bytes: int = 64 * 1024**2
+    user: str | None = None
+
+
+def container_name(run_id: str) -> str:
+    return f"ucore-apprun-{run_id}"
+
+
+def scrub_secrets(text: str, secret_values: list[str]) -> str:
+    cleaned = text
+    for value in secret_values:
+        if value:
+            cleaned = cleaned.replace(value, "[redacted]")
+    return cleaned
 # Run-dir retention (A02 step 3): terminal runs are pruned at service start
 # (and on explicit call) once BOTH limits are passed — age first, then count.
 # Operator-overridable via env; ``0`` disables that leg. Active runs and the
@@ -309,9 +338,9 @@ class AppRunQueue:
 
     def _get_runner(self) -> Any:
         if self._runner is None:
-            from app.services.app_catalogue.runner import SubprocessDockerRunner
-
-            self._runner = SubprocessDockerRunner()
+            raise AppRunRefused(
+                "MarkSmith does not run catalogue containers"
+            )
         return self._runner
 
     def _get_secret_store(self) -> Any:
@@ -392,8 +421,11 @@ class AppRunQueue:
     async def enqueue(self, app_id: str, *, inputs: Any = None, mission_id: str | None = None) -> dict[str, Any]:
         """Preflight (fail-closed, before any process starts) and queue; 202-shaped."""
         from app.services.app_catalogue import installer
-        from app.services.app_catalogue.runner import container_name
 
+        if self._runner is None:
+            raise AppRunRefused(
+                f"{app_id}: MarkSmith does not run catalogue containers"
+            )
         entry = self._entry_for(app_id)
         execution = self._preflight_entry(entry)
         try:
@@ -566,19 +598,24 @@ class AppRunQueue:
         # (failures are logged, not raised) and never touches active runs.
         with contextlib.suppress(Exception):
             self.prune_run_dirs()
-        runner = self._get_runner()
-        with contextlib.suppress(Exception):
-            leftovers = await runner.list_run_containers()
-            by_name = {name: cid for cid, name in leftovers}
-            interrupted = self._conn.execute("SELECT id, container_name FROM app_runs WHERE state IN ('preparing','running','cancelling')").fetchall()
+        if self._runner is not None:
+            runner = self._runner
+            with contextlib.suppress(Exception):
+                leftovers = await runner.list_run_containers()
+                by_name = {name: cid for cid, name in leftovers}
+                interrupted = self._conn.execute("SELECT id, container_name FROM app_runs WHERE state IN ('preparing','running','cancelling')").fetchall()
+                for row in interrupted:
+                    name = row["container_name"]
+                    container_id = by_name.get(name) or row["id"]
+                    with contextlib.suppress(Exception):
+                        await runner.remove(container_id)
+                    self._set(row["id"], state="failed", error="Interrupted by service restart", completed=_now())
+                    with contextlib.suppress(Exception):
+                        self._write_receipt(row["id"], state="failed", exit_code=None, outputs=[], error="Interrupted by service restart", container_id=None, log_truncated=False)
+        else:
+            interrupted = self._conn.execute("SELECT id FROM app_runs WHERE state IN ('preparing','running','cancelling')").fetchall()
             for row in interrupted:
-                name = row["container_name"]
-                container_id = by_name.get(name) or row["id"]
-                with contextlib.suppress(Exception):
-                    await runner.remove(container_id)
                 self._set(row["id"], state="failed", error="Interrupted by service restart", completed=_now())
-                with contextlib.suppress(Exception):
-                    self._write_receipt(row["id"], state="failed", exit_code=None, outputs=[], error="Interrupted by service restart", container_id=None, log_truncated=False)
         self._worker = asyncio.create_task(self._run(), name="app-run-worker")
 
     async def stop(self) -> None:
@@ -662,8 +699,6 @@ class AppRunQueue:
         self._write_receipt(run_id, state=state, exit_code=exit_code, outputs=outputs, error=error, container_id=container_id, log_truncated=log_truncated)
 
     async def _execute(self, run_id: str) -> None:
-        from app.services.app_catalogue.runner import RunSpec, scrub_secrets
-
         job = self.get(run_id)
         if job is None:
             return

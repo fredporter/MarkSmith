@@ -36,11 +36,11 @@
         </p>
         <ul>
           <li>Local records stay in Vault; they are not a Linux provider collection.</li>
-          <li>Google collections stay available through direct cloud sign-in in the Google workspace.</li>
+          <li>Google collections stay in the vault after a local import.</li>
           <li>Apple apps require macOS and appear in the Apple workspace only on that host.</li>
         </ul>
-        <RouterLink class="usx-btn" to="/google">
-          <UIcon name="cloud" aria-hidden="true" /> Open Google workspace
+        <RouterLink class="usx-btn" to="/vault">
+          <UIcon name="folder_open" aria-hidden="true" /> Open Vault
         </RouterLink>
       </section>
 
@@ -55,7 +55,6 @@
           v-else-if="activeTab === 'connections'"
           :provider-mode="providerMode"
         />
-        <GoogleStudioSurface v-else-if="activeTab === 'studio'" />
       </template>
     </div>
   </div>
@@ -77,7 +76,6 @@ import UIcon from '../../skills/atoms/UIcon.vue';
 import { useShellStore } from '../../stores/shell';
 import ConnectionsPanel from '../system/ConnectionsPanel.vue';
 import ConnectionSettingsPanel from '../system/ConnectionSettingsPanel.vue';
-import GoogleStudioSurface from '../google/GoogleStudioSurface.vue';
 import { workspacePath as pathFor, workspaceTab, type WorkspaceProvider } from '../../router/workspaceRoutes';
 
 const props = defineProps<{ provider: WorkspaceProvider }>();
@@ -106,14 +104,11 @@ const naming: Record<WorkspaceProvider, { title: string; authority: string }> = 
 const tabLabels: TabDef[] = [
   { id: 'collections', label: 'Collections', icon: 'folder_open' },
   { id: 'connections', label: 'Connections', icon: 'link' },
-  { id: 'studio', label: 'AI Studio', icon: 'cloud' },
 ];
 
 const title = computed(() => naming[props.provider].title);
 const authority = computed(() => naming[props.provider].authority);
-const tabs = computed(() =>
-  props.provider === 'google' ? tabLabels : tabLabels.filter(tab => tab.id !== 'studio'),
-);
+const tabs = computed(() => tabLabels);
 const activeTab = computed(() => workspaceTab(props.provider, route.query.tab));
 const providerMode = computed(() =>
   props.provider === 'google' ? 'cloud' : props.provider === 'apple' ? 'local' : 'linux',

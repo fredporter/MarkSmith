@@ -1,3 +1,8 @@
+# uCoreGoo Google Lane — retired from MarkSmith (2027 strip)
+
+The Google workspace, studio and `/api/google/*` lane are removed from
+MarkSmith. Sonic owns that lane. Historical contract notes follow.
+
 # uCoreGoo Google Lane — MarkSmith Google Surface (2026-12-24)
 
 Fred approved **Option A** on 2026-12-24: revive the uCoreGoo concept as a

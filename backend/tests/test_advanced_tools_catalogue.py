@@ -129,7 +129,7 @@ def test_recipes_point_at_working_surfaces_never_sample_state():
         row = recipes[f"recipe:{recipe_id}"]
         assert row["destination"] == destination
         assert row["status"] in ("preview", "reference")
-    assert recipes["recipe:terminal-ansi"]["destination"] == "/ucode?tab=terminal"
+    assert recipes["recipe:terminal-ansi"]["destination"] == "/"
     assert recipes["recipe:task-list"]["destination"] == "/workflow?tab=tasks"
     assert recipes["recipe:story-form"]["destination"] == "/setup"
 
@@ -174,7 +174,7 @@ def test_google_workspace_requires_direct_google_capability():
 
 def test_sonic_and_bitchat_are_normal_user_surfaces():
     payload = build_catalogue(capabilities=KNIGHT)
-    for entry_id, destination in (("workflow:sonic-screwdriver", "/sonic"), ("workflow:bitchat", "/bitchat")):
+    for entry_id, destination in (("workflow:sonic-screwdriver", "/"), ("workflow:bitchat", "/")):
         row = _by_id(payload, entry_id)
         assert row["capability"] == "authenticated-user", entry_id
         assert row["available"] is True, entry_id

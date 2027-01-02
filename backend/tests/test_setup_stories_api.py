@@ -66,32 +66,21 @@ def test_save_cogsend_api_key_requires_cog_prefix(fake):
 
 @pytest.mark.asyncio
 async def test_cogsend_routes_cover_every_feedmachine_space(fake):
-    # Regression: routes were hardcoded to the fitzroysttheatre story,
-    # so the fredporter Space CogSend steps 404'd on everland.
+    # 2027 strip: FeedMaster/CogSend stories are gone, so those step
+    # routes 404. Unknown ids still 404.
     from aiohttp import web
     from aiohttp.test_utils import TestClient, TestServer
 
     app = web.Application()
     api.register_setup_stories_routes(app)
     async with TestClient(TestServer(app)) as client:
-        for story_id, workspace in (
-                ("feedmachine-fitzroysttheatre", "fitzroysttheatre"),
-                ("feedmachine-fredporter", "fredporter")):
-            bad = await client.post(
-                f"/api/setup-stories/{story_id}/cogsend-api-key",
-                json={"value": "nope"})
-            assert bad.status == 400
-            ok = await client.post(
+        for story_id in (
+                "feedmachine-fitzroysttheatre",
+                "feedmachine-fredporter"):
+            gone = await client.post(
                 f"/api/setup-stories/{story_id}/cogsend-api-key",
                 json={"value": "cog_test"})
-            assert ok.status == 200
-            body = await ok.json()
-            assert body["stored"] == (
-                f"snackbar/feedmachine/{workspace}/api-token")
-            migrate = await client.post(
-                f"/api/setup-stories/{story_id}/migrate-encryption-key",
-                json={})
-            assert migrate.status != 404
+            assert gone.status == 404
         unknown = await client.post(
             "/api/setup-stories/nope/cogsend-api-key",
             json={"value": "cog_test"})
@@ -281,11 +270,7 @@ def test_samba_kodak_story_markers_only(fake, monkeypatch):
 def test_story_categories_classified_and_grouped(monkeypatch):
     # System (host/secrets) separate from Vault/Maintenance/User;
     # Photos Takeout is Maintenance, never System (Fred, 2026-12-24).
-    expected = {"feedmachine-fitzroysttheatre": "user",
-                "feedmachine-fredporter": "user",
-                "feedmachine-grindr-musical": "user",
-                "feedmachine-baby-shark": "user",
-                "publishsmith-wordpress": "user",
+    expected = {"publishsmith-wordpress": "user",
                 "exposed-keys-rotation": "system",
                 "marksmith-direct-gemini": "system",
                 "homenook-samba-kodak": "system",
@@ -1121,11 +1106,11 @@ def test_clearing_shared_step_records_marker_without_secret(fake):
 
 def test_catalogue_is_small_plain_and_per_device():
     # Fred, 2026-12-27: bloated/confusing. Guard the simplified shape.
-    # + generated CogSend space stories (Fred, 2026-12-28): 17 / 59.
-    assert len(api.all_stories()) == 17
+    # 2027 strip: FeedMaster/CogSend space stories are gone (13 / 41).
+    assert len(api.all_stories()) == 13
     steps = [(story, req) for story in api.all_stories()
              for req in story["requires"]]
-    assert len(steps) == 59
+    assert len(steps) == 41
     for story, req in steps:
         meta = req[4] if len(req) > 4 else {}
         assert meta.get("devices"), (story["id"], req[2])

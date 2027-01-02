@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useSnackbarOpsStore } from "../../../stores/snackbarOps";
+import { useSnackbarOpsStore } from "../../stores/snackbarOps";
 import SnackbarSnacksPanel from "./SnackbarSnacksPanel.vue";
 
 /**

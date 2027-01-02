@@ -1,9 +1,9 @@
 {
-  "name": "@udos/ui-hub-vue",
+  "name": "@marksmith/frontend",
   "version": "3.0.1",
   "private": true,
   "type": "module",
-  "description": "uDosConnect UI Hub — Vue 3 Skills-First rewrite of the Developer Surface",
+  "description": "MarkSmith Vue frontend — vault, editor, skills and documentation",
   "scripts": {
     "dev": "vite",
     "dev:clean": "vite --force",

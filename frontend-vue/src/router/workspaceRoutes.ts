@@ -7,7 +7,7 @@
  * offer. Kernels and adapters are unchanged by any of it.
  */
 export type WorkspaceProvider = 'google' | 'apple' | 'linux';
-export type WorkspaceTab = 'collections' | 'connections' | 'studio';
+export type WorkspaceTab = 'collections' | 'connections';
 
 export const WORKSPACE_PROVIDERS: readonly WorkspaceProvider[] = ['google', 'apple', 'linux'];
 
@@ -22,11 +22,9 @@ export function workspacePath(provider: WorkspaceProvider): string {
   return `/${provider}`;
 }
 
-/** Only Google carries an AI surface today; Apple and Linux have no AI Studio tab. */
-export function workspaceTabs(provider: WorkspaceProvider): WorkspaceTab[] {
-  return provider === 'google'
-    ? ['collections', 'connections', 'studio']
-    : ['collections', 'connections'];
+/** Provider workspaces offer collections and connections. AI Studio is gone. */
+export function workspaceTabs(_provider: WorkspaceProvider): WorkspaceTab[] {
+  return ['collections', 'connections'];
 }
 
 /** Unknown or unavailable tabs fall back to collections, never to an AI surface. */

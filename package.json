@@ -5,9 +5,9 @@
   "description": "MarkSmith \u2014 local-first vault/binder companion: backend API, MCP support and Vue frontend workspace",
   "scripts": {
     "install:root": "bash scripts/install-root.sh",
-    "dev": "pnpm --filter @udos/ui-hub-vue run dev",
+    "dev": "pnpm --filter @marksmith/frontend run dev",
     "dev:backend": "backend/.venv/bin/python scripts/check_backend_environment.py && cd backend && PYTHONPATH=. .venv/bin/python -m app",
-    "build": "pnpm --filter @udos/ui-hub-vue run build",
+    "build": "pnpm --filter @marksmith/frontend run build",
     "serve:frontend": "backend/.venv/bin/python scripts/serve_frontend.py",
     "test": "backend/.venv/bin/python -m pytest -q backend/tests",
     "lint": "backend/.venv/bin/ruff check backend",

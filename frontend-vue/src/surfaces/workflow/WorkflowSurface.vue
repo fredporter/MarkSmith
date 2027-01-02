@@ -280,7 +280,7 @@ const router = useRouter();
 
 watch(() => route.query.tab, tab => {
   if (["contacts", "notes"].includes(String(tab))) {
-    void router.replace({ path: "/snackbar", query: { tab: String(tab) } });
+    wf.setTab(String(tab) as WorkflowTab);
   }
 }, { immediate: true });
 

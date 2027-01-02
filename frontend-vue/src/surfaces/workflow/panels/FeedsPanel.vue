@@ -10,9 +10,7 @@
       </template>
     </UsxTopRow>
 
-    <InterestsSettingsPanel v-if="showInterests" />
-
-    <section class="feed-monitor"><header><h3>Feed connections</h3><button type="button" class="usx-btn" @click="router.push('/feeds')">Manage feeds</button></header><p v-if="!connections.length">Choose source lists or groups in Settings → Feeds. Flags and stars can then select items or trigger rules.</p><article v-for="connection in connections" :key="connection.id"><span>{{ connection.health.account || connection.provider }} · {{ connection.health.state }}</span><small v-for="(scope,kind) in connection.config.collections" :key="kind">{{ kind }}: {{ scope.lists.length }} lists · {{ scope.direction === 'both' ? 'in + out' : 'in' }} · {{ connection.provider === 'google' ? 'manual' : connection.config.enabled ? 'monitored locally' : 'paused' }}</small><button type="button" class="usx-btn" :disabled="syncing" @click="syncConnection(connection)">Sync</button></article></section>
+    <section class="feed-monitor"><header><h3>Feed connections</h3><button type="button" class="usx-btn" @click="router.push('/system?tab=connections')">Manage feeds</button></header><p v-if="!connections.length">Choose source lists or groups in Settings → Feeds. Flags and stars can then select items or trigger rules.</p><article v-for="connection in connections" :key="connection.id"><span>{{ connection.health.account || connection.provider }} · {{ connection.health.state }}</span><small v-for="(scope,kind) in connection.config.collections" :key="kind">{{ kind }}: {{ scope.lists.length }} lists · {{ scope.direction === 'both' ? 'in + out' : 'in' }} · {{ connection.provider === 'google' ? 'manual' : connection.config.enabled ? 'monitored locally' : 'paused' }}</small><button type="button" class="usx-btn" :disabled="syncing" @click="syncConnection(connection)">Sync</button></article></section>
     <div class="wf-feeds__sources" aria-label="Feed sources">
       <button type="button"
         v-for="source in sources"
@@ -132,7 +130,6 @@ import { useRoute, useRouter } from "vue-router";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UButton from "../../../skills/atoms/UButton.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
-import InterestsSettingsPanel from "../../system/InterestsSettingsPanel.vue";
 
 interface Activity { url?: string; metadata?: string | Record<string,any>; id: number; source: string; type: string; title: string; content: string; timestamp: string }
 interface Source { id: string; label: string; state: string; available: boolean }
@@ -142,9 +139,8 @@ const activities = ref<Activity[]>([]);
 const viewMode = usePanelView("feeds", "list");
 const sources = ref<Source[]>([]);
 const connections = ref<any[]>([]);
-const router = useRouter();
 const route = useRoute();
-const showInterests = computed(() => route.query.section === "interests");
+const router = useRouter();
 const viewedRecord = ref<any>(null);
 const filter = ref(typeof route.query.source === "string" ? route.query.source : "");
 const loading = ref(false);

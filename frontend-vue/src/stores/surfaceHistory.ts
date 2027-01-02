@@ -2,7 +2,7 @@ import type { LocationQuery } from "vue-router";
 
 // Only restore navigation context. Never replay commands, file paths or dialogs.
 const key = (path: string) => "ucore.last-tab." + path;
-const surfaces = ["/", "/documentation", "/workflow", "/system", "/ucode"];
+const surfaces = ["/", "/documentation", "/workflow", "/system"];
 
 function context(path: string, query: LocationQuery) {
   const result: Record<string, string> = {};

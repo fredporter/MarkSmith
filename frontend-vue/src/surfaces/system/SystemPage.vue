@@ -100,7 +100,7 @@
           <div class="system-actions-row">
             <button
               class="system-page-action"
-              @click="goTo('/snackbar?tab=dashboard')"
+              @click="goTo('/server')"
             >
               SnackMachine Dashboard
             </button>
@@ -112,7 +112,7 @@
             </button>
             <button
               class="system-page-action"
-              @click="goTo('/snackbar?tab=services')"
+              @click="goTo('/server?tab=services')"
             >
               All Services
             </button>
@@ -171,7 +171,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import ClipboardPanel from "../snackbar/panels/ClipboardPanel.vue";
+import ClipboardPanel from "./ClipboardPanel.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import UBadge from "../../skills/atoms/UBadge.vue";
 import { SNACKBAR_BASE } from "../../api/base";
@@ -353,7 +353,7 @@ const fallbackModel = computed<FallbackModel>(() => {
       ],
       suggestions: [
         { label: "System Services", to: "/system?tab=services" },
-        { label: "SnackMachine Surface", to: "/snackbar" },
+        { label: "Server Overview", to: "/server" },
       ],
       footnote:
         "Error 503. This fallback is local and available without backend data.",
@@ -389,7 +389,7 @@ const fallbackModel = computed<FallbackModel>(() => {
         "Pin important snippets to protect them from cleanup operations.",
       ],
       suggestions: [
-        { label: "SnackMachine", to: "/snackbar?tab=snacks" },
+        { label: "Snacks", to: "/system?tab=skills" },
         { label: "System Pages", to: "/server?tab=pages" },
       ],
       footnote: "Clipboard orchestration surface.",
@@ -458,7 +458,7 @@ const fallbackModel = computed<FallbackModel>(() => {
           ]
         : [
             { label: "System Services", to: "/system?tab=services" },
-            { label: "SnackMachine Surface", to: "/snackbar" },
+            { label: "Server Overview", to: "/server" },
           ],
       footnote:
         "Dependency fallback. No live dependency introspection is required to render this page.",
@@ -477,9 +477,9 @@ const fallbackModel = computed<FallbackModel>(() => {
         "Destroy to revert to the last working git release version.",
       ],
       suggestions: [
-        { label: "SnackMachine Dashboard", to: "/snackbar?tab=dashboard" },
+        { label: "Server Overview", to: "/server" },
         { label: "System Logs", to: "/server?tab=logs" },
-        { label: "All Services", to: "/snackbar?tab=services" },
+        { label: "All Services", to: "/server?tab=services" },
       ],
       footnote:
         "S500: Crash recovery surface. Live health data is fetched from /api/server/services.",

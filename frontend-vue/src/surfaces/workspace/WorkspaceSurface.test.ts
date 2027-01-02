@@ -38,7 +38,6 @@ function mountWorkspace(provider: 'google' | 'apple' | 'linux', query: Record<st
           props: ['providerMode'],
           template: '<div data-test="connections" :data-mode="providerMode" />',
         },
-        GoogleStudioSurface: { template: '<div data-test="studio" />' },
         UIcon: true,
       },
     },
@@ -63,29 +62,19 @@ describe('provider workspace', () => {
     wrapper.unmount();
   });
 
-  it('reaches the AI Studio tab without losing the account context', async () => {
-    const wrapper = mountWorkspace('google', { account: 'google-fixture', collection: 'contacts' });
+  it('keeps Google on collections and connections without an AI Studio tab', async () => {
+    const wrapper = mountWorkspace('google', { tab: 'studio' });
     await flushPromises();
-    await wrapper.get('[data-tab="studio"]').trigger('click');
-    expect(routing.replace).toHaveBeenCalledWith({
-      path: '/google',
-      query: { account: 'google-fixture', collection: 'contacts', tab: 'studio' },
-    });
+    expect(wrapper.find('[data-tab="studio"]').exists()).toBe(false);
+    expect(wrapper.get('[data-test="collections"]').exists()).toBe(true);
     wrapper.unmount();
-
-    const studio = mountWorkspace('google', { tab: 'studio' });
-    await flushPromises();
-    expect(studio.find('[data-test="studio"]').exists()).toBe(true);
-    expect(studio.find('[data-test="collections"]').exists()).toBe(false);
-    studio.unmount();
   });
 
-  it('keeps Apple on its local provider and refuses the Google-only studio tab', async () => {
+  it('keeps Apple on its local provider and has no studio tab', async () => {
     const wrapper = mountWorkspace('apple', { tab: 'studio' });
     await flushPromises();
     expect(wrapper.get('[data-test="collections"]').attributes('data-mode')).toBe('local');
     expect(wrapper.find('[data-tab="studio"]').exists()).toBe(false);
-    expect(wrapper.find('[data-test="studio"]').exists()).toBe(false);
     wrapper.unmount();
   });
 

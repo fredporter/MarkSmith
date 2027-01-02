@@ -59,8 +59,8 @@ RECIPE_DESTINATIONS: dict[str, str] = {
     "story-form": "/setup",
     "system-page": "/server",
     "alerts-suite": "/workflow?tab=queue",
-    "teletext-mode7": "/ucode?tab=teletext",
-    "terminal-ansi": "/ucode?tab=terminal",
+    "teletext-mode7": "/",
+    "terminal-ansi": "/",
 }
 
 RECIPE_TITLES: dict[str, str] = {
@@ -228,7 +228,7 @@ def application_rows(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 capability=CAP_MANAGE_APPLICATIONS,
                 effect="none",
                 status=status,
-                destination="/snackbar?tab=apps",
+                destination="/system?tab=modules",
                 detail=detail,
                 provenance=(
                     f"{entry.get('licence') or 'licence unknown'}"
@@ -289,7 +289,7 @@ def workflow_rows() -> list[dict[str, Any]]:
             capability=CAP_DIRECT_GOOGLE,
             effect="read",
             status="reference",
-            destination="/google",
+            destination="/system?tab=connections",
             detail=(
                 "Direct-cloud access requires the direct_google "
                 "capability (Sorcerer/Wizard); account data stays "
@@ -310,7 +310,7 @@ def workflow_rows() -> list[dict[str, Any]]:
             capability=CAP_DIRECT_GOOGLE,
             effect="read",
             status="unsupported",
-            destination="/google?tab=studio",
+            destination="/",
             detail=(
                 "The surface calls POST /api/google/grounded-search, "
                 "which has no backend route in this build; no run is "
@@ -330,7 +330,7 @@ def workflow_rows() -> list[dict[str, Any]]:
             capability=CAP_DIRECT_GOOGLE,
             effect="none",
             status="unsupported",
-            destination="/google?tab=studio",
+            destination="/",
             detail=(
                 "The surface calls POST /api/google/code/execute, which "
                 "has no backend route in this build. Arbitrary code "
@@ -411,7 +411,7 @@ def workflow_rows() -> list[dict[str, Any]]:
             capability=CAP_EVERYONE,
             effect="write",
             status="reference",
-            destination="/sonic",
+            destination="/",
             detail=(
                 "Ordinary user surface: visible in normal mode, never "
                 "advanced-gated. Destructive media operations keep "
@@ -429,7 +429,7 @@ def workflow_rows() -> list[dict[str, Any]]:
             capability=CAP_EVERYONE,
             effect="write",
             status="reference",
-            destination="/bitchat",
+            destination="/",
             detail=(
                 "Ordinary user surface: visible in normal mode, never "
                 "advanced-gated. Messages become tasks or Binder "

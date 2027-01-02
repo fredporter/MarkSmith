@@ -73,7 +73,7 @@ import { useWorkflowStore } from "../../../stores/workflow";
 import UIcon from "../../../skills/atoms/UIcon.vue";
 import UsxTopRow from "../../../skills/molecules/UsxTopRow.vue";
 import MissionIntake from "./MissionIntake.vue";
-import SnackbarInboxPanel from "../../snackbar/panels/SnackbarInboxPanel.vue";
+import SnackbarInboxPanel from "./SnackbarInboxPanel.vue";
 import { listResearchGaps, listResearchJobs } from "../../browserui/ApiBridge";
 
 const wf = useWorkflowStore();

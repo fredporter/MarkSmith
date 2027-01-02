@@ -531,97 +531,8 @@ STORIES = [
     },
 ]
 
-def _registry_spaces() -> list[dict]:
-    import tomllib
-    path = Path.home() / "Code" / "FeedMaster" / "workspaces.toml"
-    try:
-        rows = tomllib.loads(path.read_text(encoding="utf-8")).get("workspace", [])
-    except (OSError, tomllib.TOMLDecodeError):
-        rows = []
-    spaces = [r for r in rows if isinstance(r, dict)
-              and r.get("kind", "social") == "social" and r.get("id")]
-    return spaces or [
-        {"id": slug, "display_name": name,
-         "cloudflare": {"worker_url": url}}
-        for slug, name, url in (
-            ("fredporter", "Fred Porter",
-             "https://usocial.fredporter.workers.dev"),
-            ("fitzroysttheatre", "Fitzroy St Theatre",
-             "https://usocial.fitzroysttheatre.workers.dev"),
-            ("grindr-musical", "Grindr Musical", ""),
-            ("baby-shark", "Baby Shark", ""))]
-
-
-def cogsend_stories() -> list[dict]:
-    """One Setup Story per registry space, pending included."""
-    stories = []
-    for row in _registry_spaces():
-        slug = str(row["id"])
-        cf = row.get("cloudflare") or {}
-        live = bool(cf.get("worker_url"))
-        requires = [
-            (f"snackbar/feedmachine/{slug}/cloudflare-api-token",
-             "feedmachine", "Add the Cloudflare account API token",
-             "secret",
-             {"devices": ["everland"],
-              "detail": "Wizard Cloudflare step: template link creates "
-              "a scoped account token (Workers Scripts/D1/R2 Edit, "
-              "Account Settings Read, set expiry); paste it here, "
-              "then Verify in the wizard. Never wrangler login."}),
-            (f"snackbar/feedmachine/{slug}/app-encryption-key",
-             "feedmachine",
-             "Move the encryption key into SnackMachine" if live
-             else "Generate/store the app encryption key",
-             "migrate-encryption-key" if live else "secret",
-             {"devices": ["everland"],
-              "detail": "Never rotate a live key (reconnects every "
-              "account). New space: wizard generates and stores it."}),
-            (f"snackbar/feedmachine/{slug}/api-token",
-             "feedmachine", "Add the CogSend API key", "cogsend-api-key",
-             {"devices": ["everland"],
-              "detail": "After deploy (Fred tap): CogSend Settings, "
-              "API & MCP, Read + write key, paste here. Shown once; "
-              "the key cannot connect social accounts."}),
-        ]
-        if not live:
-            requires += [
-                (f"snackbar/feedmachine/{slug}/setup/cloudflare-account",
-                 "feedmachine", "Choose the Cloudflare account for this space",
-                 "secret",
-                 {"devices": ["everland"], "choices": [
-                     {"value": "DONE", "label": "Account chosen — mark done"}],
-                  "detail": "One Cloudflare account per space. Then "
-                  "provision dry-run in the wizard; deploy only on "
-                  "your explicit tap (Mac proxy blocks deploy)."}),
-                (f"snackbar/feedmachine/{slug}/setup/social-connect",
-                 "feedmachine", "Register platform apps and connect accounts",
-                 "secret",
-                 {"devices": ["everland"], "choices": [
-                     {"value": "DONE", "label": "Connected — mark done"}],
-                  "detail": "One Meta app (Facebook/Instagram/Threads "
-                  "separate connections), LinkedIn (+ Community "
-                  "Management app for Pages), X with credits. Exact "
-                  "redirect URIs and checklist in the wizard / "
-                  "docs/COGSEND-SETUP.md. TikTok manual."}),
-                (f"snackbar/feedmachine/{slug}/setup/feed-toggle",
-                 "feedmachine", "Decide publish-to-feed for this space",
-                 "secret",
-                 {"devices": ["everland"], "choices": [
-                     {"value": "DONE", "label": "Decided — mark done"}],
-                  "detail": "Preview RSS/JSON in the wizard. Drafts "
-                  "excluded; only approved/published, carousel max 12. "
-                  "Toggle stays off until you turn it on."}),
-            ]
-        stories.append({
-            "id": f"feedmachine-{slug}",
-            "title": f"FeedMaster — {row.get('display_name') or slug} Space",
-            "workspace": slug, "category": "user", "hosts": ["Linux"],
-            "requires": requires})
-    return stories
-
-
 def all_stories() -> list[dict]:
-    return cogsend_stories() + STORIES
+    return list(STORIES)
 
 
 
@@ -1341,7 +1252,7 @@ def _story_parked(story: dict) -> bool:
 
 
 def _strip_2027_hidden_story(story_id: str) -> bool:
-    """FeedMaster/Cloudflare setup steps stay in tree but are not offered."""
+    """FeedMaster/Cloudflare setup steps are not offered."""
     return str(story_id).startswith("feedmachine-")
 
 

@@ -154,12 +154,6 @@
       <div v-if="currentTab === 'ollama'" class="system-panel system-tab-shell">
         <OllamaSettingsPanel />
       </div>
-      <div v-if="currentTab === 'space'" class="system-panel system-tab-shell">
-        <h2 class="surface__panel-title">Space Settings</h2>
-        <!-- Entry 55: FeedMaster Space settings render in place
-             here; FeedMaster's old workspace links redirect to this tab. -->
-        <SpaceSettingsPanel />
-      </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
         <!-- Entry 56: capability/provider readiness is Developer-lane
              content; it lives here, behind the Developer tab gate
@@ -317,7 +311,7 @@
             </button>
             <button type="button"
               class="usx-btn system-action-btn"
-              @click="goTo('/snackbar?tab=automation')"
+              @click="goTo('/workflow?tab=automation')"
             >
               Open SnackMachine Routines
             </button>
@@ -463,12 +457,12 @@ import OllamaSettingsPanel from "./OllamaSettingsPanel.vue";
 import { fetchOllamaStatus } from "../../api/ollama";
 import UsxToggle from "../../skills/molecules/UsxToggle.vue";
 import { useSetupStoriesStore } from "../../stores/setupStories";
-import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
+import SnackbarSnacksPanel from "./SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
 import WikiReviewQueuePanel from "../developer/WikiReviewQueuePanel.vue";
-import AgentShellsPanel from "../sonic/AgentShellsPanel.vue";
+import AgentShellsPanel from "./AgentShellsPanel.vue";
 import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
 import GitHubCIPanel from "./GitHubCIPanel.vue";
@@ -483,7 +477,6 @@ import {
   type CapabilityPreflightResult,
 } from "../../api/preflight";
 import ConnectionSettingsPanel from "./ConnectionSettingsPanel.vue";
-import SpaceSettingsPanel from "../feedmachine/panels/SpaceSettingsPanel.vue";
 import UIcon from "../../skills/atoms/UIcon.vue";
 import USelectChevron from "../../skills/atoms/USelectChevron.vue";
 import UBadge from "../../skills/atoms/UBadge.vue";

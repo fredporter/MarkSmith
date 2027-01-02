@@ -1,5 +1,4 @@
 import { normaliseSystemQuery } from "./workspaceRoutes";
-import { isSpaceSettingsLink } from "../surfaces/feedmachine/sections";
 import {
   STRIP_2027_HIDDEN_SYSTEM_TABS,
   isStrip2027HiddenPath,
@@ -27,42 +26,18 @@ const routes: RouteRecordRaw[] = [
     component: DashboardSurface,
     meta: { title: "Mission Control", icon: "home" },
   },
-  {
-    path: "/social/setup",
-    name: "social-setup",
-    component: () => import("../surfaces/dashboard/SocialSetupSurface.vue"),
-    meta: { title: "uSocial Setup Story", icon: "campaign", layout: "standalone" },
-  },
+  { path: "/social/setup", redirect: "/" },
   {
     path: "/assistui/:pathMatch(.*)*",
     redirect: (to) => {
       const tab = String(to.query.tab || "chat");
-      if (["agents", "models", "budget"].includes(tab)) return "/snackbar?tab=ai";
       if (tab === "history") return "/server?tab=logs";
       return "/";
     },
   },
-  {
-    path: "/intelligence/:pathMatch(.*)*",
-    redirect: (to) => {
-      const tab = String(to.query.tab || "chat");
-      if (["agents", "models", "budget", "intel"].includes(tab)) return "/snackbar?tab=ai";
-      if (tab === "history") return "/server?tab=logs";
-      return "/";
-    },
-  },
-  {
-    path: "/ucode/:pathMatch(.*)*",
-    name: "ucode",
-    component: () => import("../surfaces/ucode/UCodeSurface.vue"),
-    meta: { title: "uCode", icon: "grid" },
-  },
-  {
-    path: "/snackbar/:pathMatch(.*)*",
-    name: "snackbar",
-    component: () => import("../surfaces/snackbar/SnackbarSurface.vue"),
-    meta: { title: "SnackMachine", icon: "storefront" },
-  },
+  { path: "/intelligence/:pathMatch(.*)*", redirect: "/" },
+  { path: "/ucode/:pathMatch(.*)*", redirect: "/" },
+  { path: "/snackbar/:pathMatch(.*)*", redirect: "/" },
   {
     path: "/server/:pathMatch(.*)*",
     component: () => import("../surfaces/server/ServerSurface.vue"),
@@ -92,9 +67,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: "/p/:token",
-    name: "dispatch-story",
-    component: () => import("../surfaces/dispatch/DispatchStoryView.vue"),
-    meta: { title: "Dispatch", public: true, layout: "standalone" },
+    redirect: "/",
   },
   {
     path: "/system/:pageId(s\\d{3}|p\\d{3})",
@@ -120,11 +93,11 @@ const routes: RouteRecordRaw[] = [
       const tab = String(to.query.tab || "snacks");
       if (tab === "workflows") return "/workflow?tab=publish";
       if (tab === "vault") return "/workflow?tab=binder";
-      if (tab === "mcp") return "/snackbar?tab=automation";
+      if (tab === "mcp") return "/";
       if (tab === "variables") return "/system?tab=preferences";
-      if (tab === "scheduler") return "/snackbar?tab=dashboard";
+      if (tab === "scheduler") return "/";
       if (tab === "skills") return "/workflow?tab=skills";
-      return "/snackbar?tab=automation";
+      return "/";
     },
   },
   {
@@ -141,65 +114,18 @@ const routes: RouteRecordRaw[] = [
     }),
   },
   {
-    path: "/groovebox/:pathMatch(.*)*",
-    name: "groovebox",
-    component: () => import("../surfaces/groovebox/GrooveboxSurface.vue"),
-    meta: { title: "Groovebox", icon: "music_note" },
-  },
-  {
-    path: "/media/:pathMatch(.*)*",
-    name: "media",
-    component: () => import("../surfaces/media/MediaSurface.vue"),
-    meta: { title: "GridCore Media", icon: "tv" },
-  },
-  {
-    path: "/sonic/:pathMatch(.*)*",
-    name: "sonic",
-    component: () => import("../surfaces/sonic/SonicScrewdriverSurface.vue"),
-    meta: { title: "SonicScrewdriver", icon: "usb" },
-  },
-  {
-    path: "/homenook/:pathMatch(.*)*",
-    alias: "/homenest/:pathMatch(.*)*",
-    name: "homenest",
-    component: () => import("../surfaces/homenest/HomeNestSurface.vue"),
-    meta: { title: "HomeNook Console", icon: "tv" },
-  },
-  {
-    path: "/bitchat/:pathMatch(.*)*",
-    name: "bitchat",
-    component: () => import("../surfaces/bitchat/BitChatSurface.vue"),
-    meta: { title: "BitChat", icon: "forum" },
-  },
-  {
     path: "/browserui/:pathMatch(.*)*",
     redirect: (to) => {
       const { tab, research, ...query } = to.query;
-      if (tab === "studio") return "/ucode-plus";
       return { path: "/workflow", query: { ...query, tab: tab === "dashboard" ? "queue" : "research" }, hash: to.hash };
     },
   },
   {
-    path: "/dreamscape/:pathMatch(.*)*",
-    name: "dreamscape",
-    component: () => import("../surfaces/dreamscape/DreamscapeSurface.vue"),
-    meta: { title: "Dreamscape", icon: "psychology" },
-  },
-  {
     path: "/google/studio/:pathMatch(.*)*",
-    redirect: (to) => ({ path: "/google", query: { ...to.query, tab: "studio" }, hash: to.hash }),
+    redirect: "/",
   },
-  {
-    path: "/google-studio/:pathMatch(.*)*",
-    redirect: (to) => ({ path: "/google", query: { ...to.query, tab: "studio" }, hash: to.hash }),
-  },
-  {
-    path: "/google/:pathMatch(.*)*",
-    name: "google",
-    component: () => import("../surfaces/workspace/WorkspaceSurface.vue"),
-    props: { provider: "google" },
-    meta: { title: "Google Workspace", icon: "cloud" },
-  },
+  { path: "/google-studio/:pathMatch(.*)*", redirect: "/" },
+  { path: "/google/:pathMatch(.*)*", redirect: "/" },
   {
     path: "/apple/:pathMatch(.*)*",
     name: "apple",
@@ -215,11 +141,11 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Linux Workspace", icon: "terminal" },
   },
   {
-    path: "/ucode-plus/:pathMatch(.*)*", name:"ucode-plus", component:()=>import("../surfaces/banana/BananaSurface.vue"), meta:{title:"uCode+",icon:"view_in_ar"},
+    path: "/ucode-plus/:pathMatch(.*)*", redirect: "/",
   },
-  { path:"/ucode2/:pathMatch(.*)*",redirect:"/ucode-plus" },
-  { path:"/banana/:pathMatch(.*)*",redirect:"/ucode-plus" },
-  { path:"/vector/:pathMatch(.*)*",redirect:"/ucode-plus" },
+  { path:"/ucode2/:pathMatch(.*)*",redirect:"/" },
+  { path:"/banana/:pathMatch(.*)*",redirect:"/" },
+  { path:"/vector/:pathMatch(.*)*",redirect:"/" },
   { path: "/docs/:pathMatch(.*)*", redirect: to => ({ path: "/documentation", query: to.query, hash: to.hash }) },
   {
     path: "/documentation/:pathMatch(.*)*",
@@ -234,39 +160,24 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: "/teletext/:pathMatch(.*)*",
-    redirect: (to) => ({ path: "/ucode", query: { ...to.query, tab: "teletext" } }),
+    redirect: "/",
   },
   {
     path: "/terminal/:pathMatch(.*)*",
-    redirect: "/ucode?tab=terminal",
+    redirect: "/",
   },
   // Legacy redirects
   {
     path: "/gridui/:pathMatch(.*)*",
-    redirect: (to) => `/ucode${to.path.replace("/gridui", "")}`,
+    redirect: "/",
   },
   {
     path: "/userver/:pathMatch(.*)*",
     redirect: (to) => `/server${to.path.replace("/userver", "")}`,
   },
-  {
-    path: "/feeds/:pathMatch(.*)*",
-    name: "feedmachine",
-    component: () => import("../surfaces/feedmachine/FeedMachineSurface.vue"),
-    meta: { title: "FeedMaster", icon: "rss_feed" },
-  },
-  {
-    path: "/feedmachine/:pathMatch(.*)*",
-    redirect: (to) => ({ path: "/feeds", query: to.query, hash: to.hash }),
-  },
-  {
-    path: "/social",
-    redirect: (to) => ({
-      path: "/feeds",
-      query: { ...to.query, section: "social", tab: undefined },
-      hash: to.hash,
-    }),
-  },
+  { path: "/feeds/:pathMatch(.*)*", redirect: "/" },
+  { path: "/feedmachine/:pathMatch(.*)*", redirect: "/" },
+  { path: "/social", redirect: "/" },
   // Legacy direct shortcuts
   {
     path: "/:pathMatch(s\\d{3}|p\\d{3})",
@@ -310,15 +221,7 @@ export const router = createRouter({
   routes,
 });
 
-/**
- * A card installed in `$UDOS_HOME/ui-hub/cards` owns its path.
- *
- * The Social workspace picker has a local entry point above. Card deep links
- * and other external cards reach this catch-all and send the browser to the card's own
- * origin with the rest of the path, query and hash intact — `/social/posts?x=1`
- * becomes `https://<instance>/posts?x=1`. Anything unclaimed still reaches the
- * recovery surface, which is the honest answer for a path nothing owns.
- */
+/** Unclaimed paths land on S100. Hub cards are gone in the 2027 strip. */
 router.beforeEach((to) => {
   if (isStrip2027HiddenPath(to.path)) {
     return { path: "/", replace: true };
@@ -343,14 +246,11 @@ router.beforeEach((to) => {
 });
 
 router.beforeEach((to) => {
-  // Social moved out of the uiHub dashboard into FeedMaster.
   if (to.name === "dashboard" && to.query.tab === "social") {
-    const { tab, ...query } = to.query;
-    return { path: "/feeds", query: { ...query, section: "social" }, hash: to.hash, replace: true };
+    return { path: "/", replace: true };
   }
   if (to.name === "workflow" && to.query.tab === "feeds") {
-    const { tab, ...query } = to.query;
-    return { path: "/feeds", query, hash: to.hash, replace: true };
+    return { path: "/workflow", query: { tab: "tasks" }, replace: true };
   }
   if (to.name === "workflow") {
     if (typeof to.query.list === "string" && ["dev", "developer", "engineering", "uengineering"].includes(to.query.list.toLowerCase())) {
@@ -367,22 +267,14 @@ router.beforeEach((to) => {
     }
   }
 
-  // Entry 55: Space settings live in System > Space (Workspace became
-  // Space, 2026-12-25). The old FeedMaster workspace links (and the
-  // older social-connect tab) redirect there; deep links keep working,
-  // no duplicate surface.
-  if (to.name === "feedmachine" && isSpaceSettingsLink(to.query.section, to.query.tab)) {
-    const { section, tab, ...query } = to.query;
-    return { path: "/system", query: { ...query, tab: "space" }, hash: to.hash, replace: true };
-  }
   if (to.name === "system" && ["social-connect", "workspace-settings", "workspace"].includes(String(to.query.tab))) {
-    return { path: "/system", query: { ...to.query, tab: "space" }, hash: to.hash, replace: true };
+    return { path: "/system", query: { ...to.query, tab: "preferences" }, hash: to.hash, replace: true };
   }
   if (to.name === "system" && ["interests", "feeds"].includes(String(to.query.tab))) {
-    return { path: "/feeds", query: { section: String(to.query.tab) }, hash: to.hash, replace: true };
+    return { path: "/system", query: { tab: "preferences" }, hash: to.hash, replace: true };
   }
   if (to.name === "system" && to.query.tab === "skills") {
-    return { path: "/snackmachine", query: { tab: "skills" }, hash: to.hash, replace: true };
+    return { path: "/workflow", query: { tab: "skills" }, hash: to.hash, replace: true };
   }
   if (to.name === "system" && to.query.tab === "pages") {
     return { path: "/server", query: { tab: "pages" }, hash: to.hash, replace: true };
@@ -420,7 +312,7 @@ router.beforeEach((to) => {
 
   if (to.name === "workflow" && to.query.tab === "research" && to.query.research) {
     const { research, ...query } = to.query;
-    if (research === "studio") return "/ucode-plus";
+    if (research === "studio") return { path: "/workflow", query: { tab: "queue" }, replace: true };
     return { path: to.path, query: { ...query, tab: research === "dashboard" ? "queue" : "research" }, hash: to.hash, replace: true };
   }
 

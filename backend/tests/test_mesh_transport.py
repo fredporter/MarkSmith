@@ -3,7 +3,6 @@
 Verifies:
 - PeerRegistry: local node registration, peer registration, heartbeat update, pruning stale peers
 - MeshDiscoveryService: beacon payload format, beacon parsing, loopback ignore
-- Mesh API: GET /api/network/mesh/peers, POST /api/network/mesh/announce
 """
 from __future__ import annotations
 
@@ -12,10 +11,7 @@ import time
 from pathlib import Path
 
 import pytest
-from aiohttp import web
-from aiohttp.test_utils import TestClient, TestServer
 
-from app.api.bitchat_api import register_bitchat_routes
 from app.services.mesh_transport import (
     MESH_BEACON_MAGIC,
     MeshDiscoveryService,
@@ -191,44 +187,3 @@ async def test_start_creates_no_tasks_and_sends_nothing(monkeypatch: pytest.Monk
     await discovery.stop()
     assert discovery._running is False
     assert sent == []
-
-
-def _mesh_identity():
-    return {
-        "authenticated": True,
-        "active_profile_id": "alice",
-        "active_profile": {"id": "alice", "name": "Alice", "role": "knight"},
-    }
-
-
-@pytest.fixture
-async def mesh_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """Create test client for mesh API (K15-gated)."""
-    # connections_api imported get_full_identity by-name: patch both seams.
-    monkeypatch.setattr(
-        "app.services.identity.get_full_identity", lambda: _mesh_identity()
-    )
-    monkeypatch.setattr(
-        "app.api.connections_api.get_full_identity", lambda: _mesh_identity()
-    )
-    app = web.Application()
-    register_bitchat_routes(app)
-    async with TestClient(TestServer(app)) as client:
-        yield client
-
-
-@pytest.mark.asyncio
-async def test_mesh_api_peers_and_announce(mesh_client):
-    """Verify GET /api/network/mesh/peers and POST /api/network/mesh/announce."""
-    resp = await mesh_client.get("/api/network/mesh/peers")
-    assert resp.status == 200
-    data = await resp.json()
-    assert data["status"] == "ok"
-    assert "peers" in data
-    assert len(data["peers"]) >= 1
-
-    resp_announce = await mesh_client.post("/api/network/mesh/announce")
-    assert resp_announce.status == 200
-    data_ann = await resp_announce.json()
-    assert data_ann["status"] == "ok"
-    assert "peer_id" in data_ann

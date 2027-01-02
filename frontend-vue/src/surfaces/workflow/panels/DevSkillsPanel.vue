@@ -12,7 +12,7 @@
         <strong>{{ skill.id }}</strong><span>{{ skill.owner }}</span>
       </li>
     </ul>
-    <RouterLink class="usx-btn" to="/snackbar?tab=skills">Device Skills in SnackMachine</RouterLink>
+    <RouterLink class="usx-btn" to="/system?tab=skills">Device Skills</RouterLink>
   </section>
 </template>
 <script setup lang="ts">

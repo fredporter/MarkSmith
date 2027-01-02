@@ -3,7 +3,7 @@
 **USX Design Token System v3.4.0** — shared CSS custom properties for uDos surfaces.
 
 Used by:
-- **uCore** (`@udos/ui-hub-vue`) — developer dashboard, workflow, assist UI
+- **MarkSmith** (`@marksmith/frontend`) — vault, editor, skills and documentation
 - **HomeNest** (`homenest-console`) — 10-foot living-room media + automation console
 
 ## Canonical bundle: usx.css (local + cloud)

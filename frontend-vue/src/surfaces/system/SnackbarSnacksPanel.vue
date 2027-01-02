@@ -134,11 +134,11 @@
 
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted, watch } from "vue";
-import { useSnackbarOpsStore } from "../../../stores/snackbarOps";
-import UIcon from "../../../skills/atoms/UIcon.vue";
-import UBadge from "../../../skills/atoms/UBadge.vue";
-import UButton from "../../../skills/atoms/UButton.vue";
-import { UCORE_BASE } from "../../../api/base";
+import { useSnackbarOpsStore } from "../../stores/snackbarOps";
+import UIcon from "../../skills/atoms/UIcon.vue";
+import UBadge from "../../skills/atoms/UBadge.vue";
+import UButton from "../../skills/atoms/UButton.vue";
+import { UCORE_BASE } from "../../api/base";
 
 const srv = useSnackbarOpsStore();
 const viewMode = ref<"cards" | "list">(

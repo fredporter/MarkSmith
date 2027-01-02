@@ -3,7 +3,7 @@
     "approved": false,
     "note": "Canon installation is a separate approved K03 release; no item is installed by this inventory."
   },
-  "digest": "f93cb9cc7a739e47af7bc6f3168fc25619bd3ce5e1dcad337b084f4a32739d12",
+  "digest": "52bdf52335d99ec450faa0a8782dfefb8c9bcf664a244ef7e7eb6c0128b06281",
   "dry_run": true,
   "items": [
     {
@@ -208,7 +208,7 @@
     },
     {
       "blockers": [],
-      "bytes": 226,
+      "bytes": 208,
       "candidate_layer": "archived-reference",
       "content_duplicate_of": null,
       "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
@@ -218,7 +218,7 @@
       "links": {
         "count": 1,
         "targets": [
-          "/ucode?tab=teletext"
+          "/"
         ]
       },
       "material_kind": "advanced-recipe",
@@ -226,14 +226,14 @@
       "redistribution": "unknown",
       "retention": "retained",
       "review_status": "proposed",
-      "sha256": "eeae5d48b0b8f4cf3f23cfe7da031b1b4c67fd65a376e85aa8340dcc0523525f",
+      "sha256": "a8911b3e6c8b7eeabfd5a34783a7f76172034afae411e850ab76afb7c82987ad",
       "source_path": "backend/app/services/advanced_tools_catalogue.py",
       "status": "ok",
       "uid": null
     },
     {
       "blockers": [],
-      "bytes": 225,
+      "bytes": 207,
       "candidate_layer": "archived-reference",
       "content_duplicate_of": null,
       "detail": "K13 recipe row (reference): Inspectable contract; open the owning surface to use the working feature. Provenance: F06 recipe disposition.",
@@ -243,7 +243,7 @@
       "links": {
         "count": 1,
         "targets": [
-          "/ucode?tab=terminal"
+          "/"
         ]
       },
       "material_kind": "advanced-recipe",
@@ -251,14 +251,14 @@
       "redistribution": "unknown",
       "retention": "retained",
       "review_status": "proposed",
-      "sha256": "7294efca2adf00f059cc468a664b8ad157ad5a711fc301a53913cd7e7c82a602",
+      "sha256": "07a859568485d3f1ae33782cecaa7f2c6ffdd32ec2cf5f87ac5f2eda313fe804",
       "source_path": "backend/app/services/advanced_tools_catalogue.py",
       "status": "ok",
       "uid": null
     },
     {
       "blockers": [],
-      "bytes": 287,
+      "bytes": 280,
       "candidate_layer": "archived-reference",
       "content_duplicate_of": null,
       "detail": "K13 workflow row (reference): Ordinary user surface: visible in normal mode, never advanced-gated. Messages become tasks or Binder evidence only through explicit user actions. Provenance: Normal user surface (K15).",
@@ -268,7 +268,7 @@
       "links": {
         "count": 1,
         "targets": [
-          "/bitchat"
+          "/"
         ]
       },
       "material_kind": "advanced-workflow",
@@ -276,7 +276,7 @@
       "redistribution": "unknown",
       "retention": "retained",
       "review_status": "proposed",
-      "sha256": "516ac4116f77bf5b8003b3f58b6a2d27565fc45abf4871f79ff4145b4f4c96a5",
+      "sha256": "c1a73a5264289e0ef5c9e842067c6f99415ab111c0572e0d2b8fb46d701eafd4",
       "source_path": "backend/app/services/advanced_tools_catalogue.py",
       "status": "ok",
       "uid": null
@@ -383,7 +383,7 @@
       "blockers": [
         "catalogue_unsupported"
       ],
-      "bytes": 367,
+      "bytes": 350,
       "candidate_layer": "archived-reference",
       "content_duplicate_of": null,
       "detail": "K13 workflow row (unsupported): The surface calls POST /api/google/code/execute, which has no backend route in this build. Arbitrary code execution requires its own provider/capability/scope qualification and is not offered here. Provenance: GoogleStudioSurface (frontend).",
@@ -393,7 +393,7 @@
       "links": {
         "count": 1,
         "targets": [
-          "/google?tab=studio"
+          "/"
         ]
       },
       "material_kind": "advanced-workflow",
@@ -401,7 +401,7 @@
       "redistribution": "unknown",
       "retention": "retained",
       "review_status": "proposed",
-      "sha256": "fa69fc68bee6d0c259a02ec4587931359f39d6d24d11043fafdfc6183358e9ba",
+      "sha256": "91b842b8fb52b98fd3e01c426060309dcb6aa8bb3626b0dae6efd264e315534a",
       "source_path": "backend/app/services/advanced_tools_catalogue.py",
       "status": "needs-attention",
       "uid": null
@@ -410,7 +410,7 @@
       "blockers": [
         "catalogue_unsupported"
       ],
-      "bytes": 292,
+      "bytes": 275,
       "candidate_layer": "archived-reference",
       "content_duplicate_of": null,
       "detail": "K13 workflow row (unsupported): The surface calls POST /api/google/grounded-search, which has no backend route in this build; no run is offered here. Provenance: GoogleStudioSurface (frontend).",
@@ -420,7 +420,7 @@
       "links": {
         "count": 1,
         "targets": [
-          "/google?tab=studio"
+          "/"
         ]
       },
       "material_kind": "advanced-workflow",
@@ -428,14 +428,14 @@
       "redistribution": "unknown",
       "retention": "retained",
       "review_status": "proposed",
-      "sha256": "e1e712d398a52b759e670393b6a780b530886492e56eb968baefe51e94436bcf",
+      "sha256": "365c863deba2814adf0452097559562f84d5aea75deb6efe252662a34a8eeaf0",
       "source_path": "backend/app/services/advanced_tools_catalogue.py",
       "status": "needs-attention",
       "uid": null
     },
     {
       "blockers": [],
-      "bytes": 317,
+      "bytes": 333,
       "candidate_layer": "archived-reference",
       "content_duplicate_of": null,
       "detail": "K13 workflow row (reference): Direct-cloud access requires the direct_google capability (Sorcerer/Wizard); account data stays provider-owned until explicitly imported into a chosen Binder/Vault scope. Provenance: K04/K05 sync contracts.",
@@ -445,7 +445,7 @@
       "links": {
         "count": 1,
         "targets": [
-          "/google"
+          "/system?tab=connections"
         ]
       },
       "material_kind": "advanced-workflow",
@@ -453,7 +453,7 @@
       "redistribution": "unknown",
       "retention": "retained",
       "review_status": "proposed",
-      "sha256": "393c8d08495fb28533aaa910e6a22ceb0c004eada3303e03e418fe63e9009b16",
+      "sha256": "d1091b6901d98386428f951ae23003a8daba71c618f8d6c0e2b66f3d08d898e2",
       "source_path": "backend/app/services/advanced_tools_catalogue.py",
       "status": "ok",
       "uid": null
@@ -483,7 +483,7 @@
     },
     {
       "blockers": [],
-      "bytes": 327,
+      "bytes": 322,
       "candidate_layer": "archived-reference",
       "content_duplicate_of": null,
       "detail": "K13 workflow row (reference): Ordinary user surface: visible in normal mode, never advanced-gated. Destructive media operations keep their own confirmations; Apple Silicon uses native macOS, never a Linux install. Provenance: Normal user surface.",
@@ -493,7 +493,7 @@
       "links": {
         "count": 1,
         "targets": [
-          "/sonic"
+          "/"
         ]
       },
       "material_kind": "advanced-workflow",
@@ -501,7 +501,7 @@
       "redistribution": "unknown",
       "retention": "retained",
       "review_status": "proposed",
-      "sha256": "7105faa27f157751f78245407ca58c8bd646cd55ec718206f03e9d60c7c7decd",
+      "sha256": "7029d4902a5bbdd8c14bf5076ceac259e0aa8cdd55bac10d85c15a22ae5f0997",
       "source_path": "backend/app/services/advanced_tools_catalogue.py",
       "status": "ok",
       "uid": null

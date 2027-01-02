@@ -51,7 +51,28 @@ Kept reachable: `/vault`, `/workflow`, `/documentation`, `/embedded/editor`,
 
 ## Phase 2 — delete disposed code
 
-Pending.
+Git history is the archive. Removed paths:
+
+Frontend surfaces: `banana`, `bitchat`, `dreamscape`, `feedmachine`,
+`google`, `groovebox`, `homenest`, `intelligence`, `media`, `snackbar`,
+`sonic`, `ucode`, `dispatch`. Kept panels moved to `surfaces/system/`:
+`SnackbarSnacksPanel`, `ClipboardPanel`, `AgentShellsPanel`.
+`SnackbarInboxPanel` moved to `surfaces/workflow/panels/` because Mission
+Control still uses it. Also removed hub leftovers `DashboardHubSurface.vue`,
+Social dashboard panels, Space/CogSocial/Tailscale/Interests panels,
+`api/uiHubCards.ts`, `api/feedmachine.ts`, `api/social.ts`.
+Leftover Vue links that still pointed at disposed routes now go to
+`/system`, `/server`, or `/workflow`.
+
+Backend: `ui_hub_cards_api.py`, `google_lane_api.py`, `space_api.py`,
+`feedmachine_adapter.py`, `bitchat_api.py`, `bitchat_store.py`,
+`container_manager.py`, `app_catalogue/runner.py`.
+Tailscale parse helpers moved into `network_probe.py`.
+FeedMaster/Cloudflare Setup Stories no longer generated.
+Catalogue container runs refused; Depot `wordpress-home` remains a
+read-only `docker ps` probe and does not import the catalogue runner.
+
+Package rename: `@udos/ui-hub-vue` → `@marksmith/frontend`.
 
 ## Phase 3 — PublishSmith absorb
 

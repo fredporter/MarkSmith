@@ -417,17 +417,6 @@ class MaintenanceScheduler:
             await sync_due_connections()
         except Exception as exc:
             log.warning("Connection sync failed: %s", exc)
-        try:
-            # K01/C13 CP3: unattended interest-digest cadence (rolling
-            # daily/weekly from last_run_at) shares this proven tick
-            # pattern — standing-grant execution, no new scheduler.
-            from app.api.feedmachine_adapter import run_due_interest_digests
-
-            digest_results = await run_due_interest_digests()
-            if digest_results:
-                log.info("Interest digest cadence: %s", digest_results)
-        except Exception as exc:
-            log.warning("Interest digest cadence failed: %s", exc)
         # AV-04: governed archive-sync policies ride this same tick — no
         # second scheduler. Due retries resume from durable checkpoints;
         # overlapping wakes are superseded by the engine's single flight.

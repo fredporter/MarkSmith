@@ -1,7 +1,7 @@
 /**
- * 2027 strip, phase 1: disposed MarkSmith surfaces stay in the tree
- * but are unreachable. Keep paths redirect home.
+ * 2027 strip: disposed MarkSmith surfaces redirect home.
  */
+
 export const STRIP_2027_HIDDEN_PREFIXES = [
   "/feeds",
   "/feedmachine",
@@ -28,6 +28,7 @@ export const STRIP_2027_HIDDEN_PREFIXES = [
   "/intelligence",
   "/assistui",
   "/assistant",
+  "/p",
 ] as const;
 
 export function isStrip2027HiddenPath(path: string): boolean {

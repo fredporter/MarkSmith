@@ -6,66 +6,26 @@ describe("BrowserUI ApiBridge Google integration", () => {
     vi.restoreAllMocks()
   })
 
-  it("calls /api/google/grounded-search with query", async () => {
-    const mockResponse = {
-      status: "success",
-      query: "uDOS architecture",
-      model: "gemini-2.0-flash",
-      summary: "uDOS is a local-first system.",
-      citations: [{ index: 1, title: "Doc", uri: "https://example.org", snippet: "uDOS info" }],
-      live_grounded: false,
-    }
-    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockResponse,
-    } as any)
-
-    const res = await searchGrounded("uDOS architecture")
-    expect(res.status).toBe("success")
-    expect(res.summary).toContain("local-first")
-    expect(globalThis.fetch).toHaveBeenCalledWith(
-      expect.stringContaining("/api/google/grounded-search"),
-      expect.objectContaining({ method: "POST" })
-    )
+  it("refuses Google grounded search after the 2027 strip", async () => {
+    await expect(searchGrounded("uDOS architecture")).rejects.toThrow(/not part of MarkSmith/)
   })
 
-  it("calls /api/google/image/generate with prompt and style", async () => {
-    const mockResponse = {
-      status: "success",
-      model: "imagen-3.0-generate-002",
-      style_preset: "mono_teletext",
-      asset_id: "nano_banana_12345",
-      prompt: "teletext grid",
-    }
+  it("uses the vector asset path without a Google image fallback", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
       ok: true,
-      json: async () => mockResponse,
+      json: async () => ({ status: "success", asset_id: "vector_1" }),
     } as any)
 
     const res = await generateBananaAsset("teletext grid", "mono_teletext")
     expect(res.status).toBe("success")
-    expect(res.model).toBe("imagen-3.0-generate-002")
-    expect(res.asset_id).toBe("nano_banana_12345")
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/api/vector/generate"),
+      expect.objectContaining({ method: "POST" }),
+    )
   })
 
-  it("calls /api/google/code/execute with code block", async () => {
-    const mockResponse = {
-      status: "success",
-      language: "python",
-      code: "print('hello')",
-      output: "hello\n",
-      outcome: "OUTCOME_OK",
-      live_execution: false,
-    }
-    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockResponse,
-    } as any)
-
-    const res = await executeGoogleCode("print('hello')", "python")
-    expect(res.status).toBe("success")
-    expect(res.output).toContain("hello")
-    expect(res.outcome).toBe("OUTCOME_OK")
+  it("refuses Google code execution after the 2027 strip", async () => {
+    await expect(executeGoogleCode("print('hello')", "python")).rejects.toThrow(/not part of MarkSmith/)
   })
 
   it("calls /api/host/capabilities to probe host OS capabilities", async () => {
@@ -198,5 +158,3 @@ describe("BrowserUI ApiBridge Google integration", () => {
     )
   })
 })
-
-

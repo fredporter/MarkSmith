@@ -688,11 +688,6 @@
           "handler": "handle_workspace_switch"
         },
         {
-          "method": "GET",
-          "path": "/api/docker/ps",
-          "handler": "handle_docker_ps"
-        },
-        {
           "method": "POST",
           "path": "/api/editor/save-to-binder",
           "handler": "handle_save_to_binder"

@@ -58,7 +58,10 @@ watch([view, pins], () => {
       <ListCardToggle v-model="view" label="Installed Surfaces view" />
     </div>
 
-    <div class="matrix-grid" :class="{ 'matrix-grid--list': view === 'list' }">
+    <div
+      class="matrix-grid usx-page--6col"
+      :class="{ 'matrix-grid--list': view === 'list' }"
+    >
       <div
         v-for="card in orderedCards"
         :key="card.id"
@@ -124,6 +127,8 @@ watch([view, pins], () => {
   flex-direction: column;
   gap: var(--usx-spacing-md);
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 
@@ -134,21 +139,21 @@ watch([view, pins], () => {
 }
 
 .header-icon {
-  font-size: 28px;
-  color: var(--usx-color-primary, #a8c7fa);
+  font-size: var(--usx-font-size-2xl);
+  color: var(--usx-color-primary);
 }
 
 .recipe-title {
   margin: 0;
   font-size: var(--usx-font-size-xl);
   font-weight: 600;
-  color: var(--usx-color-on-surface, #e2e2e6);
+  color: var(--usx-color-on-surface);
 }
 
 .recipe-desc {
   margin: 0.25rem 0 0;
   font-size: var(--usx-font-size-sm);
-  color: var(--usx-color-on-surface-variant, #8e9199);
+  color: var(--usx-color-on-surface-muted);
 }
 
 .matrix-views {
@@ -191,20 +196,20 @@ watch([view, pins], () => {
 .icon-avatar {
   width: 40px;
   height: 40px;
-  border-radius: 8px;
-  background: rgba(168, 199, 250, 0.12);
+  border-radius: var(--usx-radius-md);
+  background: color-mix(in srgb, var(--usx-color-primary) 12%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--usx-color-primary, #a8c7fa);
+  color: var(--usx-color-primary);
 }
 
 .card-tag {
   font-size: var(--usx-font-size-xs);
   padding: 0.2rem 0.5rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--usx-color-on-surface-variant, #c4c6d0);
+  border-radius: var(--usx-radius-lg);
+  background: var(--usx-color-surface-variant);
+  color: var(--usx-color-on-surface-muted);
   font-weight: 500;
 }
 
@@ -212,14 +217,14 @@ watch([view, pins], () => {
   margin: 0 0 0.5rem;
   font-size: var(--usx-font-size-base);
   font-weight: 600;
-  color: var(--usx-color-on-surface, #e2e2e6);
+  color: var(--usx-color-on-surface);
 }
 
 .card-description {
   margin: 0 0 1.25rem;
   font-size: var(--usx-font-size-sm);
   line-height: 1.45;
-  color: var(--usx-color-on-surface-variant, #9aa0a6);
+  color: var(--usx-color-on-surface-muted);
   flex: 1;
 }
 
@@ -242,27 +247,27 @@ watch([view, pins], () => {
   padding: 0.35rem 0.75rem;
   font-size: var(--usx-font-size-sm);
   font-weight: 500;
-  border-radius: 6px;
-  border: 1px solid var(--usx-color-outline-variant, rgba(255, 255, 255, 0.15));
+  border-radius: var(--usx-radius-sm);
+  border: 1px solid var(--usx-color-border);
   background: transparent;
-  color: var(--usx-color-on-surface, #e2e2e6);
+  color: var(--usx-color-on-surface);
   cursor: pointer;
   text-decoration: none;
   transition: background 0.15s ease;
 }
 
 .m3-button:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--usx-color-surface-variant);
 }
 
 .m3-button-primary {
-  background: var(--usx-color-primary, #a8c7fa);
-  color: #041e49;
+  background: var(--usx-color-primary);
+  color: var(--usx-color-on-primary);
   border-color: transparent;
   font-weight: 600;
 }
 
 .m3-button-primary:hover {
-  background: #c2e7ff;
+  background: var(--usx-color-primary-hover, var(--usx-color-primary));
 }
 </style>

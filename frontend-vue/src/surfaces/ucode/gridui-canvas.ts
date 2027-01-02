@@ -38,6 +38,7 @@ import {
 } from "@udos/gridcore/coordinates/dot";
 
 import { rasterizeMosaic } from "./mosaic-bitmap";
+import { fitNativeCell } from "./latticeFit";
 
 /* ─── Glyph Renderers (singletons) ──────────────────────────────── */
 const terminalAtlas = new GlyphAtlas(terminalAtlasJson);
@@ -253,28 +254,27 @@ export class GridUICanvasElement extends HTMLElement {
       const availW = Math.max(0, (parent.clientWidth - padX) * dpr);
       const availH = Math.max(0, (parent.clientHeight - padY) * dpr);
       if (availW > 0 && availH > 0) {
-        if (this._squareCells) {
-          // Square cells: cols×rows of equal-size squares (16:9 teletext grid
-          // that matches the Terminal view's width). Scale = device px/cell.
+        if (this._usesNativeTextCell()) {
+          const native = fitNativeCell({
+            cols: this._cols,
+            rows: this._rows,
+            glyphW: renderer.glyphW,
+            glyphH: renderer.glyphH,
+            availW,
+            availH: this.hasAttribute("fit-width")
+              ? Math.max(availH, this._rows * renderer.glyphH)
+              : availH,
+          });
+          this._applyCellPixels(native.cellW, native.cellH, dpr);
+          return;
+        } else if (this._squareCells) {
+          // Square cells: cols×rows of equal-size squares. Scale = device px/cell.
           scale = Math.max(
             1,
             Math.min(
               Math.floor(availW / this._cols),
               this.hasAttribute("fit-width") ? Infinity : Math.floor(availH / this._rows),
             ),
-          );
-        } else if (this._fitExact) {
-          // Fit compact views in whole device pixels per lattice dot. This
-          // keeps the cell ratio exact even below native bitmap size.
-          const maxScaleW = availW / (this._cols * renderer.glyphW);
-          const maxScaleH = availH / (this._rows * renderer.glyphH);
-          const fitted = Math.min(maxScaleW, maxScaleH);
-          const stepped = Math.floor(fitted * DOT_PX) / DOT_PX;
-          // Whole lattice dots keep the 12×20 cell ratio. If that step would
-          // collapse a short panel to the floor, keep the fitted scale instead.
-          scale = Math.max(
-            0.25,
-            stepped > 0 && stepped >= fitted * 0.7 ? stepped : fitted,
           );
         } else {
           const maxScaleW = Math.floor(availW / (this._cols * renderer.glyphW));
@@ -294,6 +294,21 @@ export class GridUICanvasElement extends HTMLElement {
     const cellH = this._squareCells
       ? Math.round(scale)
       : Math.round(renderer.glyphH * scale);
+    this._applyCellPixels(cellW, cellH, dpr);
+  }
+
+  /** Mode 1 square 8×8 and Mode 7 tall 12×20, plus square Press Start 2P
+   *  editors that share those graphic objects. Glyph inspector keeps its
+   *  contain fit. */
+  private _usesNativeTextCell(): boolean {
+    if (this.hasAttribute("glyph-fit")) return false;
+    if (this._palette === PALETTE_PIXEL_32) return false;
+    if (this._fitExact) return true;
+    if (this._font === "bedstead") return true;
+    return this._squareCells && this._font === "pressstart2p";
+  }
+
+  private _applyCellPixels(cellW: number, cellH: number, dpr: number): void {
     const pixelWidth = this._cols * cellW;
     const pixelHeight = this._rows * cellH;
 

@@ -360,6 +360,8 @@ watch(
   flex-direction: row;
   justify-content: flex-start;
   padding: 0;
+  width: 100%;
+  max-width: none;
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
   /* Top tabs bar full width per surface (Fred, 2026-12-28): flush
      edge to edge, never capped to the page frame or centred inside

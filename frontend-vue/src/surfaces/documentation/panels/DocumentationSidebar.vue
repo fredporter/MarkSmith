@@ -133,10 +133,10 @@ const filter = ref("");
 .docs-sidebar {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  border-inline-end: var(--usx-border-width) solid var(--usx-color-border);
   background: var(--usx-color-surface);
   font-family: var(--usx-font-family-sans);
   font-size: var(--usx-font-size-sm);
@@ -159,9 +159,10 @@ const filter = ref("");
   align-items: center;
   flex: 1;
   min-width: 0;
-  padding: var(--usx-spacing-xs);
+  min-height: var(--usx-control-height);
+  height: var(--usx-control-height);
   padding-inline: var(--usx-spacing-sm);
-  border: var(--usx-border-width) solid var(--usx-color-border);
+  border: 0;
   border-radius: var(--usx-radius-sm);
   background: var(--usx-color-background);
   color: var(--usx-color-on-surface-muted);
@@ -176,22 +177,27 @@ const filter = ref("");
   color: var(--usx-color-on-surface-muted);
 }
 
+.docs-sidebar__filter :deep(.u-icon),
 .docs-sidebar__filter-icon .u-icon {
   width: var(--usx-icon-size);
   height: var(--usx-icon-size);
+  font-size: var(--usx-icon-size);
+}
+
+.docs-sidebar__head .usx-btn {
+  width: var(--usx-control-height);
+  height: var(--usx-control-height);
 }
 
 .docs-sidebar__filter input[type="search"] {
   inline-size: 100%;
   min-width: 0;
-  height: 100% !important;
-  min-height: var(--usx-control-height-sm) !important;
-  min-block-size: var(--usx-control-height-sm) !important;
-  margin: 0 !important;
-  padding: 0 var(--usx-control-padding-inline) !important;
-  padding-left: calc(var(--usx-spacing-xs) + var(--usx-icon-size)) !important;
-  border: 0 !important;
-  background: transparent !important;
+  height: var(--usx-control-height);
+  margin: 0;
+  padding: 0 var(--usx-control-padding-inline);
+  padding-left: calc(var(--usx-spacing-xs) + var(--usx-icon-size));
+  border: 0;
+  background: transparent;
   color: var(--usx-color-on-surface);
   font: inherit;
   position: relative;
@@ -306,13 +312,4 @@ const filter = ref("");
   color: var(--usx-color-primary);
 }
 
-@media (max-width: 48rem) {
-  .docs-sidebar {
-    flex: 0 0 auto;
-    inline-size: 100%;
-    max-block-size: 40vh;
-    border-inline-end: 0;
-    border-block-end: var(--usx-border-width) solid var(--usx-color-border);
-  }
-}
 </style>

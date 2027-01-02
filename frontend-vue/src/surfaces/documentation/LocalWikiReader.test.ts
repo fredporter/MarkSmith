@@ -87,7 +87,7 @@ it("opens an offline Markdown link at its exact path in the current source", asy
     await flushPromises();
     expect(wrapper.get("main h1").text()).toBe("Navigation");
     expect(wrapper.get("main ul").text()).toContain("map_reading.md");
-    expect(wrapper.get('nav[aria-label="Knowledge navigation"]').text()).toContain("Navigation");
+    expect(wrapper.find('nav[aria-label="Knowledge navigation"]').exists()).toBe(false);
 
     route.query = { tab: "wiki", article: map, source: "public" };
     await flushPromises();

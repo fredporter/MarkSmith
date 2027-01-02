@@ -457,10 +457,12 @@ function navigate(route: string) {
 <style scoped>
 .dashboard-surface {
   display: grid;
-  gap: var(--usx-spacing-sm);
-  max-width: var(--usx-max-width);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--usx-page-gap);
+  max-width: min(100%, var(--usx-page-max-width));
   margin: 0 auto;
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
 }
 
@@ -860,12 +862,12 @@ function navigate(route: string) {
 </style>
 
 <style scoped>
-/* Top tabs bar full width (Fred, 2026-12-28): horizontal nav spans
-   the whole surface edge to edge; only the card grid below keeps
-   the page frame. In vertical mode the nav is the left column of a
-   flex row, so width:100% (with flex-shrink:0 on the nav) would
-   crush the main content to its padding; vertical nav sizes to its
-   labels instead. */
+/* Top tabs bar full width: horizontal nav spans the whole surface
+   edge to edge; only the card grid below keeps the page frame. In
+   vertical mode the nav is the left column of a flex row, so
+   width:100% (with flex-shrink:0 on the nav) would crush the main
+   content to its padding; vertical nav sizes to its labels instead. */
+
 .surface:not(.surface--tab-nav-vertical) :deep(.surface-tab-nav) { max-width: none; margin-inline: 0; width: 100%; }
 .surface--tab-nav-vertical :deep(.surface-tab-nav) { width: auto; max-width: none; margin-inline: 0; }
 .surface--tab-nav-vertical .surface__content { min-width: 0; }

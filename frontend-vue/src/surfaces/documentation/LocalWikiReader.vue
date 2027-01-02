@@ -176,35 +176,22 @@
     </header>
 
     <div class="wiki-body">
-      <nav class="wiki-sidebar doc-sidebar" aria-label="Knowledge navigation">
-        <template v-if="activePath && readerMode === 'slides'">
-          <h2 class="wiki-sidebar__title">Slides <span>{{ readerSlides.length }}</span></h2>
-          <ul>
-            <li v-for="(slide, index) in readerSlides" :key="index">
-              <button
-                type="button"
-                class="usx-btn"
-                :aria-current="index === slideIndex ? 'page' : undefined"
-                @click="slideIndex = index"
-              >{{ index + 1 }}. {{ slide.title }}</button>
-            </li>
-          </ul>
-        </template>
-        <template v-else>
-        <button type="button" class="usx-btn wiki-sidebar__home" @click="openLibraryIndex">
-          Global Knowledge
-        </button>
+      <nav
+        v-if="activePath && readerMode === 'slides'"
+        class="wiki-sidebar doc-sidebar"
+        aria-label="Slide index"
+      >
+        <h2 class="wiki-sidebar__title">Slides <span>{{ readerSlides.length }}</span></h2>
         <ul>
-          <li v-for="topic in libraryTopics" :key="topic.item.path">
-            <RouterLink :to="topicLocation(topic)" :aria-current="activeTopic?.item.path === topic.item.path ? 'true' : undefined">
-              {{ topic.item.name }}
-            </RouterLink>
+          <li v-for="(slide, index) in readerSlides" :key="index">
+            <button
+              type="button"
+              class="usx-btn"
+              :aria-current="index === slideIndex ? 'page' : undefined"
+              @click="slideIndex = index"
+            >{{ index + 1 }}. {{ slide.title }}</button>
           </li>
         </ul>
-        <button v-if="!zenMode" type="button" class="usx-btn wiki-index-browse" @click="browseFiles">
-          <UIcon name="folder_open" aria-hidden="true" /> Browse files
-        </button>
-        </template>
       </nav>
       <!-- Main Article Reader -->
       <main class="wiki-content doc-reader-pane">
@@ -1024,6 +1011,12 @@ function browseFiles() {
   shell.setSidebarMode("vault");
   shell.setSidebarOpen(true);
 }
+
+watch(zenMode, (open) => {
+  if (!open) return;
+  shell.setSidebarMode("index");
+  shell.setSidebarOpen(true);
+});
 
 // ── Word count and Reading Time ──────────────────────────────────────
 const wordCount = computed(() => {
@@ -2833,7 +2826,7 @@ onUnmounted(() => {
 </style>
 
 <style scoped>
-.local-wiki-reader--zen { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; background: var(--usx-color-background); }
+.local-wiki-reader--zen { width: 100%; height: 100%; background: var(--usx-color-background); }
 .wiki-toolbar { flex-wrap: wrap; font-family: var(--usx-font-family-sans, Inter, sans-serif); }
 .wiki-reading-nav { display: flex; align-items: center; gap: var(--usx-spacing-xs); white-space: nowrap; font-size: var(--usx-font-size-sm); }
 .wiki-reading-nav .usx-btn { padding: var(--usx-spacing-xs); }

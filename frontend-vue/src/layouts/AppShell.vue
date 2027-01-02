@@ -116,14 +116,13 @@ const { toast } = useToast();
 const shellEl = ref<HTMLElement | null>(null);
 useSwipe(shellEl, { right: () => shell.setSidebarOpen(true), left: () => shell.setSidebarOpen(false) });
 const RUNTIME_WARNING_KEY = "ucore.runtime.warning";
-const isKnowledgeReader = computed(() => ["/documentation", "/docs"].includes(route.path) && (!route.query.tab || ["wiki", "knowledge", "guide"].includes(String(route.query.tab))));
+const isKnowledgeReader = computed(() => ["/documentation", "/docs"].includes(route.path));
 const isStandalone = computed(
   () => route.meta.layout === "standalone" || route.path.startsWith("/p/")
     || route.query.embed === "uengineering",
 );
-const isDocumentationViewer = computed(() => route.path === "/documentation" && route.query.tab === "udos");
 const globalSidebarOpen = computed(
-  () => shell.sidebarOpen && !isStandalone.value && !isDocumentationViewer.value,
+  () => shell.sidebarOpen && !isStandalone.value,
 );
 
 // Initialize settings store to apply persisted theme (dark mode default)
@@ -179,7 +178,10 @@ function handleGlobalSidebarToggle() {
 
 async function handleFileSelect(file: FileEntry, openEditor = false) {
   if (isKnowledgeReader.value && !openEditor && file.relative_path && file.reader_source) {
-    await router.push({ query: {
+    const docsTab = String(route.query.tab || "") === "udos";
+    await router.push({ query: docsTab ? {
+      ...route.query, tab: "udos", source: file.reader_source, path: file.relative_path,
+    } : {
       ...route.query, tab: "wiki", source: file.reader_source, article: file.relative_path, canonical: undefined,
     } });
     return;
@@ -433,11 +435,10 @@ async function handleNewFile(binderId: string) {
   flex-direction: column;
   min-width: 0;
   flex: 1;
-  /* Full width (Fred, 2026-12-28): the shell main spans the workspace
-     so each surface's top tabs bar runs edge to edge. The shared
-     .usx-page frame width caps the content below the bar instead
-     (next rule); surfaces keep their own inner padding, so no
-     double padding. */
+  /* Tabbed surfaces span the viewport so the top tabs bar runs edge
+     to edge. Content frames stay on .surface__content / .usx-page so
+     column, page, and double arrangements remain centre-top. */
+
   width: 100%;
   max-width: none;
   margin-inline: 0;
@@ -447,6 +448,11 @@ async function handleNewFile(binderId: string) {
   padding: 0;
   background: var(--usx-color-background);
   min-height: 0;
+}
+
+/* GridCore canvases fill the shell content area (USX-LAYOUT full-bleed). */
+.app-main:has(:deep(.gridcore-surface)) {
+  max-width: none;
 }
 
 /* Page frame under a full-width top tabs bar: content keeps the
@@ -554,6 +560,11 @@ async function handleNewFile(binderId: string) {
 .app-body--tabs-top :deep(.surface__body),
 .app-body--tabs-top :deep(.documentation-content-inner) {
   grid-area: content;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  max-width: none;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;

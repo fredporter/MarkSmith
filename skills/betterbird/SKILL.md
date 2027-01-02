@@ -11,8 +11,8 @@ Server. It replaces Thunderbird on that host.
 ## Role
 
 - Local-first mail cache. Cloud Gmail stays label and fallback.
-- Gmail IMAP and NNTP newsgroups feed Feedmachine parsing.
-- App passwords live in the Snackbar Secret Store (age store on Linux).
+- Gmail IMAP and NNTP newsgroups feed FeedMaster parsing.
+- App passwords live in the SnackMachine Secret Store (age store on Linux).
   Never print them.
 - Setup marker: `snackbar/linux-desktop/betterbird-accounts`. An older
   Thunderbird DONE marker still clears the same Setup step.

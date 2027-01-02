@@ -8,8 +8,11 @@
     :error="docs.treeError"
     @overview="openDocsOverview"
     @select="openDocumentation"
+    :slides="docs.docsMode === 'slides' ? docs.docsSlides : null"
+    :slide-index="docs.docsSlide"
     @outline="docs.requestOutline"
     @refresh="docs.ensureTree(true)"
+    @slide="docs.docsSlide = $event"
   />
   <aside v-else class="docs-sidebar" aria-label="Reader contents">
     <div class="docs-sidebar__head">

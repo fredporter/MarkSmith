@@ -1,6 +1,6 @@
 """Standards-based file handoff import for Linux stable-app exports (K04 subtask 5).
 
-Owner: Snackbar coordination and the profile ``CollectionStore`` — the same owner as
+Owner: SnackMachine coordination and the profile ``CollectionStore`` — the same owner as
 the browser HTML and Thunderbird `.eml` imports. Import only: no export, no writeback,
 no live adapter, no provider registration, no client database is ever opened.
 

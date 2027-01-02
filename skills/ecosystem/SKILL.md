@@ -20,7 +20,7 @@ Use this before starting work that touches another machine, a vault, MCP, Tailsc
 - Space and Tailscale: `GET /api/system/space` and `GET /api/system/space/tailscale`.
 - Tailscale CLI on this Mac may be `/Applications/Tailscale.app/Contents/MacOS/Tailscale` when `tailscale` is not on `PATH`.
 - Trust the live tailnet names. Current device names are `wonderland`, `agentdigital`, and `everland`. `forge` and Dell are legacy names for Linux. A product id such as `dell-mint` is not proof that hostname resolves.
-- Secrets stay in the Snackbar Secret Store. List names and presence only. SSH key passphrases, when needed, are `snackbar://ssh/<device>/id-passphrase`. The HTTP MCP token is `snackbar://marksmith/mcp/token`. A missing secret is a Setup Story step.
+- Secrets stay in the SnackMachine Secret Store. List names and presence only. SSH key passphrases, when needed, are `snackbar://ssh/<device>/id-passphrase`. The HTTP MCP token is `snackbar://marksmith/mcp/token`. A missing secret is a Setup Story step.
 
 ## Vaults
 

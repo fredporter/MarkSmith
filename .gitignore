@@ -53,6 +53,10 @@ Thumbs.db
 .cursor/*
 !.cursor/
 !.cursor/mcp.json
+!.cursor/rules/
+!.cursor/rules/universal.mdc
+!.cursor/skills/
+!.cursor/skills/**
 
 # Purged legacy dot-folders (moved to docs/archive/)
 .tasker.archived/
@@ -85,3 +89,10 @@ secrets.enc
 *.pem
 *.key
 secure.md
+
+# Setup state is local per device, synced over the tailnet only.
+# Git carries story templates/code, never state or secrets.
+setup-markers.json
+setup-peers.json
+collections-verified.json
+.udos/

@@ -73,7 +73,7 @@
               pattern="[0-9]{2,5}" required :disabled="busy" />
           </label>
           <label class="space-tailscale__field">
-            Snackbar bridge port
+            SnackMachine bridge port
             <input v-model.trim="config.tailscale_bridge_port" inputmode="numeric"
               pattern="[0-9]{2,5}" required :disabled="busy" />
           </label>

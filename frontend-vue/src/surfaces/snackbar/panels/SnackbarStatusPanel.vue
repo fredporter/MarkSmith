@@ -47,7 +47,7 @@ onMounted(async () => {
     collectionsTotal.value = (points.collections ?? []).length;
     collectionsEnabled.value = (points.collections ?? []).filter((c: { enabled: boolean }) => c.enabled).length;
   } catch (e) {
-    error.value = `Could not load Snackbar status: ${e instanceof Error ? e.message : e}`;
+    error.value = `Could not load SnackMachine status: ${e instanceof Error ? e.message : e}`;
   }
 });
 const snackStatus = (id: string) => snacks.value.find(s => s.id === id)?.status ?? 'setup';
@@ -63,7 +63,7 @@ const cards = computed(() => [
     to: { path: '/snackbar', query: { tab: 'device' } }, action: 'Open Device',
   },
   {
-    id: 'popcorn', icon: 'theaters', title: 'Popcorn menu',
+    id: 'popcorn', icon: 'theaters', title: 'SnackBar',
     status: snackStatus('snackbar-popcorn-menu'),
     detail: 'Menu-bar launcher for surfaces and routines.',
     to: { path: '/snackbar', query: { tab: 'snacks' } }, action: 'Open Snacks',

@@ -4,7 +4,7 @@
  * Extensions announce themselves via SSE (extension_online / extension_offline).
  * Required/core surfaces always appear; optional ones only when running.
  *
- * Also provides API actions for the Snackbar apps tab:
+ * Also provides API actions for the SnackMachine apps tab:
  * fetchCatalogue and toggleExtension.
  *
  * There is deliberately no install or repair action here. Installation and repair
@@ -72,7 +72,7 @@ const BUILTIN_MANIFESTS: ExtensionManifest[] = [
   },
   {
     id: "snackbar",
-    name: "Snackbar",
+    name: "SnackMachine",
     kind: "core",
     required: true,
     icon: "storefront",
@@ -132,7 +132,7 @@ const BUILTIN_MANIFESTS: ExtensionManifest[] = [
   },
   {
     id: "snack-shack",
-    name: "Snack Shack",
+    name: "SnackShack",
     kind: "plugin",
     required: false,
     icon: "storefront",
@@ -367,7 +367,7 @@ export const useExtensionStore = defineStore("extensions", () => {
     }
   }
 
-  // ─── API-driven catalogue & actions (Snackbar Extensions tab) ──
+  // ─── API-driven catalogue & actions (SnackMachine Extensions tab) ──
 
   /** Runtime catalogue enriched with backend probe data */
   const runtimeCatalogue = ref<any[]>([]);

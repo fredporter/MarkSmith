@@ -1,5 +1,5 @@
 {
-  "_comment": "Seed example: truthful stack declaration for the fst Mission binder. Spec: docs/MISSION-STACK.md. Copy into binder.json mission.stack; secrets are Snackbar namespace references, never values.",
+  "_comment": "Seed example: truthful stack declaration for the fst Mission binder. Spec: docs/MISSION-STACK.md. Copy into binder.json mission.stack; secrets are SnackMachine namespace references, never values.",
   "mission": {
     "goal": "Sell the FST season: Grindr, Baby Shark Live! and Dolly",
     "stack": {

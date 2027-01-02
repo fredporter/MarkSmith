@@ -9,7 +9,7 @@ Purpose: keep core infrastructure simple and robust while enabling focused plugi
 ### 1.1 Repo topology (validated)
 
 1. Host shell and extension registry are in `uCore`.
-2. Developer lane UI lives in uCore (`/developer` repo browser) with ops panels folded into Snackbar + Intelligence; runtime tooling is in `uDev/mcp-bridge`.
+2. Developer lane UI lives in uCore (`/developer` repo browser) with ops panels folded into SnackMachine + Intelligence; runtime tooling is in `uDev/mcp-bridge`.
 3. Runtime foundations are in `uCode` (GridCore/uCode profile model).
 4. External plugin repos exist and register via manifest discovery:
    - `udos-budget`
@@ -32,7 +32,7 @@ Purpose: keep core infrastructure simple and robust while enabling focused plugi
 
 1. `uCore` main is clean except active planning edits.
 2. The Developer Surface is the in-core repo browser (Code/Repository/Editor) at `/developer`.
-3. Operational panels (Agents/Models/Skills/Services/Feeds/Snacks/Extensions/Logs/MCP) are folded into Snackbar + Intelligence.
+3. Operational panels (Agents/Models/Skills/Services/Feeds/Snacks/Extensions/Logs/MCP) are folded into SnackMachine + Intelligence.
 4. `udos-identity` is currently minimal (profile/session routes only), ready for expansion waves.
 
 ### 1.3 Source-of-truth constraints
@@ -283,7 +283,7 @@ Exit criteria:
 ### uCore Developer Surface
 
 1. Keep the `/developer` repo browser and Snackbar/Intelligence panels stable first.
-2. Add cards for WordPress/Google/Dreamscape preflight states to Snackbar Dashboard.
+2. Add cards for WordPress/Google/Dreamscape preflight states to SnackMachine Dashboard.
 3. Add action buttons only when routes are implemented.
 
 ### udos-identity

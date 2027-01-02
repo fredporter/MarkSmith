@@ -1,12 +1,12 @@
 # Google credentials: first-time setup
 
-This is an installation administrator step. **Feedmachine's Google lane
-is Dell-only** (Feedmachine is Dell-canonical; Macs use the
+This is an installation administrator step. **FeedMaster's Google lane
+is Dell-only** (FeedMaster is Dell-canonical; Macs use the
 hosted-on-dell stub) — configure Google credentials on the Dell, not on a
 Mac. Ordinary users subsequently choose their own accounts and lists
 through Settings → Feeds or the User Setup Story. Never put a Google
 password, access token or refresh token into the client credential
-fields. All keys live in the Snackbar Secret Store only.
+fields. All keys live in the SnackMachine Secret Store only.
 
 ## Create a Desktop OAuth app
 

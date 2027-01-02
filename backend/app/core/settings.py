@@ -1,4 +1,4 @@
-"""uCore settings — unified configuration for Snackbar and the API."""
+"""uCore settings — unified configuration for SnackMachine and the API."""
 from __future__ import annotations
 
 import json
@@ -214,7 +214,7 @@ class Settings:
         default_factory=lambda: _vault_path("public", "UDOS_PUBLIC_ROOT")
     )
 
-    # ── Snackbar ─────────────────────────────────────────────
+    # ── SnackMachine ─────────────────────────────────────────────
     snack_timeout: int = int(os.environ.get("UCORE_SNACK_TIMEOUT", "300"))
     snack_history_size: int = int(os.environ.get("UCORE_SNACK_HISTORY", "100"))
 
@@ -288,10 +288,10 @@ class Settings:
         "UCORE_OLLAMA_FALLBACK_MODEL", "qwen2.5-coder:7b-instruct-q4_K_M",
     )
     ollama_timeout: int = int(os.environ.get("UCORE_OLLAMA_TIMEOUT", "60"))
-    # Snackbar bridge on the Apple host (tailnet-only via Tailscale Serve).
+    # SnackMachine bridge on the Apple host (tailnet-only via Tailscale Serve).
     # Serves the one general Ollama model when this host has no local
     # Ollama; the bearer token is never a setting — it lives in the
-    # Snackbar Secret Store (age store on Linux) and is read at call time.
+    # SnackMachine Secret Store (age store on Linux) and is read at call time.
     snackbar_bridge_url: str = os.environ.get(
         "SNACKBAR_BRIDGE_URL", "https://freddy-imac.tailc7bdeb.ts.net:8490",
     )

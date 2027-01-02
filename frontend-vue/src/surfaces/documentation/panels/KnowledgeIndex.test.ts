@@ -41,18 +41,18 @@ describe("KnowledgeIndex", () => {
     expect(wrapper.get(".knowledge-index__eyebrow").text()).toBe("Knowledge index");
     expect(wrapper.text()).toContain("2 topics");
     expect(wrapper.text()).toContain("268 documents");
-    expect(wrapper.findAll(".knowledge-topic-card")).toHaveLength(2);
-    expect(wrapper.get(".knowledge-topic-card").text()).toContain("22 documents");
+    expect(wrapper.findAll(".doc-card")).toHaveLength(3); // 2 topics + 1 guide, one card catalogue
+    expect(wrapper.get(".doc-card").text()).toContain("22 documents");
     expect(wrapper.text()).toContain("Global Knowledge");
     expect(wrapper.find(".wiki-index-browse").exists()).toBe(true);
   });
 
   it("emits topic, document and zone actions", async () => {
     const wrapper = mountIndex(true);
-    await wrapper.get(".knowledge-topic-card").trigger("click");
+    await wrapper.get(".doc-card__main").trigger("click");
     expect(wrapper.emitted("openTopic")?.[0]?.[0]).toEqual(topics[0]);
 
-    await wrapper.get(".knowledge-doc-list .usx-btn").trigger("click");
+    await wrapper.findAll(".doc-card__main")[2].trigger("click");
     expect(wrapper.emitted("openDocument")?.[0]?.[0]).toEqual(rootDocuments[0]);
 
     const personal = wrapper.findAll(".knowledge-layer-card .usx-btn")

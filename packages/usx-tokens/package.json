@@ -1,17 +1,29 @@
 {
   "name": "@udos/usx-tokens",
-  "version": "3.2.0",
+  "version": "3.7.2",
   "description": "USX Design Token System \u2014 shared CSS custom properties for uDos surfaces (uCore + HomeNest)",
   "type": "module",
   "main": "usx-standard.css",
   "style": "usx-standard.css",
   "files": [
-    "tokens/*.css",
-    "themes/*.css",
+    "README.md",
+    "VERSION",
     "home-nest/*.css",
-    "usx-standard.css",
+    "reader/drab-reader.css",
+    "reader/reader-controls.js",
+    "reader/vendor/drab/**/*",
+    "recipes/*",
+    "specimen/*",
+    "templates/gh-pages-edition/*",
+    "templates/gh-pages-edition/reader/**/*",
+    "themes/*.css",
+    "tokens/*.css",
     "usx-prose.css",
-    "README.md"
+    "usx-reader.css",
+    "usx-standard.css",
+    "usx.css",
+    "vendor/uico-LICENSE",
+    "vendor/uico.css"
   ],
   "exports": {
     ".": "./usx-standard.css",
@@ -34,7 +46,14 @@
     "./home-nest/*": "./home-nest/*.css",
     "./home-nest/display-profiles": "./home-nest/display-profiles.css",
     "./tokens/layout": "./tokens/tokens-layout.css",
-    "./tokens/elements": "./tokens/tokens-elements.css"
+    "./tokens/elements": "./tokens/tokens-elements.css",
+    "./usx.css": "./usx.css",
+    "./usx-reader.css": "./usx-reader.css",
+    "./vendor/uico.css": "./vendor/uico.css",
+    "./tokens/uico": "./tokens/tokens-uico.css",
+    "./reader/drab-reader.css": "./reader/drab-reader.css",
+    "./reader/reader-controls.js": "./reader/reader-controls.js",
+    "./recipes/recipes.css": "./recipes/recipes.css"
   },
   "repository": {
     "type": "git",

@@ -3,7 +3,7 @@
     <header class="secrets__header">
       <div>
         <h2 id="secrets-heading">Secret Store</h2>
-        <p>Snackbar owns secrets in the macOS Keychain. This panel is metadata only — namespaces, counts, broker health and audit. Values are never shown.</p>
+        <p>SnackMachine owns secrets in the macOS Keychain. This panel is metadata only — namespaces, counts, broker health and audit. Values are never shown.</p>
       </div>
       <button type="button" class="usx-btn" :disabled="loading" @click="load">Refresh</button>
     </header>
@@ -31,7 +31,7 @@
         <li class="secrets__stat">
           <span class="secrets__stat-label">Products / clients</span>
           <strong>{{ data.counts.products }} / {{ data.counts.clients }}</strong>
-          <span class="secrets__stat-note">{{ data.broker.registry_count }} in the Snackbar registry</span>
+          <span class="secrets__stat-note">{{ data.broker.registry_count }} in the SnackMachine registry</span>
         </li>
         <li class="secrets__stat">
           <span class="secrets__stat-label">Audit events</span>
@@ -39,7 +39,7 @@
           <span class="secrets__stat-note">Last {{ formatTs(data.audit_last_ts) }}</span>
         </li>
       </ul>
-      <p v-if="data.broker.migration_pending" role="alert">Legacy secret migration is pending — run it from a GUI session to finish moving secrets into Snackbar.</p>
+      <p v-if="data.broker.migration_pending" role="alert">Legacy secret migration is pending — run it from a GUI session to finish moving secrets into SnackMachine.</p>
 
       <section v-for="group in groups" :key="group.product" class="secrets__group" :aria-labelledby="`secrets-${group.product}`">
         <h3 :id="`secrets-${group.product}`">{{ group.product }} <span class="secrets__group-count">{{ group.present }} / {{ group.total }} present</span></h3>

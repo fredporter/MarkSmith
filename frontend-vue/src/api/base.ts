@@ -12,7 +12,7 @@
 const pageOrigin =
   typeof window !== 'undefined' && window.location?.origin ? window.location.origin : ''
 
-/** Base URL for the Snackbar container orchestrator (same origin). */
+/** Base URL for the SnackMachine container orchestrator (same origin). */
 export const SNACKBAR_BASE: string = pageOrigin
 
 /** Base URL for the uCore backend API (same origin). */

@@ -27,7 +27,7 @@ it('shows Sync, Popcorn, Secret Store and Routines status cards from live APIs',
   const wrapper = mount(SnackbarStatusPanel, { global: { plugins: [router] } });
   await flushPromises();
   const text = wrapper.text();
-  for (const title of ['Sync', 'Popcorn menu', 'Secret Store', 'Routines']) expect(text).toContain(title);
+  for (const title of ['Sync', 'SnackBar', 'Secret Store', 'Routines']) expect(text).toContain(title);
   expect(text).toContain('Contacts 1,858');
   expect(text).toContain('Collections 0/1 enabled');
   expect(text).toContain('broker verified');

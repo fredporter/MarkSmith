@@ -1,4 +1,4 @@
-"""Snackbar broker client tests: fake broker, temp index, no Keychain."""
+"""SnackMachine broker client tests: fake broker, temp index, no Keychain."""
 from __future__ import annotations
 
 import json
@@ -79,7 +79,7 @@ def test_list_masked_with_namespace():
     rows = store.list()
     assert rows[0]["name"] == "LONG_KEY"
     assert rows[0]["masked"].startswith("abcd")
-    assert rows[0]["owner"] == "Snackbar"
+    assert rows[0]["owner"] == "SnackMachine"
 
 
 def test_write_fails_closed_without_keychain():
@@ -91,8 +91,9 @@ def test_write_fails_closed_without_keychain():
 
 
 def _write_legacy(tmp_path, payload):
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     import secrets as pysecrets
+
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     key = pysecrets.token_bytes(32)
     (tmp_path / ".store_key").write_bytes(key)
@@ -120,4 +121,4 @@ def test_legacy_pending_when_keychain_unavailable(isolated):
     assert store.migration_pending is True
     assert (isolated / "secrets.enc").exists()  # untouched, fail closed
     assert store.get("OPENROUTER_API_KEY") == "sk-or-legacy"  # read-only fallback
-    assert store.status()["owner"] == "Snackbar"
+    assert store.status()["owner"] == "SnackMachine"

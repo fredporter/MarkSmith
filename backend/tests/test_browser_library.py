@@ -8,9 +8,9 @@ Fixture-only: no live browser database, account or network access.
 import hashlib
 
 import pytest
+from snackbar.connections.store import CollectionStore
 
 from app.services.browser_library import BookmarkParser, clean_url, export_html, import_html
-from snackbar.connections.store import CollectionStore
 
 HTML = '''<DL><p><DT><H3 PERSONAL_TOOLBAR_FOLDER="true">Favorites</H3><DL><p>
 <DT><A HREF="https://example.com/">Example</A></DL><p>

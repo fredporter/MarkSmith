@@ -105,7 +105,7 @@ the same occurrence ledger.
 
 ## Transport choice
 
-Two uCore runtimes now exist: the Snackbar Mac and an always-on CMMint drone. The
+Two uCore runtimes now exist: the SnackMachine Mac and an always-on CMMint drone. The
 drone runs the same build with `UCORE_HOST_ROLE=drone`. Because the console ships
 with authentication disabled, the old doctrine was "loopback, because
 authentication is off". That doctrine inverts the moment a console leaves the host,
@@ -140,7 +140,7 @@ Three rules follow from the choice, and each one is enforced in code:
    loopback the same finding stays a note.
 
 Cronova itself stays host-local: `UCORE_CRONOVA_URL` is loopback on each host, and
-Snackbar never reaches another host's supervisor. What federates is the read-only
+SnackMachine never reaches another host's supervisor. What federates is the read-only
 uCore ops projection, not the console.
 
 **What un-does it.** Unset `UCORE_FEDERATION_TRANSPORT`, or set it to `loopback`,

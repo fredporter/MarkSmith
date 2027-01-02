@@ -1,0 +1,139 @@
+/* ═══════════════════════════════════════════════════════════════════
+   drab-reader.css — drab elements in published/reader (Ross order #2)
+   Approved-by: Fred, 2026-12-27. Depot-pinned drab 8.0.4 (MIT).
+   Published/Documentation reader templates only. NOT Vue core surfaces.
+
+   drab has no shadow DOM: style light-DOM content with USX tokens.
+   Token-only, no inline styles (USX Recipe audit gate). Elements in
+   pinned drab 8.0.4 (CONTENTS.txt verified 2026-12-27): announcer,
+   contextmenu, editor, fullscreen, intersect, prefetch, share,
+   tablesort, tabs, wakelock. No copy element — <drab-share text="…">
+   is the copy path. Native details/popover styled as reader refs.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Zoom (reader-controls.js sets --usx-reader-zoom): root scale so
+   rem-based USX tokens follow. Reader pages only (body.usx-reader). */
+html:has(> body.usx-reader) {
+  font-size: calc(100% * var(--usx-reader-zoom, 1));
+}
+
+@layer usx.components {
+  /* No layout shift before definition; content readable without JS. */
+  :where(drab-share, drab-fullscreen, drab-tablesort,
+         drab-tabs, drab-editor, drab-prefetch, drab-intersect,
+         drab-wakelock, drab-contextmenu) { display: contents; }
+  drab-announcer { position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Reader toolbar triggers: one control height, secondary rank. */
+  .usx-reader-tools {
+    display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm);
+    align-items: center; padding-block: var(--usx-spacing-sm);
+    border-block-end: var(--usx-card-border);
+  }
+  .usx-reader-tools :where(button, [data-trigger]) {
+    min-height: var(--usx-control-height);
+    padding: var(--usx-spacing-xs) var(--usx-spacing-md);
+    font-family: var(--usx-font-family-sans);
+    border: var(--usx-control-border);
+    border-radius: var(--usx-control-radius);
+    background: var(--usx-color-surface);
+    color: var(--usx-color-on-surface);
+    font: inherit; cursor: pointer;
+  }
+  .usx-reader-tools :where(button, [data-trigger]):hover {
+    background: var(--usx-color-surface-hover);
+  }
+  .usx-reader-tools :where(button, [data-trigger])[aria-pressed="true"] {
+    background: var(--usx-color-primary);
+    color: var(--usx-color-on-primary);
+  }
+  .usx-reader-tools :where(button, [data-trigger]):disabled {
+    color: var(--usx-color-on-surface-muted);
+    cursor: not-allowed;
+  }
+  :where(drab-share, drab-fullscreen, drab-wakelock)
+    :where(button, [data-trigger]):focus-visible {
+    outline: var(--usx-focus-ring-width, 2px) solid var(--usx-color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Fullscreen reading: surface tokens, prose measure preserved.
+     No [data-content] = whole page (drab falls back to documentElement). */
+  body.usx-reader:fullscreen {
+    background: var(--usx-color-background);
+    color: var(--usx-color-on-surface);
+    overflow-y: auto;
+  }
+  drab-fullscreen [data-content]:fullscreen {
+    background: var(--usx-color-background);
+    color: var(--usx-color-on-surface);
+    padding: var(--usx-page-padding-block, var(--usx-spacing-xl))
+             var(--usx-page-padding-inline, var(--usx-spacing-lg));
+    overflow-y: auto;
+  }
+
+  /* Sortable tables in published docs. */
+  drab-tablesort table { width: 100%; border-collapse: collapse; }
+  drab-tablesort :where(th, td) {
+    padding: var(--usx-spacing-sm) var(--usx-spacing-md);
+    border-block-end: var(--usx-card-border); text-align: start;
+  }
+  drab-tablesort th button {
+    font: inherit; font-weight: var(--usx-font-weight-semibold, 600);
+    background: none; border: 0; color: inherit; cursor: pointer;
+    min-height: var(--usx-touch-min-sm);
+  }
+
+  /* Tabs + native details/popover (CSS-only drab style references).
+     Tab bar full width of its surface (Fred, 2026-12-28), flush and
+     uncapped in light and dark; the selected tab's underline
+     collapses onto the bar rule instead of doubling it. */
+  drab-tabs { display: block; width: 100%; max-width: none; margin-inline: 0; }
+  drab-tabs [role="tablist"] {
+    display: flex; gap: var(--usx-spacing-xs);
+    width: 100%; max-width: none; margin-inline: 0; box-sizing: border-box;
+    border-block-end: var(--usx-card-border);
+  }
+  drab-tabs [role="tab"] {
+    padding: var(--usx-tab-padding, var(--usx-spacing-sm) var(--usx-spacing-md));
+    min-height: var(--usx-control-height); color: var(--usx-color-on-surface-muted);
+  }
+  drab-tabs [role="tab"][aria-selected="true"] {
+    color: var(--usx-color-on-surface);
+    border-block-end: var(--usx-tab-border-width, 2px) solid var(--usx-color-primary);
+    margin-block-end: calc(var(--usx-border-width) * -1);
+  }
+  .usx-prose details {
+    border: var(--usx-card-border); border-radius: var(--usx-card-radius);
+    padding: var(--usx-spacing-md); margin-block: var(--usx-spacing-md);
+    background: var(--usx-color-surface);
+  }
+  .usx-prose summary { cursor: pointer; min-height: var(--usx-touch-min-sm);
+    font-weight: var(--usx-font-weight-semibold, 600); }
+  .usx-prose [popover] {
+    border: var(--usx-card-border); border-radius: var(--usx-card-radius);
+    background: var(--usx-color-surface); color: var(--usx-color-on-surface);
+    padding: var(--usx-spacing-lg); box-shadow: var(--usx-shadow-md);
+    max-width: min(var(--usx-prose-width, 72ch), 92vw);
+  }
+
+  /* Editor enhancement stays inside prose measure. */
+  drab-editor textarea {
+    width: 100%; min-height: var(--usx-editor-min-height, 12rem);
+    font-family: var(--usx-font-family-mono);
+    border: var(--usx-control-border); border-radius: var(--usx-control-radius);
+    background: var(--usx-color-background); color: var(--usx-color-on-surface);
+    padding: var(--usx-spacing-md);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(drab-share, drab-fullscreen, drab-tabs) * { transition: none; }
+  }
+  @media print {
+    .usx-reader-tools, drab-share, drab-fullscreen,
+    drab-wakelock { display: none; }
+    .usx-prose details { border: 0; padding: 0; }
+    .usx-prose details > *:not(summary) { display: block; }
+  }
+}

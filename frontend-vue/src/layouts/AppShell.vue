@@ -54,13 +54,12 @@
       </main>
     </div>
     </div>
-    <!-- Snackbar Host -->
+    <!-- SnackMachine Host -->
     <SnackbarHost />
     <!-- Overlay Layer: chat bubble, toasts, alerts, popups, stories -->
     <OverlayLayer />
-    <MarkupNote />
     <div v-if="pwa.canInstall || pwa.installMessage" class="app-install-banner" role="status">
-      <span>{{ pwa.installMessage || "Install uCore for faster offline access." }}</span>
+      <span>{{ pwa.installMessage || "Install MarkSmith for faster offline access." }}</span>
       <button v-if="pwa.canInstall" type="button" :disabled="pwa.installing" @click="installPwa">
         {{ pwa.installing ? "Opening…" : "Install" }}
       </button>
@@ -94,7 +93,6 @@ import GlobalToolbar from "../skills/organisms/GlobalToolbar.vue";
 import FilepickerSidebar from "../skills/molecules/FilepickerSidebar.vue";
 import SnackbarHost from "../skills/molecules/SnackbarHost.vue";
 import OverlayLayer from "../skills/organisms/OverlayLayer.vue";
-import MarkupNote from "../skills/organisms/MarkupNote.vue";
 import { UCORE_BASE } from "../api/base";
 import { ucoreApi } from "../api/client";
 import OfficeFileActions from "../skills/molecules/editor/OfficeFileActions.vue";
@@ -152,7 +150,7 @@ function reloadPage() {
 }
 
 async function installPwa() {
-  if (await pwa.install()) toast("uCore installed", "success");
+  if (await pwa.install()) toast("MarkSmith installed", "success");
 }
 
 onMounted(() => {
@@ -437,9 +435,10 @@ async function handleNewFile(binderId: string) {
   flex-direction: column;
   min-width: 0;
   flex: 1;
-  /* Tabbed surfaces span the viewport. Content frames stay on
-     .surface__content / .usx-page so column, page, and double
-     arrangements remain centre-top. */
+  /* Tabbed surfaces span the viewport so the top tabs bar runs edge
+     to edge. Content frames stay on .surface__content / .usx-page so
+     column, page, and double arrangements remain centre-top. */
+
   width: 100%;
   max-width: none;
   margin-inline: 0;
@@ -454,6 +453,23 @@ async function handleNewFile(binderId: string) {
 /* GridCore canvases fill the shell content area (USX-LAYOUT full-bleed). */
 .app-main:has(:deep(.gridcore-surface)) {
   max-width: none;
+}
+
+/* Page frame under a full-width top tabs bar: content keeps the
+   shared frame measure, centred, while the bar above it is flush
+   with the surface edges. Vertical tab mode is a left column, so
+   its content stays uncapped beside the nav; with the vault sidebar
+   open (tabs-top grid) the bar already spans both columns and the
+   content column keeps its previous width. */
+.app-body:not(.app-body--tabs-top) .app-main :deep(.surface:not(.surface--tab-nav-vertical) > .surface__content),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.surface:not(.surface--tab-nav-vertical) > .surface__body),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.dev-surface:not(.surface--tab-nav-vertical) > .surface__body),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.documentation-surface:not(.surface--tab-nav-vertical) > .documentation-content-inner),
+.app-body:not(.app-body--tabs-top) .app-main :deep(.workspace-surface:not(.workspace-surface--vertical) > .workspace-surface__content) {
+  width: 100%;
+  max-width: var(--usx-page-max-width);
+  margin-inline: auto;
+  box-sizing: border-box;
 }
 
 .app-workspace {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# MCP token from Snackbar Secret Store; b64 file values decoded.
+# MCP token from SnackMachine Secret Store; b64 file values decoded.
 # The value stays in this process. It is never echoed.
 if [ "$(uname -s)" = "Darwin" ]; then
   RAW=$(security find-generic-password -a marksmith -s snackbar/marksmith/mcp/token -w)

@@ -21,7 +21,8 @@
   inline-size: 100%;
   max-inline-size: var(--usx-prose-width);
   margin-inline: auto;
-  padding: clamp(var(--usx-spacing-md), 4vw, calc(var(--usx-spacing-2xl) * 1.5));
+  /* Pane owns the inset (USX-READER-MODES); frame adds none. */
+  padding: 0;
 }
 .usx-prose-frame > *, .usx-prose-columns > * { min-inline-size: 0; }
 .usx-prose-frame > .usx-prose { inline-size: 100%; }
@@ -50,6 +51,34 @@
 .usx-prose--full,
 .usx-prose.usx-prose--full {
   max-inline-size: none;
+}
+
+/* Columnisation (USX-PAGINATION): frontmatter columns: 2|3 flows one
+   article through balanced text columns; headings never strand. */
+.usx-prose--columns-2, .usx-prose--columns-3 {
+  max-inline-size: none;
+  column-gap: var(--usx-page-gap);
+  column-rule: var(--usx-border-width) solid var(--usx-color-border-light);
+}
+.usx-prose--columns-2 { columns: 2; }
+.usx-prose--columns-3 { columns: 3; }
+.usx-prose--columns-2 :is(h1, h2, h3, pre, table, blockquote),
+.usx-prose--columns-3 :is(h1, h2, h3, pre, table, blockquote) {
+  break-inside: avoid;
+}
+@media (max-width: 48rem) {
+  .usx-prose--columns-2, .usx-prose--columns-3 { columns: 1; }
+}
+
+/* Book spread (USX-PAGINATION): paired slides, gutter between. */
+.usx-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--usx-page-gap);
+  align-items: start;
+}
+@media (max-width: 48rem) {
+  .usx-spread { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ─── Headings: 1.25–1.35 line height, never tighter than the body ── */
@@ -311,9 +340,12 @@
 
 /* ─── Rules, media and disclosure ───────────────────────────────── */
 .usx-prose hr {
-  margin-block: var(--usx-spacing-xl);
+  /* Thematic break = explicit page break (USX-PAGINATION): a section
+     rule on screen, a real page break in print/PDF. */
+  margin-block: var(--usx-spacing-lg);
   border: 0;
   border-block-start: var(--usx-border-width) solid var(--usx-color-border-light);
+  break-after: page;
 }
 
 .usx-prose img,

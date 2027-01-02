@@ -38,7 +38,7 @@ These are the Vue scaffolding pieces that must exist before any surface can be m
 | **Pinia Store Setup** | Scattered Context/Zustand | `src/stores/` — centralized Pinia store registry | P0 🟢 Low 📦 Store |
 | **Global Settings Store** | `useGlobalSettings.ts` (localStorage) | `stores/settings.ts` — Pinia + persisted state | P0 🟢 Low 📦 Store |
 | **DevMode Store** | `useDevMode.tsx` (Context + polling) | `stores/devMode.ts` — Pinia + fetch probe | P0 🟢 Low 📦 Store 🔌 API |
-| **Snackbar Store** | `useSurfaceStore.ts` | `stores/snackbar.ts` — Pinia with queue management | P0 🟢 Low 📦 Store |
+| **SnackMachine Store** | `useSurfaceStore.ts` | `stores/snackbar.ts` — Pinia with queue management | P0 🟢 Low 📦 Store |
 | **USX Design Tokens** | `src/styles/usx/*.css` | `src/styles/usx/*.css` — CSS custom properties carry over unchanged | P0 🟢 Low 🎨 USX |
 | **API Client Layer** | Scattered `fetch()` calls | `src/api/client.ts` — centralized fetch wrapper with base URL config | P0 🟡 Medium 🔌 API |
 | **Skills Library Shell** | N/A (new) | `src/skills/` — atomic component library with JSDoc standards | P0 🟢 Low 🧩 Atomic |
@@ -152,7 +152,7 @@ These are the Vue scaffolding pieces that must exist before any surface can be m
 | Item | React Source | Vue Target | Tags |
 |------|-------------|------------|------|
 | **SnackMachineSurface** | `surfaces/snackmachine/SnackMachineSurface.tsx` | `surfaces/SnackMachineSurface.vue` — snack/MCP/vault scheduler | P2 🟡 Medium 🏛️ Organism 🔌 API |
-| **SnackMachine Store** | Local state | `stores/snackMachine.ts` — Pinia: scheduler, MCP status, vault sync | P2 🟡 Medium 📦 Store 🔌 API |
+| **SnackShack Store** | Local state | `stores/snackMachine.ts` — Pinia: scheduler, MCP status, vault sync | P2 🟡 Medium 📦 Store 🔌 API |
 
 ---
 

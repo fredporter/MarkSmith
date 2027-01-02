@@ -9,7 +9,7 @@ date: 2026-12-24
 # USX benchmarks
 
 Canonical measurements for the [USX standardisation
-plan](USX-STANDARDISATION-PLAN.md). Working queue:
+plan](developer-notes/USX-STANDARDISATION-PLAN.md). Working queue:
 `~/Code/cronova/wizard/USX-BENCHMARKS.md` (Wizard #9).
 
 ## Rules

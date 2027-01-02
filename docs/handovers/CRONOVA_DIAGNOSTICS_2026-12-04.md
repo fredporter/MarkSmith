@@ -29,7 +29,7 @@ restart Cronova; the only permitted actions are *look* and *reload the page*.
 | `SnackbarRoutinesPanel.vue` | block mount, own `load()`, after the routine list |
 | `SnackbarSurface.vue` | one compact line on the dashboard |
 
-No new Popcorn menu id: `popcorn_menu.FIELDS` stays the closed four-item vocabulary, and
+No new SnackShack menu id: `popcorn_menu.FIELDS` stays the closed four-item vocabulary, and
 Cronova appears through the existing `services` item. No change to
 `UCodeSurface.vue`, no new interactive control, no `docs/plans/UI_ACTION_INVENTORY.tsv`
 entry.

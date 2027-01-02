@@ -1,10 +1,10 @@
-"""Tests for Snackbar Standalone Contract & Apple Activity (Milestone P6).
+"""Tests for SnackMachine Standalone Contract & Apple Activity (Milestone P6).
 
 Verifies:
 1. Launcher discovery filters absent products by default.
 2. Activity events appending and deduplication against external IDs.
 3. Daily activity markdown rendering preserves user annotations between <!-- BEGIN/END USER ANNOTATIONS -->.
-4. Snackbar launchers API endpoint returns present launchers.
+4. SnackMachine launchers API endpoint returns present launchers.
 """
 from __future__ import annotations
 

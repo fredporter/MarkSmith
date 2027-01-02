@@ -3,7 +3,7 @@
     <div class="space-settings__intro">
       <h3 id="space-settings-heading">Spaces</h3>
       <p>
-        Spaces are owned by Feedmachine. Settings below write to the
+        Spaces are owned by FeedMaster. Settings below write to the
         selected Space; user and Space secrets stay in separate lists.
       </p>
     </div>
@@ -87,8 +87,14 @@ const configTab = ref("spaces");
 .space-settings__roster {
   display: grid;
   gap: var(--usx-spacing-sm);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  /* Two columns (Fred, 2026-12-28), one when narrow. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-width: 0;
+}
+@media (max-width: 48rem) {
+  .space-settings__roster {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .space-settings__card {
   display: flex;
@@ -110,7 +116,7 @@ const configTab = ref("spaces");
 }
 .space-settings__copy strong,
 .space-settings__copy span {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .space-settings__copy span,
 .space-settings__mode {

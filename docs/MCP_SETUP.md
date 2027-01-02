@@ -40,11 +40,11 @@ The `udos.ucore-models` extension is packaged as a 1.0 prerelease and connects
 Copilot Chat to OpenRouter, DeepSeek, and Gemini. OpenRouter free models are
 listed from its live catalog; the `openrouter/free` route is explicitly free.
 Direct DeepSeek and Gemini models use their provider catalogs. API credentials
-are read only from the Snackbar Secret Store; do not put keys in VS Code
+are read only from the SnackMachine Secret Store; do not put keys in VS Code
 settings, workspace files, environment files, or chat.
 
 Direct Gemini requires `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in the MarkSmith
-Snackbar Secret Store. Gemini through OpenRouter uses the OpenRouter key and
+SnackMachine Secret Store. Gemini through OpenRouter uses the OpenRouter key and
 does not require a separate Gemini key. Add the direct key through the
 Copilot models Setup Step in **System → Setup**; the Secrets tab remains
 metadata-only and never displays values.

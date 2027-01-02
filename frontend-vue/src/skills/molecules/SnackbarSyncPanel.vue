@@ -1,10 +1,10 @@
 <template>
-  <section class="sync-panel" aria-label="Snackbar sync">
+  <section class="sync-panel" aria-label="SnackMachine sync">
     <header class="sync-panel__header">
       <div class="sync-panel__heading">
         <span class="sync-panel__icon" aria-hidden="true"><UIcon name="sync" /></span>
         <div>
-          <h3>Snackbar sync</h3>
+          <h3>SnackMachine sync</h3>
           <p>One coordinator for app connections and local exchange.</p>
         </div>
       </div>

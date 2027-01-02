@@ -1,6 +1,6 @@
 ---
 name: popcorn-launchd-recovery
-description: Restart and repair the Snackbar Popcorn menu and MarkSmith frontend on macOS when they will not run.
+description: Restart and repair the SnackBar and MarkSmith frontend on macOS when they will not run.
 ---
 
 # Popcorn launchd recovery

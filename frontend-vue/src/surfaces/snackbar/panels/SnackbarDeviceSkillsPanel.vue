@@ -2,7 +2,7 @@
   <section class="snacks" aria-labelledby="snacks-heading">
     <header class="snacks__header">
       <h2 id="snacks-heading">Snacks</h2>
-      <p>Snackbar skills for this device — Apple app sync points, Apple Intelligence hooks and device services. Registered as Device Skills in both User and Developer Mode.</p>
+      <p>SnackMachine skills for this device — Apple app sync points, Apple Intelligence hooks and device services. Registered as Device Skills in both User and Developer Mode.</p>
     </header>
     <p v-if="loading" role="status">Loading Snacks…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>

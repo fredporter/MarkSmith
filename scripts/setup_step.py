@@ -94,13 +94,19 @@ def run_step(story_id: str, step_key: str, choice: str | None = None) -> int:
     action = str(step.get("action") or "")
 
     if action:
-        result = request_json(
-            "POST",
-            f"/api/setup-stories/{story_id}/action",
-            {"action": action},
-        )
-        _safe_print(result, "Done and verified.")
-        return 0
+        try:
+            result = request_json(
+                "POST",
+                f"/api/setup-stories/{story_id}/action",
+                {"action": action},
+            )
+            _safe_print(result, "Done and verified.")
+            return 0
+        except RuntimeError:
+            if not step.get("secretFallback"):
+                raise
+            # Local Secret Store could not supply the value. Ask here,
+            # hidden, and write it straight into SnackMachine.
 
     if kind == "migrate-encryption-key":
         result = request_json(
@@ -108,7 +114,7 @@ def run_step(story_id: str, step_key: str, choice: str | None = None) -> int:
             f"/api/setup-stories/{story_id}/migrate-encryption-key",
             {},
         )
-        _safe_print(result, "Encryption key migrated to Snackbar and verified.")
+        _safe_print(result, "Encryption key migrated to SnackMachine and verified.")
         return 0
 
     if kind == "cogsend-api-key":
@@ -118,7 +124,7 @@ def run_step(story_id: str, step_key: str, choice: str | None = None) -> int:
             f"/api/setup-stories/{story_id}/cogsend-api-key",
             {"value": value},
         )
-        _safe_print(result, "CogSend API key saved to Snackbar.")
+        _safe_print(result, "CogSend API key saved to SnackMachine.")
         return 0
 
     if kind.startswith("collections-") and kind != "collections-enable":
@@ -174,7 +180,7 @@ def run_step(story_id: str, step_key: str, choice: str | None = None) -> int:
         f"/api/setup-stories/{story_id}/secret",
         {"namespace": step.get("namespace"), "value": value},
     )
-    _safe_print(result, "Saved to Snackbar.")
+    _safe_print(result, "Saved to SnackMachine.")
     return 0
 
 

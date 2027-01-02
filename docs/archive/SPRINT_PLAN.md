@@ -66,7 +66,7 @@ These add verification, monitoring, and audit capabilities.
   - ✅ LLM router with Secret Store (`backend/app/mcp/llm_router.py`)
   - ✅ Startup script (`backend/mcp/start_hivemind.sh`)
   - ✅ MCP manifest registered (`backend/mcp/mcp-hivemind-manifest.json`)
-  - ✅ Snackbar npm installed (`backend/tools/markdown_snack/node_modules`)
+  - ✅ SnackMachine npm installed (`backend/tools/markdown_snack/node_modules`)
   - ✅ API keys template (`~/.config/hivemind/.env` — fill OPENROUTER_API_KEY)
   - ✅ Cline MCP config (`~/.config/cline/mcp_config.json` — 3 servers registered)
   - ✅ VS Code MCP config (`.vscode/mcp.json` — 3 servers)

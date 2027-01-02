@@ -1,7 +1,9 @@
-"""Provider Router — LiteLLM-powered multi-provider routing.
+"""Provider Router — direct-httpx multi-provider routing.
 
-Delegates to LiteLLM for all LLM calls. Supports Ollama (local),
-OpenRouter (cloud), and any provider LiteLLM supports.
+No LLM SDK: Ollama speaks its native /api/chat, OpenRouter and any
+OpenAI-compatible endpoint speak /chat/completions, both over httpx.
+(Trimmed 2026-12-28: litellm/langgraph and their transitive tree —
+openai, botocore, tokenizers — cost ~190MB of venv for two call sites.)
 
 Usage:
     from provider_router import ProviderRouter
@@ -10,13 +12,19 @@ Usage:
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from app.core.settings import settings
+
+# Provider types that speak the OpenAI /chat/completions wire format.
+OPENAI_COMPATIBLE_TYPES = frozenset({"openrouter", "openai", "openai-compatible"})
 
 log = logging.getLogger("snackbar.provider_router")
 
@@ -110,6 +118,8 @@ class ProviderConfig:
                 base_url = "http://localhost:11434"
             elif provider_type == "openrouter":
                 base_url = "https://openrouter.ai/api/v1"
+            elif provider_type == "openai":
+                base_url = "https://api.openai.com/v1"
 
         return cls(
             name=name,
@@ -125,26 +135,20 @@ class ProviderConfig:
 
 
 class ProviderRouter:
-    """Multi-provider LLM router backed by LiteLLM."""
+    """Multi-provider LLM router over direct httpx calls."""
 
     def __init__(self) -> None:
         if hasattr(self, "_initialized"):
             return
         self._initialized = True
         self._load_config()
-        self._litellm_available = False
         self.cache = None
         self.providers: dict[str, ProviderConfig] = {}
         self._counter = 0
         self._total_latency_ms: float = 0.0
         self._last_latency_ms: float | None = None
         self._init_providers()
-        try:
-            import litellm  # noqa: F401
-            self._litellm_available = True
-            log.info("LiteLLM provider router ready")
-        except ImportError:
-            log.warning("LiteLLM not installed — falling back to HTTP calls")
+        log.info("Provider router ready (direct httpx)")
 
     def _load_config(self) -> None:
         """Load provider configuration. Override in tests via monkeypatch."""
@@ -377,7 +381,7 @@ class ProviderRouter:
                 prov, messages, model, prov.timeout, **kwargs,
             )
 
-        if prov.type == "openrouter":
+        if prov.type in OPENAI_COMPATIBLE_TYPES:
             # Try OpenRouter, fall back to Ollama on failure
             try:
                 result = await self._chat_openrouter(
@@ -427,10 +431,9 @@ class ProviderRouter:
         model: str, timeout: int = 60,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        """Chat via OpenRouter API. Fallback handled by _route_chat."""
-        # Check API key
+        """Chat via an OpenAI-compatible API. Fallback handled by _route_chat."""
         if not provider.api_key:
-            return {"error": "OpenRouter API key not configured"}
+            return {"error": f"{provider.name} API key not configured"}
 
         return await self._chat_http(messages, model, provider.name, **kwargs)
 
@@ -456,6 +459,41 @@ class ProviderRouter:
         }
         return result
 
+    def _request_parts(
+        self, config: ProviderConfig, model: str,
+        messages: list[dict[str, str]], kwargs: dict[str, Any],
+        *, stream: bool,
+    ) -> tuple[str, dict[str, str], dict[str, Any]]:
+        """Build (url, headers, payload) for a provider's wire format."""
+        base_url = config.base_url.rstrip("/")
+        payload: dict[str, Any] = {"messages": messages}
+        for key in ("temperature", "max_tokens", "top_p", "tools"):
+            if kwargs.get(key) is not None:
+                payload[key] = kwargs[key]
+        if config.type in OPENAI_COMPATIBLE_TYPES:
+            if model == "openrouter/free":
+                wire_model = model
+            elif config.type == "openrouter":
+                wire_model = model.removeprefix("openrouter/")
+            else:
+                wire_model = model.removeprefix(f"{config.type}/")
+            payload["model"] = wire_model
+            if kwargs.get("response_format") is not None:
+                payload["response_format"] = kwargs["response_format"]
+            if stream:
+                payload["stream"] = True
+            headers = {
+                "Authorization": f"Bearer {config.api_key or ''}",
+                "HTTP-Referer": "http://localhost",
+            }
+            return f"{base_url}/chat/completions", headers, payload
+        # Ollama native API.
+        payload["model"] = model.removeprefix("ollama/")
+        payload["stream"] = stream
+        if kwargs.get("format"):
+            payload["format"] = kwargs["format"]
+        return f"{base_url}/api/chat", {}, payload
+
     async def chat_stream(
         self,
         messages: list[dict[str, str]],
@@ -463,134 +501,96 @@ class ProviderRouter:
         model: str | None = None,
         **kwargs: Any,
     ):
-        """Stream chat completion tokens."""
-        model_name = model or self._default_model(provider)
-        if provider in {"openrouter", "ollama"}:
-            config = self.get_provider_required(provider)
-            if model_name == "openrouter/free" or not model_name.startswith(f"{provider}/"):
-                model_name = f"{provider}/{model_name}"
-            kwargs.setdefault("api_base", config.base_url)
-            kwargs.setdefault("timeout", config.timeout)
-            if provider == "openrouter":
-                if not config.api_key:
-                    raise ValueError("OpenRouter API key is unavailable")
-                kwargs.setdefault("api_key", config.api_key)
-        if self._litellm_available:
-            from litellm import acompletion
-            response = await acompletion(
-                model=model_name,
-                messages=messages,
-                stream=True,
-                **kwargs,
-            )
-            async for chunk in response:
-                if chunk.choices and chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
-        else:
-            result = await self._chat_http(
-                messages, model_name, provider, **kwargs,
-            )
-            if result.get("error"):
-                raise RuntimeError(result["error"])
-            yield result.get("content", "")
-
-    async def _chat_litellm(
-        self, messages: list[dict[str, str]], model: str,
-        **kwargs: Any,
-    ) -> dict[str, Any]:
-        from litellm import acompletion
-        response = await acompletion(model=model, messages=messages, **kwargs)
-        choice = response.choices[0]
-        return {
-            "content": choice.message.content,
-            "tool_calls": [call.model_dump() for call in (choice.message.tool_calls or [])],
-            "model": response.model,
-            "usage": {
-                "prompt_tokens": (
-                    response.usage.prompt_tokens if response.usage else 0
-                ),
-                "completion_tokens": (
-                    response.usage.completion_tokens if response.usage else 0
-                ),
-            },
-        }
+        """Stream chat completion tokens as text chunks."""
+        provider_name = provider or (
+            "ollama" if model and model.startswith("ollama/")
+            else self.get_provider().name)
+        config = self.get_provider_required(provider_name)
+        model_name = model if model and model != "auto" else config.default_model
+        if config.type in OPENAI_COMPATIBLE_TYPES and not config.api_key:
+            raise ValueError(f"{config.name} API key is unavailable")
+        url, headers, payload = self._request_parts(
+            config, model_name, messages, kwargs, stream=True)
+        async with httpx.AsyncClient(timeout=config.timeout) as client:
+            async with client.stream(
+                    "POST", url, json=payload, headers=headers) as resp:
+                if resp.status_code >= 400:
+                    body = (await resp.aread()).decode("utf-8", "replace")
+                    raise RuntimeError(
+                        f"Provider returned HTTP {resp.status_code}: {body[:200]}")
+                async for line in resp.aiter_lines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    if config.type in OPENAI_COMPATIBLE_TYPES:
+                        # Server-sent events: data: {json} / data: [DONE]
+                        if not line.startswith("data:"):
+                            continue
+                        data = line.removeprefix("data:").strip()
+                        if data == "[DONE]":
+                            break
+                        chunk = json.loads(data)
+                        choices = chunk.get("choices") or []
+                        if choices:
+                            content = (choices[0].get("delta") or {}).get("content")
+                            if content:
+                                yield content
+                    else:
+                        # Ollama NDJSON: one JSON object per line.
+                        chunk = json.loads(line)
+                        if chunk.get("error"):
+                            raise RuntimeError(str(chunk["error"]))
+                        content = (chunk.get("message") or {}).get("content")
+                        if content:
+                            yield content
+                        if chunk.get("done"):
+                            break
 
     async def _chat_http(
         self, messages: list[dict[str, str]], model: str,
         provider: str | None = None, **kwargs: Any,
     ) -> dict[str, Any]:
-        import aiohttp
         config = self.get_provider_required(provider or self.get_provider().name)
-        is_openrouter = config.type == "openrouter"
-        base_url = config.base_url.rstrip("/")
-        if is_openrouter:
-            wire_model = model if model == "openrouter/free" else model.removeprefix("openrouter/")
-        else:
-            wire_model = model.removeprefix("ollama/")
-
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=config.timeout)) as session:
-            if is_openrouter:
-                url = f"{base_url}/chat/completions"
-                api_key = config.api_key or ""
-                headers = {
-                    "Authorization": f"Bearer {api_key}",
-                    "HTTP-Referer": "http://localhost",
-                }
-                payload = {
-                    "model": wire_model,
-                    "messages": messages,
-                }
-                if kwargs.get("tools"):
-                    payload["tools"] = kwargs["tools"]
-            else:
-                url = f"{base_url}/api/chat"
-                headers = {}
-                payload: dict[str, Any] = {
-                    "model": wire_model,
-                    "messages": messages,
-                    "stream": False,
-                }
-                if kwargs.get("format"):
-                    payload["format"] = kwargs["format"]
-                # Pass tools if provided (Ollama tool calling)
-                tools = kwargs.get("tools")
-                if tools:
-                    payload["tools"] = tools
-
-            async with session.post(
-                url, json=payload, headers=headers,
-            ) as resp:
-                data = await resp.json()
-                if resp.status >= 400 or data.get("error"):
-                    error = data.get("error", f"Provider returned HTTP {resp.status}")
-                    return {"error": error.get("message", str(error)) if isinstance(error, dict) else str(error)}
-                if is_openrouter:
-                    if "choices" in data:
-                        if not data["choices"]:
-                            return {"error": "Model returned an empty response"}
-                        msg = data["choices"][0]["message"]
-                        content = msg.get("content", "")
-                        if not (content or "").strip() and not msg.get("tool_calls"):
-                            return {"error": "Model returned an empty response"}
-                        return {
-                            "content": content,
-                            "tool_calls": msg.get("tool_calls"),
-                            "model": data.get("model", model),
-                            "usage": data.get("usage", {}),
-                        }
-                    return {
-                        "error": data.get("error", {}).get(
-                            "message", "OpenRouter request failed",
-                        ),
-                    }
-                msg = data.get("message", {})
+        is_compat = config.type in OPENAI_COMPATIBLE_TYPES
+        url, headers, payload = self._request_parts(
+            config, model, messages, kwargs, stream=False)
+        async with httpx.AsyncClient(timeout=config.timeout) as client:
+            resp = await client.post(url, json=payload, headers=headers)
+        try:
+            data = resp.json()
+        except ValueError:
+            return {"error": f"Provider returned HTTP {resp.status_code}"}
+        if resp.status_code >= 400 or data.get("error"):
+            error = data.get("error", f"Provider returned HTTP {resp.status_code}")
+            return {"error": error.get("message", str(error))
+                    if isinstance(error, dict) else str(error)}
+        if is_compat:
+            if "choices" in data:
+                if not data["choices"]:
+                    return {"error": "Model returned an empty response"}
+                msg = data["choices"][0]["message"]
+                content = msg.get("content", "")
+                if not (content or "").strip() and not msg.get("tool_calls"):
+                    return {"error": "Model returned an empty response"}
                 return {
-                    "content": msg.get("content", ""),
+                    "content": content,
                     "tool_calls": msg.get("tool_calls"),
-                    "model": model,
-                    "usage": {"prompt_tokens": data.get("prompt_eval_count", 0),
-                              "completion_tokens": data.get("eval_count", 0)},
+                    "model": data.get("model", model),
+                    "usage": data.get("usage", {}),
                 }
+            return {
+                "error": data.get("error", {}).get(
+                    "message", "Provider request failed",
+                ),
+            }
+        msg = data.get("message", {})
+        return {
+            "content": msg.get("content", ""),
+            "tool_calls": msg.get("tool_calls"),
+            "model": model,
+            "usage": {"prompt_tokens": data.get("prompt_eval_count", 0),
+                      "completion_tokens": data.get("eval_count", 0)},
+        }
 
     def _default_model(self, provider: str | None = None) -> str:
         config = self.get_provider_required(provider or self.get_provider().name)

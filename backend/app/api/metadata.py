@@ -248,7 +248,7 @@ def _get_tray_state() -> dict:
 async def _local_ops_payload() -> dict:
     """The one projection behind ``/api/system/ops`` and the local fleet row.
 
-    Both surfaces read this, so the Snackbar host panel cannot drift from the
+    Both surfaces read this, so the SnackMachine host panel cannot drift from the
     single-host view it is built on.
     """
     import os as _os
@@ -354,7 +354,7 @@ async def _local_ops_row(*, now=None) -> dict:
 
 
 async def ops_summary_handler(request: web.Request) -> web.Response:
-    """GET /api/system/ops — one read-only view for the Snackbar Routines tab.
+    """GET /api/system/ops — one read-only view for the SnackMachine Routines tab.
 
     Answers the three questions an operator has without opening a console: which
     installation is this, what does the maintenance clock owe today, and is the

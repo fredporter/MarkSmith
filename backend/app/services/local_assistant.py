@@ -315,9 +315,9 @@ def is_local_chat(model: dict) -> bool:
     return "embed" not in name
 
 
-# --- Snackbar bridge (iMac Ollama over the tailnet) --------------------------
+# --- SnackMachine bridge (iMac Ollama over the tailnet) --------------------------
 # Dell has no local Ollama by design: the one general model lives on the
-# iMac, raw 11434 loopback-only there, reached through the Snackbar bridge
+# iMac, raw 11434 loopback-only there, reached through the SnackMachine bridge
 # (tailnet-only, bearer token, model fixed server-side). This client is the
 # assistive fallback for skills when no local chat model exists — never a
 # cloud fallback, and fail-closed when the token or bridge is unavailable.
@@ -341,25 +341,25 @@ def bridge_url() -> str:
         or parsed.path
     ):
         raise ValueError(
-            "Snackbar bridge URL must be https (http loopback only for dev), "
+            "SnackMachine bridge URL must be https (http loopback only for dev), "
             "with no credentials, path or query"
         )
     return value
 
 
 def _snackbar_package_token() -> str:
-    """Token via the Snackbar package's Linux age store, when importable."""
+    """Token via the SnackMachine package's Linux age store, when importable."""
     from snackbar.linux_secret_store import load_bridge_token
 
     return load_bridge_token()
 
 
 def _age_store_token() -> str:
-    """Token from the Snackbar Linux age store, decrypted in memory only.
+    """Token from the SnackMachine Linux age store, decrypted in memory only.
 
     Same store ``snackbar.linux_secret_store`` owns
     (``$SNACKBAR_SECRET_DIR`` or ``~/.config/snackbar``); MarkSmith does not
-    bundle the Snackbar package, so this reads that store directly rather
+    bundle the SnackMachine package, so this reads that store directly rather
     than inventing a second secret file. Plaintext never touches disk,
     argv, logs or an error message.
     """
@@ -376,14 +376,14 @@ def _age_store_token() -> str:
             if token:
                 return token
     raise ValueError(
-        "Snackbar bridge token unavailable in the Linux secret store "
+        "SnackMachine bridge token unavailable in the Linux secret store "
         f"({store}); provision it from the Apple host — refusing "
         "unauthenticated bridge call (fail-closed, no cloud fallback)"
     )
 
 
 def bridge_token() -> str:
-    """Bearer token: env override, else the Snackbar Secret Store.
+    """Bearer token: env override, else the SnackMachine Secret Store.
 
     ``SNACKBAR_BRIDGE_TOKEN`` is a test/dev override only (same rule as the
     bridge itself); production reads the age store at call time.
@@ -407,7 +407,7 @@ async def _bridge_request(method: str, path: str, payload: dict | None = None,
                                             headers=headers)
     except httpx.HTTPError as error:
         raise ValueError(
-            f"Snackbar bridge unreachable at {url} ({type(error).__name__}); "
+            f"SnackMachine bridge unreachable at {url} ({type(error).__name__}); "
             "Ollama on the iMac is unavailable — fail-closed, no cloud fallback"
         ) from error
     try:
@@ -419,7 +419,7 @@ async def _bridge_request(method: str, path: str, payload: dict | None = None,
         if isinstance(data, dict):
             detail = str(data.get("remedy") or data.get("error") or "").strip()[:300]
         raise ValueError(
-            f"Snackbar bridge HTTP {response.status_code}"
+            f"SnackMachine bridge HTTP {response.status_code}"
             + (f": {detail}" if detail else "")
             + " (fail-closed, no cloud fallback)"
         )
@@ -440,7 +440,7 @@ async def bridge_generate(prompt: str, *, options: dict | None = None) -> dict:
         payload["options"] = options
     data = await _bridge_request("POST", "/ollama/generate", payload, timeout=190)
     if not isinstance(data.get("response"), str):
-        raise ValueError("Snackbar bridge returned no response text (fail-closed)")
+        raise ValueError("SnackMachine bridge returned no response text (fail-closed)")
     return data
 
 
@@ -1208,7 +1208,7 @@ async def run_passes(*, goal: str, purpose: str, model: str, sources: list[dict]
     partial outputs already handed to ``on_pass``.
 
     ``source`` is ``"local"`` (loopback Ollama ``/api/chat``) or ``"bridge"``
-    (the iMac's one general model via the Snackbar bridge
+    (the iMac's one general model via the SnackMachine bridge
     ``/ollama/generate``); when omitted it is resolved from ``model`` —
     local when installed here, bridge when this host has no local chat
     model. Outputs and receipt keep the same shape either way; the receipt
@@ -1301,7 +1301,7 @@ async def resolve_roundtable_target(model: str, purpose: str) -> dict:
 
     Local first: an installed local chat model (the requested one, else
     ``select_model``) always wins. Only when local inventory is unavailable
-    or holds no local chat model does the Snackbar bridge serve the iMac's
+    or holds no local chat model does the SnackMachine bridge serve the iMac's
     one general model — and only that fixed model: asking for a different
     model than the bridge serves fails closed with both names, never a
     silent substitution. Returns ``{model, source, network, host}`` where
@@ -1329,19 +1329,19 @@ async def resolve_roundtable_target(model: str, purpose: str) -> dict:
             "Choose an installed local chat model; embedding and cloud models "
             "cannot run the roundtable. Local Ollama is unavailable"
             + (f" ({local_error})" if local_error else " (no local chat model)")
-            + f" and the Snackbar bridge fallback failed closed: {error}"
+            + f" and the SnackMachine bridge fallback failed closed: {error}"
         ) from error
     bridge_model = str(status.get("model") or "")
     if not bridge_model or not status.get("model_present"):
         remedy = str(status.get("remedy") or "bridge model not present on the iMac")
         raise ValueError(
-            "No local chat model here and the Snackbar bridge model is not "
+            "No local chat model here and the SnackMachine bridge model is not "
             f"available ({bridge_model or 'unnamed'}): {remedy} "
             "(fail-closed, no cloud fallback)"
         )
     if model and model != bridge_model:
         raise ValueError(
-            f"Model {model!r} is not installed locally; the Snackbar bridge "
+            f"Model {model!r} is not installed locally; the SnackMachine bridge "
             f"serves the fixed model {bridge_model!r} — choose it or install "
             "a local chat model"
         )

@@ -1,8 +1,29 @@
 <template>
-  <aside class="docs-sidebar" aria-label="Documentation navigation">
+  <aside class="docs-sidebar doc-sidebar" aria-label="Documentation navigation">
+    <!-- Slides mode: the sidebar is the slide index only — no filter,
+         outline or tree controls duplicated beside it. -->
+    <nav v-if="slides" class="docs-sidebar__nav" aria-label="Slide index">
+      <h2 class="docs-sidebar__group-title">Slides <span>{{ slides.length }}</span></h2>
+      <ul class="docs-nav__list">
+        <li v-for="(slide, index) in slides" :key="index">
+          <button
+            type="button"
+            class="docs-outline__link"
+            :class="{ 'docs-nav__home--active': index === slideIndex }"
+            :aria-current="index === slideIndex ? 'page' : undefined"
+            @click="emit('slide', index)"
+          >
+            {{ index + 1 }}. {{ slide.title }}
+          </button>
+        </li>
+      </ul>
+    </nav>
+    <template v-else>
     <div class="docs-sidebar__head">
       <label class="docs-sidebar__filter">
-        <UIcon name="search" aria-hidden="true" />
+        <span class="docs-sidebar__filter-icon">
+          <UIcon name="search" aria-hidden="true" />
+        </span>
         <input
           v-model="filter"
           type="search"
@@ -70,6 +91,7 @@
         </ul>
       </section>
     </nav>
+    </template>
   </aside>
 </template>
 
@@ -90,8 +112,10 @@ withDefaults(
     outline: DocumentationOutlineItem[];
     loading?: boolean;
     error?: string;
+    slides?: { title: string }[] | null;
+    slideIndex?: number;
   }>(),
-  { loading: false, error: "" },
+  { loading: false, error: "", slides: null, slideIndex: 0 },
 );
 
 const emit = defineEmits<{
@@ -99,6 +123,7 @@ const emit = defineEmits<{
   (event: "select", selection: DocumentationSelection): void;
   (event: "outline", id: string): void;
   (event: "refresh"): void;
+  (event: "slide", index: number): void;
 }>();
 
 const filter = ref("");
@@ -121,7 +146,7 @@ const filter = ref("");
   display: flex;
   align-items: center;
   gap: var(--usx-spacing-xs);
-  padding: var(--usx-spacing-sm);
+  padding: var(--usx-sidebar-padding);
   border-block-end: var(--usx-border-width) solid var(--usx-color-border);
   position: sticky;
   top: 0;
@@ -132,18 +157,28 @@ const filter = ref("");
 .docs-sidebar__filter {
   display: flex;
   align-items: center;
-  gap: var(--usx-spacing-xs);
   flex: 1;
   min-width: 0;
   min-height: var(--usx-control-height);
+  height: var(--usx-control-height);
   padding-inline: var(--usx-spacing-sm);
   border: 0;
   border-radius: var(--usx-radius-sm);
   background: var(--usx-color-background);
   color: var(--usx-color-on-surface-muted);
+  position: relative;
 }
 
-.docs-sidebar__filter :deep(.u-icon) {
+.docs-sidebar__filter-icon {
+  position: absolute;
+  left: var(--usx-spacing-xs);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--usx-color-on-surface-muted);
+}
+
+.docs-sidebar__filter :deep(.u-icon),
+.docs-sidebar__filter-icon .u-icon {
   width: var(--usx-icon-size);
   height: var(--usx-icon-size);
   font-size: var(--usx-icon-size);
@@ -154,16 +189,18 @@ const filter = ref("");
   height: var(--usx-control-height);
 }
 
-.docs-sidebar__filter input {
+.docs-sidebar__filter input[type="search"] {
   inline-size: 100%;
   min-width: 0;
   height: var(--usx-control-height);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--usx-control-padding-inline);
+  padding-left: calc(var(--usx-spacing-xs) + var(--usx-icon-size));
   border: 0;
   background: transparent;
   color: var(--usx-color-on-surface);
   font: inherit;
+  position: relative;
 }
 
 .docs-sidebar__filter input:focus-visible {
@@ -171,7 +208,7 @@ const filter = ref("");
 }
 
 .docs-sidebar__nav {
-  padding: var(--usx-spacing-sm);
+  padding: var(--usx-sidebar-padding);
 }
 
 .docs-nav__home {
@@ -179,8 +216,9 @@ const filter = ref("");
   align-items: center;
   gap: var(--usx-spacing-xs);
   inline-size: 100%;
-  min-height: var(--usx-touch-min);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
+  justify-content: flex-start;
   border: 0;
   border-radius: var(--usx-radius-sm);
   background: transparent;
@@ -233,7 +271,7 @@ const filter = ref("");
 
 .docs-sidebar__outline {
   margin-block-start: auto;
-  padding: var(--usx-spacing-md) var(--usx-spacing-sm);
+  padding: var(--usx-sidebar-padding);
   border-block-start: var(--usx-border-width) solid var(--usx-color-border);
 }
 
@@ -254,9 +292,12 @@ const filter = ref("");
 }
 
 .docs-outline__link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   inline-size: 100%;
-  min-height: var(--usx-touch-min-sm);
-  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  min-height: var(--usx-sidebar-item-min-height);
+  padding: var(--usx-sidebar-item-padding);
   border: 0;
   border-radius: var(--usx-radius-sm);
   background: transparent;

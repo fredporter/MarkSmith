@@ -31,12 +31,19 @@ export function usePwa() {
   let dwellTimer: ReturnType<typeof setTimeout> | undefined;
   const updateOnline = () => { online.value = navigator.onLine; void checkBackend(); };
   const captureInstall = (event: Event) => { event.preventDefault(); installEvent.value = event as InstallPromptEvent; };
-  const canInstall = computed(() => dwellComplete.value && Boolean(installEvent.value) && localStorage.getItem(INSTALL_DISMISSED) !== "true");
+  // Already installed / running as the WebApp (Chromium --app is
+  // minimal-ui, installed PWA is standalone): never nag to install
+  // what is already open as an app (Fred 2026-12-29).
+  const isAppWindow = typeof window !== "undefined" && (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: minimal-ui)").matches ||
+    (navigator as { standalone?: boolean }).standalone === true);
+  const canInstall = computed(() => !isAppWindow && dwellComplete.value && Boolean(installEvent.value) && localStorage.getItem(INSTALL_DISMISSED) !== "true");
 
   async function install() {
     const event = installEvent.value;
     if (!event) {
-      installMessage.value = "Installation is not available in this browser. Use its app or site menu to install uCore.";
+      installMessage.value = "Installation is not available in this browser. Use its app or site menu to install MarkSmith.";
       return false;
     }
     installing.value = true;
@@ -52,12 +59,12 @@ export function usePwa() {
       const accepted = choice.outcome === "accepted";
       installEvent.value = null;
       installMessage.value = accepted
-        ? "uCore was installed."
-        : "The install prompt was dismissed or could not open. Use the browser app menu to install uCore.";
+        ? "MarkSmith was installed."
+        : "The install prompt was dismissed or could not open. Use the browser app menu to install MarkSmith.";
       return accepted;
     } catch {
       installEvent.value = null;
-      installMessage.value = "This browser could not open its install prompt. Use the browser app or site menu to install uCore.";
+      installMessage.value = "This browser could not open its install prompt. Use the browser app or site menu to install MarkSmith.";
       return false;
     } finally {
       installing.value = false;
@@ -75,7 +82,7 @@ export function usePwa() {
     healthTimer = setInterval(checkBackend, 15000);
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
-    window.addEventListener("beforeinstallprompt", captureInstall);
+    if (!isAppWindow) window.addEventListener("beforeinstallprompt", captureInstall);
     dwellTimer = setTimeout(() => { dwellComplete.value = true; }, 30_000);
   });
   onBeforeUnmount(() => {

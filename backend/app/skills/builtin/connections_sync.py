@@ -36,7 +36,7 @@ class ConnectionsSync(BaseSkill):
         try:
             from snackbar.snackbar_sync import sync_connection
         except ImportError:
-            return {"success": False, "error": "Snackbar is not installed"}
+            return {"success": False, "error": "SnackMachine is not installed"}
         result = await sync_connection(
             identity["active_profile_id"], connection_id, mission_id=mission_id
         )

@@ -1,7 +1,6 @@
 """Home SSH mesh publishes public keys only and authorizes peers idempotently."""
 from app.services import home_ssh
 
-
 PUB_A = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA wonderland"
 PUB_B = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB agentdigital"
 

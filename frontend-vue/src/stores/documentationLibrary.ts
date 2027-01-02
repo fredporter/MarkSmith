@@ -12,6 +12,7 @@ import {
   type DocumentationVault,
 } from "../surfaces/documentation/documentationNav";
 import udosDocumentation from "../../../docs/UDOS_DOCUMENTATION.md?raw";
+import { parseReaderControls, splitReaderSlides, type ReaderMode } from "../utils/readerSlides";
 
 export const useDocumentationLibraryStore = defineStore("documentationLibrary", () => {
   const vaults = ref<DocumentationVault[]>([]);
@@ -21,11 +22,25 @@ export const useDocumentationLibraryStore = defineStore("documentationLibrary", 
   const content = ref(udosDocumentation);
   const selection = ref<DocumentationSelection | null>(null);
   const outlineRequest = ref("");
+  const docsMode = ref<ReaderMode>("document");
+  const docsSlide = ref(0);
   let treeRequest = 0;
   let documentRequest = 0;
 
   const groups = computed(() => buildDocumentationGroups(vaults.value));
   const outline = computed(() => extractDocumentOutline(content.value));
+  const docsSlides = computed(() =>
+    splitReaderSlides(
+      content.value.replace(/^\s*#\s+[^\r\n]+/, ""),
+      selection.value?.title || "Documentation overview",
+      parseReaderControls(content.value),
+    ),
+  );
+
+  function setDocsMode(mode: ReaderMode) {
+    docsMode.value = mode;
+    if (mode === "slides") docsSlide.value = 0;
+  }
 
   async function ensureTree(force = false) {
     if (!force && (vaults.value.length || treeLoading.value)) return;
@@ -103,12 +118,16 @@ export const useDocumentationLibraryStore = defineStore("documentationLibrary", 
     content,
     selection,
     outlineRequest,
+    docsMode,
+    docsSlide,
     groups,
     outline,
+    docsSlides,
     ensureTree,
     openOverview,
     openDocument,
     requestOutline,
     clearOutlineRequest,
+    setDocsMode,
   };
 });

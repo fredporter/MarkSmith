@@ -65,8 +65,49 @@ def test_cogsocial_applicability_is_honest_per_platform(tmp_path):
     mac = cogsocial_status(system="Darwin", root=tmp_path / "CogSocial")
     assert mac["applicable"] is False
     assert mac["drafts_only"] is True
-    assert [s["name"] for s in mac["spaces"]] == [
-        "wonderland", "agentdigital", "everland"]
+    assert mac["hosted_on"] == "everland"
+    assert "everland" in mac["reason"]
+    assert [s["id"] for s in mac["spaces"]] == [
+        "fredporter", "fitzroysttheatre", "grindr-musical", "baby-shark"]
+    grindr = mac["spaces"][2]
+    assert grindr["handles"] == {"ig": "@grindrparody"}
+    assert any("cloudflare" in item for item in grindr["pending"])
+    baby = mac["spaces"][3]
+    assert any("handles pending" in item for item in baby["pending"])
     linux = cogsocial_status(system="Linux", root=tmp_path / "CogSocial")
     assert linux["applicable"] is True
     assert linux["installed"] is False
+
+
+def test_mac_proxy_blocks_deploy_and_schedule(monkeypatch):
+    import asyncio
+
+    from aiohttp import web
+    from aiohttp.test_utils import TestClient, TestServer
+
+    from app.api import feedmachine_adapter as adapter
+
+    assert adapter.FEEDMACHINE_HOST == "everland"
+    assert "everland" in adapter.FEEDMACHINE_TAILNET_URL
+    monkeypatch.setenv("FEEDMACHINE_HOST_DEVICE", "wonderland")
+    assert adapter.is_feedmachine_host() is False
+
+    async def run():
+        app = web.Application()
+        adapter.register_feedmachine_routes(app)
+        client = TestClient(TestServer(app))
+        await client.start_server()
+        try:
+            for action in ("deploy", "draft-schedule", "validate",
+                           "feed-publish", "provision", "slot-sync"):
+                response = await client.post(
+                    f"/api/feedmachine/social/workspaces/baby-shark/{action}",
+                    json={})
+                assert response.status == 403, action
+            for path in ("/api/feedmachine/data/spaces/baby-shark/flicket/webhook",
+                         "/api/feedmachine/data/wordpress/write"):
+                response = await client.post(path, json={})
+                assert response.status == 403, path
+        finally:
+            await client.close()
+    asyncio.run(run())

@@ -1,5 +1,8 @@
 from app.services.device_sync_points import (
-    read_collections, records_page, sync_points, update_collection,
+    read_collections,
+    records_page,
+    sync_points,
+    update_collection,
 )
 
 
@@ -97,3 +100,17 @@ def test_records_page_important_flags_vip_no_body(tmp_path, monkeypatch):
     assert page["records"][0]["important"] is True
     assert page["records"][0]["vip"] is True
     assert "secret" not in str(page)
+
+
+def test_local_collections_preferred_over_tracked_base(tmp_path, monkeypatch):
+    import app.services.device_sync_points as dsp
+    base = tmp_path / "Code" / "SnackMachine"
+    base.mkdir(parents=True)
+    (base / "collections.toml").write_text(
+        '[[binder]]\nslug = "fst"\nenabled = false\n')
+    (base / "collections.local.toml").write_text(
+        '[[binder]]\nslug = "fst"\nenabled = true\n')
+    monkeypatch.delenv("SNACKBAR_COLLECTIONS_TOML", raising=False)
+    monkeypatch.setattr(dsp.Path, "home", classmethod(lambda cls: tmp_path))
+    assert dsp.collections_path() == base / "collections.local.toml"
+    assert dsp.read_collections()[0]["enabled"] is True

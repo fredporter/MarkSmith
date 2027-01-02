@@ -44,7 +44,7 @@ Contacts phones/emails append-only behaviour (existing addresses are preserved; 
 values are added). Mail is excluded from the pilot: its Message-ID is not mailbox-unique
 across mailboxes.
 
-Cadence, stated plainly in Snackbar: Apple connections can run **scheduled local intake**
+Cadence, stated plainly in SnackMachine: Apple connections can run **scheduled local intake**
 on this Mac; Google connections run **manual only** and are treated as an explicit
 Advanced direct-cloud option. iCloud and account sign-in stay with macOS and the native
 apps — uCore never takes over that authentication.
@@ -74,7 +74,7 @@ selection that includes notes will not produce records. Preflight reports this i
 attempting a partial write.
 
 Connected records are read-only snapshots until a collection is marked writable. **Browse synced
-records** shows an account's snapshots; legacy Snackbar collection links open the corresponding
+records** shows an account's snapshots; legacy SnackMachine collection links open the corresponding
 Vault view.
 
 ## If it looks broken

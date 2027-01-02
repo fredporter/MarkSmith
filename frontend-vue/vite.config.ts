@@ -63,8 +63,8 @@ export default defineConfig({
       manifest: {
         // Keep the app identity stable when its launch route or icon set changes.
         id: "/",
-        name: "uCore",
-        short_name: "uCore",
+        name: "MarkSmith",
+        short_name: "MarkSmith",
         description: "Local-first uDOS workspace and developer environment",
         theme_color: "#111318",
         background_color: "#111318",

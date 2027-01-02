@@ -25,7 +25,7 @@ Audit requested areas:
 Action:
 - Removed all six duplicate remnants.
 
-2. Snackbar vs system snacks mismatch
+2. SnackMachine vs system snacks mismatch
 - Existing tray menu read /api/snacks queue items, not fixed system snacks.
 - This broke parity with original macOS snack behavior.
 

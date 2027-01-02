@@ -625,7 +625,7 @@ def preview(entry: dict[str, Any], *, depot_root: str | Path | None = None) -> d
 
     Resolves the Depot artifact and checks its digest/size, names the
     install/staging roots and (for runnable entries) the execution contract.
-    Writes nothing -- the Snackbar panel shows this before Install/Run.
+    Writes nothing -- the SnackMachine panel shows this before Install/Run.
     """
     record = validate_entry(entry)
     app_id = record["id"]

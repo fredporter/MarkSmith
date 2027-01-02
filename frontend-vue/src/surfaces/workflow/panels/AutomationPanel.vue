@@ -73,8 +73,8 @@
           <h4 class="wf-section-title">Recent Runs</h4>
           <p class="wf-muted">Latest runs and outcomes.</p>
         </header>
-        <div v-if="wf.workflowRuns.length" class="wf-list" :class="`wf-list--${viewMode}`">
-          <article v-for="run in wf.workflowRuns" :key="run.run_id" class="wf-card">
+        <div v-if="wf.visibleWorkflowRuns.length" class="wf-list" :class="`wf-list--${viewMode}`">
+          <article v-for="run in wf.visibleWorkflowRuns" :key="run.run_id" class="wf-card">
             <div class="wf-card__body">
               <strong>{{ run.workflow_name }}</strong>
               <p class="wf-card__detail">{{ run.started_at }}</p>
@@ -125,7 +125,7 @@ const draft = ref(wf.recipeText || STARTER_RECIPE);
 const plan = useChipScheduler();
 const saved = ref("");
 const inboxItems = ref<Array<{ item_id: string; file_name: string; status: string }>>([]);
-const definitions = computed(() => wf.workflowDefinitions.filter(d => !d.recipe_text));
+const definitions = computed(() => wf.visibleWorkflowDefinitions.filter(d => !d.recipe_text));
 const selectedDefinition = ref<(typeof wf.workflowDefinitions)[number] | null>(null);
 const review = computed(() => wf.recipeReview);
 const effects = computed(() => review.value ? review.value.steps.map(s => s.skill_id).join(", ") : "");

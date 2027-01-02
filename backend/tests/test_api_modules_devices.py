@@ -1,7 +1,10 @@
-import os, sys
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 os.environ["MARKSMITH_MODULES_TOML"] = "/tmp/test-device-modules.toml"
 from app.api import modules_api as m
+
 
 def ids(device): return {x["id"] for x in m.list_modules(device)}
 

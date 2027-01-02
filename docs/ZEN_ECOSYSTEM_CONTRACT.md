@@ -1,4 +1,4 @@
-> Direction update — 12 September 2026: the [product refactor plan](UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md) and [Gemini handover](HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md) govern future work. Preserve useful features, UI and historical evidence below. Internal IDE/Dev Mode priorities and requirements to finish that program before independent product releases are superseded; current implementation descriptions are not target architecture or new release certification.
+> Direction update — 12 September 2026: the [product refactor plan](developer-notes/UDOS_PRODUCT_REFACTOR_PLAN_2026-09-12.md) and [Gemini handover](developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md) govern future work. Preserve useful features, UI and historical evidence below. Internal IDE/Dev Mode priorities and requirements to finish that program before independent product releases are superseded; current implementation descriptions are not target architecture or new release certification.
 
 # uDOS Zen ecosystem contract
 
@@ -69,9 +69,9 @@ This contract guides all surfaces. It does not imply that every existing surface
 has already been reconciled with it. Reconciliation belongs in the owning uFlow
 work and implementation evidence.
 
-## Host-service examples and Snackbar
+## Host-service examples and SnackMachine
 
-Snackbar connects host services to the uDOS workspace. Prefer supported macOS
+SnackMachine connects host services to the uDOS workspace. Prefer supported macOS
 capabilities for Siri, dictation, voice, notifications, and iCloud-backed content,
 and supported app integrations for Mail, Messages, Notes, and Reminders. Inventory
 actual access and consent requirements; the existence of an app is not proof it
@@ -98,7 +98,7 @@ This restores prior direction rather than introducing a separate product vision:
 - [Snacks System Specification](SNACKS_SYSTEM_SPEC.md) describes restoring the
   original macOS tray workflow, including reminders and VIP mail.
 - [Mac clipboard addendum](archived/ADDENDUM_MAC_CLIPBOARD_BUFFER.md) records
-  native clipboard capture/paste and Snackbar integration.
+  native clipboard capture/paste and SnackMachine integration.
 - [Zen/Playwright notes](archived/ZEN_PLAYWRIGHT_AUTOMATION_TOOLCHAIN.md) and
   [workspace setup](USER_SETUP_VAULT_MCP_WORKSPACES.md) identify Zen Browser as
   the historical Firefox-based shell. Treat old installation and automation
@@ -113,6 +113,6 @@ Normal work uses deterministic Skills/Snacks and local Ollama inference. Cloud
 models and premium APIs are eligible only for explicitly authorized Developer
 work; Dev Mode alone is not a spending grant. BrowserUI may access the web with
 local synthesis, and named Snacks may sync connected services without inheriting
-cloud-model access. See the [execution lanes brief](LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
+cloud-model access. See the [execution lanes brief](developer-notes/LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
 for the proposed enforcement contract, research interpretation and Sprint 4 slices.
 This boundary is user-directed; runtime enforcement remains implementation work.

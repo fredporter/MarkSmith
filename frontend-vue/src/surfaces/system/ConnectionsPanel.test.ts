@@ -70,7 +70,7 @@ it('records native identity, unsupported state and truthful operations from the 
           account_identity_detail: 'health.account records the profile email',
           collections: {
             tasks: collection({ state: 'read-write', read: true, create: true, update: true, delete: false, native_identity: "TaskList.id + '/' + Task.id", limitations: 'Native field round-trip qualification pending.' }),
-            notes: collection({ supported: false, available: false, state: 'unsupported', read: false, create: false, update: false, delete: false, native_identity: 'none: no adapter path', limitations: 'No Drive notes adapter exists. Use Snackbar file handoff for Drive notes.' }),
+            notes: collection({ supported: false, available: false, state: 'unsupported', read: false, create: false, update: false, delete: false, native_identity: 'none: no adapter path', limitations: 'No Drive notes adapter exists. Use SnackMachine file handoff for Drive notes.' }),
             mail: collection({ state: 'read-write', read: true, create: false, update: true, delete: false, native_identity: 'Gmail message id (users/me/messages/<id>)', limitations: 'Existing message flags and read state only.' }),
           },
         },

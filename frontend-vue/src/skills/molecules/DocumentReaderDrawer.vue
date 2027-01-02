@@ -2,7 +2,7 @@
   <aside
     ref="drawer"
     class="doc-sidepanel"
-    :class="{ 'doc-sidepanel--fullscreen': fullscreen }"
+    :class="{ 'doc-sidepanel--fullscreen': fullscreen, 'doc-sidepanel--inline': inline }"
     role="region"
     aria-label="Reading view"
   >
@@ -11,8 +11,16 @@
         <UIcon name="library_books" />
       </button>
       <span class="doc-sidepanel__title">{{ doc.title }}</span>
+      <ReaderToolbar
+        v-if="!doc.listing && doc.format !== 'code'"
+        :mode="readerMode"
+        :slide-index="slideIndexValue"
+        :slide-count="readerSlides.length"
+        @update:mode="setReaderMode"
+        @update:slide-index="setSlideIndex"
+      />
       <button
-        v-if="hasProperties"
+        v-if="hasProperties && readerMode !== 'slides'"
         class="usx-btn"
         :aria-pressed="showProperties"
         aria-label="Document properties"
@@ -22,7 +30,7 @@
         <UIcon name="label" />
       </button>
       <button
-        v-if="hasContents"
+        v-if="hasContents && readerMode !== 'slides'"
         class="usx-btn"
         :aria-pressed="showContents"
         aria-label="Table of contents"
@@ -54,7 +62,7 @@
       </button>
     </div>
 
-    <nav v-if="fullscreen && queue.length" class="doc-sidepanel__library" aria-label="Library">
+    <nav v-if="fullscreen && queue.length && readerMode !== 'slides'" class="doc-sidepanel__library" aria-label="Library">
       <button
         v-for="(item, index) in queue"
         :key="`${item.source || ''}:${item.path}`"
@@ -69,7 +77,7 @@
 
     <nav class="reading-location" aria-label="Reading location">
       <span>{{ sourceLabel }} / {{ doc.path }}</span>
-      <div>
+      <div v-if="readerMode !== 'slides'">
         <button
           class="usx-btn"
           aria-label="Previous document"
@@ -128,6 +136,8 @@
         :neutralize-external-links="true"
         :hydrate-diagrams="true"
         :fullscreen="fullscreen"
+        :reader-mode="readerMode"
+        :slide-index="slideIndexValue"
         @navigate="onOpenRelative"
       >
         <template #header="{ frontmatter }">
@@ -159,7 +169,9 @@ import type {
   ReaderListingItem,
   ReaderReference,
 } from "./readerDocument";
-import { containReaderKeys } from "../../utils/readingDocument";
+import { containReaderKeys, parseReadingDocument } from "../../utils/readingDocument";
+import ReaderToolbar from "./ReaderToolbar.vue";
+import { clampSlideIndex, parseReaderControls, splitReaderSlides, type ReaderMode } from "../../utils/readerSlides";
 
 const props = withDefaults(
   defineProps<{
@@ -170,6 +182,11 @@ const props = withDefaults(
     loading?: boolean;
     allowFolderNavigation?: boolean;
     canEdit?: boolean;
+    /** Inline = the LHS reader pane beside a sidebar index, not a
+        fixed right drawer (docs/USX-READER-MODES.md). */
+    inline?: boolean;
+    mode?: ReaderMode;
+    slideIndex?: number;
   }>(),
   {
     queue: () => [],
@@ -178,6 +195,9 @@ const props = withDefaults(
     loading: false,
     allowFolderNavigation: true,
     canEdit: false,
+    inline: false,
+    mode: undefined,
+    slideIndex: undefined,
   },
 );
 
@@ -187,6 +207,9 @@ const emit = defineEmits<{
   (event: "openItem", item: ReaderListingItem): void;
   (event: "openRelative", href: string): void;
   (event: "edit"): void;
+  (event: "update:mode", mode: ReaderMode): void;
+  (event: "update:slideIndex", index: number): void;
+  (event: "slides", slides: { title: string }[]): void;
 }>();
 
 const drawer = ref<HTMLElement | null>(null);
@@ -194,6 +217,27 @@ const readerBody = ref<HTMLElement | null>(null);
 const fullscreenButton = ref<HTMLElement | null>(null);
 const renderer = ref<InstanceType<typeof DocumentRenderer> | null>(null);
 const fullscreen = ref(false);
+const internalMode = ref<ReaderMode>("document");
+const internalSlide = ref(0);
+const readerMode = computed(() => props.mode ?? internalMode.value);
+const readerSlides = computed(() =>
+  splitReaderSlides(parseReadingDocument(props.doc.content || "").body.replace(/^\s*#\s+[^\r\n]+/, ""), props.doc.title, parseReaderControls(props.doc.content || "")),
+);
+const slideIndexValue = computed(() =>
+  clampSlideIndex(props.slideIndex ?? internalSlide.value, readerSlides.value.length),
+);
+function setReaderMode(mode: ReaderMode) {
+  internalMode.value = mode;
+  if (mode === "slides") setSlideIndex(0);
+  emit("update:mode", mode);
+}
+function setSlideIndex(index: number) {
+  const clamped = clampSlideIndex(index, readerSlides.value.length);
+  internalSlide.value = clamped;
+  emit("update:slideIndex", clamped);
+}
+watch(readerSlides, (slides) => emit("slides", slides.map(({ title }) => ({ title }))), { immediate: true });
+watch(() => props.doc.path, () => { internalSlide.value = 0; emit("update:slideIndex", 0); });
 const showProperties = ref(false), showContents = ref(false);
 const hasProperties = computed(() => Object.keys(renderer.value?.parsed?.frontmatter ?? {}).length > 0);
 const hasContents = computed(() => (renderer.value?.headings?.length ?? 0) > 2);
@@ -249,6 +293,16 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
   z-index: 1000;
 }
 
+.doc-sidepanel--inline {
+  position: static;
+  flex: 1;
+  inline-size: auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  border-left: 0;
+  box-shadow: none;
+}
+
 .doc-sidepanel--fullscreen {
   inset: 0;
   width: 100%;
@@ -279,7 +333,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
 @media (min-width: 48rem) {
   .doc-sidepanel--fullscreen {
     display: grid;
-    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    grid-template-columns: var(--usx-reader-sidebar-width) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
   }
   .doc-sidepanel--fullscreen .doc-sidepanel__bar,
@@ -301,10 +355,10 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: 48px;
-  height: 48px;
-  padding: 4px 12px;
-  gap: 8px;
+  min-height: var(--usx-control-height);
+  padding: var(--usx-toolbar-padding);
+  gap: var(--usx-toolbar-gap);
+  flex-wrap: wrap;
   flex-shrink: 0;
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
   font-family: var(--usx-font-family-sans);
@@ -365,7 +419,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
 }
 
 .reading-location {
-  padding: 6px 12px;
+  padding: var(--usx-spacing-xs) var(--usx-reader-padding-inline);
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
   font-family: var(--usx-font-family-sans);
   font-size: var(--usx-font-size-sm);
@@ -394,7 +448,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
 .doc-sidepanel__body {
   flex: 1;
   overflow-y: auto;
-  padding: clamp(1rem, 3vw, 3rem);
+  padding: var(--usx-reader-padding-block) var(--usx-reader-padding-inline);
 }
 
 .doc-sidepanel__listing {

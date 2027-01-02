@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-// Feedmachine owns dispatch + interests; MarkSmith frontend must call the
+// FeedMaster owns dispatch + interests; MarkSmith frontend must call the
 // canonical /api/feedmachine/* routes, never the legacy aliases kept for
 // stored links/assets. Geometry is asserted on the rendered surfaces.
 const layouts = [[390, 'light'], [1280, 'dark']] as const;
@@ -26,8 +26,8 @@ async function mockApi(page: Page, theme: string, seen: string[]) {
     if (path === '/api/user/preferences') return reply(route, { preferences: { themeMode: theme } });
     if (path === '/api/feedmachine/dispatch/token/fixture-token') return reply(route, {
       status: 'active',
-      dispatch: { id: 'disp_fixture', title: 'Feedmachine Dispatch', lead_text: 'Canonical route', mode_default: 'card' },
-      story_markdown: '# Welcome\n\nCanonical Feedmachine route.\n\n---\n\n? [ ] Attend / Yes / No',
+      dispatch: { id: 'disp_fixture', title: 'FeedMaster Dispatch', lead_text: 'Canonical route', mode_default: 'card' },
+      story_markdown: '# Welcome\n\nCanonical FeedMaster route.\n\n---\n\n? [ ] Attend / Yes / No',
     });
     if (path === '/api/feedmachine/dispatch/rsvp/fixture-token') return reply(route, { status: 'success', burned: false });
     if (path === '/api/feedmachine/interests') return reply(route, {
@@ -55,12 +55,12 @@ async function expectNoOverflow(page: Page, width: number) {
 }
 
 for (const [width, theme] of layouts) {
-  test('dispatch story uses Feedmachine route at ' + width + 'px in ' + theme, async ({ page }) => {
+  test('dispatch story uses FeedMaster route at ' + width + 'px in ' + theme, async ({ page }) => {
     const seen: string[] = [];
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page, theme, seen);
     await page.goto('/p/fixture-token');
-    await expect(page.getByRole('heading', { name: 'Feedmachine Dispatch' })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('heading', { name: 'FeedMaster Dispatch' })).toBeVisible({ timeout: 20000 });
     await expect(page.locator('.dispatch-card')).toBeVisible();
     const card = await page.locator('.dispatch-card').boundingBox();
     expect(card).not.toBeNull();
@@ -71,7 +71,7 @@ for (const [width, theme] of layouts) {
     await expectNoOverflow(page, width);
   });
 
-  test('interests in Feeds uses Feedmachine route at ' + width + 'px in ' + theme, async ({ page }) => {
+  test('interests in Feeds uses FeedMaster route at ' + width + 'px in ' + theme, async ({ page }) => {
     const seen: string[] = [];
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page, theme, seen);

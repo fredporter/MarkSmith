@@ -5,7 +5,7 @@ the ones below it):
 
 1. terminal     — host + agent that runs the work (Dell-Mint/iMac, Muse)
 2. memory       — binder/vault paths the mission reads and writes
-3. connectivity — connectors/accounts, optionally gated on a Snackbar
+3. connectivity — connectors/accounts, optionally gated on a SnackMachine
                   Secret Store namespace (presence only, never values)
 4. skills       — ordered foundation chain; each skill may ``requires``
                   earlier skills, and a ``gate`` names the human approval
@@ -98,7 +98,7 @@ def normalise_stack(stack: Any, binder_id: str = "") -> Optional[Dict[str, Any]]
 
 
 def _secret_present(namespace: str, client: str) -> bool:
-    """Presence-only check via the Snackbar broker; fail closed."""
+    """Presence-only check via the SnackMachine broker; fail closed."""
     try:
         import sys
         snackbar = Path.home() / "Code" / "Snackbar"
@@ -172,7 +172,7 @@ def preflight(meta: Dict[str, Any], bdir: Optional[Path] = None,
             connectivity_ok = False
             gaps.append({"layer": "connectivity", "skill": None,
                          "message": f"Connectivity '{item['id']}' not set up: "
-                                    f"secret {namespace} absent from Snackbar store; "
+                                    f"secret {namespace} absent from SnackMachine store; "
                                     f"complete its Setup Story first"})
     layers["connectivity"] = "ok" if connectivity_ok else "missing"
 

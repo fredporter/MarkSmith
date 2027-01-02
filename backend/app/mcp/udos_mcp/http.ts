@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Streamable-HTTP MCP transport, tailnet-only via tailscale serve.
 // Bind localhost; expose with: tailscale serve --bg 8485
-// Auth: MCP_TOKEN bearer (per-client token in Snackbar secret store).
+// Auth: MCP_TOKEN bearer (per-client token in SnackMachine secret store).
 // Scopes: MCP_SCOPES comma list of tool prefixes, default read-only all.
 import { createServer as createHttpServer } from "node:http";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";

@@ -40,7 +40,7 @@ gh --version
 gh auth status
 ```
 
-### 3. Start uCore Snackbar
+### 3. Start uCore SnackMachine
 
 ```bash
 # From backend directory
@@ -280,7 +280,7 @@ gh auth status
 ### MCP Connection
 
 ```bash
-# Check if Snackbar is running
+# Check if SnackMachine is running
 curl http://localhost:8765/health
 
 # Restart if needed

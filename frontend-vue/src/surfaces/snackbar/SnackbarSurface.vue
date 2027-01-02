@@ -7,7 +7,7 @@
           <div class="snackbar-dashboard__title">
             <span class="snackbar-dashboard__avatar" aria-hidden="true"><UIcon name="storefront" /></span>
             <div>
-              <h2>Snackbar</h2>
+              <h2>SnackMachine</h2>
               <p>Device sync, Snacks and Routines — status at a glance.</p>
             </div>
           </div>
@@ -37,7 +37,7 @@ import SnackbarSecretStorePanel from './panels/SnackbarSecretStorePanel.vue';
 import SnackbarStatusPanel from './panels/SnackbarStatusPanel.vue';
 const shell=useShellStore(),route=useRoute(),router=useRouter();
 const tabs = [
-  { id: 'dashboard', label: 'Snackbar', icon: 'storefront' },
+  { id: 'dashboard', label: 'SnackMachine', icon: 'storefront' },
   { id: 'device', label: 'Device', icon: 'devices' },
   { id: 'snacks', label: 'Snacks', icon: 'cookie' },
   { id: 'secrets', label: 'Secrets', icon: 'key' },

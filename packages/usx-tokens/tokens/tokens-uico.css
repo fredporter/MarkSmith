@@ -1,0 +1,17 @@
+/* tokens-uico.css — uico base contract (trimmed 2026-12-28, Fred:
+   "check we havent overcooked USX on top of the base uico" +
+   "anything that can be outsourced and installed via Depot means
+   no maintenance").
+   uico 0.12.0 is Depot-pinned (~/Code/Depot/uico); vendor/uico.css is
+   a byte-verified copy of that pin, refreshed from Depot, never
+   hand-edited — no vendored fork to maintain.
+   Audit: the old layered --usx-* map here (41 vars) was 40/41 shadowed
+   by unlayered tokens/*.css (unlayered CSS beats layered), i.e. dead
+   weight fighting the base. Removed; pixels unchanged (verified
+   light/dark screenshots). USX keeps only recipe/layout deltas.
+   Live remainder: layer order + --heading-foreground. */
+@layer theme, base, usx.tokens, usx.layout, usx.components;
+@layer usx.tokens {
+  :root { --heading-foreground: var(--foreground); }
+}
+*, ::before, ::after { box-sizing: border-box; }

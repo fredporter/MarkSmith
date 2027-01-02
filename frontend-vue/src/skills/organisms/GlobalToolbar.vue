@@ -49,6 +49,16 @@
       >
         <UIcon name="schedule" class="global-toolbar__icon" />
       </button>
+      <button v-if="!settings.advancedView" class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
+        :class="{ 'global-toolbar__tab--active': route.path.includes('/decisions') }"
+        @click="navigate('/decisions')" title="Decisions">
+        <UIcon name="balance" class="global-toolbar__icon" />
+      </button>
+      <button v-if="!settings.advancedView" class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
+        :class="{ 'global-toolbar__tab--active': route.path.includes('/meals') }"
+        @click="navigate('/meals')" title="Meals">
+        <UIcon name="restaurant" class="global-toolbar__icon" />
+      </button>
       <button
         class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
         :class="{
@@ -113,6 +123,12 @@
           </button>
           <button type="button" class="global-toolbar__overflow-item" :class="{ 'global-toolbar__overflow-item--active': route.path.includes('/workflow') }" role="menuitem" @click="overflowAction(() => navigate('/workflow?tab=mission-control'))">
             <UIcon name="schedule" /> Workflow
+          </button>
+          <button v-if="!settings.advancedView" type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(() => navigate('/decisions'))">
+            <UIcon name="balance" /> Decisions
+          </button>
+          <button v-if="!settings.advancedView" type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(() => navigate('/meals'))">
+            <UIcon name="restaurant" /> Meals
           </button>
           <button type="button" class="global-toolbar__overflow-item" :class="{ 'global-toolbar__overflow-item--active': route.path.includes('/ucode') }" role="menuitem" @click="overflowAction(() => navigate('/ucode'))">
             <UIcon name="grid_on" /> uCode

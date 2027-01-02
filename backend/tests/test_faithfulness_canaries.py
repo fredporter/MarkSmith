@@ -1,9 +1,9 @@
-"""Faithfulness canaries + Snackbar bridge fallback for the roundtable.
+"""Faithfulness canaries + SnackMachine bridge fallback for the roundtable.
 
 The assistive lane (summarise / rewrite / format / extract) is judged on
 verbatim preservation of planted names, dates and amounts, with invented
 amounts/dates penalised. On a host with no local Ollama (Dell), model
-resolution falls back to the Snackbar bridge's fixed iMac model — mocked
+resolution falls back to the SnackMachine bridge's fixed iMac model — mocked
 here at the httpx transport, so no network and no real token are involved.
 """
 from __future__ import annotations

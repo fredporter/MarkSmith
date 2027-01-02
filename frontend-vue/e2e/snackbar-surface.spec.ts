@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-// Snackbar surface geometry: status-card dashboard, no Logs tab (Server only),
+// SnackMachine surface geometry: status-card dashboard, no Logs tab (Server only),
 // no horizontal overflow at phone and desktop widths, light and dark.
 const reply = (route: Route, body: unknown) =>
   route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
@@ -13,7 +13,7 @@ async function mockApi(page: Page, theme: string) {
     if (path === '/api/registry') return reply(route, {
       skills: { device: [], workflow: [], dev: [] },
       snacks: [
-        { id: 'snackbar-popcorn-menu', title: 'Popcorn menu', status: 'live' },
+        { id: 'snackbar-popcorn-menu', title: 'SnackBar', status: 'live' },
         { id: 'snackbar-secret-store', title: 'Secret Store', status: 'live' },
       ],
       schedules: [{ id: 'clipboard_maintenance', title: 'Clipboard', lane: 'snack', schedule: '04:30 daily' }],
@@ -29,11 +29,11 @@ async function mockApi(page: Page, theme: string) {
 }
 
 for (const [width, theme] of [[390, 'light'], [1280, 'dark']] as const) {
-  test(`Snackbar dashboard status cards at ${width}px in ${theme}`, async ({ page }) => {
+  test(`SnackMachine dashboard status cards at ${width}px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await mockApi(page, theme);
     await page.goto('/snackbar');
-    for (const title of ['Sync', 'Popcorn menu', 'Secret Store', 'Routines']) {
+    for (const title of ['Sync', 'SnackBar', 'Secret Store', 'Routines']) {
       await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible({ timeout: 20000 });
     }
     await expect(page.getByText('Logs', { exact: true })).toHaveCount(0);

@@ -1,5 +1,5 @@
 {
-  "_comment": "Seed example: truthful stack declaration for the baby-shark-live Mission binder. Spec: docs/MISSION-STACK.md. Copy into binder.json mission.stack; secrets are Snackbar namespace references, never values.",
+  "_comment": "Seed example: truthful stack declaration for the baby-shark-live Mission binder. Spec: docs/MISSION-STACK.md. Copy into binder.json mission.stack; secrets are SnackMachine namespace references, never values.",
   "mission": {
     "title": "Baby Shark Live! tour",
     "goal": "Sell Baby Shark Live! Australia 2027: Brisbane, Melbourne, Sydney, Adelaide, Perth",

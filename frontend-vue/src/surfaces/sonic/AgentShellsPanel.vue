@@ -3,12 +3,15 @@
     <div class="agent-shells__head">
       <div>
         <h3 id="agent-shells-heading">Agent connections</h3>
-        <p>MarkSmith driven by other agents — one Universal contract, live host status, generated MCP config. Secrets stay as Snackbar references.</p>
+        <p>Every shell, one Universal contract — live status, skills registry, ecosystem map, generated MCP config. Secrets stay as SnackMachine references.</p>
       </div>
       <div class="agent-shells__actions">
         <RouterLink class="usx-btn" to="/system?tab=setup">Setup story</RouterLink>
         <button type="button" class="usx-btn" :disabled="loading" @click="load">
           <UIcon name="refresh" aria-hidden="true" /> Refresh
+        </button>
+        <button type="button" class="usx-btn" :disabled="generating" @click="regenerate">
+          <UIcon name="build" aria-hidden="true" /> Regenerate + install skills
         </button>
       </div>
     </div>
@@ -21,6 +24,13 @@
         <span v-if="universal">MCP {{ universal.mcp_server_id }} · {{ universal.mcp_http_url }}</span>
         <span v-if="universal">Instructions {{ universal.generated.join(' · ') }} from {{ universal.instructions_source }}</span>
         <span v-if="universal">Skills {{ universal.skills_canonical }} · token {{ universal.mcp_token_ref }}</span>
+        <span v-if="skillsSummary">{{ skillsSummary.count }} canonical skills<template v-if="skillsSummary.invalid.length"> · invalid: {{ skillsSummary.invalid.join(', ') }}</template></span>
+        <span v-if="generateStatus" role="status">{{ generateStatus }}</span>
+      </div>
+      <div v-if="ecosystem" class="agent-shells__summary" role="status">
+        <span>Lanes: {{ ecosystem.lanes.map(l => l.name).join(' · ') }}</span>
+        <span>Hosts: {{ ecosystem.hosts.map(h => `${h.id} (${h.space})`).join(' · ') }}</span>
+        <span>{{ ecosystem.repos.length }} repos · {{ ecosystem.products.length }} products · map docs/ECOSYSTEM-MAP.md</span>
       </div>
 
       <div class="agent-shells__grid">
@@ -44,7 +54,7 @@
           <dt>Role</dt><dd>{{ selected.role }}</dd>
           <dt>Providers</dt><dd>{{ selected.providers.join(', ') }}</dd>
           <dt>Instructions</dt><dd>{{ selected.instructions }}</dd>
-          <dt>Skills</dt><dd>{{ selected.skills_dir }}</dd>
+          <dt>Skills</dt><dd>{{ selected.skills_dir }} · discovery {{ (selected.skills_discovery || []).join(', ') || 'manual' }} · {{ selected.skills_state?.state || 'unknown' }}</dd>
           <dt>MCP config</dt><dd>{{ selected.mcp_config }}</dd>
           <dt>Install</dt><dd>{{ selected.install }}</dd>
           <dt>Licence</dt><dd>{{ selected.licence }}</dd>
@@ -80,9 +90,16 @@ interface Universal {
 }
 interface Shell {
   id: string; name: string; role: string; licence: string; install: string
-  instructions: string; skills_dir: string; mcp_config: string
+  instructions: string; skills_dir: string; skills_discovery?: string[]
+  skills_state?: { discovery: string[]; state: string }
+  mcp_config: string
   providers: string[]; secret_refs: string[]; verdict: string
   installed: boolean; path: string | null; version: string | null
+}
+interface Ecosystem {
+  lanes: { id: string; name: string }[]
+  hosts: { id: string; space: string }[]
+  repos: { id: string }[]; products: { id: string }[]
 }
 
 const shells = ref<Shell[]>([])
@@ -93,6 +110,10 @@ const error = ref('')
 const mcpConfig = ref('')
 const configError = ref('')
 const copyStatus = ref('')
+const skillsSummary = ref<{ count: number; invalid: string[] } | null>(null)
+const ecosystem = ref<Ecosystem | null>(null)
+const generating = ref(false)
+const generateStatus = ref('')
 const selected = computed(() => shells.value.find(shell => shell.id === selectedId.value))
 const installedCount = computed(() => shells.value.filter(shell => shell.installed).length)
 
@@ -128,6 +149,8 @@ async function load() {
     if (!Array.isArray(data.shells)) throw new Error('invalid agent-shells payload')
     shells.value = data.shells
     universal.value = data.universal ?? null
+    skillsSummary.value = data.skills ?? null
+    ecosystem.value = data.ecosystem ?? null
     const keep = shells.value.some(shell => shell.id === selectedId.value)
     await select(keep ? selectedId.value : shells.value[0]?.id ?? '')
   } catch {
@@ -144,6 +167,28 @@ async function copyConfig() {
     copyStatus.value = 'MCP config copied.'
   } catch {
     copyStatus.value = 'Copy unavailable — select the config text manually.'
+  }
+}
+
+async function regenerate() {
+  generating.value = true
+  generateStatus.value = ''
+  try {
+    const response = await fetch(`${UCORE_BASE}/api/agent-shells/generate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm: true }),
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!response.ok) throw new Error(`generate ${response.status}`)
+    const result = await response.json()
+    generateStatus.value = result.conflicts?.length
+      ? `Generated with conflicts (not clobbered): ${result.conflicts.join(', ')}`
+      : `Regenerated ${result.changed?.length ?? 0} file(s); skills installed per shell.`
+    await load()
+  } catch {
+    generateStatus.value = 'Regenerate failed on this host — run scripts/generate_agent_shells.py.'
+  } finally {
+    generating.value = false
   }
 }
 

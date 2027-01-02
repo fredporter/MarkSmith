@@ -16,7 +16,6 @@ import re
 import uuid
 
 import pytest
-
 from snackbar.connections.apple import AppleAdapter
 from snackbar.connections.engine import SyncEngine, cancel_key
 from snackbar.connections.store import CollectionStore

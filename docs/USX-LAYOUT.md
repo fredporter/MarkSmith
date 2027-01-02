@@ -9,7 +9,7 @@ date: 2026-12-24
 # USX layout and element standard
 
 Fred, 2026-12-24. Implements §8 (layout) of the
-[USX standardisation plan](USX-STANDARDISATION-PLAN.md) and the element
+[USX standardisation plan](developer-notes/USX-STANDARDISATION-PLAN.md) and the element
 addendum of the same evening. Tokens live in `@udos/usx-tokens`
 (`packages/usx-tokens/tokens/tokens-layout.css` and
 `tokens-elements.css`); shell and element classes live in
@@ -94,12 +94,21 @@ How to read the table:
 
 ### Shared outer padding
 
-One inset everywhere: `--usx-page-padding-inline` (24px, stepping down
-to `--usx-page-padding-inline-compact`, 16px, at and below 768px) and
-`--usx-page-padding-block` (24px). The page frame, `main`,
+One responsive scale everywhere (Fred, 2026-12-27): minimal but
+never zero on small viewports, growing with the screen, capped at
+the desktop inset. `--usx-shell-padding-inline` is
+`clamp(8px, 2.5vw, 24px)` — 9px at 360px, 19px at 768px, 24px from
+960px up — and `--usx-page-padding-inline` / `-block` alias the
+shell tokens. Sidebar (`--usx-sidebar-padding-*`, item rows
+`--usx-sidebar-item-*`, width `--usx-reader-sidebar-width`), reader
+pane (`--usx-reader-padding-*`) and catalogue
+(`--usx-catalogue-gap`, `--usx-catalogue-card-padding`) ride the
+same scale; see [USX reader modes](USX-READER-MODES.md) for the
+table and ownership rules. The page frame, `main`,
 `.surface__content`, `.surface__header`, tab bars and topbars all
 consume these tokens (via the `--usx-surface-*-padding` aliases), so
-every surface insets by the same amount at the same viewport.
+every surface insets by the same amount at the same viewport, and
+no surface stacks its own clamp on a pane that already insets.
 The tabbed toolbar still spans the viewport width. Content inside
 `.surface__content` stays on the column, page, or double frame and
 sits centre-top.

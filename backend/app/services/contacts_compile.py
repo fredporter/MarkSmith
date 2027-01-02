@@ -363,6 +363,7 @@ def duplicate_summary(
     caller has them, otherwise they are rebuilt from the canonical records.
     """
     from snackbar.connections.reconcile import duplicate_candidates
+
     from app.services.contacts_dedupe import group_duplicates
 
     with_apple = [r for r in records if str(r.get("apple_id") or "").strip()]

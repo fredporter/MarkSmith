@@ -1,6 +1,6 @@
-"""Secret Store metadata for the Snackbar surface — never values.
+"""Secret Store metadata for the SnackMachine surface — never values.
 
-Snackbar owns secrets (macOS Keychain, broker ``snackbar.secrets``).
+SnackMachine owns secrets (macOS Keychain, broker ``snackbar.secrets``).
 This module reports only metadata: registered namespaces, per-product
 and per-client counts, presence probes (``exists`` — which never reads
 a value), broker health, and the audit-log tail (ts/action/namespace/
@@ -94,7 +94,7 @@ def metadata(broker: Any = None, store: Any = None,
     status = store.status()
     return {
         "broker": {
-            "owner": "Snackbar",
+            "owner": "SnackMachine",
             "broker": "snackbar.secrets",
             "client": CLIENT,
             "status": "degraded" if probe_errors else "ok",

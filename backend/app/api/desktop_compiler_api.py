@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 from aiohttp import web
 
+
 # ---------------------------------------------------------------- schema ---
 # (name, group, label, kind, default, choices-or-(min,max))
 # kind: enum | int | bool | string | color | list
@@ -55,7 +56,7 @@ VARIABLES: tuple[Var, ...] = (
         ("cinnamon", "xfce")),
     Var("DESKTOP_WALLPAPER", "Desktop", "Wallpaper", "enum", "system7-pattern",
         ("system7-pattern", "flat-gradient", "solid", "none")),
-    Var("DESKTOP_ICON_SIZE", "Desktop", "Desktop icon size (px)", "int", 48, bounds=(24, 96)),
+    Var("DESKTOP_ICON_SIZE", "Desktop", "Desktop icon size (px)", "int", 64, bounds=(24, 96)),
     Var("DESKTOP_SHOW_ICONS", "Desktop", "Show desktop icons", "bool", True),
     # Bootstrap colours (semantic names, hex values)
     Var("DESKTOP_COLOR_PRIMARY", "Colours", "Bootstrap primary", "color", "#0d6efd"),
@@ -98,6 +99,27 @@ VARIABLES: tuple[Var, ...] = (
     Var("DESKTOP_BROWSER_HOMEPAGE", "Apps", "Browser homepage", "string", "about:blank"),
     Var("DESKTOP_TERMINAL", "Apps", "Terminal", "enum", "sonic-terminal",
         ("sonic-terminal", "gnome-terminal", "xfce4-terminal")),
+    # Finder (Nemo) + Classic Modern v1.0 style
+    Var("DESKTOP_THEME_VERSION", "Classic Modern", "Theme pack version", "string", "1.0.0"),
+    Var("DESKTOP_BORDER_STYLE", "Classic Modern", "Border style", "enum", "flat-mono",
+        ("flat-mono", "bevel")),
+    Var("DESKTOP_PATTERN", "Classic Modern", "Desktop pattern", "enum", "mono-dither-50",
+        ("mono-dither-50", "dots", "diagonal", "weave", "bricks", "pinstripe")),
+    Var("DESKTOP_FONT_DESKTOP_ICONS", "Classic Modern", "Desktop icon label font", "string", "ChicagoFLF 14"),
+    Var("DESKTOP_ICON_LABEL_STYLE", "Classic Modern", "Desktop label style", "enum",
+        "white-plaque-black-text", ("white-plaque-black-text", "plain")),
+    Var("DESKTOP_FONT_MENU_TOOLBAR", "Classic Modern", "Menu/toolbar font", "string", "ChicagoFLF 12"),
+    Var("DESKTOP_TOOLBAR_BUTTON", "Classic Modern", "Toolbar button (px)", "int", 28, bounds=(20, 48)),
+    Var("DESKTOP_TOOLBAR_ICON", "Classic Modern", "Toolbar icon (px)", "int", 20, bounds=(12, 32)),
+    Var("DESKTOP_NEMO_ICON_ZOOM", "Finder", "Finder icon zoom", "enum", "large",
+        ("smaller", "small", "standard", "large")),
+    Var("DESKTOP_NEMO_THUMBNAIL_SIZE", "Finder", "Finder thumbnail (px)", "int", 64, bounds=(24, 128)),
+    Var("DESKTOP_NEMO_TOOLBAR_BUTTON", "Finder", "Finder toolbar button (px)", "int", 28, bounds=(20, 48)),
+    Var("DESKTOP_NEMO_TOOLBAR_ICON", "Finder", "Finder toolbar icon (px)", "int", 20, bounds=(12, 32)),
+    Var("DESKTOP_NEMO_SCROLLBAR_WIDTH", "Finder", "Finder scrollbar (px)", "int", 10, bounds=(6, 24)),
+    Var("DESKTOP_TITLEBAR_FONT", "Finder", "Titlebar font", "string", "ChicagoFLF 14"),
+    Var("DESKTOP_TITLEBAR_STYLE", "Finder", "Titlebar style", "enum", "system7-pinstripe-centred",
+        ("system7-pinstripe-centred", "plain")),
     # Ventoy / USB
     Var("VENTOY_MENU_STYLE", "Ventoy & USB", "Ventoy menu", "enum", "sonic-terminal",
         ("sonic-terminal", "classic-modern", "flat-modern", "stock")),
@@ -109,7 +131,7 @@ VARIABLES: tuple[Var, ...] = (
         ("exfat", "fat32", "ntfs")),
 )
 BY_NAME = {v.name: v for v in VARIABLES}
-SECTIONS = ("variables", "desktop", "theme", "fonts", "panel", "apps", "ventoy", "usb")
+SECTIONS = ("variables", "desktop", "theme", "fonts", "panel", "apps", "ventoy", "usb", "finder")
 VAR_RE = re.compile(r"\$\{?([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)\}?")
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 BANNED_GENERIC = {"NAME", "PORT", "ROOT", "BASE", "API", "WORKSPACE", "SPOOL", "BUFFER"}
@@ -170,6 +192,18 @@ def render_sheet(vals: dict, prose: str = "") -> str:
         "", "[apps]",
         'installed = "$DESKTOP_APPS"', 'browser = "$DESKTOP_BROWSER"',
         'homepage = "$DESKTOP_BROWSER_HOMEPAGE"', 'terminal = "$DESKTOP_TERMINAL"',
+        "", "[finder]",
+        'icon_zoom = "$DESKTOP_NEMO_ICON_ZOOM"',
+        'thumbnail_size = "$DESKTOP_NEMO_THUMBNAIL_SIZE"',
+        'toolbar_button = "$DESKTOP_NEMO_TOOLBAR_BUTTON"',
+        'toolbar_icon = "$DESKTOP_NEMO_TOOLBAR_ICON"',
+        'scrollbar_width = "$DESKTOP_NEMO_SCROLLBAR_WIDTH"',
+        'titlebar_font = "$DESKTOP_TITLEBAR_FONT"',
+        'desktop_icon_font = "$DESKTOP_FONT_DESKTOP_ICONS"',
+        'menu_toolbar_font = "$DESKTOP_FONT_MENU_TOOLBAR"',
+        'border_style = "$DESKTOP_BORDER_STYLE"',
+        'pattern = "$DESKTOP_PATTERN"',
+        'theme_version = "$DESKTOP_THEME_VERSION"',
         "", "[ventoy]",
         'menu_style = "$VENTOY_MENU_STYLE"', 'timeout_seconds = "$VENTOY_TIMEOUT_SECONDS"',
         'default_image = "$VENTOY_DEFAULT_IMAGE"', 'persistence = "$VENTOY_PERSISTENCE"',

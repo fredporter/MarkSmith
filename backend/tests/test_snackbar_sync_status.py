@@ -1,4 +1,4 @@
-"""K04 subtask 3: Snackbar sync status surfaces plans without building an adapter."""
+"""K04 subtask 3: SnackMachine sync status surfaces plans without building an adapter."""
 
 from __future__ import annotations
 

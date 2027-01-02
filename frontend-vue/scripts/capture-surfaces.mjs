@@ -39,6 +39,7 @@ const ROUTES = [
   { name: 'workflow', path: '/workflow' },
   { name: 'snackbar', path: '/snackbar' },
   { name: 'system', path: '/system' },
+  { name: 'server-network', path: '/server?tab=network' },
   // uCode tabs, in the approved product order. Tab ids are the live route
   // query values used by UCodeSurface.vue, so a capture names the same tab a
   // reviewer opens by hand.

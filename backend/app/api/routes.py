@@ -13,6 +13,11 @@ DASHBOARD_STORE_KEY = web.AppKey("_dashboard_store", object)
 log = logging.getLogger("ucore")
 
 
+async def handle_api_health(request: web.Request) -> web.Response:
+    """GET /api/health — liveness probe used by hosts, probes and installers."""
+    return web.json_response({"status": "ok"})
+
+
 def register_routes(app: web.Application) -> None:
     """Register all non-core API routes and surface extensions."""
 
@@ -141,8 +146,18 @@ def register_routes(app: web.Application) -> None:
     from .agent_shells_api import register_agent_shells_routes
     register_agent_shells_routes(app)
 
+    # Route-as-MCP descriptors — one route, three faces (docs/ROUTE-AS-MCP.md)
+    from .route_descriptors import register_route_descriptor_routes
+    register_route_descriptor_routes(app)
+
     from .home_ssh_api import register_home_ssh_routes
     register_home_ssh_routes(app)
+
+    from .network_api import register_network_routes
+    register_network_routes(app)
+
+    from .peer_secrets_api import register_peer_secrets_routes
+    register_peer_secrets_routes(app)
 
     # Central config
     app.router.add_get("/api/config", handle_get_config)
@@ -309,8 +324,8 @@ def register_routes(app: web.Application) -> None:
         handle_binder_audit,
         handle_binder_authorise,
         handle_binder_create,
-        handle_binder_decisions_get,
         handle_binder_dashboard,
+        handle_binder_decisions_get,
         handle_binder_decisions_post,
         handle_binder_delete,
         handle_binder_draft_update,
@@ -363,9 +378,9 @@ def register_routes(app: web.Application) -> None:
 
         register_snack_routes(app)
     except ImportError as e:
-        log.warning("Snack routes unavailable without Snackbar: %s", e)
+        log.warning("Snack routes unavailable without SnackMachine: %s", e)
 
-    # ── Snackbar Launchers & Activity ──────────────────────────────
+    # ── SnackMachine Launchers & Activity ──────────────────────────────
     try:
         from snackbar.modules_pkg.modules.launchers import register as register_launcher_routes
 
@@ -587,14 +602,14 @@ def register_routes(app: web.Application) -> None:
 
     # ── uCodePlus API (Vector Illustration & GridCore Engine) ──────────
 
-    # ── Feedmachine dispatch + interests (Feedmachine-owned routes) ──
+    # ── FeedMaster dispatch + interests (FeedMaster-owned routes) ──
     try:
         from .feedmachine_adapter import register_feedmachine_routes
 
         register_feedmachine_routes(app)
-        log.debug("Feedmachine dispatch/interests routes registered")
+        log.debug("FeedMaster dispatch/interests routes registered")
     except ImportError as e:
-        log.warning("Feedmachine routes not available: %s", e)
+        log.warning("FeedMaster routes not available: %s", e)
 
     # ── BitChat & Decentralized Mesh Transport API ───────────────────
     try:
@@ -676,7 +691,7 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Contract registry routes not available: %s", e)
 
-    # ── Snackbar Inbox API (ac963 S1: durable staging + Binder attach) ──
+    # ── SnackMachine Inbox API (ac963 S1: durable staging + Binder attach) ──
     try:
         from .inbox_api import register_inbox_routes
 
@@ -688,7 +703,6 @@ def register_routes(app: web.Application) -> None:
     # ── Advanced Tools Catalogue (K13: labelled Wizard-workspace read model) ──
     try:
         from .advanced_tools_api import register_advanced_tools_routes
-
         from .developer_api import wizard_dev_enabled
 
         if wizard_dev_enabled(): register_advanced_tools_routes(app)
@@ -705,8 +719,8 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Engineering Kanban routes not available: %s", e)
 
-    try:
-        from .markup_api import register_markup_routes
-        register_markup_routes(app)
-    except ImportError as e:
-        log.debug("Markup routes not available: %s", e)
+    # Decision + Meal binder UIs (User Workflow, markdown-backed)
+    from .binder_uis_api import register_binder_uis_routes
+    register_binder_uis_routes(app)
+
+    app.router.add_get("/api/health", handle_api_health)

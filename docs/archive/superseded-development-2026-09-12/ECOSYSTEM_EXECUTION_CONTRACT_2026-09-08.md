@@ -1,10 +1,10 @@
-> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
+> Archived 12 September 2026. Historical implementation evidence only; Dev Mode/internal IDE delivery direction is superseded. Start with the [current Gemini handover](../../developer-notes/HANDOVER_GEMINI_PRODUCT_REFACTOR_2026-09-12.md). Relative Markdown links below were rebased; prose and recorded claims are preserved, not recertified.
 
 # Ecosystem execution contract: Skills, harness and release gates
 
 Date: 2026-09-08
 Status: Proposed enforcement design for review; no runtime changes in this update
-Parent: [Local-first execution lanes](../../LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
+Parent: [Local-first execution lanes](../../developer-notes/LOCAL_FIRST_EXECUTION_LANES_BRIEF_2026-09-08.md)
 Scope: USX surfaces, publishing, Actions, Skills, Snacks, uCode and agent execution
 
 ## Core rule

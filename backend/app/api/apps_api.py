@@ -1,4 +1,4 @@
-"""Snackbar-owned local exchange endpoints (/api/apps lives in catalogue)."""
+"""SnackMachine-owned local exchange endpoints (/api/apps lives in catalogue)."""
 
 import asyncio
 
@@ -12,7 +12,7 @@ except ImportError:
 
 def _collection_store():
     if CollectionStore is None:
-        raise web.HTTPServiceUnavailable(text="Snackbar is not installed")
+        raise web.HTTPServiceUnavailable(text="SnackMachine is not installed")
     return CollectionStore
 
 
@@ -23,7 +23,7 @@ def owner(request):
 
 
 def _sync_status_payload(profile):
-    """Snackbar status with the same plan/capability view Connections already has.
+    """SnackMachine status with the same plan/capability view Connections already has.
 
     Additive over the previous payload: plans come from ``sync_plan`` (local state
     only, no adapter constructed), capabilities from the declared contract, and
@@ -231,8 +231,9 @@ async def messages_import(request):
     body = await request.json()
     if not isinstance(body, dict):
         raise web.HTTPBadRequest(text="Expected an object")
-    from app.services.device_sync_points import MESSAGE_FIELDS, read_collections
     from snackbar.connections.messages import is_allowlisted, normalise, record_key
+
+    from app.services.device_sync_points import MESSAGE_FIELDS, read_collections
     source, binder = str(body.get("source", "")), str(body.get("binder", ""))
     if source not in MESSAGE_FIELDS or source == "imessage":
         raise web.HTTPBadRequest(text="Source must be whatsapp, messenger or instagram")

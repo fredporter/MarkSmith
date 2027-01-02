@@ -1,6 +1,6 @@
 <template>
   <section class="wf-feeds wf-zen-surface">
-    <UsxTopRow title="Feeds" description="Incoming and outgoing feeds, normalised by Feedmachine. Review signals here, route only what matters into missions."
+    <UsxTopRow title="Feeds" description="Incoming and outgoing feeds, normalised by FeedMaster. Review signals here, route only what matters into missions."
       v-model:view="viewMode" view-label="Feed list or card view">
       <template #actions>
         <button class="usx-btn" type="button" :disabled="loading" @click="load"><UIcon name="refresh" /> Refresh</button>

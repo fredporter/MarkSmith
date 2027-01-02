@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from snackbar.connections.engine import SyncEngine
 from snackbar.connections.store import CollectionStore
 

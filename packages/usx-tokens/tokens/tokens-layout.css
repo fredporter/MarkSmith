@@ -30,10 +30,36 @@
     var(--usx-layout-col-min) + 2 * var(--usx-page-padding-inline-compact)
   );
 
+  /* ===== RESPONSIVE SPACING SCALE (Fred, 2026-12-27) =====
+     Minimal but never zero on small viewports, growing with the
+     screen, capped at the desktop inset. One scale for shell, main,
+     sidebar, reader and catalogue: surfaces consume these tokens and
+     never stack their own clamp/padding on top (double padding is
+     what made sidebars fat and mains gappy). The frame owns the
+     outer inset; the pane owns the reader inset; prose owns none.
+     360px -> shell 9px / sidebar 8px / reader 16px
+     768px -> shell 19px / sidebar 12px / reader 23px
+     1280px -> shell 24px / sidebar 16px / reader 32px (caps) */
+  --usx-shell-padding-inline: clamp(var(--usx-spacing-sm), 2.5vw, var(--usx-spacing-lg));
+  --usx-shell-padding-block: clamp(var(--usx-spacing-sm), 2vw, var(--usx-spacing-lg));
+  --usx-main-padding-inline: var(--usx-shell-padding-inline);
+  --usx-main-padding-block: var(--usx-shell-padding-block);
+  --usx-sidebar-padding-inline: clamp(var(--usx-spacing-sm), 1.5vw, var(--usx-spacing-md));
+  --usx-sidebar-padding-block: clamp(var(--usx-spacing-sm), 1.5vw, var(--usx-spacing-md));
+  --usx-sidebar-item-padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  --usx-sidebar-item-min-height: var(--usx-touch-min-sm);
+  --usx-reader-sidebar-width: clamp(11rem, 24%, var(--usx-sidebar-width));
+  --usx-reader-padding-inline: clamp(var(--usx-spacing-md), 3vw, var(--usx-spacing-xl));
+  --usx-reader-padding-block: clamp(var(--usx-spacing-md), 2.5vw, var(--usx-spacing-lg));
+  --usx-catalogue-gap: clamp(var(--usx-spacing-sm), 2vw, var(--usx-spacing-md));
+  --usx-catalogue-card-padding: clamp(var(--usx-spacing-md), 2vw, var(--usx-spacing-lg));
+  --usx-toolbar-padding: var(--usx-spacing-xs) var(--usx-shell-padding-inline);
+  --usx-toolbar-gap: var(--usx-spacing-sm);
+
   /* ===== SHARED OUTER PADDING ===== */
-  --usx-page-padding-inline: var(--usx-spacing-lg);
-  --usx-page-padding-inline-compact: var(--usx-spacing-md);
-  --usx-page-padding-block: var(--usx-spacing-lg);
+  --usx-page-padding-inline: var(--usx-shell-padding-inline);
+  --usx-page-padding-inline-compact: var(--usx-spacing-sm);
+  --usx-page-padding-block: var(--usx-shell-padding-block);
 
   /* ===== INTERNAL GAP + COLUMN TRACKS ===== */
   --usx-page-gap: var(--usx-spacing-lg);
@@ -41,13 +67,6 @@
   /* A column never gets narrower than this; below the class minimum
      the column count steps down instead of squeezing tracks. */
   --usx-layout-col-min: var(--usx-grid-min-col-width);
-  /* Widest a track gets: the 4-col track inside the full frame. */
-  --usx-layout-col-max: calc(
-    (
-        var(--usx-page-max-width) - 2 * var(--usx-page-padding-inline) - 3 *
-          var(--usx-page-gap)
-      ) / 4
-  );
 
   /* ===== SHELL CLASS MIN / MAX WIDTHS ===== */
   /* Min = narrowest frame that still fits that many minimum columns
@@ -94,7 +113,6 @@
   /* Cards size to their column track, not their content. */
   --usx-page-card-min-width: var(--usx-layout-col-min);
   --usx-page-card-padding: var(--usx-spacing-lg);
-  --usx-page-card-gap: var(--usx-page-gap);
 }
 
 /* Compact outer padding + gap at and below the medium breakpoint
@@ -105,7 +123,7 @@
    together. */
 @media (max-width: 768px) {
   :root {
-    --usx-page-padding-inline: var(--usx-page-padding-inline-compact);
+    /* Outer padding is the clamp scale above; only the gap steps. */
     --usx-page-gap: var(--usx-page-gap-compact);
   }
 }

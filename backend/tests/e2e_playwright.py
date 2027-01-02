@@ -3,7 +3,7 @@
 Tests complete user workflows:
 - Backend startup and health check
 - Frontend load and rendering
-- Popcorn menu interaction
+- SnackBar interaction
 - API endpoints
 - Error recovery
 
@@ -225,7 +225,7 @@ async def test_frontend_handles_offline(page: Page):
     await page.wait_for_timeout(1000)
 
 
-# ─── Popcorn Menu Tests (macOS only) ───────────────────────────────
+# ─── SnackBar Tests (macOS only) ───────────────────────────────
 
 
 @pytest.mark.asyncio

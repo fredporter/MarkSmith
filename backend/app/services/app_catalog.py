@@ -35,7 +35,7 @@ def catalog():
             "points": ["Mail", "News"],
             "mode": "eml-import",
             "available": True,
-            "description": "Import a saved Betterbird message (.eml) through Snackbar. Betterbird owns Linux mail and news accounts.",
+            "description": "Import a saved Betterbird message (.eml) through SnackMachine. Betterbird owns Linux mail and news accounts.",
             "url": "https://www.betterbird.eu/",
         },
         {
@@ -85,7 +85,7 @@ def catalog():
             "points": ["Files"],
             "mode": "folder-workflow",
             "available": False,
-            "description": "Optional app-managed file mirroring. Choose files available offline; .gdoc/.gsheet shortcuts are not full document content. Use the local file handoff in Snackbar.",
+            "description": "Optional app-managed file mirroring. Choose files available offline; .gdoc/.gsheet shortcuts are not full document content. Use the local file handoff in SnackMachine.",
             "url": "https://www.google.com/drive/download/",
         },
     ]

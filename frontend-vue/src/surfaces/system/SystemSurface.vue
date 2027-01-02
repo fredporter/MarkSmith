@@ -156,8 +156,8 @@
       </div>
       <div v-if="currentTab === 'space'" class="system-panel system-tab-shell">
         <h2 class="surface__panel-title">Space Settings</h2>
-        <!-- Entry 55: Feedmachine Space settings render in place
-             here; Feedmachine's old workspace links redirect to this tab. -->
+        <!-- Entry 55: FeedMaster Space settings render in place
+             here; FeedMaster's old workspace links redirect to this tab. -->
         <SpaceSettingsPanel />
       </div>
       <div v-if="currentTab === 'advanced'" class="system-panel system-tab-shell">
@@ -246,6 +246,7 @@
         </section>
         <AgentShellsPanel />
         <AdvancedToolsPanel />
+        <WikiReviewQueuePanel />
         <DevSkillsPanel />
           <section class="system-panel settings-card" aria-labelledby="github-profile-heading">
             <h2 id="github-profile-heading" class="surface__panel-title">GitHub</h2>
@@ -253,7 +254,7 @@
               <UIcon name="open_in_new" aria-hidden="true" /> Sign in to GitHub
             </a>
             <p class="system-muted-copy">For Git and Actions on this device, sign in on the host with <code>gh auth login</code>.</p>
-            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in Snackbar Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
+            <p class="system-muted-copy">{{ loadingSecrets ? 'Checking API token…' : secrets.some(secret => secret.key === 'GITHUB_TOKEN') ? 'API token stored in SnackMachine Secret Store.' : 'Add an API token for uCore integrations.' }}</p>
             <form @submit.prevent="saveGitHubProfileToken">
               <label for="profile-github-token">GitHub API token</label>
               <div class="profile-card-actions">
@@ -318,7 +319,7 @@
               class="usx-btn system-action-btn"
               @click="goTo('/snackbar?tab=automation')"
             >
-              Open Snackbar Routines
+              Open SnackMachine Routines
             </button>
           </div>
         </div>
@@ -441,10 +442,10 @@
 import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 
 // Reconciled 2026-12-17: System owns only User/Device settings + Wizard tools.
-// Interests/Feeds -> Feedmachine (/feeds), Skills -> SnackMachine catalogue,
+// Interests/Feeds -> FeedMaster (/feeds), Skills -> SnackShack catalogue,
 // Pages -> Server > System Pages. Space settings render in place in
 // the Space tab (entry 55, 2026-12-25; Workspace became Space the same
-// day); Feedmachine links redirect here.
+// day); FeedMaster links redirect here.
 export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User Settings", icon: "person" },
   { id: "preferences", label: "Device Settings", icon: "devices" },
@@ -467,6 +468,7 @@ import SnackbarSnacksPanel from "../snackbar/panels/SnackbarSnacksPanel.vue";
 import FeedsPanel from "../workflow/panels/FeedsPanel.vue";
 import SyncHealthPanel from "./SyncHealthPanel.vue";
 import AdvancedToolsPanel from "./AdvancedToolsPanel.vue";
+import WikiReviewQueuePanel from "../developer/WikiReviewQueuePanel.vue";
 import AgentShellsPanel from "../sonic/AgentShellsPanel.vue";
 import DevSkillsPanel from "../workflow/panels/DevSkillsPanel.vue";
 import WorkflowSkillsPanel from "../workflow/panels/WorkflowSkillsPanel.vue";
@@ -690,7 +692,7 @@ async function addSecret() {
     newSecretKey.value = "";
     newSecretValue.value = "";
     showAddSecret.value = false;
-    secretSaved.value = `${key} saved to the Snackbar Secret Store.`;
+    secretSaved.value = `${key} saved to the SnackMachine Secret Store.`;
   } catch {
     secretSaveError.value = "The local secret service is unavailable. Check the connection and retry.";
   } finally {
@@ -1186,6 +1188,24 @@ watch(() => identityStore.authenticated, authenticated => {
   );
   margin-inline: auto;
   box-sizing: border-box;
+}
+/* Bounded height chain: shell main is overflow-hidden when a
+   surface provides .surface__content, so content must be the
+   one scroller or tall tabs (Setup) clip with no scroll. */
+.surface {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.surface--tab-nav-vertical {
+  flex-direction: row;
+}
+.surface__content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
 }
 .system-tab-shell {
   min-width: 0;

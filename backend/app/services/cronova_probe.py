@@ -503,15 +503,15 @@ def registration_contract() -> dict:
         "pin_behaviour": "a version that is not the pinned one is degraded, never up",
         "authority": "uFlow owns schedules, grants, run ids and receipts; Cronova owns the clock",
         "forbidden": [
-            "a new popcorn menu id (popcorn_menu.FIELDS is a closed four-item vocabulary)",
+            "a new SnackBar id (popcorn_menu.FIELDS is a closed four-item vocabulary)",
             "restart from the service registry before milestone 4 drain and rollback",
-            "triggering a run from Snackbar or the menu bar",
+            "triggering a run from SnackMachine or the menu bar",
             "exposing the console beyond loopback while authentication is disabled",
         ],
         "surfaces": [
             "/server?tab=services (canonical service health)",
             "Popcorn Services Health item (existing id, no new menu entry)",
-            "Snackbar Routines tab (read-only block)",
+            "SnackMachine Routines tab (read-only block)",
         ],
     }
 

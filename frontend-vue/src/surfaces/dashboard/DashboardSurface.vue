@@ -81,8 +81,8 @@ const HUB_TABS = [
   { id: "dashboard", label: "Dashboard", icon: "home" },
   { id: "workflow", label: "Workflow", icon: "schedule" },
   { id: "server", label: "Server", icon: "dns" },
-  { id: "snackbar", label: "Snackbar", icon: "storefront" },
-  { id: "feedmachine", label: "Feedmachine", icon: "rss_feed" },
+  { id: "snackbar", label: "SnackMachine", icon: "storefront" },
+  { id: "feedmachine", label: "FeedMaster", icon: "rss_feed" },
 ];
 
 const activeHubTab = ref("dashboard");
@@ -105,7 +105,7 @@ watch(activeHubTab, (tabId) => {
   if (path) router.push(path);
 });
 
-// Social lives in Feedmachine now; /?tab=social redirects there in the router.
+// Social lives in FeedMaster now; /?tab=social redirects there in the router.
 watch(() => route.query.tab, () => {
   activeHubTab.value = "dashboard";
 });
@@ -144,7 +144,7 @@ const SURFACE_CARD_DATA: Record<
   },
   server: { title: "Server", description: "Local infrastructure and storage", icon: "dns", route: "/server", color: "var(--usx-color-info)" },
   snackbar: {
-    title: "Snackbar",
+    title: "SnackMachine",
     description: "Services and automation",
     icon: "dns",
     route: "/snackbar",
@@ -862,9 +862,12 @@ function navigate(route: string) {
 </style>
 
 <style scoped>
-/* Horizontal only: in vertical mode the nav is the left column of a flex
-   row, so width:100% (with flex-shrink:0 on the nav) crushes the main
-   content to its padding. Vertical nav sizes to its labels instead. */
+/* Top tabs bar full width: horizontal nav spans the whole surface
+   edge to edge; only the card grid below keeps the page frame. In
+   vertical mode the nav is the left column of a flex row, so
+   width:100% (with flex-shrink:0 on the nav) would crush the main
+   content to its padding; vertical nav sizes to its labels instead. */
+
 .surface:not(.surface--tab-nav-vertical) :deep(.surface-tab-nav) { max-width: none; margin-inline: 0; width: 100%; }
 .surface--tab-nav-vertical :deep(.surface-tab-nav) { width: auto; max-width: none; margin-inline: 0; }
 .surface--tab-nav-vertical .surface__content { min-width: 0; }

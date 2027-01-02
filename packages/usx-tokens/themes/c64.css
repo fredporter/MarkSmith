@@ -29,15 +29,12 @@
   --usx-color-on-primary: #0000aa;
 
   --usx-color-secondary: #aa88ff;
-  --usx-color-secondary-hover: #ccbbff;
-  --usx-color-on-secondary: #0000aa;
 
   --usx-color-success: #88ff88;
   --usx-color-success-hover: #aaffaa;
   --usx-color-on-success: #0000aa;
 
   --usx-color-warning: #ffcc88;
-  --usx-color-warning-hover: #ffddaa;
   --usx-color-on-warning: #0000aa;
 
   --usx-color-danger: #ff8888;
@@ -45,12 +42,10 @@
   --usx-color-on-danger: #0000aa;
 
   --usx-color-info: #88ffff;
-  --usx-color-info-hover: #aaffff;
   --usx-color-on-info: #0000aa;
 
   --usx-color-accent: #ff88ff;
   --usx-color-accent-hover: #ffaaff;
-  --usx-color-on-accent: #0000aa;
 
   /* ===== TYPOGRAPHY ===== */
   --usx-font-family-sans: 'Courier New', monospace;

@@ -7,9 +7,9 @@ import json
 import pytest
 from aiohttp.streams import StreamReader
 from aiohttp.test_utils import make_mocked_request
+from snackbar.connections.store import CollectionStore
 
 import app.api.apps_api as apps_api
-from snackbar.connections.store import CollectionStore
 from app.services.standard_handoff import MAX_BYTES
 
 VCARD = b"BEGIN:VCARD\nVERSION:3.0\nFN:Api Person\nEMAIL:api@example.invalid\nUID:api-1\nEND:VCARD\n"

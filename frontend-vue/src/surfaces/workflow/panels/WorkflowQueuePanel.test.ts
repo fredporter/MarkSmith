@@ -3,6 +3,7 @@ import { flushPromises, mount, shallowMount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { expect, it, vi } from 'vitest';
 import { useWorkflowStore, type WorkflowRun } from '../../../stores/workflow';
+import { useSettingsStore } from '../../../stores/settings';
 import WorkflowQueuePanel from './WorkflowQueuePanel.vue';
 
 it('shows persisted runs by status with their existing resume actions and evidence', async () => {
@@ -59,13 +60,22 @@ it('shows unified background jobs by bucket with source and mission IDs, read-on
   const wrapper = shallowMount(WorkflowQueuePanel, {
     global: { plugins: [pinia], stubs: { RouterLink: true, BrowserUISurface: { template: '<div />', methods: { refreshQueue() {} } } } },
   });
-  const jobs = wrapper.get('[aria-label="Background jobs"]');
+  // Developer Mode OFF: user queue only — system model/sync jobs are hidden.
+  let jobs = wrapper.get('[aria-label="Background jobs"]');
+  expect(jobs.get('[aria-label="Executing"]').text()).toContain('https://example.com');
+  expect(jobs.text()).not.toContain('Download m:1b');
+  expect(jobs.text()).not.toContain('executor lost');
+
+  // Developer Mode ON: developer queue only — the user research job is hidden.
+  useSettingsStore().setAdvancedView(true);
+  await flushPromises();
+  jobs = wrapper.get('[aria-label="Background jobs"]');
   // Queued (Ready) is distinct from executing jobs.
   expect(jobs.get('[aria-label="Queued"]').text()).toContain('Download m:1b');
   expect(jobs.get('[aria-label="Queued"]').text()).toContain('md-1');
   expect(jobs.get('[aria-label="Queued"]').text()).toContain('mission-1');
   expect(jobs.get('[aria-label="Queued"]').text()).toContain('Retries automatically');
-  expect(jobs.get('[aria-label="Executing"]').text()).toContain('https://example.com');
+  expect(jobs.text()).not.toContain('https://example.com');
   expect(jobs.get('[aria-label="Needs attention"]').text()).toContain('executor lost');
   // Mutating actions remain in the per-source panels: no buttons in the jobs section.
   expect(jobs.findAll('button')).toHaveLength(0);

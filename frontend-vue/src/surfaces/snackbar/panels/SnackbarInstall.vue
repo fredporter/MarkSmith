@@ -1,10 +1,10 @@
 <template>
   <section aria-labelledby="install-heading">
-    <h2 id="install-heading">Install Snackbar on macOS</h2>
+    <h2 id="install-heading">Install SnackMachine on macOS</h2>
     <p>Run these commands in Terminal from your uCore checkout.</p>
-    <h3>Popcorn menu bar</h3>
+    <h3>SnackBar</h3>
     <pre><code>bash scripts/install_ucore_menu_launchd.sh</code></pre>
-    <p>Install uCore and its backend environment first. Open Clipboard from the Popcorn menu or press Control–Command–V.</p>
+    <p>Install MarkSmith and its backend environment first. Open Clipboard from the SnackBar or press Control–Command–V.</p>
     <h3>Safari web app</h3>
     <pre><code>bash scripts/enable-engineering-https.sh install</code></pre>
     <p>Use macOS Sonoma or later, with the local mkcert certificate trusted. Choose File → Add to Dock in Safari. Keep the local HTTPS instance running while using the app.</p>

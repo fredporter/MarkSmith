@@ -1,4 +1,4 @@
-# Snackbar capability review for the knowledge sprint
+# SnackMachine capability review for the knowledge sprint
 
 This review traces the current source from visible controls through API
 handlers and services. It includes focused test evidence. Live provider
@@ -11,11 +11,11 @@ sync, Ollama generation and production operations require live qualification.
 | Snacks and Available skills | Lists system Snacks and backend skills from the executable registry. Runs actions and displays their returned results. Skills can expose source for inspection. | Supports maintenance and lookup. The generic Run control sends an empty payload, so it cannot select a research batch, evidence manifest or edition root. |
 | Routines | Displays the pending Snack event queue with a manual refresh. Its embedded heading is Feeds. | Currently an event monitor. The separate maintenance scheduler already defines Vault Sync, docs mirror sync and other recurring jobs. This tab provides no schedule controls or combined run history. |
 | Assistant | Discovers installed local Ollama models and passes explicitly supplied material through roles using one model. Offers a Markdown download and an explicit model pull. | Useful for drafting and a second pass on curated material. Source retrieval, citation verification, reuse review, and evidence validation remain separate steps. |
-| Logs and Server | A direct Snackbar logs route and separate Server views expose operational logs and service health. | Useful for diagnosing service failures. An edition verification receipt belongs with the Workflow run and package manifest. |
+| Logs and Server | A direct SnackMachine logs route and separate Server views expose operational logs and service health. | Useful for diagnosing service failures. An edition verification receipt belongs with the Workflow run and package manifest. |
 
 ## Capability and authority
 
-The [active Snackbar surface](../../frontend-vue/src/surfaces/snackbar/SnackbarSurface.vue)
+The [active SnackMachine surface](../../frontend-vue/src/surfaces/snackbar/SnackbarSurface.vue)
 mounts five visible tabs. Legacy panels in the directory are insufficient
 evidence of a visible capability. The [activity feed](../../frontend-vue/src/surfaces/workflow/panels/FeedsPanel.vue)
 and [Routines view](../../frontend-vue/src/surfaces/snackbar/panels/SnackbarFeedsPanel.vue)
@@ -44,7 +44,7 @@ server-side scope checks and an authenticated Workflow dispatch. See
 ## Fit with the completion gate
 
 - **Core scope and edition packaging, K1–K2.** The maintainer skill and
-  publisher own review, digest checks and artifact creation. Snackbar
+  publisher own review, digest checks and artifact creation. SnackMachine
   can surface a read-only receipt if an existing Workflow run provides it.
 - **User Vault seed and shared intake, K3–K4.** Workflow owns the
   Sandbox seed, file import and Binder review. Feeds can supply a lead.
@@ -53,7 +53,7 @@ server-side scope checks and an authenticated Workflow dispatch. See
   contract before exposing it as a runtime action.
 - **Browser and release qualification, K5.** Use Workflow and the
   documentation reader to verify the same packaged edition and seeded
-  vault. Snackbar can show connection or model readiness during that
+  vault. SnackMachine can show connection or model readiness during that
   run. Production approval and rollback evidence belong to the release.
 
 For the sprint, prioritise accurate Routines status and the Feeds handoff
@@ -87,7 +87,7 @@ the existing scheduler configuration.
 | --- | --- | --- |
 | Local Snacks | Markdown formatting and validation; Apple reminders, mail and contact badges, Notes and Calendar launchers; Apple Intelligence shortcuts | Apple commands require native permissions. The generic executable dispatcher now forwards text to the same handler as the dedicated Snack endpoint. Contact VIP badge heuristics are distinct from Workflow contact metadata. |
 | External and cloud adapters | Apple and Google connections, local Ollama, feed intake, separate WordPress post transport | Keep provider operations behind Connections and publication behind Binder review, uFlow and uCore-Publish. Qualify disposable Google and Apple lists, Linux availability, and an approved disposable WordPress target. |
-| Internal Skills | Vault lookup/indexing, backup, sync, clipboard maintenance, workflow guard/audit/pause and spool retention | Snackbar's merged registry presents all entries as enabled. Its generic endpoint supplies a confirmation assertion without passing caller scope to the skill runner. Catalogue roots are descriptive at this boundary. Review the exposed set and enforce caller scope and allowed roots before adding user actions or adapters. |
+| Internal Skills | Vault lookup/indexing, backup, sync, clipboard maintenance, workflow guard/audit/pause and spool retention | SnackMachine's merged registry presents all entries as enabled. Its generic endpoint supplies a confirmation assertion without passing caller scope to the skill runner. Catalogue roots are descriptive at this boundary. Review the exposed set and enforce caller scope and allowed roots before adding user actions or adapters. |
 | Daily operations | Workflow Queue, maintenance scheduler and connection polling | Scheduled backup, Vault sync, Tasker sync, brain sync and clipboard maintenance all require execution authorization at the registry. Automatic jobs omit it and can show Needs approval. Decide and persist scoped opt-in for scheduled effects; exercise missed runs, retries and receipts under one scheduler. |
 | Vault storage | Binder documents, intake and user planning files | Activity, dispatches and feeds still have Vault writers. Classify user-facing records versus machine state and migrate the latter through their owners to UDOS_HOME before removing the old folders. Review legacy Binder placement on case-insensitive and case-sensitive volumes. |
 

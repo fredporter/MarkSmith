@@ -549,24 +549,12 @@
           <span v-if="selectedGlyphEntry" class="layer-map-selector__label">{{ selectedGlyphEntry.rendering }} · {{ selectedGlyphEntry.provenance }}</span>
         </aside>
         <div v-if="activeTab === 'teletext'" class="viewport-controls viewport-controls--teletext viewport-controls--above gridcore-ui" role="group" aria-label="Teletext controls">
-          <RouterLink v-if="teletextShowControls && isSonicCataloguePage(teletextPage)" class="usx-btn" to="/sonic">
+          <RouterLink v-if="isSonicCataloguePage(teletextPage)" class="usx-btn" to="/sonic">
             <UIcon name="usb" aria-hidden="true" /> SonicScrewdriver
           </RouterLink>
-          <button v-if="teletextShowControls && isSonicCataloguePage(teletextPage) && sonicCatalogueState === 'unavailable'"
+          <button v-if="isSonicCataloguePage(teletextPage) && sonicCatalogueState === 'unavailable'"
             class="usx-btn" type="button" @click="loadSonicTeletextCatalogue">Retry catalogue</button>
           <button
-            class="usx-btn layer-map-selector__btn teletext-controls-toggle"
-            type="button"
-            aria-label="Controls"
-            title="Teletext controls"
-            :class="{ active: teletextShowControls }"
-            :aria-expanded="teletextShowControls"
-            @click="toggleTeletextControls"
-          >
-            <UIcon name="tune" aria-hidden="true" />
-          </button>
-          <button
-            v-if="teletextShowControls"
             class="layer-map-selector__btn"
             :class="{ active: teletextMode === 'reader' }"
             @click="setTeletextMode('reader')"
@@ -574,23 +562,24 @@
             Reader
           </button>
           <button
-            v-if="teletextShowControls"
             class="layer-map-selector__btn"
             :class="{ active: teletextMode === 'graphics' }"
             @click="setTeletextMode('graphics')"
           >
             Graphics
           </button>
-          <button
-            v-if="teletextShowControls && teletextMode === 'reader'"
+          <select
+            v-if="teletextMode === 'reader'"
             class="layer-map-selector__btn"
-            :class="{ active: teletextShowKeypad }"
-            :aria-expanded="teletextShowKeypad"
-            aria-controls="teletext-keypad"
-            @click="teletextShowKeypad = !teletextShowKeypad"
+            aria-label="Teletext demo set"
+            :value="teletextDemoName"
+            @change="selectTeletextDemo(($event.target as HTMLSelectElement).value)"
           >
-            Keypad
-          </button>
+            <option value="">Reader pages</option>
+            <option v-for="set in teletextDemoSets" :key="set.name" :value="set.name">
+              {{ set.name }} · P{{ set.pages[0] }}
+            </option>
+          </select>
         </div>
         <div v-if="activeTab === 'terminal'" class="terminal-commands-bar">
           <span class="terminal-commands-bar__title">uCode Commands</span>
@@ -650,26 +639,8 @@
             <span>Australia</span>
           </button>
         </div>
-        <div v-if="activeTab === 'teletext' && ((teletextMode === 'reader' && teletextShowKeypad) || (teletextShowControls && teletextMode === 'graphics'))" class="viewport-controls viewport-controls--teletext viewport-controls--below gridcore-ui" role="group" aria-label="Teletext page tools">
-          <div
-            v-if="teletextMode === 'reader' && teletextShowKeypad"
-            id="teletext-keypad"
-            class="teletext-keypad"
-            aria-label="Teletext page keypad"
-          >
-            <span class="teletext-keypad__display" aria-live="polite">
-              {{ teletextReader.entry || `P${teletextPage}` }}
-            </span>
-            <button
-              v-for="digit in ['1','2','3','4','5','6','7','8','9','0']"
-              :key="digit"
-              class="usx-btn teletext-keypad__key"
-              :aria-label="`Enter page digit ${digit}`"
-              @click="enterTeletextKeypadDigit(digit)"
-            >{{ digit }}</button>
-            <button class="usx-btn teletext-keypad__key teletext-keypad__key--wide" @click="teletextGoBack">Back</button>
-          </div>
-          <template v-if="teletextShowControls && teletextMode === 'graphics'">
+        <div v-if="activeTab === 'teletext' && teletextMode === 'graphics'" class="viewport-controls viewport-controls--teletext viewport-controls--below gridcore-ui" role="group" aria-label="Teletext page tools">
+          <template v-if="teletextMode === 'graphics'">
             <div class="teletext-graphics-controls" aria-label="Teletext graphics tools">
               <section class="teletext-control-group">
                 <span class="teletext-control-group__title">Tool</span>
@@ -711,25 +682,6 @@
               @change="importTeletextImage"
             />
           </template>
-        </div>
-        <div v-if="activeTab === 'terminal'" class="viewport-controls viewport-controls--terminal viewport-controls--below gridcore-ui" role="group" aria-label="Terminal controls">
-          <button type="button" class="usx-btn layer-map-selector__btn teletext-controls-toggle"
-            aria-label="Terminal keyboard" title="Terminal keyboard" aria-controls="terminal-keyboard"
-            :aria-expanded="terminalKeyboardOpen" :class="{ active: terminalKeyboardOpen }"
-            @click="terminalKeyboardOpen = !terminalKeyboardOpen">
-            <UIcon name="keyboard" aria-hidden="true" />
-          </button>
-          <div v-if="terminalKeyboardOpen" id="terminal-keyboard" class="terminal-keyboard" role="group" aria-label="On-screen Terminal keyboard">
-            <div v-for="row in terminalKeyboardRows" :key="row" class="terminal-keyboard__row">
-              <button v-for="key in row" :key="key" type="button" class="usx-btn"
-                :aria-label="`Type ${key}`" @click="sendTerminalInput(key)">{{ key }}</button>
-            </div>
-            <div class="terminal-keyboard__row terminal-keyboard__actions">
-              <button type="button" class="usx-btn" aria-label="Shift" title="Shift" :aria-pressed="terminalKeyboardShift" @click="terminalKeyboardShift = !terminalKeyboardShift"><UIcon name="shift" /></button>
-              <button type="button" class="usx-btn" aria-label="Space" title="Space" @click="sendTerminalInput(' ')"><UIcon name="space_bar" /></button>
-              <button v-for="key in terminalKeyboardNavigation" :key="key.name" type="button" class="usx-btn" :aria-label="key.name" :title="key.name" @click="sendTerminalInput(key.input)"><UIcon :name="key.icon" /></button>
-            </div>
-          </div>
         </div>
       </div>
     </template>
@@ -903,7 +855,7 @@ import type { LayerMap } from "@udos/gridcore/seeds/layer-map";
 import worldMapSeed from "@ucode-seeds/layers/world-map.json";
 import moonMapSeed from "@ucode-seeds/layers/moon.json";
 import regionMapSeed from "@ucode-seeds/layers/region.json";
-import { TeletextPageProvider, type LibrarySnapshot } from "@udos/gridcore/teletext";
+import { loadAfterHoursEdition, TeletextPageProvider, type AfterHoursProvider, type LibrarySnapshot } from "@udos/gridcore/teletext";
 import {
   type VaultDoc,
   type VaultLibrary,
@@ -2305,6 +2257,7 @@ function loadTabContent(tabId?: string) {
     case "teletext":
       renderTeletextPage();
       if (isSonicCataloguePage(teletextPage.value)) void loadSonicTeletextCatalogue();
+      void loadTeletextDemoSets();
       if (!vaultLoaded.value) void loadVaultContent();
       else void fetchDocContentForPage(teletextPage.value);
       break;
@@ -2498,6 +2451,45 @@ const teletextReader = ref(createTeletextReaderState(linkedTeletextPage(route.qu
 const sonicTeletextProvider = ref<TeletextPageProvider | null>(null);
 const sonicCatalogueState = ref<"idle" | "loading" | "ready" | "unavailable">("idle");
 
+/* Shipped classic teletext demo sets (uCode library/teletext, 35 sets).
+   Selecting one mounts its authored pages in the reader at their own
+   page numbers, overriding vault pages while the demo is active. */
+interface TeletextDemoSet { name: string; columns: number; pages: number[] }
+const teletextDemoSets = ref<TeletextDemoSet[]>([]);
+const teletextDemoName = ref("");
+const teletextDemoProvider = ref<AfterHoursProvider | null>(null);
+
+async function loadTeletextDemoSets() {
+  if (teletextDemoSets.value.length) return;
+  try {
+    const response = await fetch(`${UCORE_API}/api/ucode/teletext/sets`);
+    if (!response.ok) return;
+    const payload = await response.json() as { sets?: TeletextDemoSet[] };
+    teletextDemoSets.value = (payload.sets ?? []).filter(set => set.columns === 40);
+  } catch { /* demo selector simply stays empty */ }
+}
+
+async function selectTeletextDemo(name: string) {
+  teletextDemoName.value = name;
+  if (!name) {
+    teletextDemoProvider.value = null;
+    teletextPage.value = 100;
+    renderTeletextPage();
+    return;
+  }
+  try {
+    const { provider } = await loadAfterHoursEdition(
+      `${UCORE_API}/api/ucode/teletext/sets/${name}`,
+    );
+    teletextDemoProvider.value = provider;
+    teletextPage.value = provider.indexPage;
+  } catch {
+    teletextDemoProvider.value = null;
+    teletextDemoName.value = "";
+  }
+  renderTeletextPage();
+}
+
 async function loadSonicTeletextCatalogue() {
   if (sonicCatalogueState.value === "loading" || sonicCatalogueState.value === "ready") return;
   sonicCatalogueState.value = "loading";
@@ -2519,8 +2511,6 @@ async function loadSonicTeletextCatalogue() {
   if (activeTab.value === "teletext" && isSonicCataloguePage(teletextPage.value)) renderTeletextPage();
 }
 
-const teletextShowControls = ref(false);
-const teletextShowKeypad = ref(false);
 const teletextPage = computed({
   get: () => teletextReader.value.page,
   set: (page: number) => {
@@ -3102,7 +3092,14 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
   const fallbackLines = libraryPage
     ? sonicTeletextFallbackLines(page, sonicCatalogueState.value, sonicPage !== undefined)
     : null;
-  const content = libraryPage ? {
+  const demoPage = teletextDemoProvider.value?.ownsPage(page)
+    ? teletextDemoProvider.value.resolvePage(page)
+    : null;
+  const content = demoPage ? {
+    title: demoPage.title,
+    colour: 6,
+    lines: demoPage.content,
+  } : libraryPage ? {
     title: sonicPage?.title ?? "Software Library",
     colour: 6,
     lines: sonicPage?.content ?? fallbackLines ?? [],
@@ -3113,7 +3110,7 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
     vaultDocCache,
     teletextSubpage: subpage,
   });
-  if (page === 100) {
+  if (page === 100 && !demoPage) {
     content.lines = [...content.lines, "  Software Library ........ 600", "  NMS REFERENCE ....... 700"];
   }
   const regions = teletextReaderRegions(
@@ -3122,12 +3119,19 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
     r,
     TELETEXT_FASTEXT,
   );
-  let buf = renderReaderTeletextPage(page, { ...content, composition: undefined }, {
-    cols: c,
-    rows: r,
-    clock,
-    subpage,
-  });
+  // Demo pages are authored 40x25 designs: paint their rows verbatim
+  // instead of the reader chrome, which would offset and truncate them.
+  let buf = demoPage
+    ? demoPage.content.slice(0, r).reduce(
+        (grid, line, row) => writeString(grid, 0, row, line, 7, 0),
+        createBuffer(c, r),
+      )
+    : renderReaderTeletextPage(page, { ...content, composition: undefined }, {
+        cols: c,
+        rows: r,
+        clock,
+        subpage,
+      });
 
   // The original compositions reserved a second panel to the right of the
   // text. Place their artwork below the copy on a single Teletext page.
@@ -3149,8 +3153,10 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
   const pageTitle = document ? docTitle(document) : content.title;
   const shortClock = clock.trim().split(/\s+/).at(-1) ?? "";
   const sectionAccent = PUBLIC_LIBRARY_DEFS.find(def => def.page === Math.floor(page / 100) * 100)?.colour;
-  buf = renderTeletextMasthead(buf, page, pageTitle, shortClock, sectionAccent ?? content.colour ?? 6, page === 100 ? "boxed" : "section");
-  buf = writeString(buf, 6, r - 1, "uCODE", 7, 4);
+  if (!demoPage) {
+    buf = renderTeletextMasthead(buf, page, pageTitle, shortClock, sectionAccent ?? content.colour ?? 6, page === 100 ? "boxed" : "section");
+  }
+  if (!demoPage) buf = writeString(buf, 6, r - 1, "uCODE", 7, 4);
 
   // Row r-1 — status bar (blue): page, channel, subpage, clock.
   const subpages = content.subpages ?? 1;
@@ -3168,7 +3174,7 @@ function renderVaultTeletextPane(page: number, clock: string, primary: boolean) 
     (subpages > 1
       ? `${subpage + 1}/${subpages}`
       : stateLabel || `P${page}`);
-  buf = writeString(buf, 12, r - 1, subLabel, 7, 4);
+  if (!demoPage) buf = writeString(buf, 12, r - 1, subLabel, 7, 4);
 
   return { grid: buf, regions, pageTitle };
 }
@@ -3254,11 +3260,6 @@ function renderNmsReference(
   const label = panes.map(pane => `${pane.page}: ${pane.content.title}`).join("; ");
   const layout = paneColumns === 2 ? "spread" : "page";
   applyTeletextPanes(rendered, paneColumns, `Teletext ${layout} ${label}`);
-}
-
-function toggleTeletextControls(): void {
-  teletextShowControls.value = !teletextShowControls.value;
-  if (!teletextShowControls.value) teletextShowKeypad.value = false;
 }
 
 function setTeletextMode(mode: TeletextMode): void {
@@ -3530,19 +3531,6 @@ function dispatchTeletextAction(event: GridActionEvent): void {
     }
   } else if (action.type === "input" && /^r$/i.test(action.text)) {
     void loadVaultContent();
-  }
-}
-
-function enterTeletextKeypadDigit(digit: string): void {
-  const completesPageNumber = teletextReader.value.entry.length === 2;
-  dispatchTeletextAction({
-    action: { type: "input", text: digit },
-    source: "pointer",
-    timestamp: performance.now(),
-  });
-  if (completesPageNumber) {
-    teletextShowKeypad.value = false;
-    teletextShowControls.value = false;
   }
 }
 
@@ -4652,24 +4640,6 @@ const TERMINAL_KEY_SEQUENCES: Record<string, string> = {
   Delete: "\x1B[3~",
 };
 
-const terminalKeyboardOpen = ref(false);
-const terminalKeyboardShift = ref(false);
-const terminalKeyboardRows = computed(() => terminalKeyboardShift.value
-  ? ['!@#$%^&*()', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM"<>', '+_{}:?,.;/']
-  : ['1234567890', 'qwertyuiop', 'asdfghjkl', "zxcvbnm',.", '-=[];:/\\?']);
-const terminalKeyboardNavigation = [
-  { name: "Left", icon: "arrow_back", input: TERMINAL_KEY_SEQUENCES.ArrowLeft },
-  { name: "Down", icon: "arrow_downward", input: TERMINAL_KEY_SEQUENCES.ArrowDown },
-  { name: "Up", icon: "arrow_upward", input: TERMINAL_KEY_SEQUENCES.ArrowUp },
-  { name: "Right", icon: "arrow_forward", input: TERMINAL_KEY_SEQUENCES.ArrowRight },
-  { name: "Backspace", icon: "backspace", input: "\x7F" },
-  { name: "Enter", icon: "keyboard_return", input: "\r" },
-];
-watch(activeTab, (tab) => {
-  if (tab === "terminal") return;
-  terminalKeyboardOpen.value = false;
-  terminalKeyboardShift.value = false;
-});
 
 function onTerminalTextInput(event: Event) {
   const input = event.target as HTMLTextAreaElement;
@@ -5648,14 +5618,14 @@ function clearGrid() {
 .terminal-commands-bar__depot {
   margin-left: auto;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--gridcore-radius-sm);
   border: 1px solid var(--usx-color-border, #d1d5db);
   font-variant-numeric: tabular-nums;
 }
 
 .terminal-commands-bar__return {
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--gridcore-radius-sm);
   border: 1px solid var(--usx-color-border, #d1d5db);
   background: var(--usx-color-surface-variant, transparent);
   color: var(--usx-color-on-surface, inherit);
@@ -5866,22 +5836,15 @@ function clearGrid() {
 .viewport-controls button {
   pointer-events: auto;
 }
-.viewport-controls :is(.layer-map-selector__btn, .teletext-keypad__key) {
+.viewport-controls .layer-map-selector__btn {
   min-height: 2.5rem;
   border: 1px solid var(--gridcore-color-primary);
-  border-radius: 999px;
+  border-radius: var(--gridcore-radius-sm);
   color: var(--gridcore-color-on-primary);
   background: var(--gridcore-color-primary);
 }
 .viewport-controls > .layer-map-selector__btn {
   min-height: 2rem;
-}
-.viewport-controls > .teletext-controls-toggle {
-  display: grid;
-  place-items: center;
-  width: var(--usx-control-height, 48px);
-  height: var(--usx-control-height, 48px);
-  padding: 0;
 }
 .viewport-controls .layer-map-selector__btn.active {
   color: var(--gridcore-color-primary);
@@ -5890,12 +5853,6 @@ function clearGrid() {
 .viewport-controls button:focus-visible {
   outline: 2px solid var(--gridcore-color-text);
   outline-offset: 2px;
-}
-.teletext-keypad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gridcore-space-xs);
-  width: min(11rem, 100%);
 }
 .viewport-controls--teletext.viewport-controls--below {
   max-height: min(40dvh, 16rem);
@@ -5906,9 +5863,7 @@ function clearGrid() {
   width: 100%;
   max-height: none;
 }
-.teletext-keypad,
-.teletext-graphics-controls,
-.terminal-keyboard {
+.teletext-graphics-controls {
   box-sizing: border-box;
   padding: var(--gridcore-space-xs);
   border: var(--gridcore-border);
@@ -5916,70 +5871,6 @@ function clearGrid() {
   background: var(--gridcore-color-surface);
   pointer-events: auto;
   overscroll-behavior: contain;
-}
-.teletext-keypad {
-  max-height: max(6rem, calc(100dvh - 9rem));
-  overflow-y: auto;
-}
-.viewport-controls--terminal {
-  justify-content: flex-start;
-}
-.terminal-keyboard {
-  display: grid;
-  gap: var(--gridcore-space-xs);
-  width: min(27rem, calc(100vw - 6rem));
-  max-height: max(6rem, calc(100dvh - 6rem));
-  overflow-y: auto;
-}
-.terminal-keyboard__row {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: var(--gridcore-space-xs);
-}
-.terminal-keyboard__row > button {
-  min-width: 0;
-  min-height: 2rem;
-  margin: 0;
-  padding: 0;
-  font-size: var(--gridcore-font-size-sm);
-}
-.terminal-keyboard__actions > button[aria-pressed="true"] {
-  color: var(--gridcore-color-on-primary);
-  background: var(--gridcore-color-primary);
-}
-.teletext-keypad__display {
-  grid-column: 1 / -1;
-  min-height: 1.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gridcore-color-primary);
-  background: var(--gridcore-palette-0);
-  border: var(--gridcore-border);
-  font-family: var(--gridcore-font-family-mono);
-  letter-spacing: 0.12em;
-}
-.viewport-controls .teletext-keypad__key {
-  min-height: 2rem;
-  height: 2rem;
-  margin: 0;
-  padding: .2rem;
-  color: var(--gridcore-color-text);
-  background: var(--gridcore-color-background-alt);
-  border: var(--gridcore-border);
-  border-radius: var(--gridcore-radius-sm);
-  cursor: pointer;
-  font: var(--gridcore-font-weight-semibold) var(--gridcore-font-size-md)
-    var(--gridcore-font-family-mono);
-}
-.teletext-keypad__key:hover,
-.teletext-keypad__key:focus-visible {
-  color: var(--gridcore-color-primary);
-  border-color: var(--gridcore-color-primary);
-}
-.teletext-keypad__key--wide {
-  grid-column: span 2;
 }
 .teletext-graphics-controls {
   grid-column: 1 / -1;

@@ -48,7 +48,7 @@ def test_cli_secret_prompt_is_hidden_and_not_echoed(monkeypatch, capsys):
             return {"outstanding": [{
                 "id": "home-network-secrets",
                 "steps": [{
-                    "label": "Store the Snackbar bridge token on this device",
+                    "label": "Store the SnackMachine bridge token on this device",
                     "kind": "secret",
                     "namespace": "snackbar/snackbar/bridge/token",
                 }],
@@ -82,6 +82,37 @@ def test_cli_refuses_piped_secret(monkeypatch):
     monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False)
     with pytest.raises(RuntimeError, match="hidden prompt"):
         cli.run_step("home-network-secrets", "snackbar/marksmith/github/token")
+
+
+def test_cli_github_token_falls_back_to_hidden_prompt(monkeypatch, capsys):
+    posted = {}
+
+    def fake_request(method, path, payload=None, timeout=180):
+        if method == "GET":
+            return {"outstanding": [{
+                "id": "home-network-secrets",
+                "steps": [{
+                    "label": "Store the GitHub token in this device's Secret Store",
+                    "kind": "secret",
+                    "namespace": "snackbar/marksmith/github/token",
+                    "action": "store-github-token",
+                    "secretFallback": True,
+                }],
+            }]}
+        if path.endswith("/action"):
+            raise RuntimeError("Paste the token into this Setup step.")
+        posted.update(payload or {})
+        return {"ok": True, "stored": "snackbar/marksmith/github/token"}
+
+    monkeypatch.setattr(cli, "request_json", fake_request)
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt: "hidden-github-token")
+    assert cli.run_step(
+        "home-network-secrets", "snackbar/marksmith/github/token") == 0
+    captured = capsys.readouterr()
+    assert posted["value"] == "hidden-github-token"
+    assert "hidden-github-token" not in captured.out
+    assert "hidden-github-token" not in captured.err
 
 
 def test_cli_already_complete(monkeypatch, capsys):

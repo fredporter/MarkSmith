@@ -21,11 +21,11 @@ Safe disable only; MarkSmith core cannot be turned off.
 Product roles: MarkSmith for Linux Server on dell-mint / everland, and
 MarkSmith for Mac on the Macs. See `docs/PRODUCT_ROLES.md`.
 
-Feedmachine canonical host is dell-mint (2026-12-24): catalogue
+FeedMaster canonical host is dell-mint (2026-12-24): catalogue
 platforms `["linux"]`, enabled on dell-mint, not offered on
-iMac/MacBook. macOS MarkSmith backends register no Feedmachine routes;
+iMac/MacBook. macOS MarkSmith backends register no FeedMaster routes;
 `GET /api/feedmachine/social/workspaces` returns the honest
-`hosted_on: dell-mint` stub with the tailnet URL. See Feedmachine
+`hosted_on: dell-mint` stub with the tailnet URL. See FeedMaster
 `docs/HOME-NETWORK.md`.
 
 ## Ollama declared-only (2026-12-24)

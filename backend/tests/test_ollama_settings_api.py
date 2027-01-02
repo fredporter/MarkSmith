@@ -1,6 +1,7 @@
 from app.api import modules_api as modules
 from app.api.ollama_settings_api import chip_generation, eligible, ollama_status
 
+
 def test_m4_plus_mac_only():
     assert eligible("Darwin", "Apple M4") and eligible("Darwin", "Apple M4 Pro")
     assert eligible("Darwin", "Apple M5 Max")

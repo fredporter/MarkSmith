@@ -1,7 +1,7 @@
 """Device sync points + per-binder Apple collections picker.
 
-Snackbar owns device sync; MarkSmith surfaces it. Collections live in
-Snackbar's collections.toml (one [[binder]] table per binder). This module
+SnackMachine owns device sync; MarkSmith surfaces it. Collections live in
+SnackMachine's collections.toml (one [[binder]] table per binder). This module
 reads/writes that file and reports, per workspace and binder, the Apple
 sync points (Reminders/Contacts/Notes/Mail/Calendar/Files) with live
 counts and last-sync times from the consolidated record store.
@@ -27,10 +27,19 @@ _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
 def collections_path() -> Path:
+    """Per-host collections live in collections.local.toml (gitignored in
+    SnackMachine; may hold personal chat names). Tracked collections.toml is
+    the shared base, read only when no local file exists."""
     override = os.environ.get("SNACKBAR_COLLECTIONS_TOML")
     if override:
         return Path(override).expanduser()
-    return Path.home() / "Code" / "Snackbar" / "collections.toml"
+    base = Path.home() / "Code" / "SnackMachine"
+    local = base / "collections.local.toml"
+    return local if local.is_file() else base / "collections.toml"
+
+
+def local_collections_path() -> Path:
+    return Path.home() / "Code" / "SnackMachine" / "collections.local.toml"
 
 
 def binder_mirror_root() -> Path:
@@ -38,7 +47,7 @@ def binder_mirror_root() -> Path:
 
 
 def workspaces() -> list[dict]:
-    path = Path.home() / "Code" / "Feedmachine" / "workspaces.toml"
+    path = Path.home() / "Code" / "FeedMaster" / "workspaces.toml"
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
         rows = [{"id": w["id"], "role": w.get("role", "user")}
@@ -77,7 +86,10 @@ def _toml_str(value: str) -> str:
 
 
 def write_collections(rows: list[dict], path: Path | None = None) -> Path:
-    path = path or collections_path()
+    # Saves go to the per-host local file, never the tracked base.
+    if path is None:
+        override = os.environ.get("SNACKBAR_COLLECTIONS_TOML")
+        path = Path(override).expanduser() if override else local_collections_path()
     lines = ["# Per-binder Apple collections. Create these lists/groups/folders, then enable."]
     for row in rows:
         lines += ["[[binder]]", f"slug = {_toml_str(row['slug'])}",

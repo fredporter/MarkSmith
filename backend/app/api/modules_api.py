@@ -2,7 +2,7 @@
 
 Modules are configurable per home-network device. Catalogue entries carry
 platform tags (linux/macos) and capabilities: Linux-only modules (Google
-plugin, HomeNook, SonicScrewdriver, WordPress, Feedmachine) never appear
+plugin, HomeNook, SonicScrewdriver, WordPress, FeedMaster) never appear
 for Macs. Apple snacks and Groovebox never appear for Linux. Product
 roles: docs/PRODUCT_ROLES.md. Device config sheets live in modules.toml under
 [device.<id>.modules], text-editable, layered over the global [modules]
@@ -73,9 +73,9 @@ _EXTRA = [
     {"name": "google-plugin", "repo": "fredporter/uCoreGoo (revived lane)",
      "role": "MarkSmith Google plugin for Linux: Drive/Docs/Gmail lane"},
     {"name": "cogsocial", "repo": "fredporter/CogSocial (local)",
-     "role": "CogSocial/uSocial social lane, Linux Feedmachine/Dell only"},
-    {"name": "usocial", "repo": "fredporter/uSocial (merged Feedmachine)",
-     "role": "uSocial social module, Linux Feedmachine/Dell only"},
+     "role": "CogSocial/uSocial social lane, Linux FeedMaster/Dell only"},
+    {"name": "usocial", "repo": "fredporter/uSocial (merged FeedMaster)",
+     "role": "uSocial social module, Linux FeedMaster/Dell only"},
     {"name": "social-vault", "repo": "Dell vault",
      "role": "Social vault, Dell canonical, Macs mirror/view only"},
     {"name": "apple-snacks", "repo": "fredporter/Snackbar (Apple)",
@@ -92,7 +92,7 @@ _WARNINGS = {
 _CORE = {"marksmith"}
 # Module slug -> actual checkout directory under ~/Code (name differs).
 _PATH_ALIASES = {"ollama-addon": "OllamaAddon", "cogsocial": "CogSocial",
-                 "apple-snacks": "Snackbar"}
+                 "apple-snacks": "SnackMachine"}
 _VIRTUAL = {"google-plugin", "cogsocial", "usocial", "social-vault",
             "apple-snacks", "ollama-addon"}
 
@@ -124,7 +124,7 @@ def config_path() -> Path:
     override = os.environ.get("MARKSMITH_MODULES_TOML")
     if override:
         return Path(override)
-    return vault_root() / "Snackbar" / "modules.toml"
+    return vault_root() / "SnackMachine" / "modules.toml"
 
 
 def _slug(name: str) -> str:
@@ -169,6 +169,31 @@ def _registry() -> list[dict]:
     known = {_slug(str(r.get("name", ""))) for r in rows}
     rows.extend(r for r in _EXTRA if _slug(r["name"]) not in known)
     return rows
+
+
+_MANIFEST_ALIASES = {"sonicscrewdriver": "sonic"}
+
+
+def _manifest() -> dict[str, dict]:
+    """Canonical module manifest (Sonic manifest/modules.toml), if present.
+
+    The catalogue literals above are a fallback view; tier/deps/offline/
+    min-RAM/exit-path come from the one manifest when it can be read.
+    """
+    candidates = []
+    env = os.environ.get("SONIC_MODULE_MANIFEST")
+    if env:
+        candidates.append(Path(env).expanduser())
+    for cand in ("SonicScrewdriver", "SonicScrewdriver-current"):
+        candidates.append(_code_root() / cand / "manifest" / "modules.toml")
+    for path in candidates:
+        if path.is_file():
+            try:
+                rows = tomllib.loads(path.read_text()).get("module", [])
+                return {str(r["id"]): r for r in rows if r.get("id")}
+            except (OSError, tomllib.TOMLDecodeError, KeyError):
+                return {}
+    return {}
 
 
 def _read_config() -> dict:
@@ -270,6 +295,7 @@ def list_modules(device: str | None = None) -> list[dict]:
     dev_id = normalise_device(device)
     dev = DEVICES[dev_id]
     enabled_map = read_enabled(dev_id)
+    manifest = _manifest()
     modules = []
     for row in _registry():
         name = str(row.get("name", "")).strip()
@@ -329,6 +355,13 @@ def list_modules(device: str | None = None) -> list[dict]:
             "platforms": platforms, "capabilities": capabilities,
             "device": dev_id, "platform": dev["platform"],
             "installed": installed_local if is_local else None,
+            **({"manifest_id": entry["id"], "tier": entry.get("tier"),
+                "deps": entry.get("deps", []), "offline": entry.get("offline"),
+                "min_ram_mb": entry.get("min_ram_mb"),
+                "exit_path": entry.get("exit_path", ""),
+                "surfaces": entry.get("surfaces", [])}
+               if (entry := manifest.get(_MANIFEST_ALIASES.get(module_id, module_id)))
+               else {}),
         })
     return modules
 

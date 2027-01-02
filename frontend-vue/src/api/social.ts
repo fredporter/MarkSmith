@@ -1,6 +1,6 @@
 import { UCORE_BASE } from "./base";
 
-/** CogSend workspaces are Feedmachine-owned; snacks are Snackbar-only. */
+/** CogSend workspaces are FeedMaster-owned; snacks are SnackMachine-only. */
 const WORKSPACES = `${UCORE_BASE}/api/feedmachine/social/workspaces`;
 
 export interface SocialFeedSettings {
@@ -18,8 +18,42 @@ export interface SocialCapabilities {
   scheduling: { owner: string; ready: boolean; secret: string | null };
 }
 
+export interface SocialSpaceSettings {
+  slug: string;
+  display_name: string;
+  kind: string;
+  drafts_only: boolean;
+  timezone: string;
+  channels: string[];
+  handles: Record<string, string>;
+  cloudflare: {
+    account_label: string; profile: string; worker_name: string;
+    worker_url: string; zone: string; tunnel_name: string;
+    status: string; secret_refs: string[];
+  };
+  feed: { title: string; format: string; path: string; public_url: string;
+          publish_enabled?: boolean };
+  media: {
+    library_path: string; staging: string; sync_rule: string;
+    r2_binding: string;
+  };
+  social_accounts: { channel: string; handle: string; status: string }[];
+}
+
 export interface SocialWorkspace {
   name: string;
+  slug?: string;
+  display_name?: string;
+  kind?: string;
+  drafts_only?: boolean;
+  timezone?: string;
+  channels?: string[];
+  handles?: Record<string, string>;
+  cloudflare?: SocialSpaceSettings["cloudflare"];
+  media?: SocialSpaceSettings["media"];
+  settings?: SocialSpaceSettings;
+  pending?: string[];
+  setup_steps?: string[];
   account_id: string;
   worker: string;
   url: string;
@@ -32,6 +66,61 @@ export interface SocialWorkspace {
   capabilities?: SocialCapabilities;
   /** True once each secret lives in snackbar/feedmachine/<workspace>/*. */
   secret_migration?: { encryption_key: boolean; cogsend_api_key: boolean };
+  has_cloudflare_token?: boolean;
+  scheduling_enabled?: boolean;
+  wizard?: SocialWizard;
+}
+
+export interface SocialWizard {
+  cloudflare_template_url: string;
+  cloudflare_permissions: string[];
+  provision_plan: Record<string, unknown>;
+  accounts_url: string;
+  platforms: { id: string; channel: string; label: string; app: string;
+               redirect_uri: string; connect_url: string }[];
+  feed: { publish_enabled: boolean; preview_json: string;
+          json_url: string; rss_url: string; note: string };
+  agent_prompt: string;
+}
+
+export interface SnackAttachment {
+  space: string; snack: string; version: string; title: string;
+  enabled: boolean; config: Record<string, string>;
+  schedule: { kind: string; time?: string; expr?: string } | null;
+  health: string; last_run: string; last_status: string; retries: number;
+  secrets: Record<string, boolean>; outputs: string[]; boundary: string;
+}
+
+const DATA = `${UCORE_BASE}/api/feedmachine/data`;
+
+export async function getSpaceSnacks(slug: string): Promise<SnackAttachment[]> {
+  const report = await request<{ attachments: SnackAttachment[] }>(
+    `${DATA}/spaces/${encodeURIComponent(slug)}/snacks`);
+  return report.attachments;
+}
+
+export async function configureSnack(
+  slug: string, snack: string,
+  body: { enabled?: boolean; config?: Record<string, string>;
+          schedule?: SnackAttachment["schedule"] },
+): Promise<SnackAttachment> {
+  return request(`${DATA}/spaces/${encodeURIComponent(slug)}/snacks/${snack}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function runSnack(
+  slug: string, snack: string,
+): Promise<{ status: string; binder_path: string }> {
+  return request(
+    `${DATA}/spaces/${encodeURIComponent(slug)}/snacks/${snack}/run`,
+    { method: "POST", headers: { "Content-Type": "application/json" },
+      body: "{}" });
+}
+
+export async function getDailySpendSales(slug: string): Promise<unknown> {
+  return request(`${DATA}/spaces/${encodeURIComponent(slug)}/daily`);
 }
 
 export interface SocialMediaItem {
@@ -247,7 +336,7 @@ export async function getSocialQueue(name: string): Promise<SocialQueueItem[]> {
   return rows(await request(`${WORKSPACES}/${encodeURIComponent(name)}/queue`), "targets");
 }
 
-/** Direct Feedmachine scheduling — never a Snackbar snack. */
+/** Direct FeedMaster scheduling — never a SnackMachine snack. */
 export async function scheduleFeedItem(body: {
   workspace: string;
   feed_id: string;
@@ -283,6 +372,32 @@ export async function socialAction<T = SocialWorkspace>(
   body: Record<string, unknown> = {},
 ): Promise<T> {
   return request(`${WORKSPACES}/${encodeURIComponent(name)}/${action}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export interface CreateSocialSpaceBody {
+  slug: string;
+  display_name: string;
+  timezone: string;
+  channels: string[];
+  handles: Record<string, string>;
+  social_accounts: { channel: string; handle: string }[];
+  cloudflare: Record<string, string>;
+  feed: { title: string; format: string; publish_enabled?: boolean };
+  media: { library_path: string };
+  integrations?: Record<string, string>;
+  /** Values go to the SnackMachine Secret Store only; never returned. */
+  secrets: Record<string, string>;
+}
+
+/** Setup Story: create a social space on everland (drafts only). */
+export async function createSocialSpace(
+  body: CreateSocialSpaceBody,
+): Promise<SocialWorkspace> {
+  return request(WORKSPACES, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

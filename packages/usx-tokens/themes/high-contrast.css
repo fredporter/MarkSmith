@@ -29,15 +29,12 @@
   --usx-color-on-primary: #000000;
 
   --usx-color-secondary: #ffffff;
-  --usx-color-secondary-hover: #cccccc;
-  --usx-color-on-secondary: #000000;
 
   --usx-color-success: #00ff00;
   --usx-color-success-hover: #44ff44;
   --usx-color-on-success: #000000;
 
   --usx-color-warning: #ffff00;
-  --usx-color-warning-hover: #ffff44;
   --usx-color-on-warning: #000000;
 
   --usx-color-danger: #ff4444;
@@ -45,30 +42,15 @@
   --usx-color-on-danger: #000000;
 
   --usx-color-info: #00ffff;
-  --usx-color-info-hover: #44ffff;
   --usx-color-on-info: #000000;
 
   --usx-color-accent: #ff00ff;
   --usx-color-accent-hover: #ff44ff;
-  --usx-color-on-accent: #000000;
 
   /* ===== STATUS SURFACES — collapse to the canvas =====
      The accessibility theme uses vivid foregrounds on black; a pale tint
      under them would break contrast, so containers keep the canvas and
      rely on the 2px border for separation. */
-  --usx-color-primary-surface: var(--usx-color-background);
-  --usx-color-primary-border: var(--usx-color-border);
-  --usx-color-secondary-surface: var(--usx-color-background);
-  --usx-color-secondary-border: var(--usx-color-border);
-  --usx-color-success-surface: var(--usx-color-background);
-  --usx-color-success-border: var(--usx-color-border);
-  --usx-color-warning-surface: var(--usx-color-background);
-  --usx-color-warning-border: var(--usx-color-border);
-  --usx-color-danger-surface: var(--usx-color-background);
-  --usx-color-danger-border: var(--usx-color-border);
-  --usx-color-info-surface: var(--usx-color-background);
-  --usx-color-info-border: var(--usx-color-border);
-  --usx-color-warning-fill: var(--usx-color-warning);
 
   /* ===== BORDERS — extra thick ===== */
   --usx-border-width: 2px;

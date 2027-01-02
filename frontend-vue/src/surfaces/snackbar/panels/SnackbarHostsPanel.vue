@@ -56,7 +56,7 @@
  * @component SnackbarHostsPanel
  * @description Read-only fleet view: one row per host, from `/api/system/hosts`.
  *
- * Snackbar is the operator client for two runtimes, but it is not a control plane.
+ * SnackMachine is the operator client for two runtimes, but it is not a control plane.
  * The only interactive element here is the host selector, and it changes which row
  * is shown — nothing else. There is deliberately no trigger, no restart and no write
  * request: stale data shows its age rather than blocking, and an offline host stays

@@ -33,7 +33,7 @@ Then read the [quickstart](docs/guides/QUICKSTART.md). Mac details:
 Optional, only after the above works — **Developer Mode** tools (in
 Settings; Wizard workspace; user and developer tasks are hidden from each
 other): Muse Code. Developer Mode is the name — not "Advanced" or
-"Engineering" mode. All keys live in the Snackbar Secret Store only.
+"Engineering" mode. All keys live in the SnackMachine Secret Store only.
 Never paste a
 key into chat, a config file, or an `.env` line.
 
@@ -41,8 +41,8 @@ key into chat, a config file, or an `.env` line.
 
 - **Ports:** backend `8484`, frontend `5175`.
 - **Host roles:** Dell = Linux host, iMac = Apple host, MacBook =
-  workstation. Feedmachine is **Dell-canonical** (its Google lane is
-  Dell-only); Macs get a hosted-on-dell stub, not a local Feedmachine.
+  workstation. FeedMaster is **Dell-canonical** (its Google lane is
+  Dell-only); Macs get a hosted-on-dell stub, not a local FeedMaster.
 - **One venv:** exactly one per device —
   `~/Code/MarkSmith/backend/.venv` (Python 3.12). Family products run from
   it via `PYTHONPATH`; no per-repo venvs and no alias symlinks. Add a
@@ -55,8 +55,8 @@ key into chat, a config file, or an `.env` line.
   only** — wording/labels, no colour or style tokens.
   See [THEME-PACKS-AND-ACCOUNTS.md](docs/THEME-PACKS-AND-ACCOUNTS.md).
 - **Local AI:** no Ollama on the Dell (removed 2026-12-24). Linux uses
-  Apple Intelligence on the iMac via the Snackbar bridge, fail-closed.
-- **Secrets:** Snackbar Secret Store only — no new auth files, no `.env`
+  Apple Intelligence on the iMac via the SnackMachine bridge, fail-closed.
+- **Secrets:** SnackMachine Secret Store only — no new auth files, no `.env`
   secret lines.
 
 ## Architecture & ownership
@@ -66,8 +66,8 @@ key into chat, a config file, or an `.env` line.
 | MarkSmith shell & host | `frontend-vue` | USX UI shell, Mission Control, document edition review |
 | Backend | `backend/` | Governed APIs, missions/tasks, vault indexing, publishing |
 | Knowledge library | `backend/app/knowledge/` | Filesystem-first vault discovery/indexing/search over the configured vault roots (per-host paths above) |
-| Snackbar | standalone repo | Apple sync, clipboard, Popcorn menu, Secret Store |
-| Feedmachine | standalone repo, Dell-canonical | Feeds/newsreader/social; Macs use the hosted-on-dell stub |
+| SnackMachine | standalone repo | Apple sync, clipboard, SnackBar, Secret Store |
+| FeedMaster | standalone repo, Dell-canonical | Feeds/newsreader/social; Macs use the hosted-on-dell stub |
 | SonicScrewdriver | standalone repo | Distribution: install/update, Depot, host checks |
 
 ## Development (maintainers)
@@ -101,8 +101,23 @@ Fail-closed governance: capabilities are registered explicitly and fail closed; 
 - [Docs index](docs/README.md) and [central index](docs/INDEX.md)
   (generated; see its banner for currency)
 - [Modules](docs/MODULES.md) · [Goals/Missions/Library](docs/GOALS-MISSIONS-LIBRARY.md)
-  · [Muse sync](docs/MUSE-SYNC.md) · [Feedmachine](docs/FEEDMACHINE.md)
+  · [Muse sync](docs/MUSE-SYNC.md) · [FeedMaster](docs/FEEDMACHINE.md)
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Vision (2026-12-28)
+
+MarkSmith is the markdown librarian and orchestrator of the family: binders, missions and the Documentation reader over your vaults.
+
+Part of the Swiss-army library: Skills, Snacks and markdown (memory) that
+users arrange their way; break-off modules that just work standalone,
+including cut-down installs on older machines; offline-first with the
+user and home network at the centre; Sonic Screwdriver for Terminal
+ops, CmMint for Desktop, Macs first-class; Depot-pinned third-party
+software so outsourced pieces are no maintenance; rid proprietary where
+a lean open replacement does the job. Canonical statement:
+`~/Code/MarkSmith/docs/VISION.md` (github.com/fredporter/MarkSmith,
+`docs/VISION.md`). Developer notes live in `docs/developer-notes/`,
+separated from general docs and specs — see the docs index.

@@ -29,7 +29,7 @@ def render_social_task(
             "",
             f"- scheduled for: {run_at}",
             f"- accounts: {', '.join(connection_ids) or 'none selected'}",
-            "- flow: vault feed item -> Feedmachine feed-schedule -> CogSend draft -> delivery",
+            "- flow: vault feed item -> FeedMaster feed-schedule -> CogSend draft -> delivery",
             "- receipt: manifests/ record + uFlow evidence (kind=run)",
             "",
             "Do not publish directly from the task; scheduling hands off to CogSend.",

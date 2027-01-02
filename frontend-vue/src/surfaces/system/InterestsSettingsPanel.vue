@@ -134,7 +134,7 @@ const planSummary = computed(() => {
 });
 
 function relevanceOf(source: InterestSource): number {
-  // Mirror of the Feedmachine planner relevance label.
+  // Mirror of the FeedMaster planner relevance label.
   if (!prefs.value) return 50;
   const own = new Set(source.keywords.map(t => t.toLowerCase()));
   const digest = new Set(prefs.value.keywords.map(t => t.toLowerCase()));

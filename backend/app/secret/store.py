@@ -1,8 +1,8 @@
-"""Snackbar secret-store broker client for MarkSmith.
+"""SnackMachine secret-store broker client for MarkSmith.
 
-Snackbar owns secrets (macOS Keychain, namespaces
+SnackMachine owns secrets (macOS Keychain, namespaces
 ``snackbar/marksmith/<service>/<key>``, client ``marksmith``). MarkSmith
-consumes through the Snackbar broker contract (``snackbar.secrets``) and
+consumes through the SnackMachine broker contract (``snackbar.secrets``) and
 keeps no encrypted secret file of its own.
 
 Transition: a legacy AES-256-GCM store file, if present, is migrated into
@@ -40,7 +40,7 @@ LEGACY_FILE = settings.secrets_file
 LEGACY_KEY_FILE = settings.secret_key_file
 AUDIT_FILE = Path.home() / "Code/.udos/runtime/secret-audit.log"
 
-# Names already registered in Snackbar keep their canonical namespace.
+# Names already registered in SnackMachine keep their canonical namespace.
 NAMESPACE_OVERRIDES = {
     "GITHUB_TOKEN": "snackbar/marksmith/github/token",
     "GITHUB_WEBHOOK_SECRET": "snackbar/marksmith/github/webhook-secret",
@@ -62,7 +62,7 @@ def namespace_for(name: str) -> str:
 
 
 class _SnackbarBroker:
-    """Thin wrapper over the Snackbar broker contract."""
+    """Thin wrapper over the SnackMachine broker contract."""
 
     def _secrets(self):
         from snackbar import secrets
@@ -167,14 +167,14 @@ class SecretStore:
             self._save_index()
         except Exception as exc:
             log.warning(
-                "Secret migration to Snackbar pending (GUI session required?): %s",
+                "Secret migration to SnackMachine pending (GUI session required?): %s",
                 exc,
             )
             return False
         LEGACY_FILE.unlink(missing_ok=True)
         LEGACY_KEY_FILE.unlink(missing_ok=True)
         self._legacy = {}
-        log.info("Legacy secrets migrated to Snackbar Keychain store")
+        log.info("Legacy secrets migrated to SnackMachine Keychain store")
         return True
 
     def reload(self) -> None:
@@ -186,7 +186,7 @@ class SecretStore:
 
     def status(self) -> dict:
         return {
-            "owner": "Snackbar",
+            "owner": "SnackMachine",
             "broker": "snackbar.secrets",
             "client": CLIENT,
             "count": len(self.names()),
@@ -210,7 +210,7 @@ class SecretStore:
         except KeyError:
             pass
         except Exception as exc:
-            log.warning("Snackbar broker read failed for %s: %s", key, exc)
+            log.warning("SnackMachine broker read failed for %s: %s", key, exc)
         if key in self._legacy:
             return self._legacy[key]
         return default
@@ -248,7 +248,7 @@ class SecretStore:
             value = self.get(name) or ""
             masked = value[:4] + "****" if len(value) > 8 else "****"
             rows.append({"name": name, "masked": masked,
-                         "namespace": namespace_for(name), "owner": "Snackbar"})
+                         "namespace": namespace_for(name), "owner": "SnackMachine"})
         return rows
 
     def list_audit(self, limit: int = 100) -> list[dict]:
@@ -282,7 +282,7 @@ class SecretStore:
             if value and self.get(key) is None:
                 try:
                     self.set(key, value, actor="startup")
-                    log.info("Imported %s from environment into Snackbar store", key)
+                    log.info("Imported %s from environment into SnackMachine store", key)
                 except Exception as exc:
                     log.warning("Env import for %s failed closed: %s", key, exc)
 

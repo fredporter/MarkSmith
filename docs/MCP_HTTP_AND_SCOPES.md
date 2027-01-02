@@ -10,7 +10,7 @@ Direction set 2026-12-16. MCP remains an external adapter boundary (August audit
 
 - Add **streamable-HTTP transport** alongside stdio, same tool catalogue and schemas.
 - Expose HTTP **only on the tailnet** (Tailscale), never public internet, never LAN-wide by default.
-- **Per-client scopes**: Muse = binder + Snackbar scope; Copilot = developer read-only; future clients least-privilege by default.
+- **Per-client scopes**: Muse = binder + SnackMachine scope; Copilot = developer read-only; future clients least-privilege by default.
 - Writes remain approval-gated per tool; read-only is the default posture.
 - Auth: bearer token per client stored in Secure Vault / Keychain, rotatable, scoped claims checked server-side.
 
@@ -30,4 +30,4 @@ Direction set 2026-12-16. MCP remains an external adapter boundary (August audit
 
 ## Implemented 2026-12-17
 backend/app/mcp/udos_mcp/http.ts: streamable-HTTP, stateless JSON, binds 127.0.0.1:8485/mcp, fail-closed bearer MCP_TOKEN, MCP_SCOPES tool-prefix gate. Verified: 401 no auth, tools/list OK, 403 out-of-scope call.
-Expose tailnet-only: tailscale serve --bg 8485 (Mac app CLI path may vary). Muse first client: token in Snackbar secret store, scopes system.,snackbar.,knowledge.,flow.
+Expose tailnet-only: tailscale serve --bg 8485 (Mac app CLI path may vary). Muse first client: token in SnackMachine secret store, scopes system.,snackbar.,knowledge.,flow.

@@ -1,7 +1,7 @@
 {
   "name": "ucore-models",
   "displayName": "uDOS Copilot Models",
-  "description": "Local Copilot Chat model providers backed by the Snackbar Secret Store.",
+  "description": "Local Copilot Chat model providers backed by the SnackMachine Secret Store.",
   "version": "1.0.0-rc.2",
   "publisher": "udos",
   "engines": {

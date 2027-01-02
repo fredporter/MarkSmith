@@ -16,7 +16,7 @@ This document assesses the uCore/snackbar MCP tools for Vault docs and Code dev 
 - ✅ DESTROY/REBUILD capability exists via `skill_mcp_self_heal` + `mcp_guardrails`
 - ✅ AppFlowy integration is functional (local-first SQLite access)
 - ⚠️ Vault path misalignment across 3 files (`vault_file_discovery.py`, `vault-sync.example.yaml`, `sync_config.yaml`)
-- ⚠️ Snackbar `server.py` modularization incomplete (25 missing module imports)
+- ⚠️ SnackMachine `server.py` modularization incomplete (25 missing module imports)
 - ⚠️ `/api/mcp/diagnostics` endpoint spec'd but not implemented
 
 ---
@@ -255,7 +255,7 @@ This is why `skill_mcp_self_heal` exists but isn't in `self_heal.py`'s `SKILLS` 
 
 ---
 
-## 6. Snackbar Modularization Assessment
+## 6. SnackMachine Modularization Assessment
 
 ### 6.1 Snack Plugin System (Functional)
 
@@ -276,7 +276,7 @@ This is why `skill_mcp_self_heal` exists but isn't in `self_heal.py`'s `SKILLS` 
 - `spool_monitor_snack.py` — spool monitoring
 - `clipboard_snack.py` (in `menu/`) — clipboard buffer
 
-### 6.2 Snackbar Server Gap (`backend/app/snackbar/server.py`)
+### 6.2 SnackMachine Server Gap (`backend/app/snackbar/server.py`)
 
 The snackbar `server.py` was intended as a unified daemon with 25 modular imports:
 ```python
@@ -418,7 +418,7 @@ library:
 - [uCode MCP Upgrade Checklist](./uCode_MCP_First_Developer_Tools_Upgrade_Checklist.md)
 - [AppFlowy Integration Methods](./APPFLOWY_INTEGRATION_METHODS.md)
 - [AppFlowy Bidirectional Sync](./APPFLOWY_BIDIRECTIONAL_SYNC.md)
-- [AppFlowy Snackbar Local-First Checklist](./APPFLOWY_SNACKBAR_LOCAL_FIRST_CHECKLIST.md)
+- [AppFlowy SnackMachine Local-First Checklist](./APPFLOWY_SNACKBAR_LOCAL_FIRST_CHECKLIST.md)
 - [User Setup: Vault, MCP, Workspaces](./USER_SETUP_VAULT_MCP_WORKSPACES.md)
 - [Filepicker Sidebar Spec](./FILEPICKER_SIDEBAR_SPEC.md)
 - [Snacks System Spec](./SNACKS_SYSTEM_SPEC.md)

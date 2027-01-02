@@ -2,7 +2,6 @@ from pathlib import Path
 
 from app import product_roles as roles
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 

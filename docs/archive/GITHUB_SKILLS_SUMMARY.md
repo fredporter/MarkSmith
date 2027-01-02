@@ -175,7 +175,7 @@ Cline:
                 │ MCP Protocol
                 ▼
 ┌─────────────────────────────────────────┐
-│      uCore Snackbar MCP Server          │
+│      uCore SnackMachine MCP Server          │
 │      (localhost:8765)                    │
 └───────────────┬─────────────────────────┘
                 │
@@ -259,7 +259,7 @@ curl http://localhost:8765/api/github/status
 **If Cline doesn't see the tools:**
 1. Reload VSCode (Cmd+Shift+P → "Reload Window")
 2. Check Cline logs for MCP errors
-3. Verify Snackbar is running: `curl http://localhost:8765/health`
+3. Verify SnackMachine is running: `curl http://localhost:8765/health`
 
 **If GitHub API fails:**
 ```bash

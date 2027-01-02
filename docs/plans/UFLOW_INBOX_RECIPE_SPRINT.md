@@ -4,7 +4,7 @@
 
 ## Outcome
 
-A user drops a document into Snackbar Inbox. A reviewed uFlow recipe validates it and generates a local preview. The user can open the run receipt in Workflow Queue, choose a Binder, and attach the original through existing Binder intake. The same recipe is the first editable example in Workflow → Automation.
+A user drops a document into SnackMachine Inbox. A reviewed uFlow recipe validates it and generates a local preview. The user can open the run receipt in Workflow Queue, choose a Binder, and attach the original through existing Binder intake. The same recipe is the first editable example in Workflow → Automation.
 
 Build on the [existing execution contract](OK_ASSISTANCE_AND_LOCAL_RUNS.md), including registered Skills, server-derived authority, checkpoints, cancellation, resume, and reviewed trigger bindings. uCore owns the host UI and intake services. uFlow owns recipe versions, trigger bindings, runs, and receipts. SnackMachine owns its packaged actions. Record the owner, retention limit, storage budget, and removal procedure for new Inbox state before implementation. Resolve mutable storage through the owning settings under UDOS_HOME. Route any dependency acquisition through Sonic Depot.
 
@@ -13,9 +13,9 @@ Build on the [existing execution contract](OK_ASSISTANCE_AND_LOCAL_RUNS.md), inc
 - Move Assistant and Skills configuration to System Settings. Preserve Workflow deep links and their selected skill or prefilled intent. Keep operational actions in their owning surfaces, including feed import from Inbox, Feeds, or the destination Binder as appropriate.
 - Keep the global chat bubble and its shortcut. Add Open full assistant, Browse skills, and a Settings link. Preserve the active conversation when expanding. Assistant can draft recipe text for review.
 - Add Workflow → Automation for recipe text, validation, review, Run once, and trigger controls. Keep Workflow → Queue for progress, approvals, recovery, and receipts.
-- Use Snackbar → Inbox for file intake. Feeds remains the monitored-source inbox, Snacks the launcher, and Routines the maintenance view. Distinguish backend outages from empty results.
+- Use SnackMachine → Inbox for file intake. Feeds remains the monitored-source inbox, Snacks the launcher, and Routines the maintenance view. Distinguish backend outages from empty results.
 
-## 2. Build durable Snackbar Inbox intake
+## 2. Build durable SnackMachine Inbox intake
 
 Offer drag-and-drop and a keyboard-accessible file picker. Reuse Binder intake's validation and provenance logic. Stage originals independently of a Binder and record an opaque item ID, owning profile, filename, source, checksum, and lifecycle state. Bound upload size, accepted types, and preview resources. Keep the original inspectable and preserve it when preview generation fails.
 
@@ -69,7 +69,7 @@ Confirm the current uCode sprint has closed, read workspace and repository instr
 
 Milestones 1–4 implemented on primary `main` (commits f68cb08, 6263b98,
 a300ea6, 3057eed, 38ae310): durable Inbox store/API, `inbox_validate`/
-`inbox_preview` skills, recipe compiler + `$` execution, Snackbar Inbox
+`inbox_preview` skills, recipe compiler + `$` execution, SnackMachine Inbox
 panel, Workflow → Automation authoring, reviewed On-file-arrival trigger.
 Evidence + Q2–Q8 records: `docs/handovers/AC963_UFLOW_INBOX_RECIPES_2026-12-11.md`.
 Cross-board prerequisite `5dd99` = Done remains an operator confirmation.

@@ -396,7 +396,7 @@ def _load_modules(app: web.Application) -> list[str]:
     try:
         pkg = importlib.import_module(_MODULES_PACKAGE)
     except ImportError as exc:
-        log.warning("Snackbar modules package not found: %s", exc)
+        log.warning("SnackMachine modules package not found: %s", exc)
         return loaded
 
     for mod_info in pkgutil.iter_modules(pkg.__path__):
@@ -522,6 +522,7 @@ def create_app() -> web.Application:
         register_session_runtime_routes,
         register_software_library_routes,
         register_terminal_runtime_routes,
+        register_teletext_sets_routes,
     )
     from app.extensions.adapters.ucode_runtime_adapter import (
         register_routes as register_ucode_runtime_routes,
@@ -533,6 +534,7 @@ def create_app() -> web.Application:
     register_runtime_info_routes(app)
     register_software_library_routes(app)
     register_depot_routes(app)
+    register_teletext_sets_routes(app)
     log.info("uCode runtime routes registered")
 
     # Run database migration on startup

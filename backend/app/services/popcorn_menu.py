@@ -1,4 +1,4 @@
-"""Host-owned preferences shared by Snackbar and the native Popcorn agent."""
+"""Host-owned preferences shared by SnackMachine and the native Popcorn agent."""
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile

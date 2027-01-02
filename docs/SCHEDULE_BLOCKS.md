@@ -34,6 +34,6 @@ everland is the optional always-on Linux backbone. Without everland there is no 
 
 When everland is present and a named federation transport is recorded, everland can read the wonderland and agentdigital schedule summaries from their ops projection. A Mac reads everland. `$UDOS_HOME/config/hosts.json` names those peers. Live MarkSmith answers on `https://<tailnet-name>:8443`. Cronova itself stays host-local and loopback. The local console can stay on loopback while federation reads use the tailnet.
 
-SSH and MCP credentials stay in the Snackbar Secret Store. Agents list names and presence only.
+SSH and MCP credentials stay in the SnackMachine Secret Store. Agents list names and presence only.
 
 Maintenance dispatch stays with the in-process scheduler until the shadow window is clean. Cronova can own the minute wakeup. It does not take maintenance ownership while owner-lagging verdicts remain.

@@ -95,6 +95,6 @@ async def run_executable(
     if text is not None and not isinstance(text, str):
         return {"success": False, "error": "Snack text must be a string"}
     if run_system_snack is None:
-        return {"success": False, "error": "Snackbar is not installed"}
+        return {"success": False, "error": "SnackMachine is not installed"}
     result = await asyncio.to_thread(run_system_snack, exe_id, action, text)
     return {**result, "success": result.get("status") == "success"}

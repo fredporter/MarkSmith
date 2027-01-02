@@ -1,7 +1,7 @@
 <template>
   <section class="collections" aria-label="Collections picker">
     <h3>Collections</h3>
-    <p class="collections__intro">Per-binder Apple lists, groups, folders and message chat allowlists (read-only, empty = none). Saving writes Snackbar collections.toml.</p>
+    <p class="collections__intro">Per-binder Apple lists, groups, folders and message chat allowlists (read-only, empty = none). Saving writes SnackMachine collections.toml.</p>
     <ul class="collections__grid">
       <li v-for="row in drafts" :key="row.slug" class="collections__card">
         <header>

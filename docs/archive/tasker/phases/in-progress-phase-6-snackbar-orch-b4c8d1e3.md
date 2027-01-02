@@ -1,4 +1,4 @@
-# Phase 6: Snackbar / System Orchestration
+# Phase 6: SnackMachine / System Orchestration
 - status: done
 - source: ucore-dev
 - source_id: phase-6

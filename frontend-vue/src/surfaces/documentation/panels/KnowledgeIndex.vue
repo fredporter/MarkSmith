@@ -53,36 +53,78 @@
         </div>
       </section>
 
+      <section v-if="libraries.length" aria-labelledby="public-libraries-title">
+        <h2 id="public-libraries-title">Public libraries</h2>
+        <p>
+          Published on the home network{{ host ? ` (${host})` : "" }}.
+          Published-cloud libraries are mirrored locally and stay readable offline;
+          local-only libraries never leave the home network.
+        </p>
+        <div class="knowledge-index__actions" role="group" aria-label="Filter libraries by tier">
+          <button v-for="option in TIER_FILTERS" :key="option.id" type="button" class="usx-btn"
+            :aria-pressed="tierFilter === option.id" @click="tierFilter = option.id">
+            {{ option.label }}
+          </button>
+        </div>
+        <ul class="knowledge-library-list">
+          <li v-for="library in visibleLibraries" :key="library.id" class="knowledge-library-card">
+            <div class="knowledge-library-card__body">
+              <h3>{{ library.name }}</h3>
+              <p>
+                <span class="usx-frontmatter-chip">{{ library.tier_label || library.tier }}</span>
+                <span class="usx-frontmatter-chip">{{ library.documents }} {{ library.kind === "depot-installers" ? "items" : "documents" }}</span>
+                <span class="usx-frontmatter-chip">read-only · {{ library.owner }}</span>
+                <span v-if="library.mirror_receipt" class="usx-frontmatter-chip">
+                  mirror receipt {{ library.mirror_receipt.synced_at }} · {{ library.mirror_receipt.manifest }}
+                </span>
+                <span v-else class="usx-frontmatter-chip">no mirror receipt yet</span>
+              </p>
+              <p v-if="library.shelves?.length">
+                Shelves: {{ library.shelves.map((shelf) => `${shelf.name} (${shelf.items})`).join(" · ") }}
+              </p>
+              <p v-if="library.published_url"><code>{{ library.published_url }}</code></p>
+              <p v-if="library.funnel_url">Funnel: <code>{{ library.funnel_url }}</code></p>
+              <p v-else>Local only — no published cloud URL.</p>
+            </div>
+            <div class="knowledge-library-card__actions">
+              <button v-if="library.article" type="button" class="usx-btn"
+                @click="emit('openLibrary', library)">Open</button>
+              <button v-if="library.published_url" type="button" class="usx-btn"
+                @click="copyUrl(library.published_url)">
+                {{ copied === library.published_url ? "Copied" : "Copy published URL" }}
+              </button>
+              <button type="button" class="usx-btn" @click="recordReceipt(library)">
+                Record mirror receipt
+              </button>
+            </div>
+          </li>
+        </ul>
+        <p v-if="receiptNote" role="status">{{ receiptNote }}</p>
+      </section>
+
       <section aria-labelledby="knowledge-topics-title">
         <h2 id="knowledge-topics-title">Topics</h2>
         <p v-if="!topics.length">
           The Global Knowledge collection is unavailable. Check the library in Public and refresh.
         </p>
-        <ul v-else class="knowledge-topic-grid">
+        <ul v-else class="doc-card-grid">
           <li v-for="topic in topics" :key="topic.path">
-            <button type="button" class="knowledge-topic-card" @click="emit('openTopic', topic)">
-              <span class="knowledge-topic-card__icon"><UIcon :name="topicIcon(topic.name)" aria-hidden="true" /></span>
-              <span class="knowledge-topic-card__body">
-                <span class="knowledge-topic-card__title">{{ topic.name }}</span>
-                <span class="knowledge-topic-card__meta">
-                  {{ topic.count }} {{ topic.count === 1 ? "document" : "documents" }}
-                </span>
-                <span class="knowledge-topic-card__hint">
-                  {{ topic.overviewPath ? "Read the topic overview" : "Browse the topic" }}
-                </span>
-              </span>
-            </button>
+            <DocCard
+              :title="topic.name"
+              :icon="topicIcon(topic.name)"
+              :meta="`${topic.count} ${topic.count === 1 ? 'document' : 'documents'}`"
+              :hint="topic.overviewPath ? 'Read the topic overview' : 'Browse the topic'"
+              @open="emit('openTopic', topic)"
+            />
           </li>
         </ul>
       </section>
 
       <section v-if="rootDocuments.length" aria-labelledby="knowledge-guides-title">
         <h2 id="knowledge-guides-title">Guides &amp; standards</h2>
-        <ul class="knowledge-doc-list">
+        <ul class="doc-card-grid">
           <li v-for="doc in rootDocuments" :key="doc.path">
-            <button type="button" class="usx-btn" @click="emit('openDocument', doc)">
-              <UIcon name="description" aria-hidden="true" /> {{ doc.title || doc.name }}
-            </button>
+            <DocCard :title="doc.title || doc.name" icon="description" @open="emit('openDocument', doc)" />
           </li>
         </ul>
       </section>
@@ -91,16 +133,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import UIcon from "../../../skills/atoms/UIcon.vue";
+import DocCard from "./DocCard.vue";
 import { useVaultPathsStore } from "../../../stores/vaultPaths";
 import type {
   KnowledgeDocumentView,
   KnowledgeLayerCounts,
+  PublicLibraryView,
   KnowledgeTopicView,
 } from "../documentationNav";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  libraries?: PublicLibraryView[];
+  host?: string;
   topics: KnowledgeTopicView[];
   rootDocuments: KnowledgeDocumentView[];
   layerCounts: KnowledgeLayerCounts;
@@ -108,7 +154,7 @@ const props = defineProps<{
   loading: boolean;
   error: string;
   advanced: boolean;
-}>();
+}>(), { libraries: () => [], host: "" });
 
 const emit = defineEmits<{
   (event: "openTopic", topic: KnowledgeTopicView): void;
@@ -117,7 +163,31 @@ const emit = defineEmits<{
   (event: "browse"): void;
   (event: "refresh"): void;
   (event: "federation"): void;
+  (event: "openLibrary", library: PublicLibraryView): void;
 }>();
+
+const TIER_FILTERS = [
+  { id: "all", label: "All tiers" },
+  { id: "published-cloud", label: "Published · mirrored locally" },
+  { id: "local-only", label: "Local only" },
+];
+const tierFilter = ref("all");
+const copied = ref("");
+const receiptNote = ref("");
+const visibleLibraries = computed(() =>
+  props.libraries.filter((library) => tierFilter.value === "all" || library.tier === tierFilter.value));
+async function copyUrl(url: string) {
+  try { await navigator.clipboard.writeText(url); copied.value = url; } catch { copied.value = ""; }
+}
+async function recordReceipt(library: PublicLibraryView) {
+  try {
+    const res = await fetch(`/api/docs/wiki/libraries/${encodeURIComponent(library.id)}/mirror-receipt`, { method: "POST" });
+    const data = await res.json();
+    receiptNote.value = res.ok
+      ? `Mirror receipt recorded for ${library.name}: ${data.documents} documents, manifest ${data.manifest}, offline-ready ${data.offline_ready ? "yes" : "no"}.`
+      : data.error || "Mirror receipt failed";
+  } catch { receiptNote.value = "Mirror receipt failed"; }
+}
 
 const vaultPaths = useVaultPathsStore();
 onMounted(() => void vaultPaths.load());
@@ -181,11 +251,11 @@ function topicIcon(name: string): string {
 .knowledge-index {
   display: flex;
   flex-direction: column;
-  gap: var(--usx-spacing-xl);
+  gap: clamp(var(--usx-spacing-md), 2.5vw, var(--usx-spacing-xl));
   box-sizing: border-box;
-  inline-size: min(100%, 96rem);
-  margin-inline: auto;
-  padding: clamp(var(--usx-spacing-md), 3vw, var(--usx-spacing-2xl));
+  inline-size: 100%;
+  margin-inline: 0;
+  padding: 0;
 }
 
 .knowledge-index__header,
@@ -239,7 +309,7 @@ function topicIcon(name: string): string {
 .knowledge-layer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--usx-spacing-md);
+  gap: var(--usx-catalogue-gap);
 }
 
 .knowledge-layer-card {
@@ -247,7 +317,7 @@ function topicIcon(name: string): string {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--usx-spacing-sm);
-  padding: var(--usx-spacing-md);
+  padding: var(--usx-catalogue-card-padding);
   border: var(--usx-border-width) solid var(--usx-color-border);
   border-radius: var(--usx-radius-md);
   background: var(--usx-color-surface);
@@ -359,4 +429,10 @@ function topicIcon(name: string): string {
 .knowledge-doc-list .usx-btn {
   justify-content: flex-start;
 }
+.knowledge-library-list { list-style: none; margin: var(--usx-spacing-sm) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--usx-spacing-sm); }
+.knowledge-library-card { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--usx-spacing-md); padding: var(--usx-spacing-md); border: var(--usx-border-width) solid var(--usx-color-border); border-radius: var(--usx-radius-md); background: var(--usx-color-surface); font-family: var(--usx-font-family-sans); }
+.knowledge-library-card__body { flex: 1; min-inline-size: 16rem; }
+.knowledge-library-card__body h3 { margin-block: 0 var(--usx-spacing-xs); }
+.knowledge-library-card__body p { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-xs); color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); overflow-wrap: anywhere; }
+.knowledge-library-card__actions { display: flex; flex-wrap: wrap; gap: var(--usx-spacing-sm); }
 </style>

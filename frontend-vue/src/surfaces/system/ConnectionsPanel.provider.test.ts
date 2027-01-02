@@ -31,7 +31,7 @@ function providerState(extra: Record<string, unknown> = {}) {
           account_identity: 'oauth_profile_email_and_subject',
           collections: {
             tasks: { supported: true, available: true, state: 'read-write', read: true, create: true, update: true, delete: false, native_identity: 'TaskList.id', limitations: '' },
-            notes: { supported: false, available: false, state: 'unsupported', read: false, create: false, update: false, delete: false, native_identity: 'none', limitations: 'Use Snackbar file handoff for Drive notes.' },
+            notes: { supported: false, available: false, state: 'unsupported', read: false, create: false, update: false, delete: false, native_identity: 'none', limitations: 'Use SnackMachine file handoff for Drive notes.' },
           },
         },
       },

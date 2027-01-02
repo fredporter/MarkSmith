@@ -957,7 +957,7 @@ watch(() => wf.binderCreateRequested, requested => {
   if (requested) { showCreateModal.value = true; wf.binderCreateRequested = false; }
 }, { immediate: true });
 const binderMissions = computed(() => wf.missions.filter(mission => mission.binder === selectedBinderId.value));
-const relatedTasks = computed(() => wf.tasks.filter(task => task.binder === selectedBinderId.value));
+const relatedTasks = computed(() => wf.visibleTasks.filter(task => task.binder === selectedBinderId.value));
 
 // Mission task view mode
 const binderTaskViewMode = ref<"list" | "kanban">("list");

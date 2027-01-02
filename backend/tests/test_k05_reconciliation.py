@@ -12,7 +12,6 @@ import json
 import re
 
 import pytest
-
 from snackbar.connections.apple import AppleAdapter
 from snackbar.connections.reconcile import merge_fields
 

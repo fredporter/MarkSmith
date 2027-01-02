@@ -6,7 +6,7 @@ needs. This wraps ``scripts/ollama_models.py``, which plans from policy and from
 usage evidence, ranks models with a bake-off — faithfulness canaries (assistive
 summarise / rewrite / format / extract with planted names, dates and amounts)
 through each candidate, faithfulness first and speed second — and deletes with a
-receipt. On a host with no local Ollama the bake-off candidate is the Snackbar
+receipt. On a host with no local Ollama the bake-off candidate is the SnackMachine
 bridge's one general model on the iMac. ``roundtable`` remains an action alias
 for ``bake-off``.
 

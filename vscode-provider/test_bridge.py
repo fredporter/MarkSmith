@@ -43,7 +43,7 @@ class ProviderBridgeTests(unittest.TestCase):
     def test_direct_gemini_missing_key_has_actionable_warning(self):
         result = bridge.run({"list": True, "group": "ucoregemini"}, FakeStore({}))
         self.assertEqual(result["models"], [])
-        self.assertIn("Snackbar Secret Store", result["warning"])
+        self.assertIn("SnackMachine Secret Store", result["warning"])
         self.assertNotIn("test", result["warning"])
 
     def test_deepseek_catalog_uses_secret_store_key(self):

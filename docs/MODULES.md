@@ -14,11 +14,11 @@ down; dependent surfaces show a degraded state. Re-enabling restores
 exactly, no reinstall.
 
 Core guard: MarkSmith cannot be turned off from inside MarkSmith (card
-shown, toggle disabled, API refuses with 409). Snackbar off warns the
-secret broker and device sync are unavailable; Feedmachine off warns
-feeds/social are unavailable. Feedmachine is Dell-canonical (Google lane
+shown, toggle disabled, API refuses with 409). SnackMachine off warns the
+secret broker and device sync are unavailable; FeedMaster off warns
+feeds/social are unavailable. FeedMaster is Dell-canonical (Google lane
 Dell-only); on Macs it is a hosted-on-dell stub, so its card there does
-not imply a local Feedmachine install.
+not imply a local FeedMaster install.
 
 Vault paths: Mac `~/Documents/Vault`, Dell `~/Vaults/User` (UnionFS
 retired). Known gap (2026-12-24): `backend/app/api/modules_api.py` still

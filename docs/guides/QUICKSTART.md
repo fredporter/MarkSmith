@@ -20,7 +20,7 @@ optional and come after this works — see the README. Developer Mode lives
 in Settings (Wizard workspace; user/developer tasks hidden from each
 other); it is not called Advanced or Engineering mode.
 
-Open [User Setup](http://127.0.0.1:5175/setup). You can revisit it from Settings → User Setup Story. For the Popcorn menu, Clipboard and Safari Dock app, see [Install Snackbar on macOS](SNACKBAR_MACOS.md). For local models, apps and skills, see *Offline models, apps and skills*.
+Open [User Setup](http://127.0.0.1:5175/setup). You can revisit it from Settings → User Setup Story. For the SnackBar, Clipboard and Safari Dock app, see [Install SnackMachine on macOS](SNACKBAR_MACOS.md). For local models, apps and skills, see *Offline models, apps and skills*.
 
 ## How to read the status labels
 
@@ -28,7 +28,7 @@ Every guide in this set labels what it describes with one of these statuses. The
 
 | Status | Meaning |
 | --- | --- |
-| **Installed** | Shipped on `main`, or provided by the host itself (for example Apple Intelligence on the iMac, reached from Linux via the Snackbar bridge) |
+| **Installed** | Shipped on `main`, or provided by the host itself (for example Apple Intelligence on the iMac, reached from Linux via the SnackMachine bridge) |
 | **Supported** | Qualified, with the evidence named (a test, a handover, or a dated record) |
 | **Manual** | An operator step you do yourself, in the open — nothing runs it for you |
 | **Proposed** | Named future work (a card ID), not shipped; do not plan around it as if it works |
@@ -41,7 +41,7 @@ Every guide in this set labels what it describes with one of these statuses. The
 3. Confirm the device timezone and choose a date format. Your operating system remains responsible for time and timezone.
 4. Choose appearance and text size. USX is the only theme; Kingdom, Hitchhiker's Guide, Stranger Things, Lonely Planet and NetHack are Terminally verbiage variants only (wording/labels, no colour tokens).
 5. Choose a starting workspace and, optionally, a calmer-day, focus or learning starter. Starters add four editable tasks; they do not schedule automations.
-6. Local AI: there is no Ollama on the Dell (removed 2026-12-24); Linux uses Apple Intelligence on the iMac via the Snackbar bridge, fail-closed. Continue without AI is always supported. Configure connections later in Settings → Feeds. Feedmachine is Dell-canonical (Google lane Dell-only); Macs use the hosted-on-dell stub.
+6. Local AI: there is no Ollama on the Dell (removed 2026-12-24); Linux uses Apple Intelligence on the iMac via the SnackMachine bridge, fail-closed. Continue without AI is always supported. Configure connections later in Settings → Feeds. FeedMaster is Dell-canonical (Google lane Dell-only); Macs use the hosted-on-dell stub.
 7. Review and finish. Continue saves story progress; Do this later lets you return without completing the profile.
 
 Profiles and drafts are local. Selected connected data is exchanged only after you configure and run/enable its connection.
@@ -58,7 +58,7 @@ The short version: for Google, complete [OAuth app setup](GOOGLE_OAUTH_SETUP.md)
 
 Qualification, stated once here and in detail in the connect guide: selected-scope sync is **fixture-proven only** (one Reminders list push+pull, one Contacts group pull-only, against fakes of the native apps), the live disposable-Mac pilot is still operator-pending, and every provider therefore keeps `qualified: False`. Nothing in this quickstart claims qualified live sync.
 
-In **Settings → Developer Mode** (Wizard workspace), choose **Show GitHub Actions** under **Secret Store → GitHub integration token**. It uses the GitHub CLI session on the MarkSmith host and shows Actions status for the selected repository and branch. All keys live in the Snackbar Secret Store only.
+In **Settings → Developer Mode** (Wizard workspace), choose **Show GitHub Actions** under **Secret Store → GitHub integration token**. It uses the GitHub CLI session on the MarkSmith host and shows Actions status for the selected repository and branch. All keys live in the SnackMachine Secret Store only.
 
 ## Find your work
 
@@ -68,8 +68,8 @@ In **Settings → Developer Mode** (Wizard workspace), choose **Show GitHub Acti
 | Tasks | Local and imported tasks/reminders, organized into lists/groups |
 | Vault → Contacts | Combined contacts with linked sources and duplicate review |
 | Vault → Notes | Combined notes; open local Markdown in Editor |
-| Snackbar → Clipboard | Browse recent copies and choose text for the next paste |
-| Snackbar → Feeds | Monitored sources, directions and activity; promote actionable items to tasks |
+| SnackMachine → Clipboard | Browse recent copies and choose text for the next paste |
+| SnackMachine → Feeds | Monitored sources, directions and activity; promote actionable items to tasks |
 | Binder → Research | Gather findings and connect them to work |
 | Workflow → Queue | One view of work in progress: workflow runs, research, model downloads, app installs, sync and roundtable jobs |
 | Binder / Editor | Organize content and work on the selected task or document |

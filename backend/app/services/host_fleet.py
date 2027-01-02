@@ -1,6 +1,6 @@
 """The fleet as rows: this host always, peers only over a real transport.
 
-Snackbar is the operator client for two runtimes. It needs one row per host with the
+SnackMachine is the operator client for two runtimes. It needs one row per host with the
 same three answers the single-host ops view gives: what the maintenance clock owes,
 what the supervisor says, and how fresh the receipts are.
 

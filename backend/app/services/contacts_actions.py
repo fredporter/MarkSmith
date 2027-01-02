@@ -1,6 +1,6 @@
 """Contacts maintenance: search, merge, link, index and bulk delete, with receipts.
 
-Owner: uCore Engineering tooling, surfaced by the Snackbar Contacts panel. Every
+Owner: uCore Engineering tooling, surfaced by the SnackMachine Contacts panel. Every
 action is profile-scoped, writes a ``ucore.contacts.action/1`` receipt under
 ``$UDOS_HOME/flow/archive/contacts-<action>-<run>/`` and never touches Apple
 Contacts — the provider sync owns that direction.

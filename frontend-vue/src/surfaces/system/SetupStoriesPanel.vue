@@ -12,6 +12,37 @@
       </button>
     </div>
 
+    <div v-if="visibleSteps.length" class="setup-steps__jump">
+      <label class="setup-steps__jump-label" for="setup-steps-jump">
+        {{ store.totalSteps }} to do<span v-if="store.device"> · {{ store.device }}</span>
+      </label>
+      <select
+        id="setup-steps-jump"
+        class="setup-steps__jump-select"
+        :value="current"
+        :disabled="busy"
+        @change="jumpTo"
+      >
+        <optgroup
+          v-for="group in jumpGroups"
+          :key="group.storyId"
+          :label="group.storyTitle"
+        >
+          <option v-for="item in group.items" :key="item.index" :value="item.index">
+            {{ item.label }}
+          </option>
+        </optgroup>
+      </select>
+      <button type="button" class="usx-btn setup-steps__exit" @click="exitStoryMode">
+        <UIcon name="close" />Exit
+      </button>
+    </div>
+    <p v-if="peerLine" class="setup-steps__parked-line" role="status">{{ peerLine }}</p>
+    <p v-if="store.parked.length" class="setup-steps__parked-line" role="status">
+      Parked, not counted:
+      {{ store.parked.map(item => `${item.title} (${item.stepCount}) until ${item.parkedUntil}`).join('; ') }}
+    </p>
+
     <StoryWizard
       v-if="visibleSteps.length"
       v-model="current"
@@ -23,40 +54,28 @@
     >
       <template v-for="(step, index) in visibleSteps" :key="step.id" #[`step-${index}`]>
         <div class="setup-steps__step">
+          <p class="setup-steps__mode">{{ modeLabel(step) }}</p>
           <template v-if="step.kind === 'migrate-encryption-key'">
-            <p>
-              Copies the current CogSend encryption key into the Snackbar
-              Secret Store on Dell-Mint, hash-verified, MacBook original
-              kept until Dell verifies. Never rotated — rotating would
-              mean reconnecting every social account. On Dell the button
-              reports the exact MacBook Terminal command:
-              <code>python3 ~/Code/Feedmachine/social/scripts/migrate_secrets_to_dell.py</code>
-            </p>
+            <p>{{ step.detail || 'One click copies the existing key into SnackMachine on everland, checked by hash. Nothing is rotated.' }}</p>
             <button
               type="button"
               class="usx-btn usx-btn--primary"
               :disabled="busy"
               @click="migrate(step)"
             >
-              <UIcon name="key" />{{ busy ? 'Migrating…' : 'Migrate to Snackbar' }}
+              <UIcon name="key" />{{ busy ? 'Moving…' : 'Move key to SnackMachine' }}
             </button>
           </template>
 
           <template v-else-if="step.kind === 'cogsend-api-key'">
-            <p>
-              In CogSend ({{ spaceDisplayName(step.workspace) }} Space) open
-              <strong>Settings → API &amp; MCP</strong> and generate a
-              <strong>Read + write</strong> personal key. Paste the key
-              shown once, starting <code>cog_</code>, here — it goes
-              straight to the Snackbar Secret Store.
-            </p>
+            <p>{{ step.detail || 'In CogSend, Settings, API & MCP: make a Read + write key, then paste it here.' }}</p>
             <a
               class="usx-btn"
               :href="`https://usocial.${step.workspace}.workers.dev/`"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <UIcon name="open_in_new" />Open CogSend Settings → API &amp; MCP
+              <UIcon name="open_in_new" />Open CogSend
             </a>
             <label class="setup-steps__field">
               <span>CogSend API key</span>
@@ -74,34 +93,26 @@
               :disabled="busy || !apiKey.trim()"
               @click="saveApiKey(step)"
             >
-              <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+              <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to SnackMachine' }}
             </button>
           </template>
 
           <template v-else-if="step.kind.startsWith('collections-')">
             <p v-if="step.kind === 'collections-reminders'">
-              In <strong>Reminders</strong>, create a list named exactly
-              <code>FST</code>, then add a reminder titled
-              <code>K04 pilot test — delete me</code> to it. Disposable
-              pilot only — nothing else syncs.
+              In <strong>Reminders</strong>, make a list named <code>FST</code>
+              and add <code>K04 pilot test — delete me</code> to it.
             </p>
             <p v-else-if="step.kind === 'collections-contacts'">
-              In <strong>Contacts</strong>, create a group named exactly
-              <code>FST</code>, then add one known contact to it. The
-              contact itself is not changed.
+              In <strong>Contacts</strong>, make a group named <code>FST</code>
+              and add one contact to it.
             </p>
             <p v-else-if="step.kind === 'collections-notes'">
-              In <strong>Notes</strong>, create a folder named exactly
-              <code>FST</code>, then add a note titled
-              <code>K04 pilot test — delete me</code> to it.
+              In <strong>Notes</strong>, make a folder named <code>FST</code>
+              and add a note titled <code>K04 pilot test — delete me</code>.
             </p>
             <p v-else>
-              Picker: <code>fst</code> — Reminders list <code>FST</code>,
-              Contacts group <code>FST</code>, Notes folder
-              <code>FST</code>. Enabling verifies all three Apple
-              containers live first, then writes Snackbar
-              <code>collections.toml</code>. Baby Shark and Barrel Well
-              stay off.
+              One click checks all three <code>FST</code> containers, then
+              turns the collection on. Baby Shark and Barrel Well stay off.
             </p>
             <div class="setup-steps__actions">
               <button
@@ -129,7 +140,7 @@
                 :disabled="busy"
                 @click="enableCollections"
               >
-                <UIcon name="check_circle" />{{ busy ? 'Verifying…' : 'Verify all and enable FST' }}
+                <UIcon name="check_circle" />{{ busy ? 'Checking…' : 'Check all and turn on' }}
               </button>
             </div>
             <p v-if="verified[step.kind]" class="setup-steps__status" role="status">
@@ -142,7 +153,7 @@
               {{ step.parkedNote }}
             </p>
             <p v-if="step.detail">{{ step.detail }}</p>
-            <p v-else>Enter this value here; it goes straight to the Snackbar Secret Store.</p>
+            <p v-else>Paste the value here. It goes straight to SnackMachine.</p>
             <a
               v-if="step.link"
               class="usx-btn"
@@ -164,8 +175,11 @@
                 <UIcon name="content_copy" />
               </button>
             </div>
-            <p v-if="step.copyText && copyKind(step.copyText) === 'public-key'">
-              This is a public key, not a Terminal command. Paste it only where a settings page asks for it.
+            <p v-if="step.copyText && copyKind(step.copyText) === 'public-key'" class="setup-steps__hint">
+              Public key — paste it only where a settings page asks for it, not in Terminal.
+            </p>
+            <p v-else-if="step.copyText" class="setup-steps__hint">
+              Copy this into Terminal on {{ step.device || store.device || 'this device' }}.
             </p>
             <div v-if="step.choices?.length" class="setup-steps__actions">
               <button
@@ -197,7 +211,7 @@
             >
               <UIcon name="check_circle" />{{ busy ? 'Saving…' : (step.actionLabel || 'Mark done') }}
             </button>
-            <template v-if="!step.choices?.length && !step.action && !step.doneOnly">
+            <template v-if="!step.choices?.length && (!step.action || step.secretFallback) && !step.doneOnly">
               <label class="setup-steps__field">
                 <span>{{ step.label }}</span>
                 <input
@@ -207,54 +221,25 @@
                   @keydown.enter.prevent="saveSecret(step)"
                 />
               </label>
-              <p class="setup-steps__hint">
-                Goes straight to the Snackbar Secret Store. Safe to redo:
-                saving again overwrites cleanly.
-              </p>
+              <p class="setup-steps__hint">Straight to SnackMachine, never shown back. Safe to redo.</p>
               <button
                 type="button"
                 class="usx-btn usx-btn--primary"
                 :disabled="busy || !secretValue.trim()"
                 @click="saveSecret(step)"
               >
-                <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to Snackbar' }}
+                <UIcon name="save" />{{ busy ? 'Saving…' : 'Save to SnackMachine' }}
               </button>
             </template>
           </template>
 
-          <div v-if="step.command" class="setup-steps__copy">
-            <code>{{ step.command }}</code>
-            <button
-              type="button"
-              class="usx-btn setup-steps__copy-btn"
-              :aria-label="`Copy command: ${step.command}`"
-              title="Copy command"
-              @click="copyText(step.command)"
-            >
-              <UIcon name="content_copy" />
-            </button>
-          </div>
-          <p v-if="step.command" class="setup-steps__hint">
-            Paste this in Terminal on this device. Secret prompts stay hidden
-            and never print the value.
-          </p>
 
           <p v-if="status" class="setup-steps__status" role="status">{{ status }}</p>
           <p v-if="error" class="setup-steps__error" role="alert">{{ error }}</p>
         </div>
       </template>
       <template #footer-center>
-        <span>
-          Setup Steps · Step {{ current + 1 }} of {{ visibleSteps.length }}
-          to complete
-        </span>
-        <button
-          type="button"
-          class="usx-btn setup-steps__exit"
-          @click="exitStoryMode"
-        >
-          <UIcon name="close" />Exit setup
-        </button>
+        <span>Step {{ current + 1 }} of {{ visibleSteps.length }}</span>
       </template>
     </StoryWizard>
     <p v-else-if="store.loaded" class="setup-steps__empty" role="status">All setup steps complete.</p>
@@ -267,19 +252,18 @@
  * @component SetupStoriesPanel
  * @description Settings > Setup tab, content titled Setup Steps with
  * the total to complete. USX story-form template (StoryWizard): one
- * step per viewport, completed natively in this page — Feedmachine /
- * CogSend migration and API-key entry included, secrets straight to
- * the Snackbar Secret Store. Each step also shows one local Terminal
- * command that never prints a secret value.
+ * step per viewport, completed natively in this page. Each step is
+ * one click, paste a value, or manual with a copyable Terminal
+ * command — never two ways at once. A jump menu lists every step
+ * by story; parked stories are named but not counted.
  * @category surfaces/system
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import UIcon from '../../skills/atoms/UIcon.vue'
 import StoryWizard from '../../skills/organisms/StoryWizard.vue'
-import { useSetupStoriesStore, type SetupStep } from '../../stores/setupStories'
+import { categoryLabel, useSetupStoriesStore, type SetupStep } from '../../stores/setupStories'
 import { useRouter } from 'vue-router'
 import { UCORE_BASE } from '../../api/base'
-import { spaceDisplayName } from '../feedmachine/sections'
 
 const store = useSetupStoriesStore()
 const router = useRouter()
@@ -294,9 +278,38 @@ const verified = ref<Record<string, string>>({})
 const wizardSteps = computed(() =>
   visibleSteps.value.map(step => ({
     title: step.label,
-    subtitle: `${step.storyTitle} · ${step.category}${step.parkedUntil ? ` · parked until ${step.parkedUntil}` : ''}`,
+    subtitle: `${step.storyTitle} · ${categoryLabel(step.category)}${step.device ? ` · On ${step.device}` : ''}`,
   })),
 )
+const jumpGroups = computed(() => {
+  const groups: Array<{ storyId: string; storyTitle: string; items: Array<{ index: number; label: string }> }> = []
+  visibleSteps.value.forEach((step, index) => {
+    let group = groups.find(g => g.storyId === step.storyId)
+    if (!group) {
+      group = { storyId: step.storyId, storyTitle: step.storyTitle, items: [] }
+      groups.push(group)
+    }
+    group.items.push({ index, label: step.label })
+  })
+  return groups
+})
+const peerLine = computed(() => {
+  if (!store.peers.length) return ''
+  const parts = store.peers.map(peer => {
+    if (!peer.known) return `${peer.device}: not synced yet`
+    const left = peer.steps === 0 ? 'done' : `${peer.steps} left`
+    return peer.aligned ? `${peer.device}: ${left}` : `${peer.device}: ${left} · older setup list`
+  })
+  return `Other devices — ${parts.join(' · ')}`
+})
+function jumpTo(event: Event) {
+  current.value = Number((event.target as HTMLSelectElement).value)
+}
+function modeLabel(step: SetupStep): string {
+  if (step.mode === 'manual') return 'Manual — do it, then mark done'
+  if (step.mode === 'paste') return 'Paste a value'
+  return 'One click — done here'
+}
 // When the outstanding list changes (a step completed, steps
 // renumber), land on the first remaining step instead of staying
 // stuck on whatever index was showing before.
@@ -338,7 +351,7 @@ async function run(action: () => Promise<unknown>, done: string) {
 function migrate(step: SetupStep) {
   return run(
     () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/migrate-encryption-key`),
-    'Encryption key migrated to Snackbar and verified.',
+    'Encryption key migrated to SnackMachine and verified.',
   )
 }
 
@@ -347,7 +360,7 @@ function saveApiKey(step: SetupStep) {
   return run(async () => {
     await post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/cogsend-api-key`, { value })
     apiKey.value = ''
-  }, 'CogSend API key saved to Snackbar.')
+  }, 'CogSend API key saved to SnackMachine.')
 }
 
 function saveSecret(step: SetupStep) {
@@ -358,7 +371,7 @@ function saveSecret(step: SetupStep) {
       value,
     })
     secretValue.value = ''
-  }, 'Saved to Snackbar.')
+  }, 'Saved to SnackMachine.')
 }
 
 function saveChoice(step: SetupStep, value: string) {
@@ -375,6 +388,7 @@ function runAction(step: SetupStep) {
   return run(
     () => post(`/api/setup-stories/${encodeURIComponent(step.storyId)}/action`, {
       action: step.action,
+      namespace: step.namespace,
     }),
     'Done and verified.',
   )
@@ -511,6 +525,44 @@ onMounted(() => store.refresh())
   flex: 1;
   min-height: 0;
 }
+.setup-steps__jump {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+  flex-shrink: 0;
+  padding-inline: var(--usx-spacing-lg);
+}
+.setup-steps__jump-label {
+  flex-shrink: 0;
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-semibold);
+}
+.setup-steps__jump-select {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--usx-touch-min-sm);
+  padding: var(--usx-spacing-xs) var(--usx-spacing-sm);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  border-radius: var(--usx-radius-md);
+  background: var(--usx-color-surface);
+  color: var(--usx-color-on-surface);
+  font: inherit;
+  font-size: var(--usx-font-size-sm);
+}
+.setup-steps__parked-line {
+  flex-shrink: 0;
+  margin: 0;
+  padding-inline: var(--usx-spacing-lg);
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+}
+.setup-steps__mode {
+  color: var(--usx-color-on-surface-muted);
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-semibold);
+  text-transform: uppercase;
+}
 .setup-steps :deep(.story-wizard__stage) {
   min-height: 0;
 }
@@ -602,6 +654,9 @@ onMounted(() => store.refresh())
   text-align: center;
 }
 @media (max-width: 30rem) {
+  .setup-steps__jump { flex-wrap: wrap; }
+  .setup-steps__jump-select { order: 3; flex-basis: 100%; }
+  .setup-steps__exit { margin-inline-start: auto; }
   .setup-steps :deep(.story-wizard__nav) { gap: var(--usx-spacing-sm); }
   .setup-steps :deep(.story-wizard__nav-btn.usx-btn) {
     padding-inline: var(--usx-spacing-md);

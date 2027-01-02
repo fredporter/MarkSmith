@@ -5,32 +5,32 @@ import {
   SPACES,
   isSpaceSettingsLink,
   orderedCarouselSlides,
-  resolveFeedmachineSection,
+  resolveFeedMachineSection,
   resolveSpace,
   spaceDisplayName,
 } from "./sections";
 
-describe("resolveFeedmachineSection", () => {
+describe("resolveFeedMachineSection", () => {
   it("defaults to feeds and resolves every tab id", () => {
-    expect(resolveFeedmachineSection(undefined)).toBe("feeds");
-    expect(resolveFeedmachineSection("nonsense")).toBe("feeds");
+    expect(resolveFeedMachineSection(undefined)).toBe("feeds");
+    expect(resolveFeedMachineSection("nonsense")).toBe("feeds");
     for (const tab of FEEDMACHINE_TABS) {
-      expect(resolveFeedmachineSection(tab.id)).toBe(tab.id);
+      expect(resolveFeedMachineSection(tab.id)).toBe(tab.id);
     }
   });
 
   it("preserves legacy deep links", () => {
-    expect(resolveFeedmachineSection("interests")).toBe("interests");
-    expect(resolveFeedmachineSection(undefined, "social")).toBe("social");
-    expect(resolveFeedmachineSection("carousel")).toBe("social");
+    expect(resolveFeedMachineSection("interests")).toBe("interests");
+    expect(resolveFeedMachineSection(undefined, "social")).toBe("social");
+    expect(resolveFeedMachineSection("carousel")).toBe("social");
   });
 
   it("names the legacy workspace-settings links for the redirect (entry 55)", () => {
     for (const alias of ["workspaces", "workspace", "workspace-settings", "social-connect", "space", "space-settings"]) {
       expect(isSpaceSettingsLink(alias)).toBe(true);
       expect(isSpaceSettingsLink(undefined, alias)).toBe(true);
-      // No longer a Feedmachine section: the router redirects instead.
-      expect(resolveFeedmachineSection(alias)).toBe("feeds");
+      // No longer a FeedMaster section: the router redirects instead.
+      expect(resolveFeedMachineSection(alias)).toBe("feeds");
     }
     expect(isSpaceSettingsLink("social")).toBe(false);
     expect(isSpaceSettingsLink(undefined)).toBe(false);
@@ -38,7 +38,7 @@ describe("resolveFeedmachineSection", () => {
   });
 
   it("prefers section over tab", () => {
-    expect(resolveFeedmachineSection("dispatch", "social")).toBe("dispatch");
+    expect(resolveFeedMachineSection("dispatch", "social")).toBe("dispatch");
   });
 });
 

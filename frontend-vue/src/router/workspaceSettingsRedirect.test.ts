@@ -2,10 +2,8 @@
 import { beforeEach, expect, it } from "vitest";
 import { router } from "./index";
 
-// Entry 55 (Fred, 2026-12-25): FeedMaster Space settings render in
-// place under System > Space (Workspace became Space the same day);
-// every old FeedMaster workspace link redirects there instead of
-// showing a duplicate settings surface.
+// 2027 strip phase 1: FeedMaster / Space setup is hidden. Old workspace
+// links land home or on Device Settings, never on the Space tab.
 beforeEach(async () => {
   await router.replace("/");
 });
@@ -17,25 +15,20 @@ it.each([
   "/feeds?section=social-connect",
   "/feeds?tab=workspace-settings",
   "/feedmachine?section=workspace-settings",
+  "/feeds?section=space",
+  "/feeds?section=social",
+])("redirects disposed FeedMaster path %s home", async (path) => {
+  await router.replace(path);
+  expect(router.currentRoute.value.path).toBe("/");
+});
+
+it.each([
   "/system?tab=social-connect",
   "/system?tab=workspace-settings",
   "/system?tab=workspace",
-  "/feeds?section=space",
-])("redirects %s to System > Space", async (path) => {
+  "/system?tab=space",
+])("redirects hidden Space tab %s to Device Settings", async (path) => {
   await router.replace(path);
   expect(router.currentRoute.value.path).toBe("/system");
-  expect(router.currentRoute.value.query.tab).toBe("space");
-});
-
-it("keeps other query context and the hash through the redirect", async () => {
-  await router.replace("/feeds?section=workspace-settings&binder=garden#social-local");
-  expect(router.currentRoute.value.path).toBe("/system");
-  expect(router.currentRoute.value.query).toEqual({ binder: "garden", tab: "space" });
-  expect(router.currentRoute.value.hash).toBe("#social-local");
-});
-
-it("leaves the other FeedMaster sections where they are", async () => {
-  await router.replace("/feeds?section=social");
-  expect(router.currentRoute.value.path).toBe("/feeds");
-  expect(router.currentRoute.value.query.section).toBe("social");
+  expect(router.currentRoute.value.query.tab).toBe("preferences");
 });

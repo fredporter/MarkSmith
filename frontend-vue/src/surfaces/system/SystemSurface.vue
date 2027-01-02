@@ -449,7 +449,6 @@ import type { TabDef } from "../../skills/molecules/SurfaceTabNav.vue";
 export const SYSTEM_TABS: TabDef[] = [
   { id: "identity", label: "User Settings", icon: "person" },
   { id: "preferences", label: "Device Settings", icon: "devices" },
-  { id: "space", label: "Space Setup", icon: "workspaces" },
   { id: "modules", label: "Module Config", icon: "extension" },
   { id: "advanced", label: "Developer", icon: "hub" },
 ];

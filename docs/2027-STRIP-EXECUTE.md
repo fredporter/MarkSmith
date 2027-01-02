@@ -1,0 +1,58 @@
+# 2027 MarkSmith strip execute
+
+Sandbox `agent/cursor/strip-execute`. Git history is the archive.
+This file records what each phase hid or removed. Muse audits. Fred
+taps merge. No push from this worktree.
+
+uCode runtime still boots inside MarkSmith
+(`backend/app/core/snackbar.py` registers uCode routes). Fold-out is a
+later uCode brief. Phase 1 hides the `/ucode` Vue surface only.
+
+## Phase 1 — hide/disable
+
+Code for these surfaces stays in the tree. Routes and APIs are
+unreachable.
+
+Hidden Vue paths (redirect `/`):
+
+- `/feeds`, `/feedmachine`, `/social`, `/social/setup`
+- `/google`, `/google-studio`
+- `/dreamscape`, `/bitchat`
+- `/groovebox`, `/homenook`, `/homenest`, `/sonic`
+- `/ucode`, `/ucode-plus`, `/ucode2`, `/media`, `/teletext`, `/terminal`
+- `/snackbar`, `/snackmachine`
+- `/intelligence`, `/assistui`, `/assistant`
+
+Hidden System Space / Cloudflare setup: `/system?tab=space` and
+legacy workspace tabs redirect to Device Settings. Space tab removed
+from System nav. Setup Story FeedMaster/Cloudflare steps stay in
+`setup_stories_api.py` but `outstanding()` / `parked_stories()` omit
+`feedmachine-*`.
+
+Hidden APIs (unregistered in `routes.py`, modules kept):
+
+- `GET /api/ui-hub/cards`
+- Google lane `/api/google/*`
+- Space `/api/system/space*`
+- FeedMaster `/api/feedmachine/*`
+- BitChat `/api/network/bitchat/*`
+
+Chat `/api/chat*` was already unregistered. MCP gateway stays.
+`/api/feed/*` stays: it is the task/activity feed, not the FeedMaster
+surface.
+
+Home `/` is a simple vault/editor/documentation/skills page. The old
+hub card matrix remains in
+`frontend-vue/src/surfaces/dashboard/DashboardHubSurface.vue`.
+
+Kept reachable: `/vault`, `/workflow`, `/documentation`, `/embedded/editor`,
+`/setup`, `/system`, `/server`, `/library`, `/meals`, `/decisions`,
+`/apple`, `/linux`.
+
+## Phase 2 — delete disposed code
+
+Pending.
+
+## Phase 3 — PublishSmith absorb
+
+Pending.

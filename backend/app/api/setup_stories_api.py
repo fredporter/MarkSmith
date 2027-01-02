@@ -1340,10 +1340,17 @@ def _story_parked(story: dict) -> bool:
     return today < until
 
 
+def _strip_2027_hidden_story(story_id: str) -> bool:
+    """FeedMaster/Cloudflare setup steps stay in tree but are not offered."""
+    return str(story_id).startswith("feedmachine-")
+
+
 def parked_stories() -> list[dict]:
     """Parked stories for this device: named, not counted, not nagging."""
     out = []
     for story in all_stories():
+        if _strip_2027_hidden_story(story.get("id", "")):
+            continue
         if not _story_parked(story) or story.get("later"):
             continue
         if story.get("hosts") and platform.system() not in story["hosts"]:
@@ -1364,6 +1371,8 @@ def parked_stories() -> list[dict]:
 def outstanding() -> list[dict]:
     out = []
     for story in all_stories():
+        if _strip_2027_hidden_story(story.get("id", "")):
+            continue
         if story.get("later") or _story_parked(story):
             continue
         if story.get("hosts") and platform.system() not in story["hosts"]:
@@ -1451,29 +1460,8 @@ def outstanding() -> list[dict]:
         collections = collections_story()
         if collections:
             out.append(collections)
-        # MacBook holds FeedMaster secret copies until migration to
-        # Dell; never ask for local FeedMaster secrets here. The
-        # step clears on a migrated marker, not on key absence: the
-        # migration keeps MacBook originals, so presence alone made
-        # this step unclearable.
-        if _present(_cogsend_api_key("fitzroysttheatre"), "feedmachine") \
-                and not _present(FEEDMACHINE_MIGRATED_MARKER, "feedmachine"):
-            label = "Migrate FeedMaster secrets to dell-mint"
-            out.append({"id": "feedmachine-on-dell-mint",
-                        "title": "FeedMaster — hosted on everland",
-                        "workspace": "fitzroysttheatre",
-                        "category": "system",
-                        "missingSteps": [label],
-                        "steps": [decorate_setup_step(
-                                   "feedmachine-on-dell-mint",
-                                   {"label": label, "kind": "host-action",
-                                    "namespace": "",
-                                    "action": "feedmachine-migrate-to-dell",
-                                    "actionLabel": "Move secrets to everland",
-                                    "detail": "One click copies the "
-                                    "FeedMaster secrets from this Mac to "
-                                    "everland, checked by hash. Originals "
-                                    "stay here. Safe to redo."})]})
+        # 2027 strip phase 1: FeedMaster migration step stays in tree
+        # (feedmachine_migrate_to_dell) but is not offered.
     return out
 
 

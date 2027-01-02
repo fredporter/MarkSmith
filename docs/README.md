@@ -13,6 +13,8 @@ archived/historical docs are provenance, not current paths.
 
 | Doc | Purpose |
 | --- | --- |
+| [2027-STRIP-AUDIT.md](2027-STRIP-AUDIT.md) | 2027 strip map (Brief 3) |
+| [2027-STRIP-EXECUTE.md](2027-STRIP-EXECUTE.md) | 2027 strip execute notes (Brief 6) |
 | [VISION.md](VISION.md) | The Swiss-army library vision (canonical, 2026-12-28) |
 | [guides/README.md](guides/README.md) | Canonical user guides (quickstart, install, recovery) |
 | [guides/QUICKSTART.md](guides/QUICKSTART.md) | First 5 minutes: Sonic install → Setup Story → health proof |

@@ -133,10 +133,8 @@ def register_routes(app: web.Application) -> None:
     app.router.add_delete("/api/secrets/{name}", handle_delete_secret)
 
 
-    # UI Hub cards — declared outside uCore, in the card's own repository
-    from .ui_hub_cards_api import register_ui_hub_card_routes
-
-    register_ui_hub_card_routes(app)
+    # 2027 strip phase 1: hub cards stay in tree, API unreachable.
+    log.debug("2027 strip: UI hub cards API hidden")
 
     # Sonic Desktop Compiler — prose -> config sheet -> dry-run capsule/reflash
     from .desktop_compiler_api import register_desktop_compiler_routes
@@ -497,6 +495,7 @@ def register_routes(app: web.Application) -> None:
         log.debug("Tasker API routes not available: %s", e)
 
     # ── Feed API (unified incoming data layer) ────────────────────────
+    # Kept: task/activity feed is not the disposed /feeds surface.
     try:
         from .feed_api import register_feed_routes
 
@@ -564,23 +563,8 @@ def register_routes(app: web.Application) -> None:
     except ImportError as e:
         log.debug("Host PIM routes not available: %s", e)
 
-    # ── Google lane (uCoreGoo contract revived, Option A) ─────────────
-    try:
-        from .google_lane_api import register_google_lane_routes
-
-        register_google_lane_routes(app)
-        log.debug("Google lane routes registered")
-    except ImportError as e:
-        log.debug("Google lane routes not available: %s", e)
-
-    # Space roster + Tailscale/CogSocial config tabs (System > Space)
-    try:
-        from .space_api import register_space_routes
-
-        register_space_routes(app)
-        log.debug("Space routes registered")
-    except ImportError as e:
-        log.debug("Space routes not available: %s", e)
+    # 2027 strip phase 1: Google lane and Space/Cloudflare setup hidden.
+    log.debug("2027 strip: Google lane and Space APIs hidden")
 
     # Depot items (installed via Depot on this device + status)
     try:
@@ -602,23 +586,8 @@ def register_routes(app: web.Application) -> None:
 
     # ── uCodePlus API (Vector Illustration & GridCore Engine) ──────────
 
-    # ── FeedMaster dispatch + interests (FeedMaster-owned routes) ──
-    try:
-        from .feedmachine_adapter import register_feedmachine_routes
-
-        register_feedmachine_routes(app)
-        log.debug("FeedMaster dispatch/interests routes registered")
-    except ImportError as e:
-        log.warning("FeedMaster routes not available: %s", e)
-
-    # ── BitChat & Decentralized Mesh Transport API ───────────────────
-    try:
-        from .bitchat_api import register_bitchat_routes
-
-        register_bitchat_routes(app)
-        log.debug("BitChat & Mesh Transport API routes registered")
-    except ImportError as e:
-        log.debug("BitChat API routes not available: %s", e)
+    # 2027 strip phase 1: FeedMaster and BitChat APIs hidden, code kept.
+    log.debug("2027 strip: FeedMaster and BitChat APIs hidden")
 
     # ── Knowledge Federation & Overlay Engine API ────────────────────
     try:

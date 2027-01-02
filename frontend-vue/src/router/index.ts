@@ -1,6 +1,9 @@
 import { normaliseSystemQuery } from "./workspaceRoutes";
 import { isSpaceSettingsLink } from "../surfaces/feedmachine/sections";
-import { cardDestination, fetchUiHubCards, matchCard } from "../api/uiHubCards";
+import {
+  STRIP_2027_HIDDEN_SYSTEM_TABS,
+  isStrip2027HiddenPath,
+} from "./strip2027";
 /**
  * @module router
  * @description Vue Router 4 — canonical surface routes.
@@ -316,30 +319,27 @@ export const router = createRouter({
  * becomes `https://<instance>/posts?x=1`. Anything unclaimed still reaches the
  * recovery surface, which is the honest answer for a path nothing owns.
  */
-router.beforeEach(async (to) => {
+router.beforeEach((to) => {
+  if (isStrip2027HiddenPath(to.path)) {
+    return { path: "/", replace: true };
+  }
+  if (
+    to.path === "/system" &&
+    STRIP_2027_HIDDEN_SYSTEM_TABS.has(String(to.query.tab || ""))
+  ) {
+    return { path: "/system", query: { tab: "preferences" }, replace: true };
+  }
+});
+
+router.beforeEach((to) => {
   if (to.name !== "not-found") return;
-
-  const { cards } = await fetchUiHubCards();
-  const match = matchCard(cards, to.path);
-  if (!match || match.card.kind !== "external" || !match.card.target) {
-    // Unclaimed path (including a UIHub card whose surface is not installed):
-    // show the System failure page S100 with the attempted path and remedy,
-    // instead of a bare recovery screen with no next step.
-    return {
-      path: "/system/s100",
-      query: { from: to.path },
-      hash: to.hash,
-      replace: true,
-    };
-  }
-
-  const suffix = to.fullPath.slice(to.path.length);
-  if (match.card.id === "udos-social" && !match.rest && !suffix) {
-    return { path: "/feeds", query: { section: "social" }, replace: true };
-  }
-
-  window.location.assign(cardDestination(match.card, match.rest, suffix));
-  return false;
+  // 2027 strip phase 1: hub cards API is hidden. Unclaimed paths land on S100.
+  return {
+    path: "/system/s100",
+    query: { from: to.path },
+    hash: to.hash,
+    replace: true,
+  };
 });
 
 router.beforeEach((to) => {

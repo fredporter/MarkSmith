@@ -804,14 +804,10 @@ def test_feedmachine_pointer_clears_on_migrated_marker(fake, monkeypatch):
             fake.data[(api._marker(ns) if kind == "rotate-secret" else ns,
                        client)] = "x"
     stories = api.outstanding()
-    assert [s["id"] for s in stories] == ["feedmachine-on-dell-mint"]
-    step = stories[0]["steps"][0]
-    assert step["kind"] == "host-action"
-    assert step["action"] == "feedmachine-migrate-to-dell"
-    assert "python3" not in step["label"]
-    # Migration keeps MacBook originals; marker is what clears it.
+    assert "feedmachine-on-dell-mint" not in [s["id"] for s in stories]
+    # 2027 strip phase 1: FeedMaster migration step stays in tree, hidden.
     fake.data[(api.FEEDMACHINE_MIGRATED_MARKER, "feedmachine")] = "DONE"
-    assert api.outstanding() == []
+    assert "feedmachine-on-dell-mint" not in [s["id"] for s in api.outstanding()]
 
 
 def test_macbook_reaudit_clean_scan_clears(fake, tmp_path):

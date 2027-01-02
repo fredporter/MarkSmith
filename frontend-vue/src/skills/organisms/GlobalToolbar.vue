@@ -59,16 +59,6 @@
         @click="navigate('/meals')" title="Meals">
         <UIcon name="restaurant" class="global-toolbar__icon" />
       </button>
-      <button
-        class="global-toolbar__tab global-toolbar__tab--nav global-toolbar__collapse"
-        :class="{
-          'global-toolbar__tab--active': route.path.includes('/ucode'),
-        }"
-        @click="navigate('/ucode')"
-        title="uCode"
-      >
-        <UIcon name="grid_on" class="global-toolbar__icon" />
-      </button>
 
     </div>
 
@@ -129,9 +119,6 @@
           </button>
           <button v-if="!settings.advancedView" type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(() => navigate('/meals'))">
             <UIcon name="restaurant" /> Meals
-          </button>
-          <button type="button" class="global-toolbar__overflow-item" :class="{ 'global-toolbar__overflow-item--active': route.path.includes('/ucode') }" role="menuitem" @click="overflowAction(() => navigate('/ucode'))">
-            <UIcon name="grid_on" /> uCode
           </button>
           <button type="button" class="global-toolbar__overflow-item" role="menuitem" @click="overflowAction(() => navigate('/'))">
             <UIcon name="sync" /> Sync

@@ -76,4 +76,10 @@ Package rename: `@udos/ui-hub-vue` → `@marksmith/frontend`.
 
 ## Phase 3 — PublishSmith absorb
 
-Pending.
+Copied `content_tiers.py` from PublishSmith with attribution. Vault
+prose needs `tier: published-cloud+mirrored-locally`; missing or
+`local-only` fails closed. Clean edition strips private frontmatter
+and local paths, renders with `docs_publish.markdown_to_html`, and
+writes the USX `gh-pages-edition` template plus `.nojekyll`. Receipt
+hashes wait for a human tap. No auto-publish or schedule.
+Canonical Vue route: `/publish`.

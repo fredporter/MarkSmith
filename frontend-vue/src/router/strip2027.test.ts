@@ -25,8 +25,8 @@ it.each([
   expect(router.currentRoute.value.path).toBe("/");
 });
 
-it("keeps vault, workflow and documentation reachable", async () => {
-  for (const path of ["/vault", "/workflow", "/documentation"]) {
+it("keeps vault, workflow, documentation and publish reachable", async () => {
+  for (const path of ["/vault", "/workflow", "/documentation", "/publish"]) {
     expect(isStrip2027HiddenPath(path)).toBe(false);
     await router.replace(path);
     expect(router.currentRoute.value.path).toBe(path);

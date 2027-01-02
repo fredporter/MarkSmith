@@ -88,6 +88,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Vault", icon: "folder" },
   },
   {
+    path: "/publish",
+    name: "publish",
+    component: () => import("../surfaces/publish/PublishSurface.vue"),
+    meta: { title: "Publish", icon: "publish" },
+  },
+  {
     path: "/snackmachine/:pathMatch(.*)*",
     redirect: (to) => {
       const tab = String(to.query.tab || "snacks");

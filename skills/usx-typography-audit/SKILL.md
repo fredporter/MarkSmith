@@ -1,6 +1,14 @@
 ---
 name: usx-typography-audit
-description: Scan and repair USX typography violations in uDOS UI and editor surfaces, including a rendered body that ignores the UI format. Use for font mismatches, unexpected serif or mono text, literal font stacks, display-rule faces, and standardised type size.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Scan and repair USX typography violations in uDOS UI and editor surfaces, including a rendered body that ignores the UI format. Use for font mismatches, unexpected serif or mono text, literal font stacks, display-rule faces, and standardised type size."
+tier: deterministic
+task: audit-typography
+max_input: 6000
+output: typography-fixes
+escalate_on: rendered-proof-missing
 ---
 
 # USX typography audit

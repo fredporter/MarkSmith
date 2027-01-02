@@ -15,7 +15,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-DEV={"usx-recipe","usx-typography-audit","muse-code-everyday","uflow-handoff"}
+DEV={"usx-recipe","usx-typography-audit"}
 DEVICE_HINTS=("device","snackbar","apple","clipboard","popcorn")
 def classify(name):
     n=name.lower()
@@ -148,7 +148,8 @@ def skills():
     out={"device":[],"workflow":[],"dev":[]}
     if root.exists():
         for p in sorted(root.iterdir()):
-            if p.is_dir(): out[classify(p.name)].append({"id":p.name,"owner":"SnackMachine" if classify(p.name)=="device" else "Wizard" if classify(p.name)=="dev" else "Workflow"})
+            if p.is_dir() and not p.name.startswith("_") and (p / "SKILL.md").is_file():
+                out[classify(p.name)].append({"id":p.name,"owner":"SnackMachine" if classify(p.name)=="device" else "Wizard" if classify(p.name)=="dev" else "Workflow"})
     out["device"] = snacks() + [d for d in out["device"] if d["id"] not in {x["id"] for x in SNACKS}]
     return out
 WIZARD_AGENTS=["usx-lint","usx-layout","gridcore-layout","markup-triage","feed-validator","binder-librarian","secret-auditor","docs-indexer"]

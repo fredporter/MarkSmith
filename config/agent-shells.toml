@@ -29,7 +29,7 @@ skills_discovery = ["skills"]
 mcp_config = "registered gateway: marksmith (stdio)"
 providers = ["muse"]
 secret_refs = []
-verdict = "Existing executor; seven MarkSmith skills live."
+verdict = "Existing executor; thirteen MarkSmith skills live after the 2 January 2027 triage."
 
 [[shell]]
 id = "codex"

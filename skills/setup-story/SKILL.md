@@ -1,6 +1,14 @@
 ---
 name: setup-story
-description: Guide manual setup as a step by step story with the exact entry for each step and a live proof at the end, when setup cannot be fully automated.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Guide manual setup as a step by step story with the exact entry for each step and a live proof at the end, when setup cannot be fully automated."
+tier: deterministic
+task: run-setup-story
+max_input: 4000
+output: step-proof
+escalate_on: missing-secret-or-human-tap
 ---
 
 # Setup story

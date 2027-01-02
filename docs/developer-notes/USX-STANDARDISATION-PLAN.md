@@ -126,7 +126,7 @@ One canonical USX skill set, in MarkSmith `skills/`:
 - `usx-typography-audit` — typography/token audit and the display rule.
 - `ui-surface-markup-audit` — markup-note accounting and rendered-surface
   verification, including the click-flow path.
-- `gridcore-page` — Mode 1 / Mode 7 host page rule.
+- `gridcore-page` lives in uCode `skills/gridcore-page/SKILL.md` (moved 2 January 2027).
 
 Mirrors: installed copies under `~/.config/muse/skills/` on each host
 (Sonic `sonic host apply` installs, `sonic host check` proves presence +

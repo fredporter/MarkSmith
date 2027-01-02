@@ -12,11 +12,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 
+
+def gridcore_page_skill() -> Path:
+    sandbox = Path.home() / "Code/.sandboxes/uCode/cursor-skills-moves/skills/gridcore-page/SKILL.md"
+    canonical = Path.home() / "Code/uCode/skills/gridcore-page/SKILL.md"
+    return sandbox if sandbox.is_file() else canonical
+
+
+GRIDCORE_PAGE = gridcore_page_skill()
+
 SKILLS = [
     ROOT / "skills/usx-recipe/SKILL.md",
     ROOT / "skills/usx-typography-audit/SKILL.md",
     ROOT / "skills/ui-surface-markup-audit/SKILL.md",
-    ROOT / "skills/gridcore-page/SKILL.md",
+    GRIDCORE_PAGE,
 ]
 
 DOCS = [
@@ -69,8 +78,8 @@ NEEDLES = {
         "Bedstead",
         "Press Start 2P",
     ],
-    ROOT / "skills/gridcore-page/SKILL.md": [
-        "docs/GRIDCORE-PAGE-RULE.md",
+    GRIDCORE_PAGE: [
+        "GRIDCORE-PAGE-RULE.md",
         "Mode 1",
         "Mode 7",
         "Bedstead",
@@ -86,6 +95,13 @@ NEEDLES = {
 }
 
 
+def rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def fail(message: str) -> None:
     print(f"FAIL {message}")
 
@@ -95,7 +111,7 @@ def main() -> int:
 
     for path in SKILLS + DOCS + COPY:
         if not path.is_file():
-            fail(f"missing {path.relative_to(ROOT)}")
+            fail(f"missing {rel(path)}")
             errors += 1
 
     for path in SKILLS:
@@ -103,10 +119,10 @@ def main() -> int:
             continue
         text = path.read_text(encoding="utf-8")
         if not text.startswith("---\n") or "name:" not in text.split("---", 2)[1]:
-            fail(f"frontmatter {path.relative_to(ROOT)}")
+            fail(f"frontmatter {rel(path)}")
             errors += 1
         if "description:" not in text.split("---", 2)[1]:
-            fail(f"description {path.relative_to(ROOT)}")
+            fail(f"description {rel(path)}")
             errors += 1
 
     for path, needles in NEEDLES.items():
@@ -115,10 +131,10 @@ def main() -> int:
         text = path.read_text(encoding="utf-8")
         for needle in needles:
             if needle not in text:
-                fail(f"{path.relative_to(ROOT)} missing {needle!r}")
+                fail(f"{rel(path)} missing {needle!r}")
                 errors += 1
         if "Bedrock" in text:
-            fail(f"{path.relative_to(ROOT)} names Bedrock; teletext face is Bedstead")
+            fail(f"{rel(path)} names Bedrock; teletext face is Bedstead")
             errors += 1
 
     manifest_path = ROOT / "frontend-vue/src/recipes/manifest.json"

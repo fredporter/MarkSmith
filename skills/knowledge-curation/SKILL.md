@@ -1,6 +1,14 @@
 ---
 name: knowledge-curation
+lane: udos
+owner: MarkSmith
+version: 0.0.0
 description: Research and standardise uDOS Global Knowledge Markdown and offline seed data as reviewable maintainer proposals. Use for selective canon reconciliation and evidence audits.
+tier: any
+task: curate-knowledge
+max_input: 12000
+output: reviewable-proposal
+escalate_on: canon-conflict
 ---
 
 # Global Knowledge curation

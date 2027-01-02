@@ -35,14 +35,12 @@ source on its own or holds state that belongs to uFlow.
 
 ## Documentation maintenance
 
-Use the `udos-document-organisation` and `udos-documentation-index` skills for
-source ownership, moves and indexing. Both are owned by uEngineering now:
-`~/Code/uEngineering/skills/`, listed with `python3 engineering.py skills`.
-The `knowledge-curation`, `teletext-graphics`, and `teletext-page` Skills
-also live in uEngineering. The [developer recipe catalogue](http://127.0.0.1:3486/recipes)
+Use MarkSmith `udos-document-organisation` and
+`marksmith-documentation-index` for source ownership, moves and indexing.
+`knowledge-curation` stays in MarkSmith `skills/`. `teletext-graphics` and
+`teletext-page` live in uCode `skills/`. The [developer recipe catalogue](http://127.0.0.1:3486/recipes)
 selects examples rendered by the uCore preview.
-Content changes go to uFlow through the `uflow-handoff` skill instead of being
-written in this repository.
+`uflow-handoff` is archived at MarkSmith `skills/_archived/uflow-handoff/`.
 
 
 ## What the toolchain provides

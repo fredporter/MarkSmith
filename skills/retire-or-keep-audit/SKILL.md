@@ -1,6 +1,14 @@
 ---
 name: retire-or-keep-audit
-description: Audit repos, modules and features for keep, merge or retire decisions, scoping every removal to the surface the user named before anything is stripped.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Audit repos, modules and features for keep, merge or retire decisions, scoping every removal to the surface the user named before anything is stripped."
+tier: any
+task: retire-or-keep
+max_input: 8000
+output: disposition-report
+escalate_on: scope-or-approval-needed
 ---
 
 # Retire or keep audit

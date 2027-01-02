@@ -1,6 +1,14 @@
 ---
 name: plought-decision
-description: Run structured decisions (alternatives, weighted criteria, weighted-sum/TOPSIS scoring, sensitivity check) as a markdown binder file, recording outcome and rationale.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Run structured decisions (alternatives, weighted criteria, weighted-sum/TOPSIS scoring, sensitivity check) as a markdown binder file, recording outcome and rationale."
+tier: any
+task: score-decision
+max_input: 8000
+output: decision-binder
+escalate_on: missing-criteria-or-weights
 ---
 
 # Plought decision

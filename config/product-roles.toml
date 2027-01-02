@@ -1,5 +1,5 @@
-# Locked 2026-12-26. One MarkSmith repo, two install roles.
-# Skills stay in skills/<name>/SKILL.md. Each role loads shared + its list.
+# Skills that remain in MarkSmith after the 2 January 2027 triage.
+# Moved and archived skills load from their owning repos via Snackbar.
 # Canonical skill files are never forked.
 
 [roles.linux-server]
@@ -21,30 +21,16 @@ shared = [
   "ecosystem",
   "setup-story",
   "owning-system-diagnosis",
-  "late-shift-rotation",
-  "schedule-blocks",
-  "marksmith-flows",
-  "home-ssh",
-]
-linux-server = [
-  "google-lane",
-  "betterbird",
-  "feedmachine-hub",
-  "linux-systemd-recovery",
-  "gridcore-page",
-]
-mac = [
-  "apple-snacks",
-  "popcorn-launchd-recovery",
-  "muse-code-everyday",
+  "plought-decision",
+  "udos-document-organisation",
+  "marksmith-documentation-index",
+  "weeknights-meal-binder",
+  "knowledge-curation",
+  "retire-or-keep-audit",
+  "repo-rename-sweep",
   "usx-recipe",
   "usx-typography-audit",
   "ui-surface-markup-audit",
-  "udos-documentation-index",
-  "udos-document-organisation",
-  "knowledge-curation",
-  "uflow-handoff",
-  "repo-rename-sweep",
-  "retire-or-keep-audit",
-  "show-spend-sales-forecast",
 ]
+linux-server = []
+mac = []

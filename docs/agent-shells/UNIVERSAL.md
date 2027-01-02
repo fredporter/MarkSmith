@@ -130,7 +130,7 @@ enforce the mechanical parts; the rest is on you. Full text:
 
 ## Schedules
 - Each device schedule is a uCode text block. See `docs/SCHEDULE_BLOCKS.md`
-  and `skills/schedule-blocks/SKILL.md`.
+  and SonicScrewdriver `skills/schedule-blocks/SKILL.md`.
 - wonderland and agentdigital MarkSmith installs are independent.
   everland is the optional always-on hub. Without everland there is no
   home network. The Macs do not read each other's Cronova schedules.

@@ -13,11 +13,12 @@ First Linux Server release. Simplified hub on `everland`.
 - Hub services: FeedMaster, WordPress / PublishSmith, HomeNook,
   SonicScrewdriver (Linux, terminal-first, Mode 1 and Mode 7 reader).
 - Host lifecycle: systemd.
-- Skills: shared kernel plus `google-lane`, `betterbird`,
-  `feedmachine-hub`, `linux-systemd-recovery`, `gridcore-page`.
+- Skills: MarkSmith shared core from `config/product-roles.toml`.
+  Linux/Google/FeedMaster/GridCore skills now live in SonicScrewdriver,
+  wp-operations, and uCode.
 
 Linux Server does not load Apple snacks, iCloud adapters, Groovebox,
-launchd recovery, or the Mac engineering skill pack.
+or launchd recovery. Those skills live with Snackbar.
 
 ## MarkSmith for Mac
 
@@ -32,9 +33,9 @@ Apple product on `wonderland` and `agentdigital`.
   `agentdigital` has `apple-m4-plus`; `wonderland` has Apple snacks
   and iCloud without that gate.
 - Mac host work: launchd recovery, Groovebox, Mac Collections.
-- Skills: shared kernel plus Apple snacks, launchd recovery, Muse,
-  USX, documentation, knowledge curation, uFlow handoff, and the
-  remaining Mac engineering / user-workflow skills.
+- Skills: MarkSmith shared core, including USX, documentation, and
+  knowledge curation. Apple snacks and launchd recovery live in
+  Snackbar. Archived skills stay in `skills/_archived/`.
 
 Macs may view FeedMaster and the Google lane as hosted-on-`everland`.
 They do not own those services.
@@ -42,8 +43,9 @@ They do not own those services.
 ## Shared kernel
 
 Vault and binder, SnackMachine secrets, MCP, Tailscale federation, Setup
-stories, schedule blocks, home-network diagnosis, and login SSH
-(`home-ssh`). everland coordinates; each device authorizes its own keys.
+stories, home-network diagnosis. Schedule blocks and login SSH
+(`home-ssh`) now live in SonicScrewdriver. everland coordinates; each
+device authorizes its own keys.
 
 ## Module gates
 

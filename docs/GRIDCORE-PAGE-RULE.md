@@ -14,7 +14,7 @@ collapses at 4:3, and keeps toolbars above and below the panels.
 
 Related:
 
-- [Gridcore page skill](../skills/gridcore-page/SKILL.md)
+- Gridcore page skill: uCode `skills/gridcore-page/SKILL.md`
 - [Display rule](USX-DISPLAY-RULE.md)
 - [Click-flow rule](USX-CLICK-FLOW.md)
 - [Content contract](developer-notes/CONTENT_CONTRACT_BASELINE.md)

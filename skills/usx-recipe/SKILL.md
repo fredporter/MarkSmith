@@ -1,7 +1,16 @@
 ---
 name: usx-recipe
-description: Apply and verify USX recipe styling on uDOS surfaces — AppShell hosting, UIcon and .usx-btn controls, semantic tokens, prose measure, column pages, display rule, click-flow, Presentation View, and the fixture, viewport, theme and state checks. Use when building, restyling or reviewing a recipe surface or a new reading page.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Apply and verify USX recipe styling on uDOS surfaces — AppShell hosting, UIcon and .usx-btn controls, semantic tokens, prose measure, column pages, display rule, click-flow, Presentation View, and the fixture, viewport, theme and state checks. Use when building, restyling or reviewing a recipe surface or a new reading page."
+tier: deterministic
+task: apply-usx-recipe
+max_input: 8000
+output: recipe-surface-proof
+escalate_on: audit-gate-fail
 ---
+
 # USX recipe styling
 
 The canonical baseline is Wizard-owned Layer 0. Read it, never edit it from
@@ -14,7 +23,7 @@ from `frontend-vue/src/recipes/manifest.json`: `task-list`,
 `story-form`, `system-page`, `alerts-suite`, `assistant-ui`,
 `teletext-mode7`, `terminal-ansi`. Copyable recipes for names that have
 no gallery renderer live in `frontend-vue/src/recipes/copy/`. For a
-Gridcore Mode 1 or Mode 7 page use the gridcore-page skill. For font
+Gridcore Mode 1 or Mode 7 page use the uCode `gridcore-page` skill. For font
 mismatches use usx-typography-audit.
 
 A new reading page follows:

@@ -1,6 +1,14 @@
 ---
 name: repo-rename-sweep
-description: Rename or archive fredporter repos and sweep local folders, references and descriptions so nothing points at the old name.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Rename or archive fredporter repos and sweep local folders, references and descriptions so nothing points at the old name."
+tier: deterministic
+task: rename-sweep
+max_input: 4000
+output: rename-report
+escalate_on: github-or-approval-needed
 ---
 
 # Repo rename sweep

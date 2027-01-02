@@ -1,6 +1,14 @@
 ---
 name: weeknights-meal-binder
-description: Plan weekly dinners from a local markdown recipe binder (sections, remembered star ratings, cook log) and aggregate a department-sorted grocery list.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Plan weekly dinners from a local markdown recipe binder (sections, remembered star ratings, cook log) and aggregate a department-sorted grocery list."
+tier: any
+task: plan-dinners
+max_input: 6000
+output: meal-and-grocery-binder
+escalate_on: missing-recipe-binder
 ---
 
 # Weeknights meal binder

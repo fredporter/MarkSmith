@@ -1,6 +1,14 @@
 ---
 name: ui-surface-markup-audit
-description: Audit and fix a UI surface against its design recipe in batches, verifying every markup item on the rendered surface before claiming it done.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Audit and fix a UI surface against its design recipe in batches, verifying every markup item on the rendered surface before claiming it done."
+tier: deterministic
+task: audit-markup
+max_input: 6000
+output: markup-batch-proof
+escalate_on: rendered-item-fail
 ---
 
 # UI surface markup audit

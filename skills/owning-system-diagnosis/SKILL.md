@@ -1,6 +1,14 @@
 ---
 name: owning-system-diagnosis
-description: Check the system that owns the state before calling work blocked, missing, unconnected or asleep, then land queued work when access returns.
+lane: udos
+owner: MarkSmith
+version: 0.0.0
+description: "Check the system that owns the state before calling work blocked, missing, unconnected or asleep, then land queued work when access returns."
+tier: any
+task: diagnose-owner
+max_input: 4000
+output: owner-and-next-check
+escalate_on: owner-unreachable
 ---
 
 # Owning system diagnosis

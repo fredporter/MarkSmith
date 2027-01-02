@@ -1205,6 +1205,41 @@ def test_peer_state_sync_local_and_alignment(monkeypatch, tmp_path):
         {"device": "elsewhere", "stories": 1, "steps": 1}) is None
 
 
+def test_peer_summaries_omit_feedmachine_stories(monkeypatch, tmp_path):
+    import json
+
+    monkeypatch.setattr(api.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(api.platform, "node", lambda: "agentdigital.local")
+    monkeypatch.setenv("MARKSMITH_SETUP_PEERS",
+                       str(tmp_path / "setup-peers.json"))
+    recorded = api.record_peer_state({
+        "device": "everland", "catalogue": api.catalogue_fingerprint(),
+        "stories": 2, "steps": 3,
+        "outstanding": [
+            {"id": "feedmachine-fredporter", "title": "FeedMaster",
+             "steps": ["Add the Cloudflare account API token"]},
+            {"id": "network-routing", "title": "Network",
+             "steps": ["LAN first", "Tailscale away"]},
+        ]})
+    assert [row["id"] for row in recorded["outstanding"]] == ["network-routing"]
+    # Stale cache written before the strip still lists FeedMaster.
+    path = tmp_path / "setup-peers.json"
+    data = json.loads(path.read_text())
+    data["peers"]["everland"]["outstanding"].insert(0, {
+        "id": "feedmachine-fredporter",
+        "title": "FeedMaster / Cloudflare",
+        "steps": ["Add the Cloudflare account API token"],
+    })
+    data["peers"]["everland"]["stories"] = 2
+    data["peers"]["everland"]["steps"] = 3
+    path.write_text(json.dumps(data))
+    summaries = {row["device"]: row for row in api.peer_summaries()}
+    ids = [row["id"] for row in summaries["everland"]["outstanding"]]
+    assert ids == ["network-routing"]
+    assert summaries["everland"]["stories"] == 1
+    assert summaries["everland"]["steps"] == 2
+
+
 def test_sync_pulls_state_with_markers(monkeypatch, tmp_path):
     monkeypatch.setattr(api.platform, "system", lambda: "Linux")
     monkeypatch.setenv("MARKSMITH_SETUP_PEERS",

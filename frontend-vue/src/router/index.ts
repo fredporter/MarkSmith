@@ -97,7 +97,7 @@ const routes: RouteRecordRaw[] = [
     path: "/snackmachine/:pathMatch(.*)*",
     redirect: (to) => {
       const tab = String(to.query.tab || "snacks");
-      if (tab === "workflows") return "/workflow?tab=publish";
+      if (tab === "workflows") return "/publish";
       if (tab === "vault") return "/workflow?tab=binder";
       if (tab === "mcp") return "/";
       if (tab === "variables") return "/system?tab=preferences";
@@ -257,6 +257,9 @@ router.beforeEach((to) => {
   }
   if (to.name === "workflow" && to.query.tab === "feeds") {
     return { path: "/workflow", query: { tab: "tasks" }, replace: true };
+  }
+  if (to.name === "workflow" && to.query.tab === "publish") {
+    return { path: "/publish", replace: true };
   }
   if (to.name === "workflow") {
     if (typeof to.query.list === "string" && ["dev", "developer", "engineering", "uengineering"].includes(to.query.list.toLowerCase())) {

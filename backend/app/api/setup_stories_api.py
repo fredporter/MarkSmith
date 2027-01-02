@@ -976,10 +976,16 @@ def record_peer_state(state) -> dict | None:
              "title": str(row.get("title") or "")[:120],
              "steps": [str(label)[:120]
                        for label in (row.get("steps") or [])[:20]]}
-            for row in (state.get("outstanding") or [])[:20]
-            if isinstance(row, dict)],
+            for row in _visible_setup_outstanding(state.get("outstanding"))[:20]],
         "syncedAt": datetime.now(UTC).isoformat(),
     }
+    hidden = any(
+        _strip_2027_hidden_story(row.get("id", ""))
+        for row in (state.get("outstanding") or [])
+        if isinstance(row, dict))
+    if hidden:
+        snapshot["stories"] = len(snapshot["outstanding"])
+        snapshot["steps"] = sum(len(row["steps"]) for row in snapshot["outstanding"])
     data = _read_peers()
     data["peers"][device] = snapshot
     path = _peers_path()
@@ -1012,13 +1018,21 @@ def peer_summaries() -> list[dict]:
         if not snap:
             out.append({"device": device, "known": False})
             continue
+        raw_outstanding = snap.get("outstanding") or []
+        outstanding = _visible_setup_outstanding(raw_outstanding)
+        stories = snap.get("stories")
+        steps = snap.get("steps")
+        if len(outstanding) != len(
+                [row for row in raw_outstanding if isinstance(row, dict)]):
+            stories = len(outstanding)
+            steps = sum(len(row.get("steps") or []) for row in outstanding)
         out.append({
             "device": device, "known": True,
-            "stories": snap.get("stories"), "steps": snap.get("steps"),
+            "stories": stories, "steps": steps,
             "catalogue": snap.get("catalogue"),
             "aligned": snap.get("catalogue") == mine,
             "syncedAt": snap.get("syncedAt"),
-            "outstanding": snap.get("outstanding") or [],
+            "outstanding": outstanding,
         })
     return out
 
@@ -1254,6 +1268,18 @@ def _story_parked(story: dict) -> bool:
 def _strip_2027_hidden_story(story_id: str) -> bool:
     """FeedMaster/Cloudflare setup steps are not offered."""
     return str(story_id).startswith("feedmachine-")
+
+
+def _visible_setup_outstanding(rows) -> list[dict]:
+    """Drop FeedMaster stories from a stored or peer outstanding list."""
+    out = []
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        if _strip_2027_hidden_story(row.get("id", "")):
+            continue
+        out.append(row)
+    return out
 
 
 def parked_stories() -> list[dict]:

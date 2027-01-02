@@ -64,6 +64,8 @@ def test_setup_stories_omit_feedmaster_and_cloudflare():
             payload = await resp.json()
             ids = [item.get("id", "") for item in payload.get("outstanding", [])]
             ids += [item.get("id", "") for item in payload.get("parked", [])]
+            for peer in payload.get("peers", []):
+                ids += [item.get("id", "") for item in peer.get("outstanding", [])]
             assert not any(str(story_id).startswith("feedmachine-") for story_id in ids)
 
     _run(run())

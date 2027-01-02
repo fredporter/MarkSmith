@@ -83,3 +83,12 @@ and local paths, renders with `docs_publish.markdown_to_html`, and
 writes the USX `gh-pages-edition` template plus `.nojekyll`. Receipt
 hashes wait for a human tap. No auto-publish or schedule.
 Canonical Vue route: `/publish`.
+
+## Brief 6b — leftovers
+
+Peer Setup Story summaries omit `feedmachine-*`. Local outstanding
+already omitted them. FeedMaster lives in Agent Digital; MarkSmith
+does not add a replacement step.
+
+`/workflow?tab=publish` and `/documentation?tab=publish` redirect to
+canonical `/publish`. No second publish UI.

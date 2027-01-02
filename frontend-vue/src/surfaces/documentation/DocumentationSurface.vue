@@ -167,7 +167,7 @@ function normalizeDocTab(tab: string): string {
 const activeTab = ref(normalizeDocTab(routeTab));
 
 if (routeTab === "publish") {
-  router.replace({ path: "/workflow", query: { tab: "publish" } });
+  router.replace({ path: "/publish" });
 }
 
 watch(activeTab, (tab) => {
@@ -181,7 +181,7 @@ watch(
   (tab) => {
     const normalized = normalizeDocTab(String(tab || "wiki"));
     if (String(tab || "") === "publish") {
-      router.replace({ path: "/workflow", query: { tab: "publish" } });
+      router.replace({ path: "/publish" });
       return;
     }
     activeTab.value = normalized;

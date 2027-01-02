@@ -32,3 +32,8 @@ it("keeps vault, workflow, documentation and publish reachable", async () => {
     expect(router.currentRoute.value.path).toBe(path);
   }
 });
+
+it("sends /workflow?tab=publish to the canonical /publish route", async () => {
+  await router.replace("/workflow?tab=publish");
+  expect(router.currentRoute.value.path).toBe("/publish");
+});

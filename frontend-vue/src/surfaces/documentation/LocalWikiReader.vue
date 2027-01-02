@@ -163,21 +163,6 @@
     </header>
 
     <div class="wiki-body">
-      <nav class="wiki-sidebar" aria-label="Knowledge navigation">
-        <button type="button" class="usx-btn wiki-sidebar__home" @click="openLibraryIndex">
-          Global Knowledge
-        </button>
-        <ul>
-          <li v-for="topic in libraryTopics" :key="topic.item.path">
-            <RouterLink :to="topicLocation(topic)" :aria-current="activeTopic?.item.path === topic.item.path ? 'true' : undefined">
-              {{ topic.item.name }}
-            </RouterLink>
-          </li>
-        </ul>
-        <button v-if="!zenMode" type="button" class="usx-btn wiki-index-browse" @click="browseFiles">
-          <UIcon name="folder_open" aria-hidden="true" /> Browse files
-        </button>
-      </nav>
       <!-- Main Article Reader -->
       <main class="wiki-content">
         <div v-if="loadingContent" class="wiki-loading-content">
@@ -870,6 +855,12 @@ function browseFiles() {
   shell.setSidebarMode("vault");
   shell.setSidebarOpen(true);
 }
+
+watch(zenMode, (open) => {
+  if (!open) return;
+  shell.setSidebarMode("index");
+  shell.setSidebarOpen(true);
+});
 
 // ── Word count and Reading Time ──────────────────────────────────────
 const wordCount = computed(() => {
@@ -2645,7 +2636,7 @@ onUnmounted(() => {
 </style>
 
 <style scoped>
-.local-wiki-reader--zen { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; background: var(--usx-color-background); }
+.local-wiki-reader--zen { width: 100%; height: 100%; background: var(--usx-color-background); }
 .wiki-toolbar { flex-wrap: wrap; font-family: var(--usx-font-family-sans, Inter, sans-serif); }
 .wiki-reading-nav { display: flex; align-items: center; gap: var(--usx-spacing-xs); white-space: nowrap; font-size: var(--usx-font-size-sm); }
 .wiki-reading-nav .usx-btn { padding: var(--usx-spacing-xs); }

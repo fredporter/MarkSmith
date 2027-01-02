@@ -3,6 +3,7 @@
     <SidebarModeSwitch />
     <div id="workflow-editor-sidebar-context" />
     <BinderBrowser v-if="shell.sidebarMode === 'binders'" />
+    <ReaderContentsIndex v-else-if="shell.sidebarMode === 'index'" />
     <template v-else>
       <div class="filepicker-sidebar__actions filepicker-sidebar__toolbar" role="toolbar" aria-label="Vault actions">
         <button type="button" class="usx-btn filepicker-sidebar__action-btn" title="New file" aria-label="New file" @click="handleNewFile">
@@ -290,6 +291,7 @@ import { ref, computed, onMounted, watch, useId } from "vue";
 import { useShellStore } from "../../stores/shell";
 import SidebarModeSwitch from "./SidebarModeSwitch.vue";
 import BinderBrowser from "./BinderBrowser.vue";
+import ReaderContentsIndex from "./ReaderContentsIndex.vue";
 import UIcon from "../atoms/UIcon.vue";
 import UButton from "../atoms/UButton.vue";
 import USpinner from "../atoms/USpinner.vue";
@@ -476,12 +478,58 @@ async function fetchFiles() {
       (f: FileEntry) => Boolean(f.source) && targets.includes(f.source),
     );
     autoExpandFirstLevel(files.value);
+    await hydrateKnowledgeFromTree();
   } catch (e: any) {
     error.value = e.message || "Failed to fetch files";
     files.value = [];
+    await hydrateKnowledgeFromTree();
   } finally {
     loading.value = false;
   }
+}
+
+/** Wiki tree lists Global Knowledge even when the library index is empty. */
+async function hydrateKnowledgeFromTree() {
+  if (files.value.some((file) => isGlobalKnowledge(file) && isVisibleFile(file))) return;
+  try {
+    const res = await fetch("/api/docs/wiki/tree");
+    if (!res.ok) return;
+    const data = await res.json();
+    const publicVault = (data.vaults || []).find((vault: { id?: string; source?: string }) => vault.id === "public" || vault.source === "public");
+    const root = (publicVault?.items || []).find((item: { is_dir?: boolean; path?: string }) => item.is_dir && item.path === "global-knowledge");
+    const hydrated = flattenKnowledgeEntries(root?.children || [], "public");
+    if (!hydrated.length) return;
+    const seen = new Set(files.value.map((file) => file.path));
+    files.value = [...files.value, ...hydrated.filter((file) => !seen.has(file.path))];
+    expandedSections.value = new Set([...expandedSections.value, "global-knowledge"]);
+  } catch {
+    // Finder still shows the index-empty message when the tree is unavailable.
+  }
+}
+
+function flattenKnowledgeEntries(items: Array<{ name: string; title?: string; path: string; source?: string; is_dir?: boolean; children?: unknown[] }>, source: string): FileEntry[] {
+  return items.flatMap((item) => {
+    if (item.is_dir) return flattenKnowledgeEntries((item.children || []) as typeof items, item.source || source);
+    const relative = item.path;
+    return [{
+      id: `public:${relative}`,
+      path: relative,
+      relative_path: relative,
+      reader_source: item.source || source,
+      filename: item.name,
+      title: item.title,
+      source: "public",
+      vault_layer: "Public",
+      binder: null,
+      mission: null,
+      tags: [],
+      extension: relative.split(".").pop() || "md",
+      size: 0,
+      modified_at: "",
+      preview: null,
+      is_readonly: true,
+    }];
+  });
 }
 
 async function fetchWorkspaces() {
@@ -680,10 +728,16 @@ function toggleFolder(source: string, path: string) {
 onMounted(async () => {
   loadMarkdownOpenMode();
   if (!wf.binders.length) void wf.fetchBinders().catch(() => {});
+  expandedSections.value = new Set([...expandedSections.value, "global-knowledge"]);
   await fetchWorkspaces();
   await checkIndex();
   if (indexStatus.value === "ok") {
     await fetchFiles();
+  } else {
+    await buildIndex();
+    if (!files.value.some((file) => isGlobalKnowledge(file) && isVisibleFile(file))) {
+      await hydrateKnowledgeFromTree();
+    }
   }
 });
 

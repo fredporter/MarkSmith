@@ -60,15 +60,15 @@ describe('documentation navigation',()=>{
     wrapper.unmount();
   });
 
-  it('gives the Documentation tab a sidebar nav and opens documents in place',async()=>{
-    const {wrapper}=await setup('udos');
+  it('opens Documentation documents in place from the shared reader store',async()=>{
+    const {wrapper,pinia}=await setup('udos');
     await flushPromises();
-    const sidebar = wrapper.get('aside[aria-label="Documentation navigation"]');
-    expect(sidebar.text()).toContain('Documentation overview');
-    expect(sidebar.text()).toContain('uCore');
-    expect(sidebar.text()).toContain('GUIDE.md');
+    expect(wrapper.find('aside[aria-label="Documentation navigation"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('Work in uDos');
-    await wrapper.get('.docs-nav__link').trigger('click');
+    const { useDocumentationLibraryStore } = await import('../../stores/documentationLibrary');
+    const docs = useDocumentationLibraryStore(pinia);
+    await docs.ensureTree();
+    await docs.openDocument({ source:'ucore-docs', path:'Guides/GUIDE.md', title:'GUIDE.md' });
     await flushPromises();
     expect(wrapper.text()).toContain('Guide');
     expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes('/api/docs/content?source=ucore-docs&path=Guides%2FGUIDE.md'))).toBe(true);
@@ -79,7 +79,6 @@ describe('documentation navigation',()=>{
     const {wrapper}=await setup('udos','&source=ucore-docs&path=Guides%2FGUIDE.md');
     await flushPromises();
     expect(wrapper.text()).toContain('Guide');
-    expect(wrapper.get('.docs-nav__link--active').text()).toContain('GUIDE.md');
     wrapper.unmount();
   });
 });

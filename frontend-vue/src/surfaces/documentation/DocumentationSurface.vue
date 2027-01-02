@@ -24,28 +24,17 @@
       </div>
 
       <div v-else-if="activeTab === 'udos'" class="doc-docs-layout">
-        <DocumentationSidebar
-          :groups="docsGroups"
-          :active="docsSelection"
-          :outline="docsOutline"
-          :loading="docsTreeLoading"
-          :error="docsTreeError"
-          @overview="openDocsOverview"
-          @select="openDocumentation"
-          @outline="scrollDocsOutline"
-          @refresh="ensureDocsTree"
-        />
         <div ref="docsScroll" class="docs-main">
-          <div v-if="docsLoading" class="doc-loading">
+          <div v-if="docs.loading" class="doc-loading">
             <UIcon name="sync" /> Loading...
           </div>
           <template v-else>
             <div class="docs-reader-bar">
-              <button v-if="docsSelection" type="button" class="usx-btn" aria-label="Open in Editor" title="Open in Editor" @click="openDocsInEditor">
+              <button v-if="docs.selection" type="button" class="usx-btn" aria-label="Open in Editor" title="Open in Editor" @click="openDocsInEditor">
                 <UIcon name="edit_note" aria-hidden="true" />
               </button>
             </div>
-            <DocumentArticle :content="docsContent" @navigate="openRelativeDocumentation" />
+            <DocumentArticle :content="docs.content" @navigate="openRelativeDocumentation" />
           </template>
         </div>
       </div>
@@ -83,18 +72,14 @@ import UIcon from "../../skills/atoms/UIcon.vue";
 import SurfaceTabNav from "../../skills/molecules/SurfaceTabNav.vue";
 import LearningPanel from "./panels/LearningPanel.vue";
 import LocalWikiReader from "./LocalWikiReader.vue";
-import DocumentationSidebar from "./panels/DocumentationSidebar.vue";
+import { useDocumentationLibraryStore } from "../../stores/documentationLibrary";
 import {
-  buildDocumentationGroups,
-  extractDocumentOutline,
   resolveRelativeDocPath,
   type DocumentationSelection,
-  type DocumentationVault,
 } from "./documentationNav";
 
-import udosDocumentation from "../../../../docs/UDOS_DOCUMENTATION.md?raw";
-
 const shell = useShellStore();
+const docs = useDocumentationLibraryStore();
 const workflow = useWorkflowStore();
 const vaultPaths = useVaultPathsStore();
 onMounted(() => void vaultPaths.load());
@@ -141,7 +126,10 @@ watch(
 );
 
 watch(activeTab, (tab) => {
-  if (tab === "wiki" || tab === "udos") shell.setSidebarOpen(false);
+  if (tab === "wiki" || tab === "udos") {
+    shell.setSidebarMode("index");
+    shell.setSidebarOpen(true);
+  }
 }, { immediate: true });
 
 interface ReadingReference { title?: string; name: string; source?: string; path: string }
@@ -249,44 +237,10 @@ function onLearningOpen(course: {
 }
 
 // ─── Documentation browser ──────────────────────────────────────────
-const docsTree = ref<DocumentationVault[]>([]);
-const docsTreeLoading = ref(false);
-const docsTreeError = ref("");
-const docsLoading = ref(false);
-const docsContent = ref(udosDocumentation);
-const docsSelection = ref<DocumentationSelection | null>(null);
 const docsScroll = ref<HTMLElement | null>(null);
-let docsTreeRequest = 0;
-let docsRequest = 0;
-
-const docsGroups = computed(() => buildDocumentationGroups(docsTree.value));
-const docsOutline = computed(() => extractDocumentOutline(docsContent.value));
-
-async function ensureDocsTree() {
-  if (docsTree.value.length || docsTreeLoading.value) return;
-  const request = ++docsTreeRequest;
-  docsTreeLoading.value = true;
-  docsTreeError.value = "";
-  try {
-    const res = await fetch("/api/docs/wiki/tree");
-    if (!res.ok) throw new Error(`Documentation tree returned ${res.status}`);
-    const data = await res.json();
-    if (request === docsTreeRequest) docsTree.value = data.vaults ?? [];
-  } catch {
-    if (request === docsTreeRequest) {
-      docsTree.value = [];
-      docsTreeError.value = "Documentation sources are unavailable. Refresh to retry.";
-    }
-  } finally {
-    if (request === docsTreeRequest) docsTreeLoading.value = false;
-  }
-}
 
 function openDocsOverview(updateRoute = true) {
-  ++docsRequest;
-  docsSelection.value = null;
-  docsLoading.value = false;
-  docsContent.value = udosDocumentation;
+  docs.openOverview();
   if (updateRoute && (route.query.source || route.query.path)) {
     router.replace({ query: { ...route.query, tab: "udos", source: undefined, path: undefined } });
   }
@@ -298,55 +252,22 @@ async function applyDocumentation(selection: DocumentationSelection | null, upda
     openDocsOverview(updateRoute);
     return;
   }
-  if (
-    docsSelection.value?.source === selection.source &&
-    docsSelection.value?.path === selection.path &&
-    docsContent.value
-  ) {
-    return;
-  }
-  if (selection.source === "ucore-docs" && selection.path === "UDOS_DOCUMENTATION.md") {
-    openDocsOverview(updateRoute);
-    return;
-  }
-  docsSelection.value = selection;
   if (updateRoute && (route.query.source !== selection.source || route.query.path !== selection.path)) {
     router.replace({
       query: { ...route.query, tab: "udos", source: selection.source, path: selection.path },
     });
   }
-  const request = ++docsRequest;
-  docsLoading.value = true;
-  try {
-    const res = await fetch(
-      `/api/docs/content?source=${encodeURIComponent(selection.source)}&path=${encodeURIComponent(selection.path)}`,
-      { signal: AbortSignal.timeout(8000) },
-    );
-    if (!res.ok) throw new Error(`Document request returned ${res.status}`);
-    const data = await res.json();
-    if (request !== docsRequest) return;
-    docsContent.value = data.content || `# Unable to load document\n\nPath: \`${selection.path}\``;
-  } catch {
-    if (request === docsRequest) {
-      docsContent.value = `# Unable to load document\n\nPath: \`${selection.path}\``;
-    }
-  } finally {
-    if (request === docsRequest) docsLoading.value = false;
-    await nextTick();
-    docsScroll.value?.scrollTo?.({ top: 0 });
-  }
-}
-
-function openDocumentation(selection: DocumentationSelection) {
-  void applyDocumentation(selection, true);
+  await docs.openDocument(selection);
+  await nextTick();
+  docsScroll.value?.scrollTo?.({ top: 0 });
 }
 
 async function openDocsInEditor() {
-  const selection = docsSelection.value;
+  const selection = docs.selection;
   if (!selection) return;
   const filename = selection.path.split("/").pop() || "Untitled.md";
   const path = `virtual/copy/${selection.source}/${selection.path}`;
-  workflow.selectFile({ id: path, path, filename, extension: "md", binder: "", content: docsContent.value, readOnly: false });
+  workflow.selectFile({ id: path, path, filename, extension: "md", binder: "", content: docs.content, readOnly: false });
   workflow.setEditorMode("code");
   await router.push({ path: "/workflow", query: { tab: "editor" } });
 }
@@ -366,11 +287,11 @@ async function openReaderInEditor() {
 }
 
 function openRelativeDocumentation(href: string) {
-  const base = docsSelection.value?.path || "UDOS_DOCUMENTATION.md";
+  const base = docs.selection?.path || "UDOS_DOCUMENTATION.md";
   const path = resolveRelativeDocPath(base, href);
   if (!path) return;
   void applyDocumentation({
-    source: docsSelection.value?.source || "ucore-docs",
+    source: docs.selection?.source || "ucore-docs",
     path,
     title: path.split("/").pop()?.replace(/\.md$/i, "") || "Document",
   });
@@ -381,6 +302,12 @@ function scrollDocsOutline(id: string) {
     ?.querySelector<HTMLElement>(`#${id}`)
     ?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+watch(() => docs.outlineRequest, (id) => {
+  if (!id) return;
+  scrollDocsOutline(id);
+  docs.clearOutlineRequest();
+});
 
 watch(
   () => [route.query.tab, route.query.source, route.query.path],
@@ -400,7 +327,7 @@ watch(
 );
 
 watch(activeTab, (tab) => {
-  if (tab === "udos") void ensureDocsTree();
+  if (tab === "udos") void docs.ensureTree();
 }, { immediate: true });
 </script>
 

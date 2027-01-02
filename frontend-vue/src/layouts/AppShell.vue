@@ -118,7 +118,7 @@ const { toast } = useToast();
 const shellEl = ref<HTMLElement | null>(null);
 useSwipe(shellEl, { right: () => shell.setSidebarOpen(true), left: () => shell.setSidebarOpen(false) });
 const RUNTIME_WARNING_KEY = "ucore.runtime.warning";
-const isKnowledgeReader = computed(() => ["/documentation", "/docs"].includes(route.path) && (!route.query.tab || ["wiki", "knowledge", "guide"].includes(String(route.query.tab))));
+const isKnowledgeReader = computed(() => ["/documentation", "/docs"].includes(route.path));
 const isStandalone = computed(
   () => route.meta.layout === "standalone" || route.path.startsWith("/p/")
     || route.query.embed === "uengineering",
@@ -180,7 +180,10 @@ function handleGlobalSidebarToggle() {
 
 async function handleFileSelect(file: FileEntry, openEditor = false) {
   if (isKnowledgeReader.value && !openEditor && file.relative_path && file.reader_source) {
-    await router.push({ query: {
+    const docsTab = String(route.query.tab || "") === "udos";
+    await router.push({ query: docsTab ? {
+      ...route.query, tab: "udos", source: file.reader_source, path: file.relative_path,
+    } : {
       ...route.query, tab: "wiki", source: file.reader_source, article: file.relative_path, canonical: undefined,
     } });
     return;
@@ -541,6 +544,11 @@ async function handleNewFile(binderId: string) {
 .app-body--tabs-top :deep(.surface__body),
 .app-body--tabs-top :deep(.documentation-content-inner) {
   grid-area: content;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  max-width: none;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;

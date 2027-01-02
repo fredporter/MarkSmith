@@ -7,10 +7,10 @@
 import { useShellStore } from '../../stores/shell';
 import UIcon from '../atoms/UIcon.vue';
 const shell = useShellStore();
-const modes = [{ id: 'vault', label: 'Vault', icon: 'folder_open' }, { id: 'binders', label: 'Binders', icon: 'book' }] as const;
+const modes = [{ id: 'vault', label: 'Vaults', icon: 'folder_open' }, { id: 'binders', label: 'Binder', icon: 'book' }, { id: 'index', label: 'Index', icon: 'menu_book' }] as const;
 </script>
 <style scoped>
-.sidebar-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--usx-spacing-xs); padding: var(--usx-spacing-sm); border-bottom: 1px solid var(--usx-color-border); background: var(--usx-color-surface-variant); flex-shrink: 0; }
+.sidebar-mode { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--usx-spacing-xs); padding: var(--usx-spacing-sm); border-bottom: 1px solid var(--usx-color-border); background: var(--usx-color-surface-variant); flex-shrink: 0; }
 .sidebar-mode__btn { flex: 1; min-width: 0; min-height: var(--usx-control-size-md); margin: 0; padding: var(--usx-spacing-xs) var(--usx-spacing-sm); border: 1px solid transparent; border-radius: var(--usx-radius-lg); box-shadow: none; justify-content: center; gap: var(--usx-spacing-xs); background: transparent; color: var(--usx-color-on-surface-muted); font-size: var(--usx-font-size-sm); font-weight: var(--usx-font-weight-medium); white-space: nowrap; }
 .sidebar-mode__btn :deep(.u-icon) { font-size: var(--usx-font-size-lg); }
 .sidebar-mode__btn:hover { background: var(--usx-color-surface-hover); color: var(--usx-color-on-surface); }

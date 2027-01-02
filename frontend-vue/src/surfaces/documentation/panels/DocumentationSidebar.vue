@@ -108,11 +108,10 @@ const filter = ref("");
 .docs-sidebar {
   display: flex;
   flex-direction: column;
-  flex: 0 0 clamp(15rem, 26%, 22rem);
+  flex: 1;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  border-inline-end: var(--usx-border-width) solid var(--usx-color-border);
   background: var(--usx-color-surface);
   font-family: var(--usx-font-family-sans);
   font-size: var(--usx-font-size-sm);
@@ -136,17 +135,29 @@ const filter = ref("");
   gap: var(--usx-spacing-xs);
   flex: 1;
   min-width: 0;
+  min-height: var(--usx-control-height);
   padding-inline: var(--usx-spacing-sm);
-  border: var(--usx-border-width) solid var(--usx-color-border);
+  border: 0;
   border-radius: var(--usx-radius-sm);
   background: var(--usx-color-background);
   color: var(--usx-color-on-surface-muted);
 }
 
+.docs-sidebar__filter :deep(.u-icon) {
+  width: var(--usx-icon-size);
+  height: var(--usx-icon-size);
+  font-size: var(--usx-icon-size);
+}
+
+.docs-sidebar__head .usx-btn {
+  width: var(--usx-control-height);
+  height: var(--usx-control-height);
+}
+
 .docs-sidebar__filter input {
   inline-size: 100%;
   min-width: 0;
-  height: 32px;
+  height: var(--usx-control-height);
   margin: 0;
   padding: 0;
   border: 0;
@@ -260,9 +271,4 @@ const filter = ref("");
   color: var(--usx-color-primary);
 }
 
-@media (max-width: 48rem) {
-  .docs-sidebar {
-    flex-basis: 40%;
-  }
-}
 </style>

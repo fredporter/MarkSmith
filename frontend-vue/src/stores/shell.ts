@@ -9,14 +9,15 @@ import { ref } from 'vue'
 export type ChatMode = 'closed' | 'panel' | 'floating'
 export type ChatPresentation = 'overlay' | 'toast' | 'sidebar' | 'floating'
 export type TabOrientation = 'horizontal' | 'vertical'
+export type SidebarMode = 'vault' | 'binders' | 'index'
 
 export const useShellStore = defineStore('shell', () => {
   const sidebarOpen = ref(false)
   const savedSidebarMode = localStorage.getItem('ucore-sidebar-mode')
-  const sidebarMode = ref<'vault' | 'binders'>(
-    savedSidebarMode === 'binders' ? savedSidebarMode : 'vault',
+  const sidebarMode = ref<SidebarMode>(
+    savedSidebarMode === 'binders' || savedSidebarMode === 'index' ? savedSidebarMode : 'vault',
   )
-  function setSidebarMode(mode: 'vault' | 'binders') {
+  function setSidebarMode(mode: SidebarMode) {
     sidebarMode.value = mode
     localStorage.setItem('ucore-sidebar-mode', mode)
   }
